@@ -226,15 +226,15 @@ export default function App() {
     <div className={`mls-public-shell theme-${theme} min-h-screen overflow-x-hidden bg-white pb-24 text-slate-900 transition-colors duration-300 md:pb-0`}>
       <AccessibilityOverlay theme={theme} onToggle={toggleTheme} palette={palette} />
 
-      <header className={`mls-public-header sticky top-0 z-50 bg-white/95 backdrop-blur ${mobileOpen ? "flex max-h-[100dvh] flex-col md:block md:max-h-none" : ""}`}>
+      <header className={`mls-public-header sticky top-0 z-50 bg-white/95 backdrop-blur ${mobileOpen ? "flex max-h-[100dvh] flex-col lg:block lg:max-h-none" : ""}`}>
         <div className="shrink-0 border-b border-black/5">
-          <div className="mx-auto grid max-w-[96rem] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 px-4 py-4 md:grid-cols-[minmax(0,1fr)_auto] md:gap-x-6 md:px-8 md:py-5 xl:px-10">
+          <div className="mx-auto grid max-w-[96rem] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 px-4 py-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-x-6 lg:px-8 lg:py-3 xl:px-10">
             <Link to="/" className="min-w-0 shrink-0">
-              <div className="hidden md:block"><BrandLockup palette={palette} /></div>
-              <div className="md:hidden"><BrandLockup palette={palette} compact /></div>
+              <div className="hidden lg:block"><BrandLockup palette={palette} /></div>
+              <div className="lg:hidden"><BrandLockup palette={palette} compact /></div>
             </Link>
 
-            <nav aria-label="Main navigation" className="order-last col-span-full hidden min-w-0 items-center justify-center md:flex">
+            <nav aria-label="Main navigation" className="order-last col-span-full hidden min-w-0 items-center justify-center lg:flex">
               <div className="flex min-w-0 flex-wrap items-center justify-center gap-x-7 gap-y-2">
                 {navItems.map((item) => item.path === "/services" ? (
                   <NavigationDropdown key={item.path}>
@@ -277,7 +277,7 @@ export default function App() {
               </div>
             </nav>
 
-            <div className="hidden shrink-0 items-center gap-3 md:flex md:self-center">
+            <div className="hidden shrink-0 items-center gap-3 lg:flex lg:self-center">
               <Link to="/contact" className="whitespace-nowrap rounded-2xl px-4 py-2.5 text-sm font-semibold leading-tight text-white transition hover:-translate-y-0.5 xl:px-5" style={{ backgroundColor: lightPalette.burgundy }}>
                 Request an Interpreter
               </Link>
@@ -287,7 +287,7 @@ export default function App() {
               <InterpreterLoginButton palette={palette} />
             </div>
 
-            <div className="ml-auto flex items-center gap-2 md:hidden">
+            <div className="ml-auto flex items-center gap-2 lg:hidden">
               <button className="shrink-0 rounded-xl border border-black/10 px-3 py-2 text-lg leading-none" onClick={() => setMobileOpen((value) => !value)} aria-label={mobileOpen ? "Close navigation" : "Open navigation"} aria-expanded={mobileOpen} aria-controls="mls-mobile-navigation" onKeyDown={(event) => { if (event.key === "Escape") setMobileOpen(false); }} type="button" style={{ color: palette.charcoal, borderColor: palette.border, backgroundColor: palette.white }}>
                 <span className="mls-menu-icon" aria-hidden="true"><span data-visible={!mobileOpen}>☰</span><span data-visible={mobileOpen}>×</span></span>
               </button>
@@ -296,7 +296,7 @@ export default function App() {
         </div>
 
         <div className="mls-contact-strip hidden shrink-0 border-b border-black/5 bg-[rgba(245,245,245,0.85)] lg:block">
-          <div className="mx-auto flex max-w-[96rem] flex-wrap items-center justify-center gap-x-5 gap-y-2 px-4 py-2.5 text-sm md:px-8 xl:px-10">
+          <div className="mx-auto flex max-w-[96rem] flex-wrap items-center justify-center gap-x-5 gap-y-2 px-4 py-2.5 text-sm lg:px-8 xl:px-10">
             <div className="inline-flex items-center gap-3 font-semibold" style={{ color: palette.brandText }}>
               <span>Connect With Us</span>
               <div className="flex items-center gap-2">
@@ -321,7 +321,7 @@ export default function App() {
         </div>
 
         {mobileOpen && (
-          <div id="mls-mobile-navigation" className="mls-mobile-panel min-h-0 flex-1 overflow-y-auto overscroll-contain border-b border-black/5 bg-white pb-[env(safe-area-inset-bottom)] md:hidden" onKeyDown={(event) => { if (event.key === "Escape") { setMobileOpen(false); document.querySelector('[aria-controls="mls-mobile-navigation"]')?.focus(); } }}>
+          <div id="mls-mobile-navigation" className="mls-mobile-panel min-h-0 flex-1 overflow-y-auto overscroll-contain border-b border-black/5 bg-white pb-[env(safe-area-inset-bottom)] lg:hidden" onKeyDown={(event) => { if (event.key === "Escape") { setMobileOpen(false); document.querySelector('[aria-controls="mls-mobile-navigation"]')?.focus(); } }}>
             <div className="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-4">
               <Link to="/contact" className="mb-3 inline-flex min-h-12 w-full items-center justify-center rounded-xl px-4 py-3 text-sm font-bold text-white" style={{ backgroundColor: lightPalette.burgundy }} onClick={() => setMobileOpen(false)}>Request an Interpreter</Link>
               {navItems.map((item) => item.path === "/services" ? (
