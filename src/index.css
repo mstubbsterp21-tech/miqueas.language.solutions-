@@ -497,3 +497,70 @@ body:has(.theme-dark) {
 :is(.theme-light, .theme-dark) [class~="text-[#777]"] { color: var(--mls-muted-text) !important; }
 
 .brand-band { background-color: #202020; }
+
+/* Public UX refresh: direct feedback, clear focus, and accessible motion. */
+.mls-public-shell {
+  --mls-ux-fast: 140ms;
+  --mls-ux-ease: cubic-bezier(.2,.75,.25,1);
+}
+.mls-public-header {
+  box-shadow: 0 4px 20px rgba(70,24,10,.06);
+}
+.mls-public-header > div:first-child > div { padding-block: .65rem; row-gap: .35rem; }
+.mls-public-header nav { border-top: 1px solid var(--mls-border); padding-top: .25rem; }
+.mls-public-header nav :is(a,summary),
+.mls-public-header button,
+.mls-public-header .mls-mobile-panel :is(a,summary),
+.mls-public-shell main :is(button,.mls-cta-motion) {
+  min-height: 44px;
+}
+.mls-public-header nav > div > a,
+.mls-public-header nav summary {
+  display: inline-flex; align-items: center; border-radius: .5rem; padding-inline: .55rem;
+}
+.mls-public-header nav > div > a:hover,
+.mls-public-header nav summary:hover,
+.mls-public-header nav details[open] > summary {
+  background: var(--mls-muted-surface); text-decoration: none;
+}
+.mls-public-header nav details[open] > div {
+  animation: mls-menu-reveal 160ms var(--mls-ux-ease) both;
+  transform-origin: top;
+}
+.mls-menu-icon { display:grid; place-items:center; width:1.4rem; height:1.4rem; }
+.mls-menu-icon > span {
+  grid-area:1/1; opacity:0; filter:blur(2px); transform:scale(.85);
+  transition: opacity var(--mls-ux-fast), filter var(--mls-ux-fast), transform var(--mls-ux-fast);
+}
+.mls-menu-icon > span[data-visible="true"] { opacity:1; filter:blur(0); transform:scale(1); }
+.mls-mobile-panel { animation: mls-menu-reveal 180ms var(--mls-ux-ease) both; }
+@keyframes mls-menu-reveal {
+  from { opacity:.65; transform:translateY(-5px); }
+  to { opacity:1; transform:translateY(0); }
+}
+.mls-public-shell :is(button:not(:disabled),a.mls-cta-motion) {
+  touch-action: manipulation;
+  transition: background-color 140ms, border-color 140ms, color 140ms, box-shadow 140ms, transform 140ms var(--mls-ux-ease);
+}
+.mls-public-shell :is(button:not(:disabled),a.mls-cta-motion):active { transform:scale(.98); }
+.mls-public-shell .mls-public-site a.mls-cta-motion::after { display:none; }
+.mls-public-shell .mls-public-site .mls-ambient-orb { animation:none; will-change:auto; }
+.mls-public-shell .mls-public-site a.mls-cta-motion:hover { transform:translateY(-1px); }
+.mls-public-shell .mls-public-site a.mls-cta-motion:active { transform:scale(.98); }
+.mls-public-shell .mls-request-progress { accent-color:var(--mls-brand-ink); height:.5rem; width:100%; display:block; }
+.mls-public-shell .mls-request-step { animation:mls-step-reveal 180ms var(--mls-ux-ease) both; }
+@keyframes mls-step-reveal { from {opacity:.75; clip-path:inset(0 0 3% 0 round 1rem);} to {opacity:1;clip-path:inset(0 0 0 0 round 0);} }
+.mls-public-shell .mls-request-success { animation:mls-confirm-pulse 300ms var(--mls-ux-ease) both; }
+@keyframes mls-confirm-pulse { 0% {transform:scale(.94);} 55% {transform:scale(1.07);} 100% {transform:scale(1);} }
+@media (max-width: 767px) {
+  .mls-public-header .mls-mobile-panel :is(a,summary) { display:flex; align-items:center; }
+  .mls-public-shell main :is(input:not([type="checkbox"]):not([type="radio"]),textarea,select) {font-size:16px; min-height:44px;}
+}
+@media (prefers-reduced-motion:reduce) {
+  .mls-public-shell *, .mls-public-shell *::before, .mls-public-shell *::after {
+    animation-duration: .01ms !important; animation-iteration-count:1 !important;
+    transition-duration:.01ms !important; scroll-behavior:auto !important;
+  }
+  .mls-public-shell :is(button,a):active {transform:none!important;}
+  .mls-public-shell .mls-request-step {clip-path:none!important;}
+}

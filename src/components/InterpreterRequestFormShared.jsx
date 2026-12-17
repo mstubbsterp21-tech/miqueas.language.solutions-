@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import TimeZoneSelect from "../portal/TimeZoneSelect";
 import { getPortalTimeZone, timeZoneAbbreviation, timeZoneLabel } from "../portal/timezones";
 import {
@@ -143,6 +143,7 @@ export default function InterpreterRequestFormShared({
   successMessage = "Thank you for your interest in working with Miqueas Language Solutions. Your request has been received and is ready for review.",
   resetLabel = "Submit Another Request",
   submitLabel = "Submit Request",
+  publicUx = false,
 }) {
   const p = { ...defaultPalette, ...palette };
   const initial = useMemo(() => normalizedInitialValues(initialValues), [initialValues]);
@@ -152,6 +153,13 @@ export default function InterpreterRequestFormShared({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
   const [formData, setFormData] = useState(initial);
+  const stepFocusRef = useRef(null);
+  const previousView = useRef({ step: 1, submitted: false });
+  useEffect(() => {
+    const changed = previousView.current.step !== step || previousView.current.submitted !== submitted;
+    previousView.current = { step, submitted };
+    if (publicUx && changed) stepFocusRef.current?.focus();
+  }, [step, submitted, publicUx]);
 
   const inputClass = "w-full rounded-xl border bg-white px-4 py-3 text-sm outline-none transition focus:border-transparent focus:ring-2 form-input";
   const textareaClass = "w-full rounded-xl border bg-white px-4 py-3 text-sm outline-none transition focus:border-transparent focus:ring-2 form-input";
@@ -245,7 +253,7 @@ export default function InterpreterRequestFormShared({
   };
 
   const handleSubmit = async () => {
-    if (step !== 7 || !validateAllSteps()) return;
+    if (isSubmitting || step !== 7 || !validateAllSteps()) return;
     setIsSubmitting(true);
     setSubmitError("");
     try {
@@ -324,9 +332,9 @@ export default function InterpreterRequestFormShared({
 
   if (submitted) {
     return (
-      <section className="mx-auto max-w-4xl px-1 py-8 md:px-4">
+      <section className="mx-auto max-w-4xl px-1 py-8 md:px-4" ref={publicUx ? stepFocusRef : null} tabIndex={publicUx ? -1 : undefined} aria-label={publicUx ? successTitle : undefined}>
         <div className="rounded-[2rem] border bg-white p-8 text-center shadow-sm" style={{ borderColor: p.border }}>
-          <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full text-2xl" style={{ backgroundColor: p.softGray, color: p.brandText }}>✓</div>
+          <div aria-hidden="true" className="mls-request-success mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full text-2xl" style={{ backgroundColor: p.softGray, color: p.brandText }}>✓</div>
           <h1 className="text-3xl font-bold" style={{ color: p.charcoal }}>{successTitle}</h1>
           <p className="mx-auto mt-4 max-w-2xl text-sm leading-6" style={{ color: p.charcoal }}>{successMessage}</p>
           <button type="button" onClick={reset} className="mt-6 rounded-full px-5 py-3 text-sm font-bold text-white" style={{ backgroundColor: p.burgundy }}>{resetLabel}</button>
@@ -336,7 +344,9 @@ export default function InterpreterRequestFormShared({
   }
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
+    <div className="mx-auto max-w-5xl space-y-6" aria-busy={publicUx ? isSubmitting : undefined}>
+      {publicUx && <div className="rounded-2xl border p-4" style={{ borderColor: p.border }}><div className="mb-2 flex items-center justify-between gap-3 text-sm font-bold" style={{ color: p.charcoal }}><span>Request progress</span><span>Step {step} of 7</span></div><progress aria-label="Request progress" className="mls-request-progress" value={step} max={7} /></div>}
+      <div key={step} ref={publicUx ? stepFocusRef : null} tabIndex={publicUx ? -1 : undefined} aria-label={publicUx ? `Request step ${step} of 7` : undefined} className={publicUx ? "mls-request-step scroll-mt-56" : undefined}>
       {step === 1 && <SectionCard step={1} title="Start Your Request" subtitle="Enter your email first so MLS can follow up if more details are needed." palette={p}>{renderInput("emailCapture", "Email Address", "email", "name@example.com")}</SectionCard>}
 
       {step === 2 && <SectionCard step={2} title="Contact & Billing Information" subtitle="Tell MLS who is requesting services and where billing should be directed." palette={p}>
@@ -371,14 +381,16 @@ export default function InterpreterRequestFormShared({
 
       {step === 7 && <SectionCard step={7} title="Review & Submit" subtitle="Review the request before submitting. MLS will follow up after reviewing the details." palette={p}>
         <dl className="grid gap-4 md:grid-cols-2"><ReviewItem label="Requester" value={formData.fullName} palette={p} /><ReviewItem label="Organization" value={formData.organizationName} palette={p} /><ReviewItem label="Contact Email" value={formData.contactEmail || formData.emailCapture} palette={p} /><ReviewItem label="Phone" value={formData.phoneNumber} palette={p} /><ReviewItem label="Service" value={formData.serviceNeeded} palette={p} /><ReviewItem label="Setting" value={formData.setting === "Other" ? `Other: ${formData.settingOther}` : formData.setting} palette={p} /><ReviewItem label="Date" value={formData.assignmentDate} palette={p} /><ReviewItem label="Time" value={`${to12Hour(formData.startTime) || "—"} – ${to12Hour(formData.endTime) || "—"} · ${timeZoneLabel(formData.timeZone)}`} palette={p} /><ReviewItem label="Duration" value={derivedDuration} palette={p} /><ReviewItem label="Location / Platform" value={formData.assignmentLocationPlatform} palette={p} /><ReviewItem label="Communication Styles" value={formData.communicationStyles.join(", ")} palette={p} /><ReviewItem label="Description" value={formData.assignmentDescription} palette={p} /></dl>
-        {submitError ? <p className="mt-5 rounded-2xl border px-4 py-3 text-sm font-semibold form-error">{submitError}</p> : null}
+        {submitError ? <p role="alert" className="mt-5 rounded-2xl border px-4 py-3 text-sm font-semibold form-error">{submitError}</p> : null}
       </SectionCard>}
+      </div>
 
       <div className="flex flex-col gap-3 rounded-[1.5rem] border bg-white p-4 sm:flex-row sm:items-center sm:justify-between" style={{ borderColor: p.border }}>
-        <div className="text-sm font-semibold" style={{ color: p.charcoal }}>Progress: Step {step} of 7</div>
-        <div className="flex gap-3">
-          {step > 1 ? <button type="button" onClick={() => setStep((current) => Math.max(current - 1, 1))} className="rounded-full border px-5 py-3 text-sm font-bold" style={{ borderColor: p.border, color: p.charcoal }}>Back</button> : null}
+        <div className="text-sm font-semibold" style={{ color: p.charcoal }}>{publicUx ? (step === 7 ? "Review before submitting" : `${7 - step} steps remaining`) : `Progress: Step ${step} of 7`}</div>
+        <div className={publicUx ? "flex flex-wrap gap-3" : "flex gap-3"}>
+          {step > 1 ? <button disabled={isSubmitting} type="button" onClick={() => setStep((current) => Math.max(current - 1, 1))} className="rounded-full border px-5 py-3 text-sm font-bold" style={{ borderColor: p.border, color: p.charcoal }}>Back</button> : null}
           {step < 7 ? <button type="button" onClick={() => validateStep(step) && setStep((current) => Math.min(current + 1, 7))} className="rounded-full px-5 py-3 text-sm font-bold text-white" style={{ backgroundColor: p.burgundy }}>Continue</button> : <button type="button" onClick={handleSubmit} disabled={isSubmitting} className="rounded-full px-5 py-3 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-60" style={{ backgroundColor: p.burgundy }}>{isSubmitting ? "Submitting..." : submitLabel}</button>}
+          {publicUx && isSubmitting && <span role="status" className="self-center text-sm" style={{ color: p.charcoal }}>Sending your request…</span>}
         </div>
       </div>
     </div>
