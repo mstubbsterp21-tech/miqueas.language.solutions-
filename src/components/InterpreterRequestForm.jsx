@@ -34,6 +34,7 @@ export default function InterpreterRequestForm({ palette = defaultPalette, initi
 
   return (
     <InterpreterRequestFormShared
+      publicUx
       palette={{ ...defaultPalette, ...palette }}
       initialValues={initialValues}
       onSubmitRequest={submitToWebsiteRequestSheet}
