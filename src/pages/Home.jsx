@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
@@ -80,14 +80,6 @@ export default function Home({ palette }) {
     },
   ];
 
-  useEffect(() => {
-    if (reduceMotion) return undefined;
-    const interval = window.setInterval(() => {
-      setActiveTestimonial((current) => (current + 1) % testimonials.length);
-    }, 6000);
-    return () => window.clearInterval(interval);
-  }, [testimonials.length, reduceMotion]);
-
   const goToPreviousTestimonial = () => {
     setActiveTestimonial((current) => (current === 0 ? testimonials.length - 1 : current - 1));
   };
@@ -96,7 +88,7 @@ export default function Home({ palette }) {
     setActiveTestimonial((current) => (current + 1) % testimonials.length);
   };
 
-  const goldButton = { backgroundColor: palette.actionGold, color: "#ffffff" };
+  const goldButton = { backgroundColor: palette.burgundy, color: "#ffffff" };
   const cardStyle = { borderColor: palette.border, backgroundColor: palette.white };
 
   return (
@@ -104,25 +96,25 @@ export default function Home({ palette }) {
       <section className="relative px-5 py-14 md:px-8 md:py-20">
         <div className="absolute inset-0 -z-10" style={{ background: "radial-gradient(circle at 12% 15%, rgba(221,125,0,0.18), transparent 28%), radial-gradient(circle at 92% 8%, rgba(114,17,0,0.14), transparent 32%), linear-gradient(180deg, var(--mls-page) 0%, var(--mls-muted-surface) 100%)" }} />
         <div className="mx-auto max-w-6xl">
-          <motion.div initial="hidden" animate="show" variants={fadeUp} transition={{ duration: 0.55 }} className="grid min-w-0 grid-cols-1 items-center gap-12 lg:grid-cols-[minmax(0,1fr)_430px]">
+          <motion.div initial={false} animate="show" variants={fadeUp} className="grid min-w-0 grid-cols-1 items-center gap-12 lg:grid-cols-[minmax(0,1fr)_430px]">
             <div className="min-w-0 max-w-3xl">
               <div className="mb-5 inline-flex max-w-full items-center gap-2 rounded-full border bg-white/80 px-4 py-2 text-xs font-bold uppercase tracking-[0.18em] shadow-sm backdrop-blur" style={{ borderColor: palette.border, color: palette.brandText }}>
                 <BadgeCheck size={15} style={{ color: palette.goldText }} />
                 Professional ASL-English Interpreting
               </div>
               <h1 className="text-4xl font-black leading-[1.03] tracking-tight [overflow-wrap:anywhere] md:text-6xl" style={{ color: palette.charcoal }}>
-                Professional ASL-English interpreting for organizations that can’t afford miscommunication.
+                Professional ASL interpreting. Meaningful communication access.
               </h1>
               <p className="mt-6 max-w-2xl text-lg leading-8 text-[#555] md:text-xl">
-                Miqueas Language Solutions provides interpreting and ASL video translation services with a focus on clarity, preparation, access, and genuine human connection.
+                In-person ASL-English interpreting in Florida, nationwide video remote interpreting, and ASL video translation — with thoughtful preparation and people at the center.
               </p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <Link to="/contact" className="mls-cta-motion inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-bold shadow-md transition hover:-translate-y-0.5 hover:shadow-lg" style={goldButton}>
                   Request an Interpreter
                   <ArrowRight size={17} />
                 </Link>
-                <Link to="/join-our-team" className="mls-cta-motion inline-flex items-center justify-center rounded-full border bg-white px-6 py-3 text-sm font-bold shadow-sm transition hover:-translate-y-0.5 hover:shadow-md" style={{ borderColor: palette.border, color: palette.charcoal }}>
-                  Join Our Team
+                <Link to="/services" className="mls-cta-motion inline-flex items-center justify-center rounded-full border bg-white px-6 py-3 text-sm font-bold shadow-sm transition hover:-translate-y-0.5 hover:shadow-md" style={{ borderColor: palette.border, color: palette.charcoal }}>
+                  Explore Services
                 </Link>
               </div>
               <div className="mt-8 grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-3">
@@ -138,9 +130,9 @@ export default function Home({ palette }) {
             <div className="relative mx-auto min-w-0 w-full max-w-[560px] lg:mx-0">
               <div className="mls-ambient-orb pointer-events-none absolute -right-4 -top-5 h-32 w-32 rounded-full bg-[#dd7d00]/20 blur-2xl" />
               <motion.div
-                initial={reduceMotion ? false : { opacity: 0, x: 25 }}
+                initial={reduceMotion ? false : { opacity: 0.85, x: 8 }}
                 animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.7, delay: 0.12 }}
+                transition={{ duration: 0.22 }}
                 className="relative overflow-hidden rounded-[2rem] border-4 border-white bg-[#f7f3ef] shadow-[0_28px_70px_-28px_rgba(70,24,10,0.4)]"
               >
                 <MlsSitePhoto
@@ -151,9 +143,9 @@ export default function Home({ palette }) {
                 />
               </motion.div>
               <motion.div
-                initial={reduceMotion ? false : { opacity: 0, y: 25 }}
+                initial={reduceMotion ? false : { opacity: 0.85, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.55, delay: 0.3 }}
+                transition={{ duration: 0.2, delay: reduceMotion ? 0 : 0.07 }}
                 className="relative z-10 -mt-7 ml-auto w-[92%] rounded-[1.35rem] border border-white/10 bg-[#202020] px-5 py-5 text-white shadow-2xl sm:w-[80%] sm:px-7"
               >
                 <p className="text-[11px] font-bold uppercase tracking-[0.2em]" style={{ color: palette.goldText }}>People first. Access always.</p>
@@ -347,9 +339,9 @@ export default function Home({ palette }) {
                 </div>
               </div>
 
-              <div className="min-h-[220px]">
-                <AnimatePresence mode="wait">
-                  <motion.div key={activeTestimonial} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.35 }}>
+              <div className="min-h-[220px]" aria-live="polite">
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.div key={activeTestimonial} initial={reduceMotion ? false : { opacity: 0.65 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduceMotion ? 0 : 0.12 }}>
                     <p className="text-base leading-8" style={{ color: palette.body }}>“{testimonials[activeTestimonial].quote}”</p>
                     <div className="mt-8 border-t pt-4" style={{ borderColor: palette.border }}>
                       <div className="text-sm font-black uppercase tracking-[0.14em]" style={{ color: palette.brandText }}>{testimonials[activeTestimonial].role}</div>
@@ -358,10 +350,10 @@ export default function Home({ palette }) {
                 </AnimatePresence>
               </div>
 
-              <div className="mt-6 flex items-center justify-between gap-4">
-                <div className="flex items-center gap-2">
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
+                <div className="flex items-center gap-1">
                   {testimonials.map((testimonial, index) => (
-                    <button key={`${testimonial.role}-${index}`} type="button" aria-label={`Show testimonial ${index + 1}`} onClick={() => setActiveTestimonial(index)} className="h-2.5 rounded-full transition-all duration-200" style={{ width: index === activeTestimonial ? "2rem" : "0.625rem", backgroundColor: index === activeTestimonial ? palette.gold : `${palette.gold}40` }} />
+                    <button key={`${testimonial.role}-${index}`} type="button" aria-label={`Show testimonial ${index + 1}`} aria-pressed={index === activeTestimonial} onClick={() => setActiveTestimonial(index)} className="flex h-11 w-11 items-center justify-center rounded-xl"><span aria-hidden="true" className="h-2.5 rounded-full transition-all duration-150" style={{ width: index === activeTestimonial ? "1.6rem" : "0.625rem", backgroundColor: index === activeTestimonial ? palette.brandText : palette.border }} /></button>
                   ))}
                 </div>
                 <div className="flex items-center gap-2">
