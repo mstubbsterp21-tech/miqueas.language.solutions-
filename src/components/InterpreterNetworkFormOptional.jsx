@@ -31,8 +31,6 @@ const initialFormData = {
   primaryModalities: [],
   otherModality: '',
   areasOfExperience: [],
-  situationsSuccessfullyNavigated: [],
-  situationOther: '',
   challengingSituationDescription: '',
   isInterpreterEvaluator: '',
   interpreterEvaluatorExperience: '',
@@ -91,17 +89,6 @@ const experienceOptions = [
   'Video Remote Interpreting (VRI)',
   'English > ASL Translation',
   'ASL > English Translation',
-];
-const situationOptions = [
-  'Interpreting for individuals with language deprivation or minimal language',
-  'Working with atypical or non-standard ASL users',
-  'Managing fast-paced or information-dense communication',
-  'Interpreting in emotionally charged situations (conflict, medical, etc.)',
-  'Navigating power dynamics (e.g., doctor/patient, employer/employee)',
-  'Deciding when to request clarification or intervene',
-  'Working in team interpreting settings',
-  'Interpreting via VRI with technical challenges',
-  'Other',
 ];
 const availabilityBlocks = ['Morning (6AM-12PM EST)', 'Afternoon (1PM-5PM EST)', 'Evening (6PM-9PM EST)', 'Overnight (12AM-6AM EST)', 'Unavailable'];
 const dayConfigs = [
@@ -264,7 +251,6 @@ export default function InterpreterNetworkFormOptional({ palette = defaultPalett
       const resets = {};
       if (field === 'credentials' && exists && value === 'Other') resets.otherCredential = '';
       if (field === 'primaryModalities' && exists && value === 'Other') resets.otherModality = '';
-      if (field === 'situationsSuccessfullyNavigated' && exists && value === 'Other') resets.situationOther = '';
       return { ...prev, [field]: nextValues, ...resets };
     });
     setErrors((prev) => ({ ...prev, [field]: '' }));
@@ -311,12 +297,6 @@ export default function InterpreterNetworkFormOptional({ palette = defaultPalett
         nextErrors.otherModality = 'Please specify the other modality.';
       }
       if (formData.areasOfExperience.length === 0) nextErrors.areasOfExperience = 'Select at least one area of experience.';
-      if (formData.situationsSuccessfullyNavigated.length === 0) {
-        nextErrors.situationsSuccessfullyNavigated = 'Select at least one interpreting situation.';
-      }
-      if (formData.situationsSuccessfullyNavigated.includes('Other') && !formData.situationOther.trim()) {
-        nextErrors.situationOther = 'Please specify the other situation.';
-      }
       if (!formData.challengingSituationDescription.trim()) {
         nextErrors.challengingSituationDescription = 'Please describe one challenging situation you handled.';
       }
@@ -411,7 +391,6 @@ export default function InterpreterNetworkFormOptional({ palette = defaultPalett
         credentials: formatJoined(formData.credentials, formData.otherCredential),
         primaryModalities: formatJoined(formData.primaryModalities, formData.otherModality),
         areasOfExperience: formData.areasOfExperience.join(', '),
-        situationsSuccessfullyNavigated: formatJoined(formData.situationsSuccessfullyNavigated, formData.situationOther),
       };
 
       dayConfigs.forEach(([, key]) => {
@@ -612,12 +591,6 @@ export default function InterpreterNetworkFormOptional({ palette = defaultPalett
                   ))}
                 </div>
                 <ErrorText errors={errors} name="areasOfExperience" />
-              </div>
-              <div>
-                <label className={labelClass}>Which interpreting situations have you successfully navigated? *</label>
-                <CheckboxGroup options={situationOptions} values={formData.situationsSuccessfullyNavigated} onToggle={(value) => toggleMultiSelect('situationsSuccessfullyNavigated', value)} otherValue={formData.situationOther} onOtherChange={(value) => setField('situationOther', value)} palette={p} />
-                <ErrorText errors={errors} name="situationsSuccessfullyNavigated" />
-                <ErrorText errors={errors} name="situationOther" />
               </div>
               <div>
                 <label htmlFor="challengingSituationDescription" className={labelClass}>Briefly describe one challenging interpreting situation you've handled. *</label>
