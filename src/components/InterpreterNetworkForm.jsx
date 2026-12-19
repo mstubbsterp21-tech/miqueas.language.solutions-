@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import logo from '../logo.png';
 import { interpreterPhoneError } from '../lib/interpreterNetworkContact.js';
+import { evaluatorResponses, evaluatorStatusOptions, evaluationServicesOptions } from '../lib/interpreterNetworkEvaluator.js';
 
 const defaultPalette = {
   burgundy: '#721100',
@@ -33,6 +34,9 @@ const initialFormData = {
   situationsSuccessfullyNavigated: [],
   situationOther: '',
   challengingSituationDescription: '',
+  isInterpreterEvaluator: '',
+  interpreterEvaluatorExperience: '',
+  interpreterEvaluationServicesInterest: '',
 
   sundayAvailability: [],
   mondayAvailability: [],
@@ -211,6 +215,15 @@ export default function InterpreterNetworkForm({ palette = defaultPalette }) {
     setErrors((prev) => ({ ...prev, [name]: '' }));
   };
 
+  const setEvaluatorStatus = (value) => {
+    setFormData((prev) => ({
+      ...prev,
+      isInterpreterEvaluator: value,
+      ...(value !== 'Yes' && { interpreterEvaluatorExperience: '', interpreterEvaluationServicesInterest: '' }),
+    }));
+    setErrors((prev) => ({ ...prev, isInterpreterEvaluator: '' }));
+  };
+
   const toggleMultiSelect = (field, value) => {
     setFormData((prev) => {
       const exists = prev[field].includes(value);
@@ -256,6 +269,9 @@ export default function InterpreterNetworkForm({ palette = defaultPalette }) {
     }
 
     if (currentStep === 3) {
+      if (!evaluatorStatusOptions.includes(formData.isInterpreterEvaluator)) {
+        nextErrors.isInterpreterEvaluator = 'Select Yes or No.';
+      }
       if (formData.primaryModalities.length === 0) nextErrors.primaryModalities = 'Select at least one modality.';
       if (formData.primaryModalities.includes('Other') && !formData.otherModality.trim()) {
         nextErrors.otherModality = 'Please specify the other modality.';
@@ -324,6 +340,10 @@ export default function InterpreterNetworkForm({ palette = defaultPalette }) {
       setStep(1);
       return;
     }
+    if (!evaluatorStatusOptions.includes(formData.isInterpreterEvaluator) && !validateStep(3)) {
+      setStep(3);
+      return;
+    }
     if (!validateStep(7)) {
       setStep(7);
       return;
@@ -334,8 +354,10 @@ export default function InterpreterNetworkForm({ palette = defaultPalette }) {
 
     try {
       const encodedData = new URLSearchParams();
+      const { isInterpreterEvaluator, interpreterEvaluatorExperience, interpreterEvaluationServicesInterest, ...otherAnswers } = formData;
       const payload = {
-        ...formData,
+        ...otherAnswers,
+        ...evaluatorResponses({ isInterpreterEvaluator, interpreterEvaluatorExperience, interpreterEvaluationServicesInterest }),
         preferredMethodOfContact: preferredContactJoined,
         credentials: formatJoined(formData.credentials, formData.otherCredential),
         primaryModalities: formatJoined(formData.primaryModalities, formData.otherModality),
@@ -560,6 +582,47 @@ export default function InterpreterNetworkForm({ palette = defaultPalette }) {
                 <textarea id="challengingSituationDescription" rows={5} value={formData.challengingSituationDescription} onChange={(e) => setField('challengingSituationDescription', e.target.value)} className={textareaClass} />
                 <ErrorText errors={errors} name="challengingSituationDescription" />
               </div>
+              <fieldset aria-describedby={errors.isInterpreterEvaluator ? 'isInterpreterEvaluator-error' : undefined}>
+                <legend className={labelClass}>Are you an interpreter evaluator? *</legend>
+                <div className="space-y-3">
+                  {evaluatorStatusOptions.map((option) => (
+                    <label key={option} className="flex items-start gap-3 text-sm" style={{ color: p.charcoal }}>
+                      <input type="radio" name="isInterpreterEvaluator" value={option} required
+                        checked={formData.isInterpreterEvaluator === option}
+                        onChange={() => setEvaluatorStatus(option)}
+                        aria-invalid={Boolean(errors.isInterpreterEvaluator)}
+                        className="mt-1 h-4 w-4" style={{ accentColor: p.burgundy }} />
+                      <span>{option}</span>
+                    </label>
+                  ))}
+                </div>
+                <ErrorText errors={errors} name="isInterpreterEvaluator" />
+              </fieldset>
+              {formData.isInterpreterEvaluator === 'Yes' && (
+                <div className="space-y-6">
+                  <div>
+                    <label htmlFor="interpreterEvaluatorExperience" className={labelClass}>Please briefly describe your experience below.</label>
+                    <textarea id="interpreterEvaluatorExperience" name="interpreterEvaluatorExperience" rows={4}
+                      value={formData.interpreterEvaluatorExperience}
+                      onChange={(e) => setField('interpreterEvaluatorExperience', e.target.value)}
+                      className={textareaClass} />
+                  </div>
+                  <fieldset>
+                    <legend className={labelClass}>Would you like to offer contracted interpreter evaluation services to MLS?</legend>
+                    <div className="space-y-3">
+                      {evaluationServicesOptions.map((option) => (
+                        <label key={option} className="flex items-start gap-3 text-sm" style={{ color: p.charcoal }}>
+                          <input type="radio" name="interpreterEvaluationServicesInterest" value={option}
+                            checked={formData.interpreterEvaluationServicesInterest === option}
+                            onChange={() => setField('interpreterEvaluationServicesInterest', option)}
+                            className="mt-1 h-4 w-4" style={{ accentColor: p.burgundy }} />
+                          <span>{option}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </fieldset>
+                </div>
+              )}
             </div>
           </SectionCard>
         )}
@@ -735,6 +798,11 @@ export default function InterpreterNetworkForm({ palette = defaultPalette }) {
                   Modalities: formatJoined(formData.primaryModalities, formData.otherModality),
                   'Situations Successfully Navigated': formatJoined(formData.situationsSuccessfullyNavigated, formData.situationOther),
                   'Challenging Situation': formData.challengingSituationDescription,
+                  'Interpreter Evaluator': formData.isInterpreterEvaluator,
+                  ...(formData.isInterpreterEvaluator === 'Yes' && {
+                    'Evaluator Experience': formData.interpreterEvaluatorExperience,
+                    'Contracted Evaluation Services': formData.interpreterEvaluationServicesInterest,
+                  }),
                   'Willing To Travel': formData.willingToTravel,
                   'Technical Readiness': formData.technicalReadinessConfirmed,
                   'Resume Link': formData.resumeLink,
