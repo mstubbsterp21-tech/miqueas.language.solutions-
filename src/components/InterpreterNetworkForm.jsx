@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import logo from '../logo.png';
-import { interpreterAddressFields, interpreterContactErrors, interpreterContactPayload } from '../lib/interpreterNetworkContact.js';
+import { interpreterPhoneError } from '../lib/interpreterNetworkContact.js';
 
 const defaultPalette = {
   burgundy: '#721100',
@@ -17,7 +17,7 @@ const initialFormData = {
   organizationName: '',
   emailAddress: '',
   phoneNumber: '',
-  ...Object.fromEntries(interpreterAddressFields.map(({ name }) => [name, ''])),
+  currentLocation: '',
   preferredMethodOfContact: [],
 
   credentials: [],
@@ -234,7 +234,9 @@ export default function InterpreterNetworkForm({ palette = defaultPalette }) {
       } else if (!isValidEmail(formData.emailAddress)) {
         nextErrors.emailAddress = 'Enter a valid email address.';
       }
-      Object.assign(nextErrors, interpreterContactErrors(formData));
+      const phoneError = interpreterPhoneError(formData.phoneNumber);
+      if (phoneError) nextErrors.phoneNumber = phoneError;
+      if (!formData.currentLocation.trim()) nextErrors.currentLocation = 'Current location is required.';
       if (formData.preferredMethodOfContact.length === 0) {
         nextErrors.preferredMethodOfContact = 'Select at least one preferred contact method.';
       }
@@ -318,7 +320,7 @@ export default function InterpreterNetworkForm({ palette = defaultPalette }) {
 
   const handleSubmit = async (e) => {
     if (e) e.preventDefault();
-    if (Object.keys(interpreterContactErrors(formData)).length && !validateStep(1)) {
+    if (interpreterPhoneError(formData.phoneNumber) && !validateStep(1)) {
       setStep(1);
       return;
     }
@@ -334,7 +336,6 @@ export default function InterpreterNetworkForm({ palette = defaultPalette }) {
       const encodedData = new URLSearchParams();
       const payload = {
         ...formData,
-        ...interpreterContactPayload(formData),
         preferredMethodOfContact: preferredContactJoined,
         credentials: formatJoined(formData.credentials, formData.otherCredential),
         primaryModalities: formatJoined(formData.primaryModalities, formData.otherModality),
@@ -456,17 +457,11 @@ export default function InterpreterNetworkForm({ palette = defaultPalette }) {
                   value={formData.phoneNumber} onChange={(e) => setField('phoneNumber', e.target.value)} className={inputClass} />
                 <ErrorText errors={errors} name="phoneNumber" />
               </div>
-              {interpreterAddressFields.map(({ name, label, autoComplete, wide, help }) => (
-                <div key={name} className={wide ? 'md:col-span-2' : undefined}>
-                  <label htmlFor={name} className={labelClass}>{label} *</label>
-                  {help && <p id={`${name}-help`} className="mb-2 text-xs form-note">{help}</p>}
-                  <input id={name} name={name} type="text" autoComplete={autoComplete} required
-                    aria-invalid={Boolean(errors[name])}
-                    aria-describedby={[help && `${name}-help`, errors[name] && `${name}-error`].filter(Boolean).join(' ') || undefined}
-                    value={formData[name]} onChange={(e) => setField(name, e.target.value)} className={inputClass} />
-                  <ErrorText errors={errors} name={name} />
-                </div>
-              ))}
+              <div className="md:col-span-2">
+                <label htmlFor="currentLocation" className={labelClass}>Current Location *</label>
+                <input id="currentLocation" type="text" value={formData.currentLocation} onChange={(e) => setField('currentLocation', e.target.value)} className={inputClass} placeholder="City, State, USA" />
+                <ErrorText errors={errors} name="currentLocation" />
+              </div>
               <div className="md:col-span-2">
                 <label className={labelClass}>Preferred Method of Contact *</label>
                 <div className="space-y-3">
@@ -725,7 +720,7 @@ export default function InterpreterNetworkForm({ palette = defaultPalette }) {
                   <p><span className="font-semibold">Name:</span> {formData.fullName || '—'}</p>
                   <p><span className="font-semibold">Email:</span> {formData.emailAddress || '—'}</p>
                   <p><span className="font-semibold">Phone:</span> {formData.phoneNumber || '—'}</p>
-                  <p><span className="font-semibold">Address:</span> {[formData.address1, formData.address2, formData.city, formData.state, formData.zipCode].join(', ')}</p>
+                  <p><span className="font-semibold">Location:</span> {formData.currentLocation || '—'}</p>
                   <p><span className="font-semibold">Assignment Type:</span> {formData.assignmentTypePreference || '—'}</p>
                   <p><span className="font-semibold">Credentials:</span> {formatJoined(formData.credentials, formData.otherCredential) || '—'}</p>
                   <p><span className="font-semibold">Areas of Experience:</span> {formData.areasOfExperience.join(', ') || '—'}</p>
