@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react';
 import logo from '../logo.png';
+import { interpreterPhoneError } from '../lib/interpreterNetworkContact.js';
+import { evaluatorResponses, evaluatorStatusOptions, evaluationServicesOptions } from '../lib/interpreterNetworkEvaluator.js';
 
 const defaultPalette = {
   burgundy: '#721100',
@@ -32,6 +34,9 @@ const initialFormData = {
   situationsSuccessfullyNavigated: [],
   situationOther: '',
   challengingSituationDescription: '',
+  isInterpreterEvaluator: '',
+  interpreterEvaluatorExperience: '',
+  interpreterEvaluationServicesInterest: '',
 
   sundayAvailability: [],
   mondayAvailability: [],
@@ -111,7 +116,7 @@ const dayConfigs = [
 
 function ErrorText({ errors, name }) {
   if (!errors[name]) return null;
-  return <p className="mt-2 text-xs font-medium form-error">{errors[name]}</p>;
+  return <p id={`${name}-error`} className="mt-2 text-xs font-medium form-error" role="alert">{errors[name]}</p>;
 }
 
 function SectionCard({ title, subtitle, children, step, totalSteps, borderColor, titleColor }) {
@@ -243,6 +248,15 @@ export default function InterpreterNetworkFormOptional({ palette = defaultPalett
     setErrors((prev) => ({ ...prev, [name]: '' }));
   };
 
+  const setEvaluatorStatus = (value) => {
+    setFormData((prev) => ({
+      ...prev,
+      isInterpreterEvaluator: value,
+      ...(value !== 'Yes' && { interpreterEvaluatorExperience: '', interpreterEvaluationServicesInterest: '' }),
+    }));
+    setErrors((prev) => ({ ...prev, isInterpreterEvaluator: '' }));
+  };
+
   const toggleMultiSelect = (field, value) => {
     setFormData((prev) => {
       const exists = prev[field].includes(value);
@@ -266,7 +280,8 @@ export default function InterpreterNetworkFormOptional({ palette = defaultPalett
       } else if (!isValidEmail(formData.emailAddress)) {
         nextErrors.emailAddress = 'Enter a valid email address.';
       }
-      if (!formData.phoneNumber.trim()) nextErrors.phoneNumber = 'Phone number is required.';
+      const phoneError = interpreterPhoneError(formData.phoneNumber);
+      if (phoneError) nextErrors.phoneNumber = phoneError;
       if (!formData.currentLocation.trim()) nextErrors.currentLocation = 'Current location is required.';
       if (formData.preferredMethodOfContact.length === 0) {
         nextErrors.preferredMethodOfContact = 'Select at least one preferred contact method.';
@@ -287,6 +302,10 @@ export default function InterpreterNetworkFormOptional({ palette = defaultPalett
     }
 
     if (currentStep === 3) {
+      if (!evaluatorStatusOptions.includes(formData.isInterpreterEvaluator)) {
+        nextErrors.isInterpreterEvaluator = 'Select Yes or No.';
+      }
+
       if (formData.primaryModalities.length === 0) nextErrors.primaryModalities = 'Select at least one modality.';
       if (formData.primaryModalities.includes('Other') && !formData.otherModality.trim()) {
         nextErrors.otherModality = 'Please specify the other modality.';
@@ -384,8 +403,10 @@ export default function InterpreterNetworkFormOptional({ palette = defaultPalett
 
     try {
       const encodedData = new URLSearchParams();
+      const { isInterpreterEvaluator, interpreterEvaluatorExperience, interpreterEvaluationServicesInterest, ...otherAnswers } = formData;
       const payload = {
-        ...formData,
+        ...otherAnswers,
+        ...evaluatorResponses({ isInterpreterEvaluator, interpreterEvaluatorExperience, interpreterEvaluationServicesInterest }),
         preferredMethodOfContact: preferredContactJoined,
         credentials: formatJoined(formData.credentials, formData.otherCredential),
         primaryModalities: formatJoined(formData.primaryModalities, formData.otherModality),
@@ -502,7 +523,9 @@ export default function InterpreterNetworkFormOptional({ palette = defaultPalett
               </div>
               <div>
                 <label htmlFor="phoneNumber" className={labelClass}>Phone Number *</label>
-                <input id="phoneNumber" type="tel" value={formData.phoneNumber} onChange={(e) => setField('phoneNumber', e.target.value)} className={inputClass} />
+                <input id="phoneNumber" name="phoneNumber" type="tel" autoComplete="tel" required
+                  aria-invalid={Boolean(errors.phoneNumber)} aria-describedby={errors.phoneNumber ? 'phoneNumber-error' : undefined}
+                  value={formData.phoneNumber} onChange={(e) => setField('phoneNumber', e.target.value)} className={inputClass} />
                 <ErrorText errors={errors} name="phoneNumber" />
               </div>
               <div className="md:col-span-2">
@@ -601,6 +624,47 @@ export default function InterpreterNetworkFormOptional({ palette = defaultPalett
                 <textarea id="challengingSituationDescription" rows={5} value={formData.challengingSituationDescription} onChange={(e) => setField('challengingSituationDescription', e.target.value)} className={textareaClass} />
                 <ErrorText errors={errors} name="challengingSituationDescription" />
               </div>
+              <fieldset aria-describedby={errors.isInterpreterEvaluator ? 'isInterpreterEvaluator-error' : undefined}>
+                <legend className={labelClass}>Are you an interpreter evaluator? *</legend>
+                <div className="space-y-3">
+                  {evaluatorStatusOptions.map((option) => (
+                    <label key={option} className="flex items-start gap-3 text-sm" style={{ color: p.charcoal }}>
+                      <input type="radio" name="isInterpreterEvaluator" value={option} required
+                        checked={formData.isInterpreterEvaluator === option}
+                        onChange={() => setEvaluatorStatus(option)}
+                        aria-invalid={Boolean(errors.isInterpreterEvaluator)}
+                        className="mt-1 h-4 w-4" style={{ accentColor: p.burgundy }} />
+                      <span>{option}</span>
+                    </label>
+                  ))}
+                </div>
+                <ErrorText errors={errors} name="isInterpreterEvaluator" />
+              </fieldset>
+              {formData.isInterpreterEvaluator === 'Yes' && (
+                <div className="space-y-6">
+                  <div>
+                    <label htmlFor="interpreterEvaluatorExperience" className={labelClass}>Please briefly describe your experience below.</label>
+                    <textarea id="interpreterEvaluatorExperience" name="interpreterEvaluatorExperience" rows={4}
+                      value={formData.interpreterEvaluatorExperience}
+                      onChange={(e) => setField('interpreterEvaluatorExperience', e.target.value)}
+                      className={textareaClass} />
+                  </div>
+                  <fieldset>
+                    <legend className={labelClass}>Would you like to offer contracted interpreter evaluation services to MLS?</legend>
+                    <div className="space-y-3">
+                      {evaluationServicesOptions.map((option) => (
+                        <label key={option} className="flex items-start gap-3 text-sm" style={{ color: p.charcoal }}>
+                          <input type="radio" name="interpreterEvaluationServicesInterest" value={option}
+                            checked={formData.interpreterEvaluationServicesInterest === option}
+                            onChange={() => setField('interpreterEvaluationServicesInterest', option)}
+                            className="mt-1 h-4 w-4" style={{ accentColor: p.burgundy }} />
+                          <span>{option}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </fieldset>
+                </div>
+              )}
             </div>
           </SectionCard>
         )}
