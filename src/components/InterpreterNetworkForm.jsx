@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import logo from '../logo.png';
+import { interpreterAddressFields, interpreterContactErrors, interpreterContactPayload } from '../lib/interpreterNetworkContact.js';
 
 const defaultPalette = {
   burgundy: '#721100',
@@ -16,7 +17,7 @@ const initialFormData = {
   organizationName: '',
   emailAddress: '',
   phoneNumber: '',
-  currentLocation: '',
+  ...Object.fromEntries(interpreterAddressFields.map(({ name }) => [name, ''])),
   preferredMethodOfContact: [],
 
   credentials: [],
@@ -111,7 +112,7 @@ const dayConfigs = [
 
 function ErrorText({ errors, name }) {
   if (!errors[name]) return null;
-  return <p className="mt-2 text-xs font-medium form-error">{errors[name]}</p>;
+  return <p id={`${name}-error`} className="mt-2 text-xs font-medium form-error" role="alert">{errors[name]}</p>;
 }
 
 function SectionCard({ title, subtitle, children, step, totalSteps, borderColor, titleColor }) {
@@ -233,8 +234,7 @@ export default function InterpreterNetworkForm({ palette = defaultPalette }) {
       } else if (!isValidEmail(formData.emailAddress)) {
         nextErrors.emailAddress = 'Enter a valid email address.';
       }
-      if (!formData.phoneNumber.trim()) nextErrors.phoneNumber = 'Phone number is required.';
-      if (!formData.currentLocation.trim()) nextErrors.currentLocation = 'Current location is required.';
+      Object.assign(nextErrors, interpreterContactErrors(formData));
       if (formData.preferredMethodOfContact.length === 0) {
         nextErrors.preferredMethodOfContact = 'Select at least one preferred contact method.';
       }
@@ -318,6 +318,10 @@ export default function InterpreterNetworkForm({ palette = defaultPalette }) {
 
   const handleSubmit = async (e) => {
     if (e) e.preventDefault();
+    if (Object.keys(interpreterContactErrors(formData)).length && !validateStep(1)) {
+      setStep(1);
+      return;
+    }
     if (!validateStep(7)) {
       setStep(7);
       return;
@@ -330,6 +334,7 @@ export default function InterpreterNetworkForm({ palette = defaultPalette }) {
       const encodedData = new URLSearchParams();
       const payload = {
         ...formData,
+        ...interpreterContactPayload(formData),
         preferredMethodOfContact: preferredContactJoined,
         credentials: formatJoined(formData.credentials, formData.otherCredential),
         primaryModalities: formatJoined(formData.primaryModalities, formData.otherModality),
@@ -446,14 +451,22 @@ export default function InterpreterNetworkForm({ palette = defaultPalette }) {
               </div>
               <div>
                 <label htmlFor="phoneNumber" className={labelClass}>Phone Number *</label>
-                <input id="phoneNumber" type="tel" value={formData.phoneNumber} onChange={(e) => setField('phoneNumber', e.target.value)} className={inputClass} />
+                <input id="phoneNumber" name="phoneNumber" type="tel" autoComplete="tel" required
+                  aria-invalid={Boolean(errors.phoneNumber)} aria-describedby={errors.phoneNumber ? 'phoneNumber-error' : undefined}
+                  value={formData.phoneNumber} onChange={(e) => setField('phoneNumber', e.target.value)} className={inputClass} />
                 <ErrorText errors={errors} name="phoneNumber" />
               </div>
-              <div className="md:col-span-2">
-                <label htmlFor="currentLocation" className={labelClass}>Current Location *</label>
-                <input id="currentLocation" type="text" value={formData.currentLocation} onChange={(e) => setField('currentLocation', e.target.value)} className={inputClass} placeholder="City, State, USA" />
-                <ErrorText errors={errors} name="currentLocation" />
-              </div>
+              {interpreterAddressFields.map(({ name, label, autoComplete, wide, help }) => (
+                <div key={name} className={wide ? 'md:col-span-2' : undefined}>
+                  <label htmlFor={name} className={labelClass}>{label} *</label>
+                  {help && <p id={`${name}-help`} className="mb-2 text-xs form-note">{help}</p>}
+                  <input id={name} name={name} type="text" autoComplete={autoComplete} required
+                    aria-invalid={Boolean(errors[name])}
+                    aria-describedby={[help && `${name}-help`, errors[name] && `${name}-error`].filter(Boolean).join(' ') || undefined}
+                    value={formData[name]} onChange={(e) => setField(name, e.target.value)} className={inputClass} />
+                  <ErrorText errors={errors} name={name} />
+                </div>
+              ))}
               <div className="md:col-span-2">
                 <label className={labelClass}>Preferred Method of Contact *</label>
                 <div className="space-y-3">
@@ -711,7 +724,8 @@ export default function InterpreterNetworkForm({ palette = defaultPalette }) {
                 <div className="grid gap-3 md:grid-cols-2">
                   <p><span className="font-semibold">Name:</span> {formData.fullName || '—'}</p>
                   <p><span className="font-semibold">Email:</span> {formData.emailAddress || '—'}</p>
-                  <p><span className="font-semibold">Location:</span> {formData.currentLocation || '—'}</p>
+                  <p><span className="font-semibold">Phone:</span> {formData.phoneNumber || '—'}</p>
+                  <p><span className="font-semibold">Address:</span> {[formData.address1, formData.address2, formData.city, formData.state, formData.zipCode].join(', ')}</p>
                   <p><span className="font-semibold">Assignment Type:</span> {formData.assignmentTypePreference || '—'}</p>
                   <p><span className="font-semibold">Credentials:</span> {formatJoined(formData.credentials, formData.otherCredential) || '—'}</p>
                   <p><span className="font-semibold">Areas of Experience:</span> {formData.areasOfExperience.join(', ') || '—'}</p>
