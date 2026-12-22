@@ -659,11 +659,6 @@ html[data-a11y-reduce-motion="true"] .mls-public-site .mls-hero-photo-motion {
 .mls-quiet-feature > div { padding-top: clamp(2.25rem, 4.5vw, 4rem); border-top: 1px solid var(--mls-border); }
 .mls-quiet-feature-media { border-radius: var(--mls-quiet-radius); background: #211714; color: #ffce83; }
 .mls-quiet-feature-media:focus-visible { outline-offset: -4px !important; }
-.mls-quiet-cta { padding: clamp(2.75rem, 5vw, 4rem) var(--mls-quiet-gutter); background: var(--mls-muted-surface); border-top: 1px solid var(--mls-border); color: var(--mls-charcoal); }
-.mls-quiet-cta p { color: var(--mls-body); }
-.mls-quiet-cta-primary { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; gap: .5rem; background: #721100; color: #fffaf5; border: 1px solid #9b3928; padding: .75rem 1.25rem; font-size: .875rem; font-weight: 750; border-radius: 999px; }
-.mls-quiet-cta-primary:hover { background: #861b09; }
-.mls-quiet-cta-secondary { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; color: var(--mls-brand-ink); text-decoration: underline; text-underline-offset: .24em; font-size: .875rem; font-weight: 700; }
 html[data-a11y-reduce-motion="true"] .mls-service-plate { transition: none !important; }
 @media (prefers-reduced-motion: reduce) { .mls-service-plate { transition: none !important; } }
 
@@ -681,3 +676,16 @@ html[data-a11y-reduce-motion="true"] .mls-service-plate { transition: none !impo
 @media (min-width: 768px) {
   .mls-process-track::before { content: ""; position: absolute; top: 28px; left: 16.667%; right: 16.667%; height: 2px; background: var(--mls-accent-ink); opacity: .55; }
 }
+
+/* Restore the approved brand call-to-action. */
+.mls-final-cta { padding: clamp(3rem, 6vw, 6rem) clamp(1.25rem, 3vw, 2rem); background: #721100; color: #fffaf5; --mls-focus: #ffce83; }
+.mls-final-cta p { color: #f6e7df; }
+.mls-cta-bridge { filter: brightness(0) invert(1); opacity: .075; }
+.mls-cta-light { background: #fffaf5; color: #721100; border: 1px solid #fffaf5; }
+.mls-cta-light:hover { background: #ffe3b8; color: #721100; }
+.mls-cta-outline { background: transparent; color: #fffaf5; border: 1px solid #f6e7df; }
+.mls-cta-outline:hover { background: #560c00; color: #fffaf5; }
+.mls-final-cta :is(a, button):focus-visible { outline: 3px solid #ffce83; outline-offset: 4px; }
+html[data-a11y-solid-backgrounds="true"] .mls-cta-bridge,
+html[data-a11y-high-contrast="true"] .mls-cta-bridge { display: none; }
+.mls-final-cta h2 { text-wrap: balance; }

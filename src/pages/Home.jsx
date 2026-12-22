@@ -358,15 +358,16 @@ export default function Home({ palette }) {
         </section>
       )}
 
-      <section className="mls-quiet-cta" aria-labelledby="mls-request-heading">
-        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-7 lg:flex-row lg:items-center">
-          <div className="max-w-2xl">
-            <h2 id="mls-request-heading" className="text-3xl font-bold leading-tight tracking-tight sm:text-4xl">Let's make communication accessible.</h2>
-            <p className="mt-3 text-base leading-7">Clear, professional interpreting that puts the people at the center.</p>
+      <section className="mls-final-cta relative isolate overflow-hidden" aria-labelledby="mls-final-cta-heading">
+        <img src="/bridge.png" alt="" aria-hidden="true" loading="lazy" className="mls-cta-bridge pointer-events-none absolute inset-y-0 right-0 h-full w-[65%] object-contain object-right-bottom" />
+        <div className="relative mx-auto grid max-w-6xl items-center gap-8 lg:grid-cols-[1fr_auto] lg:gap-12">
+          <div>
+            <h2 id="mls-final-cta-heading" className="max-w-2xl text-3xl font-black leading-tight tracking-tight sm:text-4xl md:text-5xl">Ready to make communication accessible?</h2>
+            <p className="mt-4 max-w-2xl text-base leading-8 sm:text-lg">Communication access should be clear, professional, and centered on the people who need to understand each other.</p>
           </div>
-          <div className="flex shrink-0 flex-wrap items-center gap-4">
-            <Link to="/contact" className="mls-cta-motion mls-quiet-cta-primary">Request an Interpreter <ArrowRight size={17} aria-hidden="true" /></Link>
-            <Link to="/services" className="mls-quiet-cta-secondary">Explore services</Link>
+          <div className="flex flex-col gap-3 sm:flex-row lg:flex-col">
+            <Link to="/contact" className="mls-cta-motion mls-cta-light inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-bold">Request an Interpreter <ArrowRight size={17} aria-hidden="true" /></Link>
+            <Link to="/services" className="mls-cta-motion mls-cta-outline inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-bold">Explore Services</Link>
           </div>
         </div>
       </section>
