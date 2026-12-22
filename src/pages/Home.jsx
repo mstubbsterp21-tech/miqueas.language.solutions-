@@ -6,7 +6,6 @@ import {
   Building2,
   CalendarCheck2,
   CalendarDays,
-  CheckCircle2,
   ChevronLeft,
   ChevronRight,
   ClipboardList,
@@ -322,13 +321,6 @@ export default function Home({ palette }) {
                 </div>
               </div>
             </div>
-          </div>
-          <div className="mls-quiet-standards mt-7 flex flex-wrap items-center gap-x-7 gap-y-3">
-            {["RID credential badge", "FRID affiliation", "Client-focused process", "Ethical practice"].map(item => (
-              <span key={item} className="inline-flex items-center gap-2 text-sm font-medium" style={{ color: "var(--mls-muted-text)" }}>
-                <CheckCircle2 size={17} className="shrink-0" aria-hidden="true" style={{ color: "var(--mls-accent-ink)" }} />{item}
-              </span>
-            ))}
           </div>
         </div>
       </section>
