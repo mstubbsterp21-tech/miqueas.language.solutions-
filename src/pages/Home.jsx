@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { useRef, useState } from "react";
+import { motion, AnimatePresence, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import {
   ArrowRight,
   BriefcaseBusiness,
@@ -39,15 +39,17 @@ const serviceCards = [
 
 export default function Home({ palette }) {
   const reduceMotion = useReducedMotion();
+  const heroRef = useRef(null);
+  const { scrollYProgress: heroProgress } = useScroll({
+    target: heroRef,
+    offset: ["start 25%", "end start"],
+  });
+  const heroScale = useTransform(heroProgress, [0, 1], [1.045, 1.14]);
+  const heroY = useTransform(heroProgress, [0, 1], ["0%", "6%"]);
+  const heroBlur = useTransform(heroProgress, [0, 1], ["blur(0px)", "blur(5px)"]);
   const [activeTestimonial, setActiveTestimonial] = useState(0);
   const featuredArticle = getFeaturedBlogPost();
   const featuredImage = getBlogPostImage(featuredArticle);
-
-  const stats = [
-    ["7+ Years", "Professional interpreting experience across diverse real-world settings"],
-    ["EIPA 3.9", "Educational interpreting background with ongoing professional development"],
-    ["Florida + Remote", "In-person and remote service options for organizations and communities"],
-  ];
 
   const sectors = [
     { id: "medical", icon: Stethoscope, label: "Medical", description: "Appointments, consultations, and healthcare interactions where clarity matters." },
@@ -93,25 +95,31 @@ export default function Home({ palette }) {
   return (
     <div className="mls-public-site overflow-hidden bg-white">
       <section
+        ref={heroRef}
         aria-labelledby="mls-home-heading"
         className="relative isolate overflow-hidden bg-[#211410] px-5 pb-12 pt-[15.5rem] sm:pt-[19rem] md:px-8 md:pb-16 lg:flex lg:min-h-[650px] lg:items-center lg:py-20"
         style={{ "--mls-focus": "#ffb23f" }}
       >
-        {/* The photo is a background layer, not a second column. The short entrance
-            settles once and is disabled for visitors who prefer reduced motion. */}
-        <motion.div
-          initial={reduceMotion ? false : { scale: 1.065, filter: "blur(8px)" }}
-          animate={{ scale: 1.025, filter: "blur(1px)" }}
-          transition={{ duration: reduceMotion ? 0 : 1.8, ease: "easeOut" }}
-          className="pointer-events-none absolute inset-x-0 top-0 h-[19rem] origin-center overflow-hidden sm:h-[24rem] lg:inset-y-0 lg:left-auto lg:h-full lg:w-[82%] lg:origin-right"
-        >
-          <MlsSitePhoto
-            name="home-hero"
-            alt="Diverse participants communicating with ASL interpretation in a professional meeting"
-            priority
-            className="!h-full !rounded-none object-cover object-[center_38%] lg:object-[center_42%]"
-          />
-        </motion.div>
+        {/* Keep the photograph clipped beneath the stationary contrast scrim.
+            Scroll position controls the zoom, movement and soft focus in both
+            directions; no looping animation or movement for reduced-motion users. */}
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-[19rem] overflow-hidden sm:h-[24rem] lg:inset-y-0 lg:left-auto lg:h-full lg:w-[82%]">
+          <motion.div
+            className="h-full w-full origin-center lg:origin-right"
+            style={{
+              scale: reduceMotion ? 1.045 : heroScale,
+              y: reduceMotion ? "0%" : heroY,
+              filter: reduceMotion ? "none" : heroBlur,
+            }}
+          >
+            <MlsSitePhoto
+              name="home-hero"
+              alt="Diverse participants communicating with ASL interpretation in a professional meeting"
+              priority
+              className="!h-full !rounded-none object-cover object-[center_38%] lg:object-[center_42%]"
+            />
+          </motion.div>
+        </div>
 
         {/* Keep faces visible on the right/above the copy, with a high-contrast
             scrim that remains independent of the site's light or dark theme. */}
@@ -151,14 +159,6 @@ export default function Home({ palette }) {
               <Link to="/services" className="mls-cta-motion inline-flex min-h-12 items-center justify-center rounded-full border border-[#e4c8b8] bg-[#211410]/70 px-6 py-3 text-sm font-bold text-[#fffaf5] transition hover:-translate-y-0.5 hover:bg-[#35241d]">
                 Explore Services
               </Link>
-            </div>
-            <div className="mt-9 grid min-w-0 grid-cols-1 gap-5 border-t border-[#e4c8b8]/40 pt-6 sm:grid-cols-3 sm:gap-4">
-              {stats.map(([stat, label]) => (
-                <div key={stat} className="min-w-0">
-                  <div className="text-lg font-black text-[#ffce83]">{stat}</div>
-                  <p className="mt-1 text-xs leading-5 text-[#f3eae4]">{label}</p>
-                </div>
-              ))}
             </div>
           </div>
         </div>
