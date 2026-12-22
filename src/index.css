@@ -564,3 +564,34 @@ body:has(.theme-dark) {
   .mls-public-shell :is(button,a):active {transform:none!important;}
   .mls-public-shell .mls-request-step {clip-path:none!important;}
 }
+
+/* Homepage bridge: brand photography and glass never obscure actionable text. */
+.mls-public-site .mls-sector-glass {
+  background-color: var(--mls-card);
+  background-color: color-mix(in srgb, var(--mls-card) 76%, transparent);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+html[data-a11y-solid-backgrounds="true"] .mls-public-site .mls-sector-glass,
+html[data-a11y-high-contrast="true"] .mls-public-site .mls-sector-glass {
+  background-color: var(--mls-card) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html[data-a11y-high-contrast="true"] .mls-public-site .mls-sector-bridge-motion {
+  opacity: 0 !important;
+}
+html[data-a11y-reduce-motion="true"] .mls-public-site :is(.mls-sector-bridge-motion, .mls-hero-photo-motion) {
+  transform: none !important;
+}
+html[data-a11y-reduce-motion="true"] .mls-public-site .mls-hero-photo-motion {
+  filter: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mls-public-site :is(.mls-sector-bridge-motion, .mls-hero-photo-motion) {
+    transform: none !important;
+  }
+  .mls-public-site .mls-hero-photo-motion {
+    filter: none !important;
+  }
+}

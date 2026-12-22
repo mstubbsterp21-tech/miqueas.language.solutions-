@@ -47,6 +47,13 @@ export default function Home({ palette }) {
   const heroScale = useTransform(heroProgress, [0, 1], [1.045, 1.14]);
   const heroY = useTransform(heroProgress, [0, 1], ["0%", "6%"]);
   const heroBlur = useTransform(heroProgress, [0, 1], ["blur(0px)", "blur(5px)"]);
+  const sectorsRef = useRef(null);
+  const { scrollYProgress: sectorProgress } = useScroll({
+    target: sectorsRef,
+    offset: ["start end", "end start"],
+  });
+  const bridgeY = useTransform(sectorProgress, [0, 1], [-22, 22]);
+  const bridgeScale = useTransform(sectorProgress, [0, 1], [1.025, 1.07]);
   const [activeTestimonial, setActiveTestimonial] = useState(0);
   const featuredArticle = getFeaturedBlogPost();
   const featuredImage = getBlogPostImage(featuredArticle);
@@ -105,7 +112,7 @@ export default function Home({ palette }) {
             directions; no looping animation or movement for reduced-motion users. */}
         <div className="pointer-events-none absolute inset-x-0 top-0 h-[19rem] overflow-hidden sm:h-[24rem] lg:inset-y-0 lg:left-auto lg:h-full lg:w-[82%]">
           <motion.div
-            className="h-full w-full origin-center lg:origin-right"
+            className="mls-hero-photo-motion h-full w-full origin-center lg:origin-right"
             style={{
               scale: reduceMotion ? 1.045 : heroScale,
               y: reduceMotion ? "0%" : heroY,
@@ -166,27 +173,33 @@ export default function Home({ palette }) {
 
 
       <section
-        className="relative isolate overflow-hidden border-y border-[#721100]/10 px-5 py-12 md:px-8 md:py-16"
+        ref={sectorsRef}
+        className="relative isolate overflow-hidden border-y border-[#721100]/10 px-5 py-14 md:px-8 md:py-20 lg:py-24"
         aria-labelledby="mls-sectors-heading"
         style={{ backgroundColor: "var(--mls-muted-surface)" }}
       >
-        {/* Reuse the brand's original burgundy bridge artwork from the About page.
-            Keep it decorative, responsive and behind the accessible section content. */}
-        <img
-          src="/bridge.png"
-          alt=""
-          aria-hidden="true"
-          loading="lazy"
-          decoding="async"
-          className="pointer-events-none absolute inset-x-0 top-0 h-80 w-full object-contain object-right-top opacity-[0.28] lg:inset-y-0 lg:left-auto lg:right-0 lg:h-full lg:w-[78%] lg:object-right-bottom lg:opacity-[0.55] [.theme-dark_&]:opacity-50 [.theme-dark_&]:brightness-150"
-        />
+        {/* The brand artwork is oversized without distortion. Only its background
+            layer follows scroll progress; all controls and text stay stationary. */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[24rem] overflow-hidden sm:h-[30rem] lg:inset-0 lg:h-full">
+          <motion.img
+            src="/bridge.png"
+            alt=""
+            loading="lazy"
+            decoding="async"
+            className="mls-sector-bridge-motion absolute inset-x-0 top-0 h-full w-full origin-right object-contain object-right-top opacity-[0.32] lg:bottom-[-7%] lg:top-auto lg:h-[118%] lg:object-right-bottom lg:opacity-[0.70] [.theme-dark_&]:opacity-[0.64] [.theme-dark_&]:brightness-150"
+            style={{
+              y: reduceMotion ? 0 : bridgeY,
+              scale: reduceMotion ? 1.04 : bridgeScale,
+            }}
+          />
+        </div>
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 hidden lg:block"
-          style={{ background: "linear-gradient(90deg, var(--mls-muted-surface) 0%, color-mix(in srgb, var(--mls-muted-surface) 94%, transparent) 30%, color-mix(in srgb, var(--mls-muted-surface) 70%, transparent) 48%, transparent 78%)" }}
+          style={{ background: "linear-gradient(90deg, var(--mls-muted-surface) 0%, color-mix(in srgb, var(--mls-muted-surface) 85%, transparent) 19%, color-mix(in srgb, var(--mls-muted-surface) 45%, transparent) 40%, transparent 65%)" }}
         />
         <div className="relative z-10 mx-auto max-w-6xl">
-          <motion.div initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.2 }} variants={fadeUp} transition={{ duration: 0.45 }} className="mb-6 flex flex-wrap items-end justify-between gap-3">
+          <motion.div initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.2 }} variants={fadeUp} transition={{ duration: 0.45 }} className="mb-8 flex flex-wrap items-end justify-between gap-3">
             <div>
               <p className="text-xs font-black uppercase tracking-[0.18em]" style={{ color: palette.brandText }}>Who we support</p>
               <h2 id="mls-sectors-heading" className="mt-2 text-2xl font-black md:text-3xl" style={{ color: palette.charcoal }}>Communication matters in every setting.</h2>
@@ -195,11 +208,11 @@ export default function Home({ palette }) {
           </motion.div>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {sectors.map(({ id, icon: Icon, label, description }, index) => (
-              <motion.div key={id} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.2 }} variants={fadeUp} transition={{ duration: 0.4, delay: index * 0.08 }} className="group overflow-hidden rounded-[1.3rem] border border-[#721100]/10 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg focus-within:-translate-y-1 focus-within:shadow-lg">
+              <motion.div key={id} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.2 }} variants={fadeUp} transition={{ duration: 0.4, delay: index * 0.08 }} className="mls-sector-glass group overflow-hidden rounded-[1.3rem] border border-[#721100]/10 shadow-sm transition-shadow duration-300 hover:shadow-lg focus-within:shadow-lg">
                 <Link to={"/settings/" + id} aria-label={"Explore " + label.toLowerCase() + " interpreting support"} className="flex h-full flex-col p-5 focus-visible:rounded-[1.3rem] focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-[-4px] focus-visible:outline-[#dd7d00]">
                   <Icon size={24} style={{ color: palette.goldText }} aria-hidden="true" />
                   <h3 className="mt-3 text-base font-black" style={{ color: palette.charcoal }}>{label}</h3>
-                  <p className="mt-2 flex-1 text-sm leading-6 text-[#656565]">{description}</p>
+                  <p className="mt-2 flex-1 text-sm leading-6" style={{ color: "var(--mls-body)" }}>{description}</p>
                   <span className="mt-4 inline-flex items-center gap-2 text-xs font-black transition-all group-hover:gap-3" style={{ color: palette.brandText }}>
                     Explore {label.toLowerCase()} <ArrowRight size={15} aria-hidden="true" />
                   </span>
