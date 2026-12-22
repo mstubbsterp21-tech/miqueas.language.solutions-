@@ -165,14 +165,33 @@ export default function Home({ palette }) {
       </section>
 
 
-      <section className="border-y border-[#721100]/10 bg-[#faf7f3] px-5 py-9 md:px-8 md:py-12" aria-labelledby="mls-sectors-heading">
-        <div className="mx-auto max-w-6xl">
+      <section
+        className="relative isolate overflow-hidden border-y border-[#721100]/10 px-5 py-12 md:px-8 md:py-16"
+        aria-labelledby="mls-sectors-heading"
+        style={{ backgroundColor: "var(--mls-muted-surface)" }}
+      >
+        {/* Reuse the brand's original burgundy bridge artwork from the About page.
+            Keep it decorative, responsive and behind the accessible section content. */}
+        <img
+          src="/bridge.png"
+          alt=""
+          aria-hidden="true"
+          loading="lazy"
+          decoding="async"
+          className="pointer-events-none absolute inset-x-0 top-0 h-80 w-full object-contain object-right-top opacity-[0.28] lg:inset-y-0 lg:left-auto lg:right-0 lg:h-full lg:w-[78%] lg:object-right-bottom lg:opacity-[0.55] [.theme-dark_&]:opacity-50 [.theme-dark_&]:brightness-150"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 hidden lg:block"
+          style={{ background: "linear-gradient(90deg, var(--mls-muted-surface) 0%, color-mix(in srgb, var(--mls-muted-surface) 94%, transparent) 30%, color-mix(in srgb, var(--mls-muted-surface) 70%, transparent) 48%, transparent 78%)" }}
+        />
+        <div className="relative z-10 mx-auto max-w-6xl">
           <motion.div initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.2 }} variants={fadeUp} transition={{ duration: 0.45 }} className="mb-6 flex flex-wrap items-end justify-between gap-3">
             <div>
               <p className="text-xs font-black uppercase tracking-[0.18em]" style={{ color: palette.brandText }}>Who we support</p>
               <h2 id="mls-sectors-heading" className="mt-2 text-2xl font-black md:text-3xl" style={{ color: palette.charcoal }}>Communication matters in every setting.</h2>
             </div>
-            <Link to="/services" className="inline-flex items-center gap-2 text-sm font-bold" style={{ color: palette.brandText }}>Explore services <ArrowRight size={16} /></Link>
+            <Link to="/services" className="inline-flex items-center gap-2 rounded-full border bg-white px-4 py-2 text-sm font-bold shadow-sm" style={{ borderColor: palette.border, color: palette.brandText }}>Explore services <ArrowRight size={16} aria-hidden="true" /></Link>
           </motion.div>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {sectors.map(({ id, icon: Icon, label, description }, index) => (
