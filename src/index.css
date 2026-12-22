@@ -595,3 +595,80 @@ html[data-a11y-reduce-motion="true"] .mls-public-site .mls-hero-photo-motion {
     filter: none !important;
   }
 }
+
+/* Public-facing design refinement. Private portal layouts retain their existing shell. */
+.mls-marketing-shell {
+  --mls-editorial-radius: 1.4rem;
+  --mls-editorial-shadow: 0 12px 36px rgba(70, 24, 10, .06);
+  --mls-section-space: clamp(3.5rem, 6vw, 6rem);
+}
+.mls-marketing-shell.theme-dark { --mls-editorial-shadow: 0 12px 36px rgba(0,0,0,.16); }
+html:has(.mls-marketing-shell) { scroll-padding-top: 5rem; }
+@media (min-width: 1024px) {
+  html:has(.mls-marketing-shell) { scroll-padding-top: 8rem; }
+}
+.mls-marketing-shell .mls-public-header > div:first-child > div { padding-block: .5rem; }
+.mls-marketing-shell .mls-public-header { background: color-mix(in srgb, var(--mls-card) 96%, transparent); }
+.mls-marketing-shell .mls-public-header nav.mls-marketing-nav { border: 0; padding: 0; }
+.mls-marketing-shell .mls-marketing-nav-row { background: var(--mls-card); border-bottom: 1px solid var(--mls-border); }
+.mls-marketing-shell .mls-marketing-nav a[aria-current="page"] {
+  color: var(--mls-brand-ink) !important;
+  text-decoration: underline;
+  text-underline-offset: .35em;
+  text-decoration-thickness: 2px;
+}
+.mls-marketing-shell .mls-header-utility {
+  min-width: 36px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center;
+  gap: .4rem; padding-inline: .38rem; font-size: .78rem; font-weight: 650;
+  border-radius: .5rem; color: var(--mls-brand-ink);
+}
+.mls-marketing-shell .mls-header-utility:hover { background: var(--mls-muted-surface); }
+.mls-marketing-shell .mls-public-header > div:first-child .hidden.lg\:flex > a { min-height: 44px; display: inline-flex; align-items: center; border-radius: 999px; }
+.mls-marketing-shell main :where(h1,h2,h3) { text-wrap: balance; }
+.mls-marketing-shell .mls-hero-heading { font-size: clamp(2.25rem, 4.15vw, 3.7rem); text-wrap: initial; overflow-wrap: break-word; }
+@media (max-width: 639px) { .mls-marketing-shell .mls-hero-heading { font-size: clamp(2rem, 8.8vw, 2.75rem); } }
+.mls-home-section { padding: var(--mls-section-space) 1.25rem; }
+@media (min-width: 768px) { .mls-home-section { padding-inline: 2rem; } }
+.mls-section-label { color: var(--mls-accent-ink); font-size: .74rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+.mls-editorial-heading { color: var(--mls-charcoal); font-size: clamp(1.9rem, 3vw, 2.65rem); line-height: 1.13; font-weight: 900; letter-spacing: -.035em; }
+.mls-editorial-card { overflow: hidden; border: 1px solid var(--mls-border); border-radius: var(--mls-editorial-radius); background: var(--mls-card); box-shadow: var(--mls-editorial-shadow); }
+.mls-card-link:focus-visible { outline: 3px solid var(--mls-focus); outline-offset: -4px; border-radius: var(--mls-editorial-radius); }
+.mls-image-frame { background: var(--mls-muted-surface); }
+.mls-service-image { display: block; width: 100%; transition: transform .55s cubic-bezier(.2,.65,.3,1); }
+.mls-card-action svg { transition: transform .25s ease; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .mls-editorial-card:hover .mls-service-image { transform: scale(1.035); }
+  .mls-card-link:hover .mls-card-action svg { transform: translateX(4px); }
+}
+.mls-process-section, .mls-feature-section { background: var(--mls-muted-surface); border-block: 1px solid var(--mls-border); }
+.mls-process-track::before { content: none; }
+@media (max-width: 767px) {
+  .mls-process-track > li:not(:last-child)::before { content: ""; position: absolute; left: 27px; top: 28px; bottom: -60px; width: 2px; background: var(--mls-accent-ink); opacity: .55; }
+}
+.mls-process-icon { position: relative; flex: 0 0 56px; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--mls-card); border: 2px solid var(--mls-accent-ink); color: var(--mls-brand-ink); box-shadow: 0 0 0 6px var(--mls-muted-surface); }
+@media (min-width: 768px) {
+  .mls-process-track::before { content: ""; position: absolute; top: 28px; left: 16.667%; right: 16.667%; height: 2px; background: var(--mls-accent-ink); opacity: .55; }
+}
+.mls-testimonial-panel { border-radius: var(--mls-editorial-radius); border: 1px solid var(--mls-border); background: var(--mls-muted-surface); }
+.mls-testimonial-quote { text-wrap: pretty; }
+.mls-carousel-button { display: inline-flex; width: 44px; height: 44px; align-items: center; justify-content: center; border-radius: 50%; color: var(--mls-brand-ink); background: var(--mls-card); border: 1px solid var(--mls-border); }
+.mls-carousel-button:hover { border-color: var(--mls-brand-ink); }
+.mls-feature-image { background: #211714; color: #ffce83; }
+.mls-feature-image:focus-visible { outline: 3px solid var(--mls-focus); outline-offset: -4px; }
+.mls-final-cta { padding: clamp(3rem, 6vw, 6rem) clamp(1.25rem, 3vw, 2rem); background: #721100; color: #fffaf5; --mls-focus: #ffce83; }
+.mls-final-cta p { color: #f6e7df; }
+.mls-cta-bridge { filter: brightness(0) invert(1); opacity: .075; }
+.mls-cta-light { background: #fffaf5; color: #721100; border: 1px solid #fffaf5; }
+.mls-cta-light:hover { background: #ffe3b8; color: #721100; }
+.mls-cta-outline { background: transparent; color: #fffaf5; border: 1px solid #f6e7df; }
+.mls-cta-outline:hover { background: #560c00; color: #fffaf5; }
+.mls-final-cta :is(a, button):focus-visible { outline: 3px solid #ffce83; outline-offset: 4px; }
+.mls-marketing-shell .mls-site-footer h2 { color: #ffce83; letter-spacing: .14em; }
+.mls-marketing-shell .mls-site-footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
+html[data-a11y-solid-backgrounds="true"] .mls-cta-bridge,
+html[data-a11y-high-contrast="true"] .mls-cta-bridge { display: none; }
+html[data-a11y-reduce-motion="true"] .mls-editorial-card .mls-service-image,
+html[data-a11y-reduce-motion="true"] .mls-card-action svg { transform: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .mls-editorial-card .mls-service-image, .mls-card-action svg { transform: none !important; transition: none !important; }
+}
