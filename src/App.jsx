@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Routes, Route, Link, Navigate } from "react-router-dom";
+import { Routes, Route, Link, Navigate, useLocation } from "react-router-dom";
 import Home from "./pages/Home";
 import Services from "./pages/Services";
 import ServiceDetail from "./pages/ServiceDetail";
@@ -211,6 +211,9 @@ export default function App() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [theme, setTheme] = useState(getInitialTheme);
   const palette = theme === "dark" ? darkPalette : lightPalette;
+  const { pathname } = useLocation();
+  const isMarketing = !/^\/(login|portal|admin)(?:\/|$|\.)/.test(pathname);
+  const isHome = pathname === "/";
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -222,20 +225,9 @@ export default function App() {
     setTheme((currentTheme) => (currentTheme === "dark" ? "light" : "dark"));
   };
 
-  return (
-    <div className={`mls-public-shell theme-${theme} min-h-screen overflow-x-hidden bg-white pb-24 text-slate-900 transition-colors duration-300 md:pb-0`}>
-      <AccessibilityOverlay theme={theme} onToggle={toggleTheme} palette={palette} />
-
-      <header className={`mls-public-header sticky top-0 z-50 bg-white/95 backdrop-blur ${mobileOpen ? "flex max-h-[100dvh] flex-col lg:block lg:max-h-none" : ""}`}>
-        <div className="shrink-0 border-b border-black/5">
-          <div className="mx-auto grid max-w-[96rem] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 px-4 py-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-x-6 lg:px-8 lg:py-3 xl:px-10">
-            <Link to="/" className="min-w-0 shrink-0">
-              <div className="hidden lg:block"><BrandLockup palette={palette} /></div>
-              <div className="lg:hidden"><BrandLockup palette={palette} compact /></div>
-            </Link>
-
-            <nav aria-label="Main navigation" className="order-last col-span-full hidden min-w-0 items-center justify-center lg:flex">
-              <div className="flex min-w-0 flex-wrap items-center justify-center gap-x-7 gap-y-2">
+  const desktopNavigation = (
+    <nav aria-label="Main navigation" className={isMarketing ? "mls-marketing-nav flex min-w-0 items-center" : "order-last col-span-full hidden min-w-0 items-center justify-center lg:flex"}>
+              <div className={isMarketing ? "flex min-w-0 items-center gap-x-1 xl:gap-x-3" : "flex min-w-0 flex-wrap items-center justify-center gap-x-7 gap-y-2"}>
                 {navItems.map((item) => item.path === "/services" ? (
                   <NavigationDropdown key={item.path}>
                     <summary className="flex cursor-pointer list-none items-center gap-1 whitespace-nowrap text-[13px] font-semibold leading-tight xl:text-sm [&::-webkit-details-marker]:hidden" style={{ color: palette.charcoal }}>
@@ -249,7 +241,7 @@ export default function App() {
                     </div>
                   </NavigationDropdown>
                 ) : (
-                  <Link key={item.path} to={item.path} className="whitespace-nowrap text-[13px] font-semibold leading-tight transition hover:underline hover:underline-offset-4 xl:text-sm" style={{ color: palette.charcoal }}>
+                  <Link key={item.path} to={item.path} aria-current={pathname === item.path ? "page" : undefined} className="whitespace-nowrap text-[13px] font-semibold leading-tight transition hover:underline hover:underline-offset-4 xl:text-sm" style={{ color: palette.charcoal }}>
                     {item.label}
                   </Link>
                 ))}
@@ -276,6 +268,21 @@ export default function App() {
                 </NavigationDropdown>
               </div>
             </nav>
+  );
+
+  return (
+    <div className={`mls-public-shell ${isMarketing ? "mls-marketing-shell overflow-x-clip" : "overflow-x-hidden"} theme-${theme} min-h-screen bg-white pb-24 text-slate-900 transition-colors duration-300 md:pb-0`}>
+      <AccessibilityOverlay theme={theme} onToggle={toggleTheme} palette={palette} />
+
+      <header className={`mls-public-header sticky top-0 z-50 bg-white/95 backdrop-blur ${mobileOpen ? "flex max-h-[100dvh] flex-col lg:block lg:max-h-none" : ""}`}>
+        <div className="shrink-0 border-b border-black/5">
+          <div className="mx-auto grid max-w-[96rem] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 px-4 py-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-x-6 lg:px-8 lg:py-3 xl:px-10">
+            <Link to="/" className="min-w-0 shrink-0">
+              <div className="hidden lg:block"><BrandLockup palette={palette} compact={isMarketing} /></div>
+              <div className="lg:hidden"><BrandLockup palette={palette} compact /></div>
+            </Link>
+
+            {!isMarketing && desktopNavigation}
 
             <div className="hidden shrink-0 items-center gap-3 lg:flex lg:self-center">
               <Link to="/contact" className="whitespace-nowrap rounded-2xl px-4 py-2.5 text-sm font-semibold leading-tight text-white transition hover:-translate-y-0.5 xl:px-5" style={{ backgroundColor: lightPalette.burgundy }}>
@@ -295,6 +302,21 @@ export default function App() {
           </div>
         </div>
 
+        {isMarketing ? (
+          <div className="mls-marketing-nav-row hidden shrink-0 lg:block">
+            <div className="mx-auto flex max-w-[96rem] items-center justify-between gap-3 px-4 lg:px-8 xl:px-10">
+              {desktopNavigation}
+              <div className="mls-header-utilities flex shrink-0 items-center gap-1 xl:gap-2">
+                <a href="tel:+13213798010" aria-label="Call (321) 379-8010" className="mls-header-utility" title="Call (321) 379-8010"><Phone size={16} aria-hidden="true" /><span className="hidden xl:inline">(321) 379-8010</span></a>
+                <a href="mailto:m.stubbs@miqueaslanguagesolutions.com" aria-label="Email Miqueas Language Solutions" className="mls-header-utility" title="m.stubbs@miqueaslanguagesolutions.com"><Mail size={17} aria-hidden="true" /><span className="hidden 2xl:inline">Email us</span></a>
+                <span aria-hidden="true" className="mx-1 h-5 w-px" style={{ backgroundColor: palette.border }} />
+                {socialItems.map(({ href, label, Icon }) => (
+                  <a key={label} href={href} target="_blank" rel="noreferrer" aria-label={label} title={label} className="mls-header-utility"><Icon size={15} aria-hidden="true" /></a>
+                ))}
+              </div>
+            </div>
+          </div>
+        ) : (
         <div className="mls-contact-strip hidden shrink-0 border-b border-black/5 bg-[rgba(245,245,245,0.85)] lg:block">
           <div className="mx-auto flex max-w-[96rem] flex-wrap items-center justify-center gap-x-5 gap-y-2 px-4 py-2.5 text-sm lg:px-8 xl:px-10">
             <div className="inline-flex items-center gap-3 font-semibold" style={{ color: palette.brandText }}>
@@ -319,6 +341,8 @@ export default function App() {
             </a>
           </div>
         </div>
+
+        )}
 
         {mobileOpen && (
           <div id="mls-mobile-navigation" className="mls-mobile-panel min-h-0 flex-1 overflow-y-auto overscroll-contain border-b border-black/5 bg-white pb-[env(safe-area-inset-bottom)] lg:hidden" onKeyDown={(event) => { if (event.key === "Escape") { setMobileOpen(false); document.querySelector('[aria-controls="mls-mobile-navigation"]')?.focus(); } }}>
@@ -425,7 +449,7 @@ export default function App() {
         </Routes>
       </main>
 
-      <footer className="mt-16 bg-[#202020] px-4 pt-12 pb-8 text-white md:px-8 md:pt-14">
+      <footer className={`${isHome ? "mt-0" : "mt-16"} mls-site-footer bg-[#202020] px-4 pt-12 pb-8 text-white md:px-8 md:pt-14`}>
         <div className="mx-auto max-w-6xl">
           <div className="grid gap-10 text-center md:text-left lg:grid-cols-[1.25fr_0.8fr_0.9fr_1.15fr]">
             <div className="space-y-5">

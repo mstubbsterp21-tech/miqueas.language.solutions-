@@ -14,7 +14,6 @@ import {
   FileText,
   FileVideo,
   Globe,
-  MonitorSmartphone,
   Quote,
   Send,
   Stethoscope,
@@ -97,14 +96,13 @@ export default function Home({ palette }) {
   };
 
   const goldButton = { backgroundColor: palette.burgundy, color: "#ffffff" };
-  const cardStyle = { borderColor: palette.border, backgroundColor: palette.white };
 
   return (
     <div className="mls-public-site overflow-hidden bg-white">
       <section
         ref={heroRef}
         aria-labelledby="mls-home-heading"
-        className="relative isolate overflow-hidden bg-[#211410] px-5 pb-12 pt-[15.5rem] sm:pt-[19rem] md:px-8 md:pb-16 lg:flex lg:min-h-[650px] lg:items-center lg:py-20"
+        className="relative isolate overflow-hidden bg-[#211410] px-5 pb-12 pt-[15.5rem] sm:pt-[19rem] md:px-8 md:pb-16 lg:flex lg:min-h-[600px] lg:items-center lg:py-16"
         style={{ "--mls-focus": "#ffb23f" }}
       >
         {/* Keep the photograph clipped beneath the stationary contrast scrim.
@@ -147,13 +145,14 @@ export default function Home({ palette }) {
         />
 
         <div className="relative z-10 mx-auto w-full max-w-6xl">
-          <div className="min-w-0 max-w-3xl lg:max-w-[56%]">
+          <div className="min-w-0 max-w-3xl lg:max-w-[57%]">
             <p className="mb-4 flex items-center gap-3 text-xs font-bold uppercase tracking-[0.18em] text-[#ffce83]">
               <span aria-hidden="true" className="h-px w-8 shrink-0 bg-[#ffce83]" />
               People first. Access always.
             </p>
-            <h1 id="mls-home-heading" className="text-4xl font-black leading-[1.03] tracking-tight text-[#fffaf5] [overflow-wrap:anywhere] sm:text-5xl xl:text-6xl">
-              Professional ASL interpreting. Meaningful communication access.
+            <h1 id="mls-home-heading" className="mls-hero-heading font-black leading-[1.06] tracking-tight text-[#fffaf5]">
+              <span className="block">Professional ASL interpreting.</span>{" "}
+              <span className="mt-2 block text-[#ffce83]">Meaningful communication access.</span>
             </h1>
             <p className="mt-5 max-w-xl text-base leading-7 text-[#f3eae4] sm:text-lg md:leading-8">
               In-person ASL-English interpreting in Florida, nationwide video remote interpreting, and ASL video translation — with thoughtful preparation and people at the center.
@@ -223,195 +222,159 @@ export default function Home({ palette }) {
         </div>
       </section>
 
-      <section className="px-5 py-12 md:px-8 md:py-16">
+      <section className="mls-home-section" aria-labelledby="mls-services-heading">
         <div className="mx-auto max-w-6xl">
-          <motion.div initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.2 }} variants={fadeUp} transition={{ duration: 0.45 }} className="mb-8 max-w-3xl">
-            <p className="text-xs font-bold uppercase tracking-[0.18em]" style={{ color: palette.goldText }}>Services</p>
-            <h2 className="mt-3 text-3xl font-black tracking-tight md:text-5xl" style={{ color: palette.charcoal }}>Choose the service path that fits the communication need.</h2>
-            <p className="mt-4 max-w-2xl text-base leading-7 text-[#626262]">Not sure whether you need an on-site interpreter, VRI, or ASL translation? Get a personalized starting point in a few clicks.</p>
-            <Link to="/services#service-finder" className="mt-5 inline-flex min-h-12 items-center gap-2 rounded-full bg-[#721100] px-6 py-3 text-sm font-black text-white transition hover:bg-[#560c00] focus-visible:outline focus-visible:outline-4 focus-visible:outline-[#dd7d00]">
-              Find the right service <ArrowRight size={17} aria-hidden="true" />
-            </Link>
-          </motion.div>
-          <div className="grid auto-rows-fr gap-5 md:grid-cols-2 lg:grid-cols-12">
-            {serviceCards.map(({ icon: Icon, title, path, copy, image }, index) => (
-              <motion.article
-                key={title}
-                initial="hidden"
-                whileInView="show"
-                viewport={{ once: true, amount: 0.15 }}
-                variants={fadeUp}
-                transition={{ duration: 0.55, delay: index * 0.08 }}
-                className={`group flex h-full min-w-0 flex-col overflow-hidden rounded-[1.7rem] border border-[#721100]/10 bg-white shadow-sm transition-all duration-500 hover:-translate-y-1 hover:shadow-xl ${index === 0 || index === 3 ? "lg:col-span-7" : "lg:col-span-5"}`}
-              >
-                <Link to={path} className="block overflow-hidden bg-[#f7f3ef] focus-visible:outline focus-visible:outline-4 focus-visible:outline-[#dd7d00]" aria-label={`Explore ${title}`}>
-                  <MlsSitePhoto name={image} alt={`Illustration of ${title.toLowerCase()} in a professional setting`} className="!rounded-none aspect-[16/11] object-cover transition-transform duration-700 group-hover:scale-[1.035] motion-reduce:transition-none motion-reduce:transform-none" />
-                </Link>
-                <div className="flex flex-1 flex-col px-6 pb-7 pt-6 md:px-8">
-                  <div className="mb-3 flex items-center gap-3">
-                    <Icon size={22} style={{ color: palette.goldText }} />
-                    <span className="text-[11px] font-bold uppercase tracking-[0.18em]" style={{ color: palette.brandText }}>MLS Services</span>
+          <div className="mb-9 grid items-end gap-5 lg:grid-cols-[1.1fr_.9fr] lg:gap-12">
+            <div>
+              <p className="mls-section-label">Services</p>
+              <h2 id="mls-services-heading" className="mls-editorial-heading mt-3">Choose the service path that fits the communication need.</h2>
+            </div>
+            <div>
+              <p className="text-base leading-7" style={{ color: palette.body }}>Not sure whether you need an on-site interpreter, VRI, or ASL translation? Get a personalized starting point in a few clicks.</p>
+              <Link to="/services#service-finder" className="mls-cta-motion mt-4 inline-flex min-h-12 items-center gap-2 rounded-full px-6 py-3 text-sm font-bold text-white" style={goldButton}>
+                Find the right service <ArrowRight size={17} aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
+          <div className="grid auto-rows-fr gap-5 md:grid-cols-2 md:gap-7">
+            {serviceCards.map(({ icon: Icon, title, path, copy, image }) => (
+              <article key={title} className="mls-editorial-card group min-w-0">
+                <Link to={path} className="mls-card-link flex h-full flex-col">
+                  <div className="mls-image-frame aspect-[16/9] overflow-hidden">
+                    <MlsSitePhoto name={image} alt="" className="mls-service-image !h-full !rounded-none object-cover" />
                   </div>
-                  <h3 className="text-2xl font-black leading-tight" style={{ color: palette.charcoal }}>{title}</h3>
-                  <p className="mt-3 max-w-xl text-sm leading-7 text-[#626262]">{copy}</p>
-                  <Link to={path} className="mt-auto inline-flex w-fit items-center gap-2 pt-6 text-sm font-bold group-hover:gap-3 transition-all" style={{ color: palette.brandText }}>Explore service <ArrowRight size={16} /></Link>
-                </div>
-              </motion.article>
+                  <div className="flex flex-1 flex-col px-6 pb-6 pt-5 md:px-7 md:pb-7">
+                    <div className="flex items-center justify-between gap-4">
+                      <h3 className="text-xl font-black tracking-tight sm:text-2xl" style={{ color: palette.charcoal }}>{title}</h3>
+                      <Icon size={24} className="shrink-0" style={{ color: palette.goldText }} aria-hidden="true" />
+                    </div>
+                    <p className="mt-3 text-sm leading-7 sm:text-base" style={{ color: palette.body }}>{copy}</p>
+                    <span className="mls-card-action mt-auto inline-flex items-center gap-2 pt-5 text-sm font-bold" style={{ color: palette.brandText }}>
+                      Explore service <ArrowRight size={17} aria-hidden="true" />
+                    </span>
+                  </div>
+                </Link>
+              </article>
             ))}
           </div>
         </div>
       </section>
 
-      {featuredArticle && (
-        <section className="px-5 py-12 md:px-8 md:py-16">
-          <div className="mx-auto max-w-6xl">
-            <motion.article initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.2 }} variants={fadeUp} transition={{ duration: 0.45 }} className="overflow-hidden rounded-[2.2rem] border bg-white shadow-xl" style={{ borderColor: palette.border }}>
-              <div className="grid gap-0 lg:grid-cols-[0.8fr_1.2fr]">
-                <div className="flex min-h-[320px] flex-col bg-[#202020] text-white">
-                  <Link
-                    to={`/blog/${featuredArticle.slug}`}
-                    aria-label={`Read featured article: ${featuredArticle.title}`}
-                    className="group relative block min-h-[250px] flex-1 overflow-hidden bg-[#211714] focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-[-4px] focus-visible:outline-[#dd7d00] lg:min-h-[340px]"
-                  >
-                    {featuredImage ? (
-                      <>
-                        <img
-                          src={featuredImage.src}
-                          alt=""
-                          aria-hidden="true"
-                          className="absolute inset-0 h-full w-full scale-110 object-cover opacity-25 blur-2xl"
-                        />
-                        <img
-                          src={featuredImage.src}
-                          alt={featuredImage.alt}
-                          decoding="async"
-                          className="absolute inset-0 h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.02]"
-                        />
-                      </>
-                    ) : (
-                      <div className="flex h-full min-h-[250px] flex-col items-center justify-center gap-3 p-8 text-center">
-                        <FileText size={40} style={{ color: palette.goldText }} />
-                        <span className="text-sm font-bold">Featured article image unavailable</span>
-                      </div>
-                    )}
-                  </Link>
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-6 py-5 text-xs text-white/80 md:px-8">
-                    <span className="font-bold uppercase tracking-[0.15em]" style={{ color: palette.goldText }}>Featured Article</span>
-                    <span className="inline-flex items-center gap-1.5"><CalendarDays size={15} style={{ color: palette.goldText }} />{formatBlogDate(featuredArticle.publishDate)}</span>
-                    <span className="inline-flex items-center gap-1.5"><Clock size={15} style={{ color: palette.goldText }} />{featuredArticle.readTime}</span>
-                  </div>
+      <section className="mls-home-section mls-process-section" aria-labelledby="mls-process-heading">
+        <div className="mx-auto max-w-6xl">
+          <div className="max-w-3xl md:mx-auto md:text-center">
+            <p className="mls-section-label">How it works</p>
+            <h2 id="mls-process-heading" className="mls-editorial-heading mt-3">A clear process from request to confirmation.</h2>
+            <p className="mt-4 text-base leading-7" style={{ color: palette.body }}>MLS reviews service type, setting, logistics, preparation needs, and fit before confirming next steps.</p>
+          </div>
+          <ol className="mls-process-track relative mt-10 grid gap-8 md:mt-12 md:grid-cols-3 md:gap-10">
+            {[
+              { icon: Send, title: "Request", copy: "Submit the details you have through the contact form." },
+              { icon: ClipboardList, title: "Review", copy: "MLS reviews setting, service fit, logistics, and preparation needs." },
+              { icon: CalendarCheck2, title: "Confirm", copy: "You receive follow-up with availability, quote details, and next steps." },
+            ].map(({ icon: Icon, title, copy }) => (
+              <li key={title} className="relative flex items-start gap-5 md:flex-col md:items-center md:gap-4 md:text-center">
+                <span className="mls-process-icon"><Icon size={25} aria-hidden="true" /></span>
+                <div className="min-w-0 pt-1 md:pt-0">
+                  <h3 className="text-xl font-black" style={{ color: palette.charcoal }}>{title}</h3>
+                  <p className="mt-2 text-sm leading-7 sm:text-base" style={{ color: palette.body }}>{copy}</p>
                 </div>
-                <div className="flex flex-col justify-center p-7 md:p-9">
-                  <p className="text-xs font-bold uppercase tracking-[0.18em]" style={{ color: palette.goldText }}>{featuredArticle.category}</p>
-                  <h2 className="mt-4 text-3xl font-black leading-tight md:text-4xl" style={{ color: palette.charcoal }}>{featuredArticle.title}</h2>
-                  <p className="mt-4 text-lg leading-8 text-[#555]">{featuredArticle.excerpt}</p>
-                  <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-                    <Link to={`/blog/${featuredArticle.slug}`} className="mls-cta-motion inline-flex w-fit items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-bold text-white shadow-md transition hover:-translate-y-0.5 hover:shadow-lg" style={{ backgroundColor: palette.burgundy }}>
-                      Read Featured Article
-                      <ArrowRight size={17} />
-                    </Link>
-                    <Link to="/blog" className="mls-cta-motion inline-flex w-fit items-center justify-center rounded-full border bg-white px-6 py-3 text-sm font-bold shadow-sm transition hover:-translate-y-0.5 hover:shadow-md" style={{ borderColor: palette.border, color: palette.charcoal }}>
-                      View All Articles
-                    </Link>
-                  </div>
-                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section className="mls-home-section" aria-labelledby="mls-references-heading">
+        <div className="mx-auto grid max-w-6xl items-start gap-10 lg:grid-cols-[.78fr_1.22fr] lg:gap-14">
+          <div className="lg:pt-6">
+            <p className="mls-section-label">Trust & experience</p>
+            <h2 className="mls-editorial-heading mt-3">Professional service with community-rooted perspective.</h2>
+            <p className="mt-5 text-base leading-8" style={{ color: palette.body }}>MLS combines professional standards with real-world community experience, helping clients receive support that feels thoughtful, ethical, and human.</p>
+            <ul className="mt-6 space-y-3">
+              {["RID credential badge", "FRID affiliation", "Client-focused process", "Ethical practice"].map((item) => (
+                <li key={item} className="flex items-center gap-3 text-sm font-semibold" style={{ color: palette.body }}>
+                  <CheckCircle2 size={19} style={{ color: palette.goldText, flexShrink: 0 }} aria-hidden="true" />{item}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="mls-testimonial-panel p-6 sm:p-9 md:p-10">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="mls-section-label">References</p>
+                <h2 id="mls-references-heading" className="mt-2 text-2xl font-black tracking-tight sm:text-3xl" style={{ color: palette.charcoal }}>What others are saying.</h2>
               </div>
-            </motion.article>
+              <Quote size={42} className="shrink-0" style={{ color: palette.goldText }} aria-hidden="true" />
+            </div>
+            <div className="mt-8 min-h-[17rem] sm:min-h-[14rem]" aria-live="polite" aria-atomic="true">
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div key={activeTestimonial} initial={reduceMotion ? false : { opacity: 0.7 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduceMotion ? 0 : 0.12 }}>
+                  <blockquote className="mls-testimonial-quote text-lg font-medium leading-relaxed tracking-tight sm:text-xl" style={{ color: palette.body }}>“{testimonials[activeTestimonial].quote}”</blockquote>
+                  <p className="mt-6 border-t pt-4 text-sm font-bold" style={{ borderColor: palette.border, color: palette.brandText }}>{testimonials[activeTestimonial].role}</p>
+                </motion.div>
+              </AnimatePresence>
+            </div>
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-0">
+                {testimonials.map((testimonial, index) => (
+                  <button key={testimonial.role} type="button" aria-label={`Show testimonial ${index + 1}`} aria-pressed={index === activeTestimonial} onClick={() => setActiveTestimonial(index)} className="flex h-11 w-11 items-center justify-center rounded-xl">
+                    <span aria-hidden="true" className="h-2.5 rounded-full transition-all duration-150" style={{ width: index === activeTestimonial ? "1.6rem" : "0.625rem", backgroundColor: index === activeTestimonial ? palette.brandText : palette.border }} />
+                  </button>
+                ))}
+              </div>
+              <div className="flex items-center gap-2">
+                <button type="button" onClick={goToPreviousTestimonial} aria-label="Previous testimonial" className="mls-carousel-button"><ChevronLeft size={20} aria-hidden="true" /></button>
+                <button type="button" onClick={goToNextTestimonial} aria-label="Next testimonial" className="mls-carousel-button"><ChevronRight size={20} aria-hidden="true" /></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {featuredArticle && (
+        <section className="mls-home-section mls-feature-section" aria-labelledby="mls-featured-heading">
+          <div className="mx-auto max-w-6xl">
+            <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
+              <h2 id="mls-featured-heading" className="mls-editorial-heading">Featured article</h2>
+              <Link to="/blog" className="inline-flex min-h-11 items-center gap-2 text-sm font-bold" style={{ color: palette.brandText }}>View all articles <ArrowRight size={17} aria-hidden="true" /></Link>
+            </div>
+            <article className="mls-editorial-card grid lg:grid-cols-[1fr_1fr]">
+              <Link to={`/blog/${featuredArticle.slug}`} aria-label={`Read ${featuredArticle.title}`} className="mls-feature-image group relative block min-h-[220px] overflow-hidden sm:aspect-[16/10] lg:aspect-auto">
+                {featuredImage ? (
+                  <>
+                    <img src={featuredImage.src} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full scale-110 object-cover opacity-25 blur-xl" />
+                    <img src={featuredImage.src} alt={featuredImage.alt} loading="lazy" decoding="async" className="mls-service-image absolute inset-0 h-full w-full object-contain" />
+                  </>
+                ) : <div className="flex h-full min-h-[220px] items-center justify-center"><FileText size={42} aria-hidden="true" /></div>}
+              </Link>
+              <div className="flex min-w-0 flex-col justify-center p-6 sm:p-9">
+                <p className="mls-section-label">{featuredArticle.category}</p>
+                <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-medium" style={{ color: "var(--mls-muted-text)" }}>
+                  <span className="inline-flex items-center gap-1.5"><CalendarDays size={15} aria-hidden="true" />{formatBlogDate(featuredArticle.publishDate)}</span>
+                  <span className="inline-flex items-center gap-1.5"><Clock size={15} aria-hidden="true" />{featuredArticle.readTime}</span>
+                </div>
+                <h3 className="mt-4 text-2xl font-black leading-tight tracking-tight md:text-3xl" style={{ color: palette.charcoal }}>{featuredArticle.title}</h3>
+                <p className="mt-4 text-base leading-7" style={{ color: palette.body }}>{featuredArticle.excerpt}</p>
+                <Link to={`/blog/${featuredArticle.slug}`} className="mls-cta-motion mt-6 inline-flex w-fit min-h-12 items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-bold text-white" style={goldButton}>
+                  Read featured article <ArrowRight size={17} aria-hidden="true" />
+                </Link>
+              </div>
+            </article>
           </div>
         </section>
       )}
 
-      <section className="px-5 py-12 md:px-8 md:py-16">
-        <div className="mx-auto max-w-6xl rounded-[2.2rem] border bg-[#fafafa] p-6 md:p-8" style={{ borderColor: palette.border }}>
-          <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
-            <motion.div initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.25 }} variants={fadeUp} transition={{ duration: 0.45 }}>
-              <p className="text-xs font-bold uppercase tracking-[0.18em]" style={{ color: palette.goldText }}>How it works</p>
-              <h2 className="mt-3 text-3xl font-black leading-tight md:text-4xl" style={{ color: palette.charcoal }}>A clear process from request to confirmation.</h2>
-              <p className="mt-4 text-base leading-8 text-[#5f6368]">MLS reviews service type, setting, logistics, preparation needs, and fit before confirming next steps.</p>
-            </motion.div>
-            <div className="grid gap-4 md:grid-cols-3">
-              {[
-                { icon: Send, title: "Request", copy: "Submit the details you have through the contact form." },
-                { icon: ClipboardList, title: "Review", copy: "MLS reviews setting, service fit, logistics, and preparation needs." },
-                { icon: CalendarCheck2, title: "Confirm", copy: "You receive follow-up with availability, quote details, and next steps." },
-              ].map(({ icon: Icon, title, copy }, index) => (
-                <motion.div key={title} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.25 }} variants={fadeUp} transition={{ duration: 0.45, delay: index * 0.04 }} className="rounded-[1.5rem] border bg-white p-6 text-center shadow-sm" style={cardStyle}>
-                  <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full text-white" style={{ backgroundColor: index === 1 ? palette.burgundy : palette.actionGold }}><Icon size={22} /></div>
-                  <h3 className="text-lg font-black" style={{ color: palette.charcoal }}>{title}</h3>
-                  <p className="mt-3 text-sm leading-7 text-[#666]">{copy}</p>
-                </motion.div>
-              ))}
-            </div>
+      <section className="mls-final-cta relative isolate overflow-hidden" aria-labelledby="mls-final-cta-heading">
+        <img src="/bridge.png" alt="" aria-hidden="true" loading="lazy" className="mls-cta-bridge pointer-events-none absolute inset-y-0 right-0 h-full w-[65%] object-contain object-right-bottom" />
+        <div className="relative mx-auto grid max-w-6xl items-center gap-8 lg:grid-cols-[1fr_auto] lg:gap-12">
+          <div>
+            <h2 id="mls-final-cta-heading" className="max-w-2xl text-3xl font-black leading-tight tracking-tight sm:text-4xl md:text-5xl">Ready to make communication accessible?</h2>
+            <p className="mt-4 max-w-2xl text-base leading-8 sm:text-lg">Communication access should be clear, professional, and centered on the people who need to understand each other.</p>
           </div>
-        </div>
-      </section>
-
-      <section className="px-5 py-12 md:px-8 md:py-16">
-        <div className="mx-auto max-w-6xl">
-          <div className="grid gap-8 lg:grid-cols-[0.95fr_1.05fr] lg:items-start">
-            <motion.div initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.25 }} variants={fadeUp} transition={{ duration: 0.45 }} className="rounded-[2rem] border bg-[#202020] p-7 md:p-8" style={{ borderColor: palette.border }}>
-              <p className="text-xs font-bold uppercase tracking-[0.18em]" style={{ color: palette.goldText }}>Trust & experience</p>
-              <h2 className="mt-3 text-3xl font-black leading-tight text-white md:text-4xl">Professional service with community-rooted perspective.</h2>
-              <p className="mt-5 text-base leading-8 text-white/75">MLS combines professional standards with real-world community experience, helping clients receive support that feels thoughtful, ethical, and human.</p>
-              <div className="mt-6 grid gap-3 sm:grid-cols-2">
-                {["RID credential badge", "FRID affiliation", "Client-focused process", "Ethical practice"].map((item) => (
-                  <div key={item} className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.06] p-4 text-sm font-bold text-white/85">
-                    <CheckCircle2 size={18} style={{ color: palette.goldText, flexShrink: 0 }} />
-                    {item}
-                  </div>
-                ))}
-              </div>
-            </motion.div>
-
-            <motion.div initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.25 }} variants={fadeUp} transition={{ duration: 0.45, delay: 0.05 }} className="rounded-[2rem] border bg-white p-6 shadow-sm md:p-8" style={cardStyle}>
-              <div className="mb-6 flex items-center justify-between gap-4">
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-[0.18em]" style={{ color: palette.goldText }}>References</p>
-                  <h2 className="mt-3 text-3xl font-black leading-tight" style={{ color: palette.charcoal }}>What others are saying.</h2>
-                </div>
-                <div className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-2xl md:flex" style={{ backgroundColor: "rgba(221,125,0,0.12)", color: palette.goldText }}>
-                  <Quote size={22} />
-                </div>
-              </div>
-
-              <div className="min-h-[220px]" aria-live="polite">
-                <AnimatePresence mode="wait" initial={false}>
-                  <motion.div key={activeTestimonial} initial={reduceMotion ? false : { opacity: 0.65 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduceMotion ? 0 : 0.12 }}>
-                    <p className="text-base leading-8" style={{ color: palette.body }}>“{testimonials[activeTestimonial].quote}”</p>
-                    <div className="mt-8 border-t pt-4" style={{ borderColor: palette.border }}>
-                      <div className="text-sm font-black uppercase tracking-[0.14em]" style={{ color: palette.brandText }}>{testimonials[activeTestimonial].role}</div>
-                    </div>
-                  </motion.div>
-                </AnimatePresence>
-              </div>
-
-              <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
-                <div className="flex items-center gap-1">
-                  {testimonials.map((testimonial, index) => (
-                    <button key={`${testimonial.role}-${index}`} type="button" aria-label={`Show testimonial ${index + 1}`} aria-pressed={index === activeTestimonial} onClick={() => setActiveTestimonial(index)} className="flex h-11 w-11 items-center justify-center rounded-xl"><span aria-hidden="true" className="h-2.5 rounded-full transition-all duration-150" style={{ width: index === activeTestimonial ? "1.6rem" : "0.625rem", backgroundColor: index === activeTestimonial ? palette.brandText : palette.border }} /></button>
-                  ))}
-                </div>
-                <div className="flex items-center gap-2">
-                  <button type="button" onClick={goToPreviousTestimonial} aria-label="Previous testimonial" className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border transition hover:-translate-y-0.5" style={{ borderColor: palette.border, color: palette.charcoal, backgroundColor: palette.white }}><ChevronLeft size={18} /></button>
-                  <button type="button" onClick={goToNextTestimonial} aria-label="Next testimonial" className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border transition hover:-translate-y-0.5" style={{ borderColor: palette.border, color: palette.charcoal, backgroundColor: palette.white }}><ChevronRight size={18} /></button>
-                </div>
-              </div>
-            </motion.div>
-          </div>
-        </div>
-      </section>
-
-      <section className="px-5 py-12 md:px-8 md:py-16">
-        <div className="mx-auto max-w-6xl overflow-hidden rounded-[2rem] border shadow-lg" style={{ borderColor: palette.border }}>
-          <div className="grid gap-0 lg:grid-cols-[1fr_auto]">
-            <div className="bg-[#202020] p-7 md:p-9">
-              <p className="text-sm font-semibold leading-7 text-white/70">“Communication access should be clear, professional, and centered on the people who need to understand each other.”</p>
-            </div>
-            <div className="flex flex-col justify-center gap-4 bg-white p-7 md:min-w-[340px] md:p-9">
-              <p className="text-sm leading-6 text-[#5f6368]">Ready to start a request?</p>
-              <Link to="/contact" className="mls-cta-motion inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-bold shadow-md transition hover:-translate-y-0.5 hover:shadow-lg" style={goldButton}>Request Services <ArrowRight size={17} /></Link>
-              <Link to="/services" className="mls-cta-motion inline-flex items-center justify-center gap-2 rounded-full border bg-white px-6 py-3 text-sm font-bold shadow-sm transition hover:-translate-y-0.5 hover:shadow-md" style={{ borderColor: palette.border, color: palette.charcoal }}>View Services</Link>
-            </div>
+          <div className="flex flex-col gap-3 sm:flex-row lg:flex-col">
+            <Link to="/contact" className="mls-cta-motion mls-cta-light inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-bold">Request an Interpreter <ArrowRight size={17} aria-hidden="true" /></Link>
+            <Link to="/services" className="mls-cta-motion mls-cta-outline inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-bold">Explore Services</Link>
           </div>
         </div>
       </section>
