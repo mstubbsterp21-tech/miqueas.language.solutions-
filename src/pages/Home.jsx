@@ -4,14 +4,17 @@ import {
   ArrowRight,
   BriefcaseBusiness,
   Building2,
+  CalendarCheck2,
   CalendarDays,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  ClipboardList,
   Clock,
   FileText,
   FileVideo,
   Globe,
+  Send,
   Stethoscope,
   Users,
   Video,
@@ -261,25 +264,24 @@ export default function Home({ palette }) {
         </div>
       </section>
 
-      <section className="mls-quiet-process" aria-labelledby="mls-process-heading">
-        <div className="mx-auto grid max-w-6xl gap-8 lg:grid-cols-[.8fr_1.2fr] lg:gap-14">
-          <div>
-            <p className="mls-quiet-kicker">How it works</p>
-            <h2 id="mls-process-heading" className="mls-quiet-heading mt-3">A clear path to confirmation.</h2>
-            <p className="mt-4 max-w-md text-base leading-7" style={{ color: "var(--mls-body)" }}>MLS reviews service type, setting, logistics, preparation needs, and fit before confirming next steps.</p>
-            <Link to="/contact" className="mls-quiet-text-link mt-4">Start a request <ArrowRight size={17} aria-hidden="true" /></Link>
+      <section className="mls-home-section mls-process-section" aria-labelledby="mls-process-heading">
+        <div className="mx-auto max-w-6xl">
+          <div className="max-w-3xl md:mx-auto md:text-center">
+            <p className="mls-section-label">How it works</p>
+            <h2 id="mls-process-heading" className="mls-editorial-heading mt-3">A clear process from request to confirmation.</h2>
+            <p className="mt-4 text-base leading-7" style={{ color: palette.body }}>MLS reviews service type, setting, logistics, preparation needs, and fit before confirming next steps.</p>
           </div>
-          <ol className="mls-quiet-steps">
+          <ol className="mls-process-track relative mt-10 grid gap-8 md:mt-12 md:grid-cols-3 md:gap-10">
             {[
-              { title: "Request", copy: "Submit the details you have through the contact form." },
-              { title: "Review", copy: "MLS reviews setting, service fit, logistics, and preparation needs." },
-              { title: "Confirm", copy: "You receive follow-up with availability, quote details, and next steps." },
-            ].map(({ title, copy }, index) => (
-              <li key={title} className="mls-quiet-step">
-                <span className="mls-quiet-step-num" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
-                <div>
-                  <h3 className="text-xl font-bold tracking-tight">{title}</h3>
-                  <p className="mt-1 text-sm leading-6" style={{ color: "var(--mls-body)" }}>{copy}</p>
+              { icon: Send, title: "Request", copy: "Submit the details you have through the contact form." },
+              { icon: ClipboardList, title: "Review", copy: "MLS reviews setting, service fit, logistics, and preparation needs." },
+              { icon: CalendarCheck2, title: "Confirm", copy: "You receive follow-up with availability, quote details, and next steps." },
+            ].map(({ icon: Icon, title, copy }) => (
+              <li key={title} className="relative flex items-start gap-5 md:flex-col md:items-center md:gap-4 md:text-center">
+                <span className="mls-process-icon"><Icon size={25} aria-hidden="true" /></span>
+                <div className="min-w-0 pt-1 md:pt-0">
+                  <h3 className="text-xl font-black" style={{ color: palette.charcoal }}>{title}</h3>
+                  <p className="mt-2 text-sm leading-7 sm:text-base" style={{ color: palette.body }}>{copy}</p>
                 </div>
               </li>
             ))}
