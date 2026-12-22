@@ -1,8 +1,7 @@
-import { useState } from "react";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { useRef, useState } from "react";
+import { motion, AnimatePresence, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import {
   ArrowRight,
-  BadgeCheck,
   BriefcaseBusiness,
   Building2,
   CalendarCheck2,
@@ -40,15 +39,17 @@ const serviceCards = [
 
 export default function Home({ palette }) {
   const reduceMotion = useReducedMotion();
+  const heroRef = useRef(null);
+  const { scrollYProgress: heroProgress } = useScroll({
+    target: heroRef,
+    offset: ["start 25%", "end start"],
+  });
+  const heroScale = useTransform(heroProgress, [0, 1], [1.045, 1.14]);
+  const heroY = useTransform(heroProgress, [0, 1], ["0%", "6%"]);
+  const heroBlur = useTransform(heroProgress, [0, 1], ["blur(0px)", "blur(5px)"]);
   const [activeTestimonial, setActiveTestimonial] = useState(0);
   const featuredArticle = getFeaturedBlogPost();
   const featuredImage = getBlogPostImage(featuredArticle);
-
-  const stats = [
-    ["7+ Years", "Professional interpreting experience across diverse real-world settings"],
-    ["EIPA 3.9", "Educational interpreting background with ongoing professional development"],
-    ["Florida + Remote", "In-person and remote service options for organizations and communities"],
-  ];
 
   const sectors = [
     { id: "medical", icon: Stethoscope, label: "Medical", description: "Appointments, consultations, and healthcare interactions where clarity matters." },
@@ -93,71 +94,73 @@ export default function Home({ palette }) {
 
   return (
     <div className="mls-public-site overflow-hidden bg-white">
-      <section className="relative px-5 py-14 md:px-8 md:py-20">
-        <div className="absolute inset-0 -z-10" style={{ background: "radial-gradient(circle at 12% 15%, rgba(221,125,0,0.18), transparent 28%), radial-gradient(circle at 92% 8%, rgba(114,17,0,0.14), transparent 32%), linear-gradient(180deg, var(--mls-page) 0%, var(--mls-muted-surface) 100%)" }} />
-        <div className="mx-auto max-w-6xl">
-          <motion.div initial={false} animate="show" variants={fadeUp} className="grid min-w-0 grid-cols-1 items-center gap-12 lg:grid-cols-[minmax(0,1fr)_430px]">
-            <div className="min-w-0 max-w-3xl">
-              <div className="mb-5 inline-flex max-w-full items-center gap-2 rounded-full border bg-white/80 px-4 py-2 text-xs font-bold uppercase tracking-[0.18em] shadow-sm backdrop-blur" style={{ borderColor: palette.border, color: palette.brandText }}>
-                <BadgeCheck size={15} style={{ color: palette.goldText }} />
-                Professional ASL-English Interpreting
-              </div>
-              <h1 className="text-4xl font-black leading-[1.03] tracking-tight [overflow-wrap:anywhere] md:text-6xl" style={{ color: palette.charcoal }}>
-                Professional ASL interpreting. Meaningful communication access.
-              </h1>
-              <p className="mt-6 max-w-2xl text-lg leading-8 text-[#555] md:text-xl">
-                In-person ASL-English interpreting in Florida, nationwide video remote interpreting, and ASL video translation — with thoughtful preparation and people at the center.
-              </p>
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <Link to="/contact" className="mls-cta-motion inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-bold shadow-md transition hover:-translate-y-0.5 hover:shadow-lg" style={goldButton}>
-                  Request an Interpreter
-                  <ArrowRight size={17} />
-                </Link>
-                <Link to="/services" className="mls-cta-motion inline-flex items-center justify-center rounded-full border bg-white px-6 py-3 text-sm font-bold shadow-sm transition hover:-translate-y-0.5 hover:shadow-md" style={{ borderColor: palette.border, color: palette.charcoal }}>
-                  Explore Services
-                </Link>
-              </div>
-              <div className="mt-8 grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-3">
-                {stats.map(([stat, label]) => (
-                  <div key={stat} className="rounded-2xl border bg-white/80 p-4 shadow-sm backdrop-blur" style={{ borderColor: palette.border }}>
-                    <div className="text-lg font-black" style={{ color: palette.brandText }}>{stat}</div>
-                    <p className="mt-2 text-xs leading-5 text-[#666]">{label}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="relative mx-auto min-w-0 w-full max-w-[560px] lg:mx-0">
-              <div className="mls-ambient-orb pointer-events-none absolute -right-4 -top-5 h-32 w-32 rounded-full bg-[#dd7d00]/20 blur-2xl" />
-              <motion.div
-                initial={reduceMotion ? false : { opacity: 0.85, x: 8 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.22 }}
-                className="relative overflow-hidden rounded-[2rem] border-4 border-white bg-[#f7f3ef] shadow-[0_28px_70px_-28px_rgba(70,24,10,0.4)]"
-              >
-                <MlsSitePhoto
-                  name="home-hero"
-                  alt="Diverse participants communicating with ASL interpretation in a professional meeting"
-                  priority
-                  className="!rounded-none aspect-[4/3] object-cover"
-                />
-              </motion.div>
-              <motion.div
-                initial={reduceMotion ? false : { opacity: 0.85, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.2, delay: reduceMotion ? 0 : 0.07 }}
-                className="relative z-10 -mt-7 ml-auto w-[92%] rounded-[1.35rem] border border-white/10 bg-[#202020] px-5 py-5 text-white shadow-2xl sm:w-[80%] sm:px-7"
-              >
-                <p className="text-[11px] font-bold uppercase tracking-[0.2em]" style={{ color: palette.goldText }}>People first. Access always.</p>
-                <p className="mt-2 text-xl font-black leading-snug">Communication access that puts the conversation—not the process—first.</p>
-                <div className="mt-4 flex flex-wrap gap-2 text-[11px] font-semibold text-white/75">
-                  <span className="rounded-full border border-white/20 px-3 py-1">In person</span>
-                  <span className="rounded-full border border-white/20 px-3 py-1">Remote</span>
-                  <span className="rounded-full border border-white/20 px-3 py-1">ASL translation</span>
-                </div>
-              </motion.div>
-            </div>
+      <section
+        ref={heroRef}
+        aria-labelledby="mls-home-heading"
+        className="relative isolate overflow-hidden bg-[#211410] px-5 pb-12 pt-[15.5rem] sm:pt-[19rem] md:px-8 md:pb-16 lg:flex lg:min-h-[650px] lg:items-center lg:py-20"
+        style={{ "--mls-focus": "#ffb23f" }}
+      >
+        {/* Keep the photograph clipped beneath the stationary contrast scrim.
+            Scroll position controls the zoom, movement and soft focus in both
+            directions; no looping animation or movement for reduced-motion users. */}
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-[19rem] overflow-hidden sm:h-[24rem] lg:inset-y-0 lg:left-auto lg:h-full lg:w-[82%]">
+          <motion.div
+            className="h-full w-full origin-center lg:origin-right"
+            style={{
+              scale: reduceMotion ? 1.045 : heroScale,
+              y: reduceMotion ? "0%" : heroY,
+              filter: reduceMotion ? "none" : heroBlur,
+            }}
+          >
+            <MlsSitePhoto
+              name="home-hero"
+              alt="Diverse participants communicating with ASL interpretation in a professional meeting"
+              priority
+              className="!h-full !rounded-none object-cover object-[center_38%] lg:object-[center_42%]"
+            />
           </motion.div>
+        </div>
+
+        {/* Keep faces visible on the right/above the copy, with a high-contrast
+            scrim that remains independent of the site's light or dark theme. */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[19.5rem] sm:h-[24.5rem] lg:hidden"
+          style={{ background: "linear-gradient(180deg, rgba(33,20,16,0.04) 0%, rgba(33,20,16,0.1) 35%, rgba(33,20,16,0.55) 59%, rgba(33,20,16,0.91) 78%, #211410 100%)" }}
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 hidden lg:block"
+          style={{ background: "linear-gradient(90deg, #211410 0%, #211410 15%, rgba(33,20,16,0.98) 29%, rgba(33,20,16,0.94) 42%, rgba(33,20,16,0.84) 56%, rgba(33,20,16,0.34) 74%, rgba(33,20,16,0.12) 100%)" }}
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 hidden lg:block"
+          style={{ background: "linear-gradient(0deg, rgba(33,20,16,0.55), transparent 30%)" }}
+        />
+
+        <div className="relative z-10 mx-auto w-full max-w-6xl">
+          <div className="min-w-0 max-w-3xl lg:max-w-[56%]">
+            <p className="mb-4 flex items-center gap-3 text-xs font-bold uppercase tracking-[0.18em] text-[#ffce83]">
+              <span aria-hidden="true" className="h-px w-8 shrink-0 bg-[#ffce83]" />
+              People first. Access always.
+            </p>
+            <h1 id="mls-home-heading" className="text-4xl font-black leading-[1.03] tracking-tight text-[#fffaf5] [overflow-wrap:anywhere] sm:text-5xl xl:text-6xl">
+              Professional ASL interpreting. Meaningful communication access.
+            </h1>
+            <p className="mt-5 max-w-xl text-base leading-7 text-[#f3eae4] sm:text-lg md:leading-8">
+              In-person ASL-English interpreting in Florida, nationwide video remote interpreting, and ASL video translation — with thoughtful preparation and people at the center.
+            </p>
+            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+              <Link to="/contact" className="mls-cta-motion inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-[#ba765b] px-6 py-3 text-sm font-bold shadow-md transition hover:-translate-y-0.5 hover:shadow-lg" style={goldButton}>
+                Request an Interpreter
+                <ArrowRight size={17} aria-hidden="true" />
+              </Link>
+              <Link to="/services" className="mls-cta-motion inline-flex min-h-12 items-center justify-center rounded-full border border-[#e4c8b8] bg-[#211410]/70 px-6 py-3 text-sm font-bold text-[#fffaf5] transition hover:-translate-y-0.5 hover:bg-[#35241d]">
+                Explore Services
+              </Link>
+            </div>
+          </div>
         </div>
       </section>
 
