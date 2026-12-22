@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Routes, Route, Link, Navigate } from "react-router-dom";
+import { Routes, Route, Link, Navigate, useLocation } from "react-router-dom";
 import Home from "./pages/Home";
 import Services from "./pages/Services";
 import ServiceDetail from "./pages/ServiceDetail";
@@ -211,6 +211,8 @@ export default function App() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [theme, setTheme] = useState(getInitialTheme);
   const palette = theme === "dark" ? darkPalette : lightPalette;
+  const { pathname } = useLocation();
+  const isPublic = !/^\/(login|portal|admin)(?:\/|$|\.)/.test(pathname);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -223,7 +225,7 @@ export default function App() {
   };
 
   return (
-    <div className={`mls-public-shell theme-${theme} min-h-screen overflow-x-hidden bg-white pb-24 text-slate-900 transition-colors duration-300 md:pb-0`}>
+    <div className={`mls-public-shell ${isPublic ? "mls-quiet-public overflow-x-clip" : "overflow-x-hidden"} theme-${theme} min-h-screen bg-white pb-24 text-slate-900 transition-colors duration-300 md:pb-0`}>
       <AccessibilityOverlay theme={theme} onToggle={toggleTheme} palette={palette} />
 
       <header className={`mls-public-header sticky top-0 z-50 bg-white/95 backdrop-blur ${mobileOpen ? "flex max-h-[100dvh] flex-col lg:block lg:max-h-none" : ""}`}>
@@ -249,7 +251,7 @@ export default function App() {
                     </div>
                   </NavigationDropdown>
                 ) : (
-                  <Link key={item.path} to={item.path} className="whitespace-nowrap text-[13px] font-semibold leading-tight transition hover:underline hover:underline-offset-4 xl:text-sm" style={{ color: palette.charcoal }}>
+                  <Link key={item.path} to={item.path} aria-current={pathname === item.path ? "page" : undefined} className="whitespace-nowrap text-[13px] font-semibold leading-tight transition hover:underline hover:underline-offset-4 xl:text-sm" style={{ color: palette.charcoal }}>
                     {item.label}
                   </Link>
                 ))}
@@ -425,7 +427,7 @@ export default function App() {
         </Routes>
       </main>
 
-      <footer className="mt-16 bg-[#202020] px-4 pt-12 pb-8 text-white md:px-8 md:pt-14">
+      <footer className={`${pathname === "/" ? "mt-0" : "mt-16"} bg-[#202020] px-4 pt-12 pb-8 text-white md:px-8 md:pt-14`}>
         <div className="mx-auto max-w-6xl">
           <div className="grid gap-10 text-center md:text-left lg:grid-cols-[1.25fr_0.8fr_0.9fr_1.15fr]">
             <div className="space-y-5">
