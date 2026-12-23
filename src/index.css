@@ -1671,3 +1671,71 @@ html:is([data-a11y-high-contrast="true"],[data-a11y-solid-backgrounds="true"]) .
 }
 html[data-a11y-reduce-motion="true"] :is(.mls-contact-hero-media img,.mls-contact-hero-copy) { animation: none!important; transform: none!important; opacity: 1!important; }
 html[data-a11y-reduce-motion="true"] .mls-contact-method-arrow { transition: none!important; transform: none!important; }
+
+/* Public interpreter network application: a gently moving, decorative photograph
+   behind the existing application. Form surfaces stay opaque and readable. */
+.mls-network-background {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  min-height: 100vh;
+  min-height: 100svh;
+  background: var(--mls-page);
+}
+.mls-network-background-media,
+.mls-network-background-content { grid-area: 1 / 1; min-width: 0; }
+.mls-network-background-media {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background: #201712;
+  pointer-events: none;
+}
+.mls-network-background-media img {
+  position: absolute;
+  inset: -9% 0 auto;
+  width: 100%;
+  height: 118%;
+  max-width: none;
+  object-fit: cover;
+  object-position: 55% 47%;
+  filter: blur(3px);
+  will-change: transform;
+}
+.mls-network-background-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(22,11,8,.78), rgba(31,17,12,.56) 48%, rgba(22,11,8,.70));
+}
+.mls-network-background-content {
+  position: relative;
+  z-index: 1;
+}
+.mls-network-background .mls-premium-application > header {
+  background: transparent !important;
+  padding-block: clamp(.9rem, 2.5vw, 1.75rem);
+}
+.mls-network-background .mls-premium-application > header :is(h1, p) { color: #fffaf6 !important; }
+.mls-network-background .mls-premium-application > header .mls-premium-kicker { color: #ffd0a3 !important; }
+.mls-network-background .mls-application-card { background: var(--mls-card) !important; }
+.mls-network-background .mls-premium-application form > div:last-child {
+  padding: .8rem 1rem;
+  border-radius: var(--mls-editorial-radius);
+  background: var(--mls-card);
+}
+@media (max-width: 639px) {
+  .mls-network-background-media img { object-position: 57% center; }
+  .mls-network-background .mls-premium-application > header { padding-block: .75rem 1.15rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mls-network-background-media img { transform: none !important; will-change: auto; }
+}
+html[data-a11y-reduce-motion="true"] .mls-network-background-media img { transform: none !important; will-change: auto; }
+html:is([data-a11y-high-contrast="true"],[data-a11y-solid-backgrounds="true"]) .mls-network-background-media { display: none; }
+html:is([data-a11y-high-contrast="true"],[data-a11y-solid-backgrounds="true"]) .mls-network-background .mls-premium-application > header h1,
+html:is([data-a11y-high-contrast="true"],[data-a11y-solid-backgrounds="true"]) .mls-network-background .mls-premium-application > header p { color: var(--mls-charcoal) !important; }
+html:is([data-a11y-high-contrast="true"],[data-a11y-solid-backgrounds="true"]) .mls-network-background .mls-premium-application > header .mls-premium-kicker { color: var(--mls-brand-ink) !important; }
