@@ -14,7 +14,7 @@ export default function ServiceFinder() {
   const questions = getServiceFinderQuestions(answers);
   const current = questions[step];
   const result = current ? null : getServiceFinderResult(answers);
-  const progress = current ? Math.round(((step + 1) / questions.length) * 100) : 100;
+  const progress = current ? Math.round((step / questions.length) * 100) : 100;
 
   useEffect(() => {
     if (step > 0) headingRef.current?.focus();
@@ -55,7 +55,7 @@ export default function ServiceFinder() {
         <div>
           <div className="mb-7">
             <div className="flex justify-between gap-3 text-xs font-bold text-[#595959]">
-              <span>{current ? `Question ${step + 1} of ${questions.length}` : "Your recommendation"}</span>
+              <span>{current ? `Question ${step + 1}` : "Your recommendation"}</span>
               <span>{progress}%</span>
             </div>
             <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-[#ece5df]">

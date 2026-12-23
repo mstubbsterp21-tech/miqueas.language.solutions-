@@ -1,313 +1,221 @@
-import { motion, useReducedMotion } from "framer-motion";
 import { Link } from "react-router-dom";
-import MlsSitePhoto from "../components/MlsSitePhoto";
 import ServiceFinder from "../components/ServiceFinder";
-import {
-  ArrowRight,
-  BriefcaseBusiness,
-  CalendarCheck2,
-  CheckCircle2,
-  ClipboardList,
-  FileVideo,
-  Globe,
-  GraduationCap,
-  Layers3,
-  MessageSquareText,
-  MonitorUp,
-  Stethoscope,
-  Users,
-  Video,
-} from "lucide-react";
+import { ArrowRight, ChevronDown } from "lucide-react";
 
-const fadeUp = {
-  hidden: { opacity: 0, y: 18 },
-  show: { opacity: 1, y: 0 },
-};
-
-const serviceCards = [
+const serviceGroups = [
   {
-    id: "in-person-interpreting",
-    image: "in-person-interpreting",
-    icon: Users,
-    title: "In-Person Interpreting",
-    text: "On-site communication access for appointments, meetings, events, and live environments where presence, visibility, and nuance matter.",
-    label: "On-site • High-context • Live interaction",
-  },
-  {
-    id: "video-remote-interpreting",
+    title: "Live Interpreting",
+    description: "Real-time communication, in person or online.",
     image: "video-remote-interpreting",
-    icon: Video,
-    title: "Video Remote Interpreting",
-    text: "Real-time ASL access for telehealth, virtual meetings, short-notice requests, and remote communication across locations.",
-    label: "Remote • Flexible • Real-time access",
+    alt: "A Deaf participant and hearing participant using an ASL interpreter by video",
+    services: [
+      { name: "In-Person Interpreting", detail: "Appointments, meetings and events", path: "/services/in-person-interpreting" },
+      { name: "Video Remote Interpreting (VRI)", detail: "Virtual meetings and remote access", path: "/services/video-remote-interpreting" },
+    ],
   },
   {
-    id: "english-asl-translation",
+    title: "Recorded Translation",
+    description: "Accessible content in ASL and English.",
     image: "english-asl-translation",
-    icon: FileVideo,
-    title: "English → ASL Translation",
-    text: "Recorded ASL video translation for information that needs to be clearly and naturally communicated to Deaf viewers.",
-    label: "Recorded • Accessible • Audience-focused",
-  },
-  {
-    id: "asl-english-translation",
-    image: "asl-english-translation",
-    icon: Globe,
-    title: "ASL → English Translation",
-    text: "English transcripts, captions, summaries, or documentation-ready outputs created from ASL source content.",
-    label: "Documentation • Clarity • Reusable content",
-  },
-];
-
-const specialtyCards = [
-  { icon: Stethoscope, title: "Medical" },
-  { icon: GraduationCap, title: "Educational" },
-  { icon: BriefcaseBusiness, title: "Business" },
-  { icon: Users, title: "Community" },
-];
-
-const workflow = [
-  { icon: ClipboardList, title: "Request", copy: "Submit the assignment details you have, even if some logistics still need to be confirmed." },
-  { icon: Layers3, title: "Review", copy: "MLS reviews setting, modality, timing, preparation materials, and interpreter fit." },
-  { icon: CalendarCheck2, title: "Confirm", copy: "You receive follow-up with availability, quote details, and next steps before services are finalized." },
-];
-
-const comparisonRows = [
-  {
-    label: "Best fit",
-    values: [
-      "Live, on-site interactions with room dynamics or higher stakes",
-      "Remote meetings and appointments with strong platform setup",
-      "English content that needs accessible ASL video delivery",
-      "ASL content that needs an English transcript, caption, or written output",
-    ],
-  },
-  {
-    label: "Typical workflow",
-    values: [
-      "Request → logistics review → on-site delivery",
-      "Request → platform check → live virtual delivery",
-      "Source review → translation planning → record/edit/deliver",
-      "Source review → output planning → translate/format/deliver",
-    ],
-  },
-  {
-    label: "Pricing structure",
-    values: [
-      "Setting-based hourly rates with minimums and applicable differentials",
-      "Remote hourly rates with minimums and applicable differentials",
-      "Project-based quote after source review",
-      "Project-based quote after source review",
+    alt: "An ASL presenter recording a video translation in a studio",
+    services: [
+      { name: "English to ASL Translation", detail: "ASL videos from English content", path: "/services/english-asl-translation" },
+      { name: "ASL to English Translation", detail: "English transcripts, captions and translations", path: "/services/asl-english-translation" },
     ],
   },
 ];
 
-const useCases = [
-  "A clinic needs on-site support for a specialist appointment with technical vocabulary and multiple participants.",
-  "A company needs VRI for a remote meeting involving Deaf and hearing staff across different locations.",
-  "An organization wants public-facing information translated into clear, polished ASL video.",
-  "An employer has ASL video responses that need transcripts, captions, or English summaries.",
+const settings = [
+  { name: "Healthcare", path: "/settings/medical" },
+  { name: "Education", path: "/settings/educational" },
+  { name: "Corporate & Workplace", path: "/settings/business" },
+  { name: "Community", path: "/settings/community" },
+  { name: "Conferences & Events", path: "/contact" },
+  { name: "Travel & Hospitality", path: "/contact" },
 ];
+
+const coverage = [
+  { name: "Orlando", path: "/locations/orlando" },
+  { name: "Ocala", path: "/locations/ocala" },
+  { name: "Central Florida", path: "/locations/central-florida" },
+  { name: "Nationwide VRI", path: "/services/video-remote-interpreting-nationwide" },
+];
+
+const ink = { color: "var(--mls-charcoal)" };
+const muted = { color: "var(--mls-muted-text)" };
+const brandInk = { color: "var(--mls-brand-ink)" };
+const border = { borderColor: "var(--mls-border)" };
+const frame = "mx-auto w-full max-w-[76rem]";
+const label = "text-xs font-semibold uppercase tracking-[.15em]";
+const primary = "mls-cta-motion inline-flex min-h-12 items-center justify-center gap-3 rounded-full px-6 py-3.5 text-sm font-semibold";
+const textLink = "inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline-offset-4 hover:underline";
+
+function EditorialImage({ name, alt, className = "", priority = false }) {
+  return (
+    <div className={`relative isolate overflow-hidden rounded-xl ${className}`} style={{ backgroundColor: "var(--mls-muted-surface)" }}>
+      <img
+        src={`/${name}.png`}
+        alt={alt}
+        loading="eager"
+        decoding="async"
+        fetchPriority={priority ? "high" : undefined}
+        className="absolute inset-0 block h-full w-full object-cover object-[center_35%]"
+        onError={(event) => { event.currentTarget.style.display = "none"; }}
+      />
+    </div>
+  );
+}
+
+function ServiceGroup({ group }) {
+  return (
+    <article className="min-w-0">
+      <EditorialImage
+        name={group.image}
+        alt={group.alt}
+        className="aspect-[2.2/1] sm:aspect-[2.05/1]"
+      />
+      <div className="mt-6">
+        <h3 className="text-2xl font-bold tracking-tight md:text-[1.85rem]" style={ink}>{group.title}</h3>
+        <p className="mt-2 text-sm leading-6 md:text-base" style={muted}>{group.description}</p>
+      </div>
+      <div className="mt-5 border-t" style={border}>
+        {group.services.map((service) => (
+          <Link
+            key={service.path}
+            to={service.path}
+            className="group flex min-h-[76px] items-center justify-between gap-4 border-b py-4 md:py-5"
+            style={border}
+          >
+            <span className="min-w-0">
+              <span className="block text-base font-semibold leading-snug md:text-lg" style={ink}>{service.name}</span>
+              <span className="mt-1 block text-sm leading-5" style={muted}>{service.detail}</span>
+            </span>
+            <ArrowRight size={19} className="shrink-0 transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transform-none" style={brandInk} aria-hidden="true" />
+          </Link>
+        ))}
+      </div>
+    </article>
+  );
+}
 
 export default function Services({ palette }) {
-  const reduceMotion = useReducedMotion();
-  const cardStyle = { borderColor: palette.border, backgroundColor: palette.white };
-  const goldButton = { backgroundColor: palette.actionGold, color: "#ffffff" };
-
   return (
-    <div className="mls-public-site overflow-hidden bg-white">
-      <section className="relative px-5 py-14 md:px-8 md:py-20">
-        <div className="absolute inset-0 -z-10" style={{ background: "radial-gradient(circle at 12% 15%, rgba(221,125,0,0.18), transparent 28%), radial-gradient(circle at 92% 8%, rgba(114,17,0,0.14), transparent 32%), linear-gradient(180deg, var(--mls-page) 0%, var(--mls-muted-surface) 100%)" }} />
-        <div className="mx-auto max-w-6xl">
-          <motion.div initial="hidden" animate="show" variants={fadeUp} transition={{ duration: 0.55 }} className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_420px]">
+    <div className="mls-public-site" style={{ backgroundColor: "var(--mls-page)" }}>
+      {/* Editorial hero: one message, one focal photograph, and a clear next step. */}
+      <section aria-labelledby="services-heading" className="px-5 pb-12 pt-9 sm:px-8 md:pb-16 md:pt-14 lg:pt-16">
+        <div className={`${frame} grid items-center gap-8 lg:grid-cols-[.86fr_1.14fr] lg:gap-14 xl:gap-18`}>
+          <div className="min-w-0 lg:py-8">
+            <p className={label} style={brandInk}>ASL Interpreting &amp; Translation</p>
+            <h1 id="services-heading" className="mt-5 max-w-xl text-[clamp(2.25rem,4.7vw,4rem)] font-bold leading-[1.035] tracking-[-.045em] [text-wrap:balance]" style={ink}>
+              Communication made accessible.
+            </h1>
+            <p className="mt-5 max-w-md text-base leading-7 md:text-lg md:leading-8" style={muted}>
+              Professional ASL services designed around the people, places, and conversations that matter.
+            </p>
+            <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3 md:mt-8">
+              <Link to="/contact" className={primary} style={{ backgroundColor: palette.burgundy, color: "#fff" }}>
+                Request Services <ArrowRight size={17} aria-hidden="true" />
+              </Link>
+              <a href="#core-services" className={textLink} style={brandInk}>Explore services</a>
+            </div>
+          </div>
+          <EditorialImage
+            name="home-hero"
+            alt="Participants communicating with ASL interpretation in a professional meeting"
+            priority
+            className="aspect-[1.25/1] sm:aspect-[1.55/1] lg:aspect-[1.35/1]"
+          />
+        </div>
+      </section>
+
+      {/* Two service families replace the dense collection of individual cards. */}
+      <section id="core-services" aria-labelledby="core-services-heading" className="px-5 pb-14 sm:px-8 md:pb-20">
+        <div className={frame}>
+          <div className="mb-8 border-t pt-9 md:mb-10 md:pt-12" style={border}>
+            <h2 id="core-services-heading" className="text-3xl font-bold tracking-tight md:text-[2.5rem]" style={ink}>Our Services</h2>
+          </div>
+          <div className="grid gap-12 lg:grid-cols-2 lg:gap-14">
+            {serviceGroups.map((group) => <ServiceGroup key={group.title} group={group} />)}
+          </div>
+
+          <details id="service-finder" className="group mt-8 rounded-xl border md:mt-10" style={{ ...border, backgroundColor: "var(--mls-muted-surface)" }}>
+            <summary className="flex min-h-[64px] cursor-pointer list-none flex-wrap items-center justify-between gap-3 px-5 py-4 sm:flex-nowrap md:px-7 [&::-webkit-details-marker]:hidden">
+              <span className="font-semibold" style={ink}>Not sure which service you need?</span>
+              <span className="flex shrink-0 items-center gap-2 text-sm font-semibold" style={brandInk}>
+                Find your service <ChevronDown size={18} aria-hidden="true" className="transition-transform group-open:rotate-180 motion-reduce:transition-none" />
+              </span>
+            </summary>
+            <div className="px-3 pb-3 sm:px-5 sm:pb-5">
+              <ServiceFinder />
+            </div>
+          </details>
+        </div>
+      </section>
+
+      {/* Single restrained brand feature rather than multiple competing panels. */}
+      <section aria-labelledby="specialized-heading" className="px-5 pb-14 sm:px-8 md:pb-20">
+        <div
+          className={`${frame} overflow-hidden rounded-2xl px-6 py-10 sm:px-10 sm:py-12 md:px-12 lg:px-14 lg:py-14`}
+          style={{ background: "linear-gradient(125deg, #48150d 0%, #721100 100%)", color: "#fff8f0", "--mls-focus": "#ffce83" }}
+        >
+          <div className="grid gap-9 lg:grid-cols-[.95fr_1.05fr] lg:gap-14 lg:items-center">
             <div>
-              <div className="mb-5 inline-flex items-center gap-2 rounded-full border bg-white/80 px-4 py-2 text-xs font-bold uppercase tracking-[0.18em] shadow-sm backdrop-blur" style={{ borderColor: palette.border, color: palette.brandText }}>
-                <MonitorUp size={15} style={{ color: palette.goldText }} />
-                Services
-              </div>
-              <h1 className="max-w-4xl text-4xl font-black leading-[1.03] tracking-tight md:text-6xl" style={{ color: palette.charcoal }}>
-                Choose the service that fits the communication need.
-              </h1>
-              <p className="mt-6 max-w-2xl text-lg leading-8 text-[#555] md:text-xl">
-                MLS provides ASL/English interpreting and ASL video translation services with attention to context, logistics, preparation, and the people involved.
+              <h2 id="specialized-heading" className="max-w-lg text-3xl font-bold leading-tight tracking-tight sm:text-4xl md:text-[2.75rem] [text-wrap:balance]" style={{ color: "#fffaf5" }}>
+                Specialized &amp; ongoing access.
+              </h2>
+              <p className="mt-4 max-w-md text-base leading-7" style={{ color: "#f3ddd2" }}>
+                Thoughtful coordination for complex assignments and organizations with recurring access needs.
               </p>
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <Link to="/contact" className="mls-cta-motion inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-bold shadow-md transition hover:-translate-y-0.5 hover:shadow-lg" style={goldButton}>
-                  Request a Quote
-                  <ArrowRight size={17} />
-                </Link>
-                <Link to="/clients" className="mls-cta-motion inline-flex items-center justify-center rounded-full border bg-white px-6 py-3 text-sm font-bold shadow-sm transition hover:-translate-y-0.5 hover:shadow-md" style={{ borderColor: palette.border, color: palette.charcoal }}>
-                  Client Planning Guide
-                </Link>
-              </div>
-              <div className="mt-8 flex flex-wrap gap-3">
-                {specialtyCards.map(({ icon: Icon, title }) => (
-                  <Link key={title} to={"/settings/" + title.toLowerCase()} aria-label={"Explore " + title.toLowerCase() + " settings"} className="group flex items-center gap-3 rounded-full border bg-white/80 px-4 py-2 text-sm font-bold shadow-sm backdrop-blur transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline focus-visible:outline-4 focus-visible:outline-[#dd7d00]" style={{ borderColor: palette.border, color: palette.charcoal }}>
-                    <Icon size={16} style={{ color: palette.goldText }} aria-hidden="true" />
-                    {title}
-                    <ArrowRight size={14} className="transition group-hover:translate-x-1" style={{ color: palette.goldText }} aria-hidden="true" />
-                  </Link>
-                ))}
-              </div>
+              <Link to="/contact" className={primary + " mt-6"} style={{ backgroundColor: "#fff8ef", color: "#721100" }}>Discuss Your Needs <ArrowRight size={17} aria-hidden="true" /></Link>
             </div>
-
-            <div className="relative mx-auto w-full max-w-[540px]">
-              <motion.div initial={reduceMotion ? false : { opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.65, delay: 0.1 }} className="relative overflow-hidden rounded-[2rem] border-4 border-white bg-[#f7f3ef] shadow-[0_28px_70px_-30px_rgba(70,24,10,0.4)]">
-                <MlsSitePhoto name="in-person-interpreting" alt="A professional ASL interpreter assisting communication in a healthcare setting" className="!rounded-none aspect-[4/3] object-cover" priority />
-              </motion.div>
-              <motion.div initial={reduceMotion ? false : { opacity: 0, y: 22 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.25 }} className="relative z-10 -mt-7 ml-auto max-w-[88%] rounded-[1.3rem] bg-[#202020] p-5 text-white shadow-xl md:p-6">
-                <p className="text-xs font-black uppercase tracking-[0.15em]" style={{ color: palette.goldText }}>Focused on your needs</p>
-                <p className="mt-2 text-lg font-bold leading-snug">Live interpreting and recorded ASL translation, coordinated with care.</p>
-              </motion.div>
+            <div className="grid gap-7 lg:border-l lg:pl-12" style={{ borderColor: "rgba(255,255,255,.24)" }}>
+              <div>
+                <h3 className="text-lg font-bold" style={{ color: "#fffaf5" }}>Specialized Interpreting</h3>
+                <p className="mt-2 text-sm leading-7 sm:text-base" style={{ color: "#f3ddd2" }}>Deaf interpreter and team coordination, DeafBlind access, conferences, and technical assignments.</p>
+              </div>
+              <div className="border-t pt-7" style={{ borderColor: "rgba(255,255,255,.24)" }}>
+                <h3 className="text-lg font-bold" style={{ color: "#fffaf5" }}>Ongoing Partnerships</h3>
+                <p className="mt-2 text-sm leading-7 sm:text-base" style={{ color: "#f3ddd2" }}>Recurring services, semester-long assignments, and long-term service agreements.</p>
+                <Link to="/clients" className="mt-3 inline-flex items-center gap-2 text-sm font-semibold underline underline-offset-4" style={{ color: "#fff8ef" }}>Client Planning Guide <ArrowRight size={15} aria-hidden="true" /></Link>
+              </div>
+              <p className="text-xs leading-5" style={{ color: "#f3ddd2" }}>Services are coordinated based on assignment fit and interpreter availability.</p>
             </div>
-          </motion.div>
-        </div>
-      </section>
-
-      <section id="service-finder" aria-labelledby="service-finder-title" className="scroll-mt-44 px-5 py-12 md:px-8 md:py-16">
-        <div className="mx-auto max-w-6xl">
-          <ServiceFinder />
-        </div>
-      </section>
-
-      <section className="px-5 py-12 md:px-8 md:py-16">
-        <div className="mx-auto max-w-6xl rounded-[2.2rem] border bg-[#f7f3ef] p-6 md:p-9" style={{ borderColor: palette.border }}>
-          <p className="text-xs font-bold uppercase tracking-[0.18em]" style={{ color: palette.goldText }}>Service areas</p>
-          <h2 className="mt-3 max-w-3xl text-3xl font-black tracking-tight md:text-4xl" style={{ color: palette.charcoal }}>Local Florida coverage and nationwide remote access.</h2>
-          <p className="mt-4 max-w-3xl leading-8 text-[#5f6368]">Explore area-specific service information or request remote interpreting anywhere in the United States. Coverage remains subject to assignment fit and interpreter availability.</p>
-          <div className="mt-7 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              ["/locations/orlando", "Orlando"],
-              ["/locations/ocala", "Ocala"],
-              ["/locations/central-florida", "Central Florida"],
-              ["/services/video-remote-interpreting-nationwide", "Nationwide VRI"],
-            ].map(([path, label]) => <Link key={path} to={path} className="group inline-flex items-center justify-between rounded-2xl border bg-white px-5 py-4 text-sm font-black shadow-sm transition hover:-translate-y-0.5 hover:shadow-md" style={{ borderColor: palette.border, color: palette.brandText }}>{label}<ArrowRight size={16} className="transition group-hover:translate-x-1" /></Link>)}
           </div>
         </div>
       </section>
 
-      <section className="px-5 py-12 md:px-8 md:py-16">
-        <div className="mx-auto max-w-6xl">
-          <motion.div initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.2 }} variants={fadeUp} transition={{ duration: 0.45 }} className="mb-8 max-w-3xl">
-            <p className="text-xs font-bold uppercase tracking-[0.18em]" style={{ color: palette.goldText }}>Service options</p>
-            <h2 className="mt-3 text-3xl font-black tracking-tight md:text-5xl" style={{ color: palette.charcoal }}>Different needs call for different workflows.</h2>
-          </motion.div>
-
-          <div className="space-y-8 md:space-y-10">
-            {serviceCards.map((card, index) => {
-              const Icon = card.icon;
-              return (
-                <motion.article
-                  key={card.title}
-                  initial={reduceMotion ? false : { opacity: 0, y: 30 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.15 }}
-                  transition={{ duration: 0.58, delay: 0.06 }}
-                  className="group grid min-w-0 items-center gap-0 overflow-hidden rounded-[2rem] border border-[#721100]/10 bg-white shadow-sm transition-shadow duration-500 hover:shadow-xl lg:grid-cols-2"
-                >
-                  <Link to={`/services/${card.id}`} aria-label={`Learn more about ${card.title}`} className={`block overflow-hidden bg-[#f7f3ef] focus-visible:outline focus-visible:outline-4 focus-visible:outline-[#dd7d00] ${index % 2 ? "lg:order-2" : ""}`}>
-                    <MlsSitePhoto name={card.image} alt={`Illustration of ${card.title.toLowerCase()} in practice`} className="!rounded-none aspect-[4/3] w-full object-cover transition-transform duration-700 group-hover:scale-[1.035] motion-reduce:transform-none motion-reduce:transition-none" />
-                  </Link>
-                  <div className="flex flex-col justify-center p-7 md:p-10 lg:p-12">
-                    <div className="mb-5 flex items-center gap-3">
-                      <div className="flex h-12 w-12 items-center justify-center rounded-2xl" style={{ backgroundColor: "rgba(221,125,0,0.12)", color: palette.goldText }}><Icon size={23} /></div>
-                      <p className="text-xs font-black uppercase tracking-[0.15em]" style={{ color: palette.brandText }}>{card.label}</p>
-                    </div>
-                    <h3 className="text-3xl font-black leading-tight" style={{ color: palette.charcoal }}>{card.title}</h3>
-                    <p className="mt-5 max-w-md text-base leading-8 text-[#626262]">{card.text}</p>
-                    <Link to={`/services/${card.id}`} className="mt-7 inline-flex w-fit items-center gap-2 rounded-full border px-5 py-3 text-sm font-bold transition-all duration-300 group-hover:gap-3 group-hover:shadow-md" style={{ borderColor: palette.border, color: palette.brandText }}>
-                      Explore this service <ArrowRight size={17} />
-                    </Link>
-                  </div>
-                </motion.article>
-              );
-            })}
+      {/* Compact setting and service-area information, with existing URLs retained. */}
+      <section aria-labelledby="settings-heading" className="px-5 pb-14 sm:px-8 md:pb-20">
+        <div className={`${frame} grid gap-10 lg:grid-cols-[1.15fr_.85fr] lg:gap-16`}>
+          <div>
+            <h2 id="settings-heading" className="text-2xl font-bold tracking-tight md:text-3xl" style={ink}>Where We Work</h2>
+            <ul className="mt-5 grid grid-cols-1 gap-x-7 sm:grid-cols-2">
+              {settings.map(({ name, path }) => (
+                <li key={name} className="border-b" style={border}>
+                  <Link to={path} className="group flex min-h-12 items-center justify-between gap-2 py-3 text-sm font-semibold md:text-base" style={ink}>{name}<ArrowRight size={16} className="shrink-0 transition-transform group-hover:translate-x-1 motion-reduce:transform-none" style={brandInk} aria-hidden="true" /></Link>
+                </li>
+              ))}
+            </ul>
           </div>
-        </div>
-      </section>
-
-      <section className="px-5 py-12 md:px-8 md:py-16">
-        <div className="mx-auto max-w-6xl rounded-[2.2rem] border bg-[#fafafa] p-6 md:p-8" style={{ borderColor: palette.border }}>
-          <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
-            <motion.div initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.25 }} variants={fadeUp} transition={{ duration: 0.45 }}>
-              <p className="text-xs font-bold uppercase tracking-[0.18em]" style={{ color: palette.goldText }}>How it works</p>
-              <h2 className="mt-3 text-3xl font-black leading-tight md:text-4xl" style={{ color: palette.charcoal }}>One intake process. Different service paths.</h2>
-              <p className="mt-4 text-base leading-8 text-[#5f6368]">The same request form starts the process, but the workflow changes depending on whether you need live interpreting, remote access, or translation work.</p>
-            </motion.div>
-            <div className="grid gap-4 md:grid-cols-3">
-              {workflow.map(({ icon: Icon, title, copy }, index) => (
-                <motion.div key={title} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.25 }} variants={fadeUp} transition={{ duration: 0.45, delay: index * 0.04 }} className="rounded-[1.5rem] border bg-white p-6 text-center shadow-sm" style={cardStyle}>
-                  <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full text-white" style={{ backgroundColor: index === 1 ? palette.burgundy : palette.actionGold }}><Icon size={22} /></div>
-                  <h3 className="text-lg font-black" style={{ color: palette.charcoal }}>{title}</h3>
-                  <p className="mt-3 text-sm leading-7 text-[#666]">{copy}</p>
-                </motion.div>
+          <div className="border-t pt-8 lg:border-l lg:border-t-0 lg:pl-12 lg:pt-0" style={border}>
+            <h2 className="text-2xl font-bold leading-snug tracking-tight md:text-3xl" style={ink}>Florida in person.<br />Nationwide online.</h2>
+            <p className="mt-3 max-w-md text-sm leading-6" style={muted}>On-site coverage is subject to interpreter availability. Video remote interpreting is available nationwide, when appropriate.</p>
+            <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1">
+              {coverage.map(({ name, path }) => (
+                <Link key={path} to={path} className={textLink} style={brandInk}>{name}<ArrowRight size={13} aria-hidden="true" /></Link>
               ))}
             </div>
           </div>
         </div>
       </section>
 
-      <section className="px-5 py-12 md:px-8 md:py-16">
-        <div className="mx-auto max-w-6xl">
-          <div className="grid gap-8 lg:grid-cols-[0.95fr_1.05fr] lg:items-start">
-            <motion.div initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.25 }} variants={fadeUp} transition={{ duration: 0.45 }} className="rounded-[2rem] border bg-[#202020] p-7 md:p-8" style={{ borderColor: palette.border }}>
-              <p className="text-xs font-bold uppercase tracking-[0.18em]" style={{ color: palette.goldText }}>Compare options</p>
-              <h2 className="mt-3 text-3xl font-black leading-tight text-white md:text-4xl">Which service fits your request?</h2>
-              <p className="mt-5 text-base leading-8 text-white/75">Every request still goes through the same quote process, but the service type changes preparation, workflow, and pricing structure.</p>
-              <div className="mt-6 grid gap-3 sm:grid-cols-2">
-                {["Live access", "Remote support", "ASL video", "English output"].map((item) => (
-                  <div key={item} className="rounded-2xl border border-white/10 bg-white/[0.06] p-4 text-sm font-bold text-white/85">{item}</div>
-                ))}
-              </div>
-            </motion.div>
-
-            <div className="space-y-4">
-              {comparisonRows.map((row, rowIndex) => (
-                <motion.div key={row.label} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.25 }} variants={fadeUp} transition={{ duration: 0.45, delay: rowIndex * 0.04 }} className="rounded-[1.5rem] border bg-white p-5 shadow-sm" style={cardStyle}>
-                  <h3 className="text-sm font-black uppercase tracking-[0.16em]" style={{ color: palette.goldText }}>{row.label}</h3>
-                  <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                    {row.values.map((value, index) => (
-                      <div key={`${row.label}-${index}`} className="rounded-2xl bg-[#f7f3ef] p-4 text-sm leading-6" style={{ color: palette.body }}>
-                        <span className="mb-2 block text-xs font-black uppercase tracking-[0.12em]" style={{ color: palette.brandText }}>{serviceCards[index].title}</span>
-                        {value}
-                      </div>
-                    ))}
-                  </div>
-                </motion.div>
-              ))}
-            </div>
+      <section aria-labelledby="request-heading" className="px-5 pb-14 sm:px-8 md:pb-20">
+        <div className={`${frame} flex flex-col items-start justify-between gap-5 border-t pt-9 sm:flex-row sm:items-center md:pt-11`} style={border}>
+          <div>
+            <h2 id="request-heading" className="text-2xl font-bold tracking-tight md:text-3xl" style={ink}>Let's make access happen.</h2>
+            <p className="mt-2 text-sm leading-6" style={muted}>Submit your request, receive a customized quote, and confirm your services.</p>
           </div>
-        </div>
-      </section>
-
-      <section className="px-5 py-12 md:px-8 md:py-16">
-        <div className="mx-auto max-w-6xl">
-          <div className="grid gap-6 lg:grid-cols-[1fr_1.15fr] lg:gap-8">
-            <motion.div initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.25 }} variants={fadeUp} transition={{ duration: 0.45 }} className="rounded-[2rem] border bg-white p-6 shadow-sm md:p-8" style={cardStyle}>
-              <p className="text-xs font-bold uppercase tracking-[0.18em]" style={{ color: palette.goldText }}>Real-world use cases</p>
-              <div className="mt-5 space-y-3">
-                {useCases.map((item) => (
-                  <div key={item} className="flex items-start gap-3 rounded-2xl bg-[#f7f3ef] p-4">
-                    <CheckCircle2 size={18} style={{ color: palette.goldText, marginTop: 2, flexShrink: 0 }} />
-                    <span className="text-sm leading-6" style={{ color: palette.body }}>{item}</span>
-                  </div>
-                ))}
-              </div>
-            </motion.div>
-
-            <motion.div initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.25 }} variants={fadeUp} transition={{ duration: 0.45, delay: 0.05 }} className="overflow-hidden rounded-[2rem] border shadow-lg" style={{ borderColor: palette.border }}>
-              <div className="grid gap-0 lg:grid-cols-[1fr_auto]">
-                <div className="bg-[#202020] p-7 md:p-9">
-                  <p className="text-sm font-semibold leading-7 text-white/70">“The service type matters because the communication need, preparation, and delivery format are not always the same.”</p>
-                </div>
-                <div className="flex flex-col justify-center gap-4 bg-white p-7 md:min-w-[320px] md:p-9">
-                  <p className="text-sm leading-6 text-[#5f6368]">Ready to choose the right service path?</p>
-                  <Link to="/contact" className="mls-cta-motion inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-bold shadow-md transition hover:-translate-y-0.5 hover:shadow-lg" style={goldButton}>Request a Quote <ArrowRight size={17} /></Link>
-                  <p className="text-xs font-medium text-[#777]">MLS will review the details before confirming fit</p>
-                </div>
-              </div>
-            </motion.div>
-          </div>
+          <Link to="/contact" className={primary + " shrink-0"} style={{ backgroundColor: palette.burgundy, color: "#fff" }}>Request a Quote <ArrowRight size={17} aria-hidden="true" /></Link>
         </div>
       </section>
     </div>
