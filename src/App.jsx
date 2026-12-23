@@ -32,7 +32,7 @@ import RequirePortalAuth from "./components/RequirePortalAuth";
 import { isClerkConfigured } from "./lib/env";
 import logo from "./logo.png";
 import { FaInstagram, FaLinkedinIn, FaFacebookF } from "react-icons/fa";
-import { ArrowRight, ChevronDown, Mail, Menu, Moon, Phone, Sun, X } from "lucide-react";
+import { ArrowRight, ChevronDown, Mail, MapPin, Menu, Moon, Phone, Sun, X } from "lucide-react";
 import { MotionConfig } from "framer-motion";
 
 const lightPalette = {
@@ -353,6 +353,14 @@ export default function App() {
               <h2>Get in Touch</h2>
               <a href="tel:+13213798010" className="mls-v2-contact-link"><Phone size={16} aria-hidden="true" /> (321) 379-8010</a>
               <a href="mailto:m.stubbs@miqueaslanguagesolutions.com" className="mls-v2-contact-link"><Mail size={16} aria-hidden="true" /><span>m.stubbs@miqueaslanguagesolutions.com</span></a>
+              <address className="mls-v2-contact-link not-italic py-2">
+                <MapPin size={16} className="self-start mt-1" aria-hidden="true" />
+                <span>
+                  <span className="block font-semibold">Mailing address</span>
+                  <span className="block">10226 Curry Ford Rd, Suite 107 PMB 1006</span>
+                  <span className="block">Orlando, FL 32825, United States</span>
+                </span>
+              </address>
               <Link to="/contact#info-session" className="mls-v2-contact-link">Book an information session <ArrowRight size={15} aria-hidden="true" /></Link>
             </div>
           </div>
