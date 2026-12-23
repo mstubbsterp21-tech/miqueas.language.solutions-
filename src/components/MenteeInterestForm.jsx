@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import logo from "../logo.png";
 import { MENTEE_APPLICATIONS_OPEN, MENTEE_APPLICATIONS_CLOSED_MESSAGE } from "../../config/mentee-intake.js";
 
@@ -46,10 +46,10 @@ function Field({ label, id, error, children }) {
     <ErrorText error={error} />
   </div>;
 }
-function Panel({ number, title, children, palette }) {
+function Panel({ number, title, children, palette, heading: Heading = "h2" }) {
   return <section className="min-w-0 max-w-full rounded-[2rem] border bg-white p-4 shadow-sm sm:p-6 md:p-8" style={{ borderColor: palette.border }}>
     <span className="text-xs font-bold uppercase tracking-[0.16em]" style={{ color: palette.goldText }}>Section {number}</span>
-    <h2 className="mt-2 mb-6 text-2xl font-bold" style={{ color: palette.charcoal }}>{title}</h2>
+    <Heading className="mt-2 mb-6 text-2xl font-bold" style={{ color: palette.charcoal }}>{title}</Heading>
     <div className="min-w-0 space-y-6 break-words">{children}</div>
   </section>;
 }
@@ -57,7 +57,17 @@ function consentError(values, errors) {
   return Boolean(!values.recordingConsent || !values.youtubeObservationConsent || Object.keys(errors).length);
 }
 
-export default function MenteeInterestForm({ palette = defaultPalette }) {
+export default function MenteeInterestForm({ palette = defaultPalette, embedded = false }) {
+  const formTop = useRef(null);
+  const Heading = embedded ? "h2" : "h1";
+  const PanelHeading = embedded ? "h3" : "h2";
+  const scrollToForm = () => {
+    if (!embedded) { window.scrollTo({ top: 0, behavior: "auto" }); return; }
+    window.requestAnimationFrame(() => {
+      formTop.current?.scrollIntoView({ block: "start", behavior: "auto" });
+      formTop.current?.focus({ preventScroll: true });
+    });
+  };
   const p = { ...defaultPalette, ...palette };
   const [page, setPage] = useState(1);
   const [values, setValues] = useState(initialValues);
@@ -127,17 +137,17 @@ export default function MenteeInterestForm({ palette = defaultPalette }) {
   const goNext = () => {
     if (validateFirstPage()) {
       setPage(2);
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      scrollToForm();
     }
   };
   const goBack = () => {
     setPage(1);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    scrollToForm();
   };
   const submit = async (event) => {
     event.preventDefault();
     if (submitting) return;
-    if (!validateFirstPage()) { setPage(1); return; }
+    if (!validateFirstPage()) { setPage(1); scrollToForm(); return; }
     if (!values.recordingConsent || !values.youtubeObservationConsent) {
       setErrors((before) => ({ ...before, consents: "Both acknowledgments are required for recorded practicum sessions." }));
       return;
@@ -153,7 +163,7 @@ export default function MenteeInterestForm({ palette = defaultPalette }) {
       const result = await response.json().catch(() => ({}));
       if (!response.ok || result.status !== "success") throw new Error(result.message || "Your application could not be submitted. Please try again.");
       setComplete(true);
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      scrollToForm();
     } catch (error) {
       setSubmitError(error.message || "Please try again.");
     } finally {
@@ -161,22 +171,23 @@ export default function MenteeInterestForm({ palette = defaultPalette }) {
     }
   };
   if (!MENTEE_APPLICATIONS_OPEN) {
-    return <section className="mx-auto max-w-4xl px-5 py-8 md:px-8">
+    return <section ref={formTop} tabIndex={-1} className={embedded ? "mls-embedded-interest" : "mx-auto max-w-4xl px-5 py-8 md:px-8"}>
       <div className="rounded-[2rem] border p-6 text-center shadow-sm md:p-10" style={{ borderColor: p.border, backgroundColor: p.white, color: p.charcoal }}>
-        <img src={logo} alt="Miqueas Language Solutions" className="mx-auto mb-6 h-20 max-w-full object-contain" />
-        <h1 className="text-2xl font-bold sm:text-3xl">Mentorship Applications Closed</h1>
+        {!embedded && <img src={logo} alt="Miqueas Language Solutions" className="mx-auto mb-6 h-20 max-w-full object-contain" />}
+        <Heading className="text-2xl font-bold sm:text-3xl">{embedded ? "Mentorship interest form" : "Mentorship Applications Closed"}</Heading>
+        {embedded && <p className="mt-4 text-base font-semibold">Applications currently closed</p>}
         <p className="mx-auto mt-5 max-w-2xl text-base leading-7">{MENTEE_APPLICATIONS_CLOSED_MESSAGE}</p>
       </div>
       <div className="mt-6 text-center">
-        <a href="/mentor-profile/" className="mls-premium-secondary">Meet your mentor</a>
+        <a href="/mentorship/mentor-profile" className="mls-premium-secondary">Meet your mentor</a>
       </div>
     </section>;
   }
   if (complete) {
-    return <section className="mx-auto max-w-4xl px-5 py-8 md:px-8">
+    return <section ref={formTop} tabIndex={-1} className={embedded ? "mls-embedded-interest" : "mx-auto max-w-4xl px-5 py-8 md:px-8"}>
       <div className="rounded-[2rem] border bg-white p-8 text-center shadow-sm" style={{ borderColor: p.border }}>
-        <img src={logo} alt="Miqueas Language Solutions" className="mx-auto mb-6 h-20 object-contain" />
-        <h1 className="text-3xl font-bold" style={{ color: p.charcoal }}>Interest Form Submitted</h1>
+        {!embedded && <img src={logo} alt="Miqueas Language Solutions" className="mx-auto mb-6 h-20 object-contain" />}
+        <Heading className="text-3xl font-bold" style={{ color: p.charcoal }}>Interest Form Submitted</Heading>
         <p className="mx-auto mt-4 max-w-2xl text-sm leading-7">
           Thank you for your interest in free, virtual interpreting mentorship through Miqueas Language Solutions.
           Your application and recording acknowledgments have been received. Submission does not guarantee placement.
@@ -185,12 +196,12 @@ export default function MenteeInterestForm({ palette = defaultPalette }) {
       </div>
     </section>;
   }
-  return <section className="mx-auto max-w-4xl px-5 py-6 md:px-8">
+  return <section ref={formTop} tabIndex={-1} className={embedded ? "mls-embedded-interest" : "mx-auto max-w-4xl px-5 py-6 md:px-8"}>
     <form onSubmit={submit} className="min-w-0 max-w-full space-y-6" noValidate>
       <header className="rounded-[2rem] border bg-white p-6 text-center shadow-sm md:p-8" style={{ borderColor: p.border }}>
-        <img src={logo} alt="Miqueas Language Solutions" className="mx-auto h-20 max-w-full object-contain" />
-        <p className="mx-auto mt-3 max-w-full px-1 text-center text-xs font-medium leading-relaxed whitespace-normal break-words" style={{ color: p.goldText }}>Bridging Perspectives. Delivering Understanding.</p>
-        <h1 className="mx-auto mt-6 max-w-full text-center text-2xl font-bold leading-tight whitespace-normal break-words sm:text-3xl md:text-4xl" style={{ color: p.charcoal }}>Mentorship Interest Form</h1>
+        {!embedded && <><img src={logo} alt="Miqueas Language Solutions" className="mx-auto h-20 max-w-full object-contain" />
+        <p className="mx-auto mt-3 max-w-full px-1 text-center text-xs font-medium leading-relaxed whitespace-normal break-words" style={{ color: p.goldText }}>Bridging Perspectives. Delivering Understanding.</p></>}
+        <Heading className="mx-auto max-w-full text-center text-2xl font-bold leading-tight whitespace-normal break-words sm:text-3xl md:text-4xl" style={{ color: p.charcoal }}>Mentorship Interest Form</Heading>
         <div className="mt-6 flex items-center justify-between gap-4 text-left text-xs font-bold" style={{ color: p.charcoal }}>
           <span>Step {page} of 2</span><span>{page === 1 ? "Mentee Application" : "Recording & Consent"}</span>
         </div>
@@ -201,7 +212,7 @@ export default function MenteeInterestForm({ palette = defaultPalette }) {
       </header>
 
       {page === 1 ? <>
-        <Panel number="01" title="About This Mentorship Opportunity" palette={p}>
+        <Panel number="01" title="About This Mentorship Opportunity" palette={p} heading={PanelHeading}>
           <p className="text-sm leading-7">Thank you for your interest in mentorship with Miqueas Language Solutions!</p>
           <p className="text-sm leading-7">I'm currently completing the <em>So You Want to Be an Interpreter Mentor</em> course. As part of the practicum, I'm offering <strong>free, live virtual mentorship sessions</strong> to individuals interested in developing their interpreting skills and growing professionally.</p>
           <p className="text-sm leading-7">Sessions offer opportunities for discussion, constructive feedback, skill development, and professional reflection. They take place live through video conferencing; in-person sessions are not available.</p>
@@ -209,7 +220,7 @@ export default function MenteeInterestForm({ palette = defaultPalette }) {
             <strong>Important recording information:</strong> The practicum requires me to record six live mentorship sessions. Fellow practicum participants will watch the recordings and provide feedback on my development as a mentor. You'll review the complete recording and consent policy on the next page before submitting.
           </aside>
         </Panel>
-        <Panel number="02" title="Personal Information" palette={p}>
+        <Panel number="02" title="Personal Information" palette={p} heading={PanelHeading}>
           <Field id="fullName" label="1. Full Name *" error={errors.fullName}>
             <input id="fullName" maxLength={160} className={inputClass} value={values.fullName} onChange={(e) => update("fullName", e.target.value)} autoComplete="name" />
           </Field>
@@ -225,7 +236,7 @@ export default function MenteeInterestForm({ palette = defaultPalette }) {
             <input id="locationTimeZone" maxLength={160} className={inputClass} value={values.locationTimeZone} onChange={(e) => update("locationTimeZone", e.target.value)} placeholder="City, state, and time zone" />
           </Field>
         </Panel>
-        <Panel number="03" title="Your Interpreting Journey" palette={p}>
+        <Panel number="03" title="Your Interpreting Journey" palette={p} heading={PanelHeading}>
           <fieldset>
             <legend className="mb-3 text-sm font-semibold">5. Which best describes your current status? *</legend>
             <div className="space-y-3">{statusOptions.map((option) => <label key={option} className="flex items-start gap-3 text-sm">
@@ -249,7 +260,7 @@ export default function MenteeInterestForm({ palette = defaultPalette }) {
             </Field>}
           </fieldset>
         </Panel>
-        <Panel number="04" title="Mentorship Goals" palette={p}>
+        <Panel number="04" title="Mentorship Goals" palette={p} heading={PanelHeading}>
           <fieldset>
             <legend className="mb-2 text-sm font-semibold">8. Which areas of your interpreting skills or professional development would you most like to strengthen? *</legend>
             <p className="mb-3 text-xs form-note">Select up to three ({values.developmentAreas.length} of 3 selected).</p>
@@ -266,7 +277,7 @@ export default function MenteeInterestForm({ palette = defaultPalette }) {
             <textarea id="mentorshipGoals" maxLength={3000} rows={4} className={inputClass} value={values.mentorshipGoals} onChange={(e) => update("mentorshipGoals", e.target.value)} />
           </Field>
         </Panel>
-        <Panel number="05" title="Virtual Sessions & Availability" palette={p}>
+        <Panel number="05" title="Virtual Sessions & Availability" palette={p} heading={PanelHeading}>
           <fieldset>
             <legend className="mb-2 text-sm font-semibold">10. What days and times are you generally available for live virtual mentorship sessions? *</legend>
             <p className="mb-3 text-xs form-note">Choose all that apply, using your local time zone from question 4.</p>
@@ -301,7 +312,7 @@ export default function MenteeInterestForm({ palette = defaultPalette }) {
         </Panel>
         <div className="flex min-w-0 justify-stretch sm:justify-end"><button type="button" className="btn btn-primary w-full max-w-full whitespace-normal break-words text-center sm:w-auto" onClick={goNext}>Next: Recording &amp; Consent</button></div>
       </> : <>
-        <Panel number="06" title="Practicum Recording & Observation Consent" palette={p}>
+        <Panel number="06" title="Practicum Recording & Observation Consent" palette={p} heading={PanelHeading}>
           <div className="space-y-3 text-sm leading-7">
             <h3 className="text-lg font-bold">Why Sessions Are Recorded</h3>
             <p>As part of my participation in the <em>So You Want to Be an Interpreter Mentor</em> course, I'm completing a practicum that requires recordings of six live mentorship sessions.</p>

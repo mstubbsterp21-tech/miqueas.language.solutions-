@@ -20,7 +20,7 @@ const areaLinks = [
 const globalLinks = [
   ["/", "Home"], ["/services", "Services"], ["/about", "About MLS"],
   ["/blog", "Communication access blog"], ["/contact", "Request services"],
-  ["/mentor-profile", "ASL interpreter mentor profile"], ["/mentee-interest", "Free virtual mentoring application"],
+  ["/mentorship", "Mentorship Program"], ["/mentorship/mentor-profile", "ASL interpreter mentor profile"],
 ];
 
 const specificCopy = {
@@ -255,11 +255,16 @@ const publicPolicyCopy = {
     "MLS works to maintain a readable and usable experience across devices and assistive technologies. Accessibility improvements include reviewing layout, contrast, navigation, and general usability, and the process is ongoing.",
     "If an individual has trouble accessing the site or its content, MLS encourages them to contact the company. MLS will make reasonable efforts to provide information or services in an accessible format and to address the difficulty."
   ],
-  "/mentee-interest": [
+  "/mentorship": [
     "MLS offers a free, virtual mentoring opportunity for individuals who are studying interpreting, beginning professional work, returning to interpreting, or seeking focused skill development. Sessions take place live through video conferencing rather than in person.",
     "The opportunity is connected to the So You Want to Be an Interpreter Mentor practicum and includes constructive feedback, interpreting skill development, professional discussion, and reflection. Applicants are asked about their interpreting backgrounds, goals, development areas, and availability.",
     "The application also includes information about recording and peer observation as part of the practicum. Read that information carefully before submitting. An application expresses interest and does not guarantee a mentoring placement.",
-    "To learn about the mentor's experience and focus areas, review the public mentor profile and then complete the interactive interest form on this page."
+    "To learn about the mentor's experience and focus areas, review the public mentor profile and then review the current application status and the interactive interest form when applications are open."
+  ],
+  "/mentorship/mentor-profile": [
+    "Micah Stubbs is the founder of Miqueas Language Solutions and an ASL/English interpreter whose work spans educational, medical, community, cruise and video remote settings. He began interpreting professionally in 2019 and learned ASL directly from Deaf people through involvement in the Deaf community.",
+    "His professional development includes attendance at the Community College of Baltimore County interpreter training program, an EIPA performance assessment score of 3.9, and passing the CASLI Generalist Knowledge Exam.",
+    "His mentoring approach emphasizes reflection, constructive feedback, interpreting skill development, ethical judgment, and practical next steps. Visit the Mentorship Program page for current opportunities, eligibility, and application status."
   ]
 };
 const legalLinks = [
@@ -271,8 +276,8 @@ const legalLinks = [
   ["/accessibility", "Accessibility statement"],
 ];
 const mentoringLinks = [
-  ["/mentor-profile", "Meet the ASL interpreter mentor"],
-  ["/mentee-interest", "Apply for free virtual mentorship"],
+  ["/mentorship/mentor-profile", "Meet the ASL interpreter mentor"],
+  ["/mentorship#interest-form", "Mentorship interest form and application status"],
 ];
 
 function escapeHtml(value) {
@@ -365,7 +370,7 @@ export async function staticFallbackForRoute(path, meta, published = []) {
   const audiencesSection = (path === "/" || path === "/about" || path === "/services" || path === "/blog")
     ? '<section><h2>Resources and next steps</h2>' + links(audienceLinks) + "</section>" : "";
   const articlesSection = path === "/blog" ? articleDirectory(published) : path === "/" ? articleDirectory(published, 5) : "";
-  const mentoringSection = (path === "/" || path === "/interpreter-community" || path === "/mentee-interest" || path === "/interpreters")
+  const mentoringSection = (path === "/" || path === "/interpreter-community" || path === "/mentorship" || path === "/mentorship/mentor-profile" || path === "/interpreters")
     ? '<section><h2>Interpreting mentorship</h2>' + links(mentoringLinks) + "</section>" : "";
   const requestSection = path === "/contact"
     ? '<p>To request services, email <a href="mailto:m.stubbs@miqueaslanguagesolutions.com">m.stubbs@miqueaslanguagesolutions.com</a> or call <a href="tel:+13213798010">(321) 379-8010</a>.</p>'

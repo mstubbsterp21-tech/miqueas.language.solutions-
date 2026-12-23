@@ -21,7 +21,8 @@ import Accessibility from "./pages/Accessibility";
 import InterpreterCommunity from "./pages/InterpreterCommunity";
 import LocationService, { NationwideVri } from "./pages/LocationService";
 import InterpreterNetworkForm from "./components/InterpreterNetworkFormOptional";
-import MenteeInterestForm from "./components/MenteeInterestForm";
+import Mentorship from "./pages/Mentorship";
+import MentorProfile from "./pages/MentorProfile";
 import Login from "./pages/Login";
 import InterpreterPortal from "./pages/InterpreterPortal";
 import AdminInterpreters from "./pages/AdminInterpreters";
@@ -90,8 +91,7 @@ const primaryNav = [
     children: [
       { path: "/join-our-team", label: "Join Our Network" },
       { path: "/interpreters", label: "Interpreter Resources" },
-      { path: "/mentor-profile/", label: "Meet Your Mentor", externalPage: true },
-      { path: "/mentee-interest", label: "Apply for Mentorship" },
+      { path: "/mentorship", label: "Mentorship Program" },
     ],
     login: true,
   },
@@ -294,7 +294,10 @@ export default function App() {
           <Route path="/resources/clients" element={<Navigate to="/clients" replace />} />
           <Route path="/resources/interpreters" element={<Navigate to="/interpreters" replace />} />
           <Route path="/join-our-team" element={<InterpreterNetworkForm palette={palette} />} />
-          <Route path="/mentee-interest" element={<MenteeInterestForm palette={palette} />} />
+          <Route path="/mentorship" element={<Mentorship palette={palette} />} />
+          <Route path="/mentorship/mentor-profile" element={<MentorProfile />} />
+          <Route path="/mentee-interest" element={<Navigate to="/mentorship#interest-form" replace />} />
+          <Route path="/mentor-profile" element={<Navigate to="/mentorship/mentor-profile" replace />} />
           <Route path="/login/*" element={<Login palette={palette} />} />
           <Route path="/login.html" element={<Navigate to="/login" replace />} />
           <Route path="/portal" element={isClerkConfigured ? <RequirePortalAuth><InterpreterPortal palette={palette} /></RequirePortalAuth> : <PortalSetupNotice palette={palette} />} />
@@ -345,6 +348,7 @@ export default function App() {
                 <li><Link to="/deaf-and-hard-of-hearing">Deaf & Hard of Hearing</Link></li>
                 <li><Link to="/blog">Blog & Insights</Link></li>
                 <li><Link to="/interpreters">Interpreter Resources</Link></li>
+                <li><Link to="/mentorship">Mentorship Program</Link></li>
                 <li><Link to="/join-our-team">Join Our Network</Link></li>
                 <li><Link to="/login">Portal Login</Link></li>
               </ul>

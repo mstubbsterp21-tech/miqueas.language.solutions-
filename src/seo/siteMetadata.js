@@ -137,17 +137,17 @@ export const siteMetadata = {
     dateModified: "2026-11-19",
     priority: "0.7",
   },
-  "/mentee-interest": {
-    title: "Free ASL Interpreter Mentorship Application | MLS",
-    description: "Apply for free virtual ASL-English interpreting mentorship with MLS, featuring skill development, feedback, and professional reflection.",
-    dateModified: "2026-11-19",
+  "/mentorship": {
+    title: "ASL Interpreter Mentorship Program | MLS",
+    description: "Explore virtual ASL/English interpreter mentorship, professional development, reflective feedback, and the MLS mentorship interest form.",
+    dateModified: "2026-12-23",
     priority: "0.7",
   },
-  "/mentor-profile": {
+  "/mentorship/mentor-profile": {
     title: "ASL Interpreting Mentor Profile | Micah Stubbs",
-    description: "Learn about the free virtual ASL-English interpreter mentoring opportunity with Micah Stubbs and how to apply through MLS.",
-    dateModified: "2026-11-19",
-    priority: "0.7",
+    description: "Meet Micah Stubbs, founder of MLS and ASL/English interpreter mentor. Learn about his interpreting experience, education and reflective mentoring approach.",
+    dateModified: "2026-12-23",
+    priority: "0.6",
   },
   "/join-our-team": {
     title: "Join the MLS ASL Interpreter Network | Apply Today",
@@ -227,7 +227,8 @@ export function schemaForRoute(path, meta) {
     "@type": "BreadcrumbList",
     itemListElement: path === "/" ? [] : [
       { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
-      { "@type": "ListItem", position: 2, name: meta.title.split("|")[0].trim(), item: url },
+      ...(path === "/mentorship/mentor-profile" ? [{ "@type": "ListItem", position: 2, name: "Mentorship Program", item: `${SITE_URL}/mentorship` }] : []),
+      { "@type": "ListItem", position: path === "/mentorship/mentor-profile" ? 3 : 2, name: meta.title.split("|")[0].trim(), item: url },
     ],
   };
   if (meta.schemaType === "Service") {
