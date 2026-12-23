@@ -17,8 +17,8 @@ export default function Contact({ palette }) {
       <section className="border-b" style={{ backgroundColor: "var(--mls-muted-surface)", borderColor: palette.border }}>
         <div className="mx-auto max-w-6xl">
           <p className="mls-premium-kicker">Contact MLS</p>
-          <h1 className="mt-3 max-w-4xl" style={{ color: palette.charcoal }}>Request communication access.</h1>
-          <p className="mls-premium-copy mt-4 max-w-2xl">Share what you know about your assignment. We’ll review the request, service fit and availability before confirming a quote.</p>
+          <h1 className="mt-3 max-w-4xl" style={{ color: palette.charcoal }}>How can we help?</h1>
+          <p className="mls-premium-copy mt-4 max-w-2xl">Request interpreting or translation services, contact MLS directly, or book an information session.</p>
           <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2">
             <a href="#request-form" className="mls-premium-button">Start a request <ArrowRight size={17} aria-hidden="true" /></a>
             <a href="#info-session" className="mls-premium-secondary">Book an information session</a>
@@ -28,7 +28,7 @@ export default function Contact({ palette }) {
       <section id="request-form" aria-labelledby="request-form-heading">
         <div className="mx-auto grid max-w-6xl items-start gap-8 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-12">
           <div className="min-w-0">
-            <h2 id="request-form-heading" className="mls-premium-heading">Start your request</h2>
+            <h2 id="request-form-heading" className="mls-premium-heading">Service request</h2>
             <p className="mls-premium-copy mt-3 mb-6">You can review your answers before submitting. A request is not a confirmed booking.</p>
             {(initialValues.serviceNeeded || initialValues.setting) && (
               <div className="mb-5 rounded-lg border px-4 py-3 text-sm leading-6" style={{ backgroundColor: "var(--mls-muted-surface)", color: palette.body, borderColor: palette.border }}>

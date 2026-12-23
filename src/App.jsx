@@ -72,23 +72,36 @@ const flridLogoUrl = "/FRID-Logo-wText-2.png";
 const ridCredlyBadgeUrl = "https://images.credly.com/size/680x680/images/eec9e878-8dcd-48fe-b57e-7e4d55637755/image.png";
 const ridCredlyBadgeLink = "https://www.credly.com/badges/a160083c-07d6-4c48-adb3-6ad7e0d7b8d5/wallet";
 
-const navItems = [
-  { path: "/services", label: "Services" },
+// Each audience has one navigation home. Service details live on Services.
+const primaryNav = [
+  { path: "/", label: "Home" },
   { path: "/about", label: "About" },
-  { path: "/blog", label: "Blog" },
- ];
-const resourceNavItems = [
-  { path: "/clients", label: "Clients" },
-  { path: "/interpreters", label: "Interpreters" },
-  { path: "/deaf-and-hard-of-hearing", label: "Deaf & Hard of Hearing" },
+  { path: "/services", label: "Services" },
+  {
+    label: "Resources",
+    children: [
+      { path: "/clients", label: "For Clients" },
+      { path: "/deaf-and-hard-of-hearing", label: "Deaf & Hard of Hearing" },
+      { path: "/blog", label: "Blog & Insights" },
+    ],
+  },
+  {
+    label: "For Interpreters",
+    children: [
+      { path: "/join-our-team", label: "Join Our Network" },
+      { path: "/interpreters", label: "Interpreter Resources" },
+      { path: "/mentor-profile/", label: "Meet Your Mentor", externalPage: true },
+      { path: "/mentee-interest", label: "Apply for Mentorship" },
+    ],
+    login: true,
+  },
+  { path: "/contact", label: "Contact" },
 ];
 
-const serviceNavItems = [
-  { path: "/services/in-person-interpreting", label: "In-Person Interpreting" },
-  { path: "/services/video-remote-interpreting", label: "Video Remote Interpreting" },
-  { path: "/services/english-asl-translation", label: "English → ASL Translation" },
-  { path: "/services/asl-english-translation", label: "ASL → English Translation" },
-];
+const currentNavPath = (pathname, path) => path === "/"
+  ? pathname === "/"
+  : pathname === path || pathname.startsWith(path.replace(/\/$/, "") + "/")
+    || (path === "/services" && (pathname.startsWith("/settings/") || pathname.startsWith("/locations/")));
 
 const socialItems = [
   { href: "https://www.instagram.com/miqueas.language.solutions/", label: "Instagram", Icon: FaInstagram },
@@ -152,19 +165,12 @@ function NavigationDropdown({ children }) {
   );
 }
 
-function BrandLockup({ palette, compact = false }) {
+function BrandLockup() {
   return (
-    <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
-      <img src={logo} alt="Miqueas Language Solutions logo" className={compact ? "rounded-lg bg-white p-1 h-11 w-auto shrink-0 object-contain sm:h-12" : "rounded-lg bg-white p-1 h-16 w-auto shrink-0 object-contain"} />
-      <div className="min-w-0 flex-1 text-left">
-        <div className={compact ? "max-w-[190px] whitespace-normal break-words text-sm font-bold leading-tight sm:max-w-none" : "whitespace-normal break-words text-lg font-bold leading-tight tracking-tight"} style={{ color: palette.charcoal }}>
-          Miqueas Language Solutions
-        </div>
-        <div className={compact ? "mt-0.5 max-w-[190px] whitespace-normal break-words text-[11px] leading-snug sm:max-w-none" : "whitespace-normal break-words text-sm leading-snug"} style={{ color: palette.brandText }}>
-          Bridging Perspectives. Delivering Understanding.
-        </div>
-      </div>
-    </div>
+    <span className="mls-v2-brand-lockup">
+      <span className="mls-v2-logo"><img src={logo} alt="" /></span>
+      <span className="mls-v2-brand-name">Miqueas<br />Language Solutions</span>
+    </span>
   );
 }
 
@@ -183,7 +189,6 @@ function InterpreterLoginButton({ palette }) {
 export default function App() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [theme, setTheme] = useState(getInitialTheme);
-  const [compact, setCompact] = useState(false);
   const [reduceMotion, setReduceMotion] = useState(() => document.documentElement.dataset.a11yReduceMotion === "true");
   const palette = theme === "dark" ? darkPalette : lightPalette;
   const { pathname } = useLocation();
@@ -194,13 +199,6 @@ export default function App() {
     document.documentElement.style.colorScheme = theme;
     window.localStorage.setItem("mls-theme", theme);
   }, [theme]);
-
-  useEffect(() => {
-    const update = () => setCompact(window.scrollY > 100);
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    return () => window.removeEventListener("scroll", update);
-  }, []);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -217,87 +215,66 @@ export default function App() {
 
   return (
     <div className={`mls-public-shell ${isPublic ? "mls-quiet-public overflow-x-clip" : "overflow-x-hidden"} theme-${theme} min-h-screen bg-white pb-24 text-slate-900 transition-colors duration-300 md:pb-0`}>
-      <header className={`mls-public-header mls-premium-header sticky top-0 z-50 ${mobileOpen ? "flex max-h-[100dvh] flex-col" : ""}`} data-compact={compact}>
-        <div className="mls-header-bar">
-          <div className="mls-header-inner">
-            <Link to="/" aria-label="Miqueas Language Solutions — Home" className="mls-header-brand min-w-0">
-              <BrandLockup palette={palette} compact />
-            </Link>
-            <nav aria-label="Main navigation" className="mls-desktop-nav">
-              <div className="flex items-center justify-center gap-1">
-                {navItems.map((item) => item.path === "/services" ? (
-                  <NavigationDropdown key={item.path}>
-                    <summary className="mls-nav-item" data-active={pathname === "/services" || pathname.startsWith("/services/") || pathname.startsWith("/settings/")}>
-                      Services <ChevronDown size={14} aria-hidden="true" />
-                    </summary>
-                    <div className="mls-nav-dropdown">
-                      <div className="mls-nav-menu">
-                        <Link to="/services" className="mls-nav-menu-primary">Explore all services <ArrowRight size={16} aria-hidden="true" /></Link>
-                        {serviceNavItems.map((service) => <Link key={service.path} to={service.path}>{service.label}</Link>)}
-                        <Link to="/services#service-finder">Find the right service</Link>
-                      </div>
-                    </div>
-                  </NavigationDropdown>
-                ) : (
-                  <Link key={item.path} to={item.path} aria-current={pathname === item.path || pathname.startsWith(item.path + "/") ? "page" : undefined} className="mls-nav-item">{item.label}</Link>
-                ))}
-                <NavigationDropdown>
-                  <summary className="mls-nav-item">Resources <ChevronDown size={14} aria-hidden="true" /></summary>
-                  <div className="mls-nav-dropdown"><div className="mls-nav-menu">
-                    {resourceNavItems.map((item) => <Link key={item.path} to={item.path}>{item.label}</Link>)}
-                    <Link to="/policies">Policies</Link>
-                  </div></div>
-                </NavigationDropdown>
-                <NavigationDropdown>
-                  <summary className="mls-nav-item">Interpreters <ChevronDown size={14} aria-hidden="true" /></summary>
-                  <div className="mls-nav-dropdown mls-nav-dropdown-end"><div className="mls-nav-menu">
-                    <Link to="/join-our-team">Join Our Team</Link>
-                    <Link to="/interpreters">Interpreter Resources</Link>
-                    <a href="/mentor-profile/">Meet Your Mentor</a>
-                    <Link to="/mentee-interest">Apply for Mentorship</Link>
-                    <div className="mls-nav-auth"><InterpreterLoginButton palette={palette} /></div>
-                  </div></div>
-                </NavigationDropdown>
-              </div>
-            </nav>
-            <div className="mls-header-actions">
-              <Link to="/contact#request-form" className="mls-premium-button mls-header-request">Request Services <ArrowRight size={16} aria-hidden="true" /></Link>
-              <button type="button" onClick={toggleTheme} className="mls-theme-control" aria-label={`Accessibility: switch to ${theme === "dark" ? "light" : "dark"} mode`}>
-                {theme === "dark" ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
-              </button>
-              <button type="button" className="mls-mobile-toggle" onClick={() => setMobileOpen((value) => !value)} aria-label={mobileOpen ? "Close navigation" : "Open navigation"} aria-expanded={mobileOpen} aria-controls="mls-mobile-navigation">
-                {mobileOpen ? <X size={23} aria-hidden="true" /> : <Menu size={23} aria-hidden="true" />}
-              </button>
-            </div>
+      <header className={`mls-v2-header sticky top-0 z-50 ${mobileOpen ? "mls-v2-header-open" : ""}`}>
+        <div className="mls-v2-header-inner">
+          <Link to="/" aria-label="Miqueas Language Solutions home" className="mls-v2-brand" onClick={() => setMobileOpen(false)}>
+            <BrandLockup />
+          </Link>
+          <nav aria-label="Main navigation" className="mls-v2-desktop-nav">
+            {primaryNav.map((item) => item.children ? (
+              <NavigationDropdown key={item.label}>
+                <summary className="mls-v2-nav-link"
+                  data-active={item.children.some((child) => currentNavPath(pathname, child.path)) || (item.login && pathname.startsWith("/portal"))}>
+                  {item.label}<ChevronDown size={14} aria-hidden="true" />
+                </summary>
+                <div className="mls-v2-dropdown">
+                  <div className="mls-v2-dropdown-inner">
+                    {item.children.map((child) => child.externalPage
+                      ? <a key={child.path} href={child.path}>{child.label}</a>
+                      : <Link key={child.path} to={child.path} aria-current={currentNavPath(pathname, child.path) ? "page" : undefined}>{child.label}</Link>
+                    )}
+                    {item.login && <div className="mls-v2-nav-login"><InterpreterLoginButton palette={palette} /></div>}
+                  </div>
+                </div>
+              </NavigationDropdown>
+            ) : (
+              <Link key={item.path} to={item.path}
+                aria-current={currentNavPath(pathname, item.path) ? "page" : undefined}
+                className="mls-v2-nav-link">{item.label}</Link>
+            ))}
+          </nav>
+          <div className="mls-v2-header-actions">
+            <Link to="/contact#request-form" className="mls-v2-header-cta" onClick={() => setMobileOpen(false)}>Request Services <ArrowRight size={17} aria-hidden="true" /></Link>
+            {/* Accessibility tools retain their existing control of the site theme. */}
+            <button type="button" onClick={toggleTheme} hidden aria-label={`Accessibility: switch to ${theme === "dark" ? "light" : "dark"} mode`}>
+              {theme === "dark" ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
+            </button>
+            <button type="button" className="mls-v2-mobile-toggle" onClick={() => setMobileOpen((open) => !open)}
+              aria-label={mobileOpen ? "Close navigation" : "Open navigation"} aria-expanded={mobileOpen} aria-controls="mls-mobile-navigation">
+              {mobileOpen ? <X size={24} aria-hidden="true" /> : <Menu size={24} aria-hidden="true" />}
+              <span>{mobileOpen ? "Close" : "Menu"}</span>
+            </button>
           </div>
         </div>
         {mobileOpen && (
-          <nav id="mls-mobile-navigation" aria-label="Mobile navigation" className="mls-mobile-panel mls-premium-mobile" onKeyDown={(event) => { if (event.key === "Escape") { setMobileOpen(false); document.querySelector('[aria-controls="mls-mobile-navigation"]')?.focus(); } }}>
-            <div className="mx-auto flex max-w-6xl flex-col gap-1 px-5 py-4">
-              <Link to="/contact#request-form" className="mls-premium-button mb-3" onClick={() => setMobileOpen(false)}>Request Services <ArrowRight size={16} aria-hidden="true" /></Link>
-              <Link to="/" className="mls-mobile-link" onClick={() => setMobileOpen(false)}>Home</Link>
-              <details><summary className="mls-mobile-link">Services <ChevronDown size={16} aria-hidden="true" /></summary><div className="mls-mobile-subnav">
-                <Link to="/services" onClick={() => setMobileOpen(false)}>All Services</Link>
-                {serviceNavItems.map((item) => <Link key={item.path} to={item.path} onClick={() => setMobileOpen(false)}>{item.label}</Link>)}
-                <Link to="/services#service-finder" onClick={() => setMobileOpen(false)}>Find the right service</Link>
-              </div></details>
-              <Link to="/about" className="mls-mobile-link" onClick={() => setMobileOpen(false)}>About</Link>
-              <Link to="/blog" className="mls-mobile-link" onClick={() => setMobileOpen(false)}>Blog</Link>
-              <details><summary className="mls-mobile-link">Resources <ChevronDown size={16} aria-hidden="true" /></summary><div className="mls-mobile-subnav">
-                {resourceNavItems.map((item) => <Link key={item.path} to={item.path} onClick={() => setMobileOpen(false)}>{item.label}</Link>)}
-                <Link to="/policies" onClick={() => setMobileOpen(false)}>Policies</Link>
-              </div></details>
-              <details><summary className="mls-mobile-link">Interpreters & Mentorship <ChevronDown size={16} aria-hidden="true" /></summary><div className="mls-mobile-subnav">
-                <Link to="/join-our-team" onClick={() => setMobileOpen(false)}>Join Our Team</Link>
-                <Link to="/interpreters" onClick={() => setMobileOpen(false)}>Interpreter Resources</Link>
-                <a href="/mentor-profile/">Meet Your Mentor</a>
-                <Link to="/mentee-interest" onClick={() => setMobileOpen(false)}>Apply for Mentorship</Link>
-                <Link to="/login" onClick={() => setMobileOpen(false)}>Portal Login</Link>
-              </div></details>
-              <div className="mt-4 border-t pt-4">
-                <a href="tel:+13213798010" className="mls-mobile-link"><Phone size={16} aria-hidden="true" />(321) 379-8010</a>
-                <a href="mailto:m.stubbs@miqueaslanguagesolutions.com" className="mls-mobile-link"><Mail size={16} aria-hidden="true" /><span className="min-w-0 break-all">Email MLS</span></a>
-              </div>
+          <nav id="mls-mobile-navigation" aria-label="Mobile navigation" className="mls-v2-mobile-nav"
+            onKeyDown={(event) => { if (event.key === "Escape") { setMobileOpen(false); document.querySelector('[aria-controls="mls-mobile-navigation"]')?.focus(); } }}>
+            <div className="mls-v2-mobile-links">
+              {primaryNav.map((item) => item.children ? (
+                <details key={item.label}>
+                  <summary className="mls-v2-mobile-link">{item.label}<ChevronDown size={17} aria-hidden="true" /></summary>
+                  <div className="mls-v2-mobile-subnav">
+                    {item.children.map((child) => child.externalPage
+                      ? <a key={child.path} href={child.path}>{child.label}</a>
+                      : <Link key={child.path} to={child.path} onClick={() => setMobileOpen(false)} aria-current={currentNavPath(pathname, child.path) ? "page" : undefined}>{child.label}</Link>
+                    )}
+                    {item.login && <Link to="/login" onClick={() => setMobileOpen(false)}>Portal Login</Link>}
+                  </div>
+                </details>
+              ) : (
+                <Link key={item.path} to={item.path} onClick={() => setMobileOpen(false)} className="mls-v2-mobile-link" aria-current={currentNavPath(pathname, item.path) ? "page" : undefined}>{item.label}</Link>
+              ))}
+              <Link to="/contact#request-form" className="mls-v2-header-cta mls-v2-mobile-cta" onClick={() => setMobileOpen(false)}>Request Services <ArrowRight size={17} aria-hidden="true" /></Link>
             </div>
           </nav>
         )}
@@ -344,72 +321,48 @@ export default function App() {
         </MotionConfig>
       </main>
 
-      <footer className={`${pathname === "/" ? "mt-0" : "mt-16"} mls-premium-footer bg-[#202020] px-5 pt-12 pb-8 text-white md:px-8 md:pt-14`}>
-        <div className="mx-auto max-w-6xl">
-          <div className="grid gap-10 text-center md:text-left lg:grid-cols-[1.25fr_0.8fr_0.9fr_1.15fr]">
-            <div className="space-y-5">
-              <Link to="/" className="mx-auto flex w-full min-w-0 max-w-full items-center gap-3 rounded-lg bg-white px-3 py-2 text-left transition md:mx-0">
-                <img src={logo} alt="Miqueas Language Solutions logo" className="h-12 w-auto shrink-0 object-contain sm:h-14" />
-                <div className="min-w-0 flex-1 text-left">
-                  <div className="whitespace-normal break-words text-sm font-bold leading-tight text-[#464747] sm:text-base">Miqueas Language Solutions</div>
-                  <div className="mt-1 whitespace-normal break-words text-xs font-semibold leading-snug text-[#721100]">Bridging Perspectives. Delivering Understanding.</div>
-                </div>
-              </Link>
-              <p className="mx-auto max-w-md text-sm leading-7 text-white/75 md:mx-0">
-                Professional ASL/English interpreting and ASL video translation services built around clarity, access, and genuine human connection.
-              </p>
-              <Link to="/contact" className="inline-flex rounded-2xl px-5 py-3 text-sm font-bold text-white transition hover:-translate-y-0.5" style={{ backgroundColor: lightPalette.burgundy }}>
-                Request Services
-              </Link>
-            </div>
-
-            <div>
-              <h2 className="mb-4 text-xs font-bold uppercase tracking-[0.22em] text-[#dd7d00]">Services</h2>
-              <div className="flex flex-col gap-3 text-sm text-white/75">
-                {footerServiceItems.map((item) => (
-                  <Link key={item.path} to={item.path} className="transition hover:text-white">
-                    {item.label}
-                  </Link>
+      <footer className={`mls-v2-footer ${pathname === "/" ? "mt-0" : ""}`}>
+        <div className="mls-v2-footer-inner">
+          <div className="mls-v2-footer-grid">
+            <div className="mls-v2-footer-brand">
+              <Link to="/" aria-label="Miqueas Language Solutions home"><BrandLockup /></Link>
+              <p className="mt-5 text-base leading-7">Bridging Perspectives. Delivering Understanding.</p>
+              <div className="mt-5 flex flex-wrap gap-2">
+                {socialItems.map(({ href, label, Icon }) => (
+                  <a key={label} href={href} target="_blank" rel="noreferrer" aria-label={label} className="mls-v2-social"><Icon size={17} aria-hidden="true" /></a>
                 ))}
               </div>
             </div>
-
             <div>
-              <h2 className="mb-4 text-xs font-bold uppercase tracking-[0.22em] text-[#dd7d00]">Quick Links</h2>
-              <div className="flex flex-col gap-3 text-sm text-white/75">
-                <Link to="/about" className="transition hover:text-white">About MLS</Link>
-                <Link to="/blog" className="transition hover:text-white">Blog</Link>
-                <Link to="/clients" className="transition hover:text-white">Client Information</Link>
-                <Link to="/interpreters" className="transition hover:text-white">Interpreter Information</Link>
-                <Link to="/deaf-and-hard-of-hearing" className="transition hover:text-white">Deaf & Hard of Hearing</Link>
-                <Link to="/join-our-team" className="transition hover:text-white">Join Our Roster</Link>
-                <Link to="/login" className="transition hover:text-white">Interpreter Login</Link>
-                <Link to="/policies" className="transition hover:text-white">Policies</Link>
-              </div>
+              <h2>Services</h2>
+              <ul>{footerServiceItems.map((item) => <li key={item.path}><Link to={item.path}>{item.label}</Link></li>)}</ul>
             </div>
-
-            <div className="mls-footer-contact">
-              <h2 className="mb-4 text-xs font-bold uppercase tracking-[0.22em] text-[#dd7d00]">Contact</h2>
-              <div className="space-y-4 text-sm text-white/75">
-                <a href="tel:+13213798010" className="flex items-center justify-center gap-3 transition hover:text-white md:justify-start"><Phone size={17} style={{ color: lightPalette.gold }} /><span>(321) 379-8010</span></a>
-                <a href="mailto:m.stubbs@miqueaslanguagesolutions.com" className="flex items-start justify-center gap-3 transition hover:text-white md:justify-start"><Mail size={17} style={{ color: lightPalette.gold, flexShrink: 0 }} /><span className="break-all text-left">m.stubbs@miqueaslanguagesolutions.com</span></a>
-                <div className="flex justify-center gap-3 pt-2">
-                  {socialItems.map(({ href, label, Icon }) => (
-                    <a key={label} href={href} target="_blank" rel="noreferrer" aria-label={label} className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-white transition hover:bg-[#dd7d00]">
-                      <Icon size={17} />
-                    </a>
-                  ))}
-                </div>
-              </div>
+            <div>
+              <h2>Explore MLS</h2>
+              <ul>
+                <li><Link to="/about">About MLS</Link></li>
+                <li><Link to="/clients">Client Resources</Link></li>
+                <li><Link to="/deaf-and-hard-of-hearing">Deaf & Hard of Hearing</Link></li>
+                <li><Link to="/blog">Blog & Insights</Link></li>
+                <li><Link to="/interpreters">Interpreter Resources</Link></li>
+                <li><Link to="/join-our-team">Join Our Network</Link></li>
+                <li><Link to="/login">Portal Login</Link></li>
+              </ul>
+            </div>
+            <div className="mls-v2-footer-contact">
+              <h2>Get in Touch</h2>
+              <a href="tel:+13213798010" className="mls-v2-contact-link"><Phone size={16} aria-hidden="true" /> (321) 379-8010</a>
+              <a href="mailto:m.stubbs@miqueaslanguagesolutions.com" className="mls-v2-contact-link"><Mail size={16} aria-hidden="true" /><span>m.stubbs@miqueaslanguagesolutions.com</span></a>
+              <Link to="/contact#info-session" className="mls-v2-contact-link">Book an information session <ArrowRight size={15} aria-hidden="true" /></Link>
             </div>
           </div>
 
-          <div className="mt-10 border-t border-white/10 pt-7 text-center md:text-left">
+          <div className="mt-8 border-t border-white/10 pt-6 text-center md:text-left">
             <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
               <div>
                 <h2 className="text-xs font-bold uppercase tracking-[0.22em] text-[#dd7d00]">Professional Affiliations</h2>
                 <p className="mx-auto mt-2 max-w-2xl text-sm leading-6 text-white/70 md:mx-0">
-                  Proudly connected to professional interpreting organizations and continuing standards of practice.
+                  Professional memberships and affiliations.
                 </p>
               </div>
               <div className="flex flex-wrap items-center justify-center gap-4 md:justify-end">
@@ -423,7 +376,7 @@ export default function App() {
             </div>
           </div>
 
-          <div className="mt-8 flex flex-col gap-4 border-t border-white/10 pt-6 text-center md:flex-row md:items-center md:justify-between md:text-left">
+          <div className="mt-6 flex flex-col gap-4 border-t border-white/10 pt-5 text-center md:flex-row md:items-center md:justify-between md:text-left">
             <div className="flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm text-white/60 md:justify-start">
               {legalItems.map((item) => <Link key={item.path} to={item.path} className="transition hover:text-white">{item.label}</Link>)}
             </div>
