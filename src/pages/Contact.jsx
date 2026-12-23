@@ -1,7 +1,23 @@
 import InterpreterRequestForm from "../components/InterpreterRequestForm";
 import { Link, useSearchParams } from "react-router-dom";
 import { INTERPRETER_REQUEST_SERVICE_OPTIONS, INTERPRETER_REQUEST_SETTING_OPTIONS } from "../requestFormConfig";
-import { ArrowRight, CalendarDays, Mail, Phone } from "lucide-react";
+import { ArrowRight, CalendarDays, Mail, MapPin, Phone } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
+
+const schedulerUrl = "https://calendar.google.com/calendar/appointments/schedules/AcZssZ1IsSpbyLU-AVkN8IohbJ0DKcNBJo_wdJs2eqwCrx1NHTZfuFR1vqbekuvpgMVMISqFqcIVDlh4?gv=true";
+
+function Reveal({ children, className = "" }) {
+  const reduced = useReducedMotion();
+  return (
+    <motion.div className={className}
+      initial={reduced ? false : { y: 10 }}
+      whileInView={{ y: 0 }}
+      viewport={{ once: true, amount: .12 }}
+      transition={{ duration: reduced ? 0 : .55, ease: [0.22, 1, 0.36, 1] }}>
+      {children}
+    </motion.div>
+  );
+}
 
 export default function Contact({ palette }) {
   const [searchParams] = useSearchParams();
@@ -13,23 +29,48 @@ export default function Contact({ palette }) {
   };
 
   return (
-    <div className="mls-editorial-page bg-white">
-      <section className="border-b" style={{ backgroundColor: "var(--mls-muted-surface)", borderColor: palette.border }}>
-        <div className="mx-auto max-w-6xl">
-          <p className="mls-premium-kicker">Contact MLS</p>
-          <h1 className="mt-3 max-w-4xl" style={{ color: palette.charcoal }}>How can we help?</h1>
-          <p className="mls-premium-copy mt-4 max-w-2xl">Request interpreting or translation services, contact MLS directly, or book an information session.</p>
-          <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2">
-            <a href="#request-form" className="mls-premium-button">Start a request <ArrowRight size={17} aria-hidden="true" /></a>
-            <a href="#info-session" className="mls-premium-secondary">Book an information session</a>
+    <div className="mls-public-site mls-editorial-page mls-contact-page">
+      <section className="mls-contact-hero" aria-labelledby="contact-heading">
+        <div className="mls-contact-hero-media" aria-hidden="true">
+          <img src="/contact-hero.webp" alt="" width="1672" height="941" fetchPriority="high" decoding="async" />
+        </div>
+        <div className="mls-contact-frame">
+          <div className="mls-contact-hero-copy">
+            <p className="mls-premium-kicker">Contact MLS</p>
+            <h1 id="contact-heading" className="mt-4">Let’s connect.</h1>
+            <p className="mls-premium-copy mt-5">Request interpreting or translation services, or talk with us about your communication access needs.</p>
+            <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">
+              <a href="#request-form" className="mls-premium-button">Request services <ArrowRight size={17} aria-hidden="true" /></a>
+              <a href="#info-session" className="mls-premium-secondary">Book an information session</a>
+            </div>
           </div>
         </div>
       </section>
+
+      <section className="mls-contact-details" aria-label="Contact details">
+        <div className="mls-contact-frame mls-contact-details-grid">
+          <a className="mls-contact-method" href="tel:+13213798010">
+            <Phone size={23} strokeWidth={1.7} aria-hidden="true" />
+            <div><span className="mls-contact-method-label">Call us</span><span className="mls-contact-method-value">(321) 379-8010</span></div>
+            <ArrowRight className="mls-contact-method-arrow" size={17} aria-hidden="true" />
+          </a>
+          <a className="mls-contact-method" href="mailto:m.stubbs@miqueaslanguagesolutions.com">
+            <Mail size={23} strokeWidth={1.7} aria-hidden="true" />
+            <div><span className="mls-contact-method-label">Email us</span><span className="mls-contact-method-value">m.stubbs@miqueaslanguagesolutions.com</span></div>
+            <ArrowRight className="mls-contact-method-arrow" size={17} aria-hidden="true" />
+          </a>
+          <address className="mls-contact-method not-italic">
+            <MapPin size={23} strokeWidth={1.7} aria-hidden="true" />
+            <div><span className="mls-contact-method-label">Mailing address</span><span className="mls-contact-method-value">10226 Curry Ford Rd, Suite 107 PMB 1006<br />Orlando, FL 32825, United States</span></div>
+          </address>
+        </div>
+      </section>
+
       <section id="request-form" aria-labelledby="request-form-heading">
-        <div className="mx-auto grid max-w-6xl items-start gap-8 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-12">
-          <div className="min-w-0">
-            <h2 id="request-form-heading" className="mls-premium-heading">Service request</h2>
-            <p className="mls-premium-copy mt-3 mb-6">You can review your answers before submitting. A request is not a confirmed booking.</p>
+        <div className="mls-contact-frame mls-contact-request-grid">
+          <Reveal className="min-w-0">
+            <h2 id="request-form-heading" className="mls-premium-heading">Request a service</h2>
+            <p className="mls-premium-copy mt-3 mb-6">Tell us about the service you need. You’ll be able to review your answers before submitting.</p>
             {(initialValues.serviceNeeded || initialValues.setting) && (
               <div className="mb-5 rounded-lg border px-4 py-3 text-sm leading-6" style={{ backgroundColor: "var(--mls-muted-surface)", color: palette.body, borderColor: palette.border }}>
                 <strong>Preselected:</strong> {[initialValues.serviceNeeded, initialValues.setting].filter(Boolean).join(" · ")}. You can change this in the form.
@@ -38,40 +79,39 @@ export default function Contact({ palette }) {
             <div className="mls-contact-form-panel">
               <InterpreterRequestForm palette={palette} initialValues={initialValues} />
             </div>
-          </div>
-          <aside className="mls-contact-side min-w-0">
-            <h2 className="text-xl font-bold" style={{ color: palette.charcoal }}>Need a faster response?</h2>
-            <p className="mt-3 text-sm leading-6" style={{ color: palette.body }}>For a time-sensitive request, contact MLS directly. Availability is subject to review.</p>
-            <div className="mt-4">
-              <a href="tel:+13213798010"><Phone size={18} aria-hidden="true" className="shrink-0" />(321) 379-8010</a>
-              <a href="mailto:m.stubbs@miqueaslanguagesolutions.com"><Mail size={18} aria-hidden="true" className="shrink-0" />m.stubbs@miqueaslanguagesolutions.com</a>
+          </Reveal>
+          <aside className="mls-contact-request-aside min-w-0">
+            <h3>What happens next?</h3>
+            <p>MLS reviews your request for fit, preparation and availability before following up with next steps. Submitting a request does not confirm a booking.</p>
+            <div className="mls-contact-aside-rule">
+              <h3>Time-sensitive request?</h3>
+              <p>For urgent needs, please <a href="tel:+13213798010">call</a> or <a href="mailto:m.stubbs@miqueaslanguagesolutions.com">email</a> MLS directly.</p>
             </div>
-            <div className="mt-5 border-t pt-5">
-              <h3 className="font-semibold" style={{ color: palette.charcoal }}>Not sure which service fits?</h3>
-              <Link to="/services#service-finder">Find the right service <ArrowRight size={16} aria-hidden="true" /></Link>
-              <a href="#info-session"><CalendarDays size={18} aria-hidden="true" />Book an information session</a>
+            <div className="mls-contact-aside-rule">
+              <h3>Not sure which service fits?</h3>
+              <Link to="/services#service-finder" className="mls-premium-secondary">Find the right service <ArrowRight size={16} aria-hidden="true" /></Link>
             </div>
           </aside>
         </div>
       </section>
-      <section id="info-session" className="border-t" style={{ backgroundColor: "var(--mls-muted-surface)", borderColor: palette.border }} aria-labelledby="info-session-heading">
-        <div className="mx-auto grid max-w-6xl gap-8 lg:grid-cols-[minmax(0,.7fr)_minmax(0,1.3fr)] lg:gap-12">
-          <div>
-            <p className="mls-premium-kicker">Let’s talk</p>
-            <h2 id="info-session-heading" className="mls-premium-heading mt-3">Book an information session.</h2>
+
+      <section id="info-session" className="mls-contact-booking" aria-labelledby="info-session-heading">
+        <Reveal className="mls-contact-frame mls-contact-booking-grid">
+          <div className="mls-contact-booking-copy">
+            <CalendarDays size={28} strokeWidth={1.7} aria-hidden="true" />
+            <h2 id="info-session-heading" className="mls-premium-heading mt-4">Book an information session.</h2>
             <p className="mls-premium-copy mt-4">Discuss your communication needs, preparation details and the best service option before making a request.</p>
-            <p className="mt-5 text-sm leading-6" style={{ color: palette.body }}>For urgent needs, use the direct contact options above.</p>
-            <a href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ1IsSpbyLU-AVkN8IohbJ0DKcNBJo_wdJs2eqwCrx1NHTZfuFR1vqbekuvpgMVMISqFqcIVDlh4?gv=true" target="_blank" rel="noopener noreferrer" className="mls-premium-secondary mt-3">Open scheduler in a new tab <ArrowRight size={15} aria-hidden="true" /></a>
+            <a href={schedulerUrl} target="_blank" rel="noopener noreferrer" className="mls-premium-secondary mt-5">Open scheduler in a new tab <ArrowRight size={15} aria-hidden="true" /></a>
           </div>
-          <div className="overflow-hidden rounded-xl border" style={{ borderColor: palette.border, backgroundColor: palette.white }}>
+          <div className="mls-contact-scheduler">
             <iframe
-              src="https://calendar.google.com/calendar/appointments/schedules/AcZssZ1IsSpbyLU-AVkN8IohbJ0DKcNBJo_wdJs2eqwCrx1NHTZfuFR1vqbekuvpgMVMISqFqcIVDlh4?gv=true"
+              src={schedulerUrl}
               style={{ border: 0, display: "block" }}
               width="100%" height="720" loading="lazy"
               title="Google Calendar Appointment Scheduling"
             />
           </div>
-        </div>
+        </Reveal>
       </section>
     </div>
   );
