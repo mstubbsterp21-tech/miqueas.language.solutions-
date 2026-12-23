@@ -1,6 +1,14 @@
+import { useRef, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { Link } from "react-router-dom";
 import {
+  ArrowLeft,
   ArrowRight,
+  Award,
+  BriefcaseBusiness,
+  Building2,
+  ClipboardCheck,
+  MessagesSquare,
   Compass,
   HeartHandshake,
   Languages,
@@ -13,30 +21,36 @@ const bridgeImageUrl = "/bridge.png";
 const storyBlocks = [
   {
     eyebrow: "2013",
+    icon: MessagesSquare,
     title: "Early Immersion",
     body:
       "I didn’t learn ASL from a textbook first — I learned it through people. Real conversations with Deaf and Hard-of-Hearing individuals taught me that language is not just words or signs. It is connection, clarity, and making sure people actually understand each other.",
   },
   {
     eyebrow: "2019",
+    icon: BriefcaseBusiness,
     title: "Professional Responsibility",
     body:
       "When I began interpreting professionally, the work became more than language fluency. People were depending on me in medical appointments, classrooms, meetings, and moments where communication could not afford to break down.",
   },
   {
     eyebrow: "September 2019",
+    icon: Award,
     title: "EIPA Credential Earned",
     body:
       "I took the Educational Interpreter Performance Assessment (EIPA) for the first time in September 2019. Receiving that credential was a huge relief because it gave me something formal to back up the skills I had already been developing through real-world experience in the Deaf community.",
   },
   {
     eyebrow: "September 2025",
+    icon: ClipboardCheck,
+    label: "CASLI Knowledge Exam Passed",
     title: "CASLI Generalist Knowledge Exam Passed",
     body:
       "I passed both portions of the CASLI Generalist Knowledge Exam: Fundamentals of Interpreting and Ethics and Cultural Responsiveness. This was another major step forward in my professional journey and brought me one step closer to becoming a nationally certified interpreter.",
   },
   {
     eyebrow: "Today",
+    icon: Building2,
     title: "Miqueas Language Solutions",
     body:
       "MLS exists to provide ASL/English interpreting and ASL video translation with professional standards, human care, and thoughtful preparation for each setting.",
@@ -72,6 +86,105 @@ const approachItems = [
     copy: "MLS takes assignment fit, confidentiality, professional boundaries and readiness seriously.",
   },
 ];
+
+function FounderTimeline() {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const viewportRef = useRef(null);
+  const tabRefs = useRef([]);
+  const prefersReducedMotion = useReducedMotion();
+  const current = storyBlocks[activeIndex];
+
+  const selectMilestone = (index, focus = false) => {
+    if (index < 0 || index >= storyBlocks.length) return;
+    setActiveIndex(index);
+    const viewport = viewportRef.current;
+    const tab = tabRefs.current[index];
+    if (!viewport || !tab) return;
+    if (focus) tab.focus({ preventScroll: true });
+    if (viewport.scrollWidth > viewport.clientWidth) {
+      const left = viewport.scrollLeft + tab.getBoundingClientRect().left
+        - viewport.getBoundingClientRect().left - (viewport.clientWidth - tab.offsetWidth) / 2;
+      const reduced = prefersReducedMotion || document.documentElement.dataset.a11yReduceMotion === "true";
+      viewport.scrollTo({ left, behavior: reduced ? "instant" : "smooth" });
+    }
+  };
+
+  const handleKeyDown = (event, index) => {
+    let next;
+    if (event.key === "ArrowRight") next = (index + 1) % storyBlocks.length;
+    else if (event.key === "ArrowLeft") next = (index + storyBlocks.length - 1) % storyBlocks.length;
+    else if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = storyBlocks.length - 1;
+    else return;
+    event.preventDefault();
+    selectMilestone(next, true);
+  };
+
+  return (
+    <section className="mls-founder-timeline" aria-labelledby="mls-founder-journey-heading">
+      <div className="mx-auto max-w-6xl">
+        <div className="mls-founder-intro">
+          <div>
+            <p className="mls-premium-kicker">Meet our founder</p>
+            <h2 id="mls-founder-journey-heading" className="mls-premium-heading mt-3">From immersion to professional practice.</h2>
+          </div>
+          <p className="mls-premium-copy">Micah’s experience in the Deaf community and ongoing professional development shape the standards behind MLS.</p>
+        </div>
+        <p className="mls-founder-hint">Select a milestone to explore the journey.</p>
+        <div className="mls-founder-viewport" ref={viewportRef}>
+          <div className="mls-founder-track" role="tablist" aria-label="Founder’s professional journey" aria-orientation="horizontal">
+            <motion.span className="mls-founder-rail" aria-hidden="true"
+              initial={prefersReducedMotion ? false : { scaleX: 0 }}
+              whileInView={{ scaleX: 1 }} viewport={{ once: true, amount: .4 }}
+              transition={{ duration: prefersReducedMotion ? 0 : .85, ease: [0.22, 1, 0.36, 1] }}>
+              <span className="mls-founder-progress" style={{ width: `${activeIndex / (storyBlocks.length - 1) * 100}%` }} />
+            </motion.span>
+            {storyBlocks.map(({ eyebrow, title, label, icon: Icon }, index) => (
+              <button
+                key={title}
+                id={`founder-milestone-${index}`}
+                type="button"
+                role="tab"
+                aria-selected={activeIndex === index}
+                aria-controls="founder-milestone-detail"
+                tabIndex={activeIndex === index ? 0 : -1}
+                data-completed={index < activeIndex}
+                className="mls-founder-milestone"
+                ref={(node) => { tabRefs.current[index] = node; }}
+                onClick={() => selectMilestone(index)}
+                onKeyDown={(event) => handleKeyDown(event, index)}
+              >
+                <span className="mls-founder-date">{eyebrow}</span>
+                <span className="mls-founder-node"><Icon size={25} strokeWidth={1.7} aria-hidden="true" /></span>
+                <span className="mls-founder-label">{label || title}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="mls-founder-detail" id="founder-milestone-detail" role="tabpanel"
+          aria-labelledby={`founder-milestone-${activeIndex}`} tabIndex={0}>
+          <div aria-live="polite" aria-atomic="true">
+          <motion.div key={activeIndex} className="mls-founder-detail-content"
+            initial={prefersReducedMotion ? false : { opacity: .75, y: 6 }}
+            animate={{ opacity: 1, y: 0 }} transition={{ duration: prefersReducedMotion ? 0 : .26, ease: "easeOut" }}>
+            <div className="mls-founder-detail-heading">
+              <p>{current.eyebrow}</p>
+              <h3>{current.title}</h3>
+            </div>
+            <p className="mls-founder-detail-copy">{current.body}</p>
+          </motion.div>
+          </div>
+          <div className="mls-founder-controls">
+            <button type="button" onClick={() => selectMilestone(activeIndex - 1)} disabled={activeIndex === 0}
+              aria-label="Previous milestone"><ArrowLeft size={17} aria-hidden="true" /> Previous</button>
+            <button type="button" onClick={() => selectMilestone(activeIndex + 1)} disabled={activeIndex === storyBlocks.length - 1}
+              aria-label="Next milestone">Next <ArrowRight size={17} aria-hidden="true" /></button>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
 
 export default function About({ palette }) {
   return (
@@ -115,23 +228,7 @@ export default function About({ palette }) {
           </div>
         </div>
       </section>
-      <section>
-        <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[minmax(0,.72fr)_minmax(0,1.28fr)] lg:gap-16">
-          <div>
-            <p className="mls-premium-kicker">Meet our founder</p>
-            <h2 className="mls-premium-heading mt-3">From immersion to professional practice.</h2>
-            <p className="mls-premium-copy mt-4">Micah’s experience in the Deaf community and ongoing professional development shape the standards behind MLS.</p>
-          </div>
-          <ol className="space-y-0 border-t" style={{ borderColor: palette.border }}>
-            {storyBlocks.map(({ eyebrow, title, body }) => (
-              <li key={title} className="grid gap-2 border-b py-5 sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-5" style={{ borderColor: palette.border }}>
-                <p className="text-sm font-bold" style={{ color: palette.brandText }}>{eyebrow}</p>
-                <div><h3 className="text-lg font-bold" style={{ color: palette.charcoal }}>{title}</h3><p className="mt-2 leading-7 text-sm sm:text-base" style={{ color: palette.body }}>{body}</p></div>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
+      <FounderTimeline />
       <section className="border-t" style={{ borderColor: palette.border }}>
         <div className="mx-auto max-w-6xl">
           <h2 className="mls-premium-heading">Experience across settings.</h2>
