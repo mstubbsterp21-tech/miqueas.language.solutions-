@@ -26,7 +26,7 @@ const iconsForSetting = {
   business: BriefcaseBusiness,
   community: Users,
 };
-const fadeIn = { hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0 } };
+const fadeIn = { hidden: { opacity: 1, y: 8 }, show: { opacity: 1, y: 0 } };
 
 function Reveal({ children, className = "", delay = 0, reduceMotion = false }) {
   return (
@@ -35,7 +35,7 @@ function Reveal({ children, className = "", delay = 0, reduceMotion = false }) {
       whileInView="show"
       viewport={{ once: true, amount: 0.12 }}
       variants={fadeIn}
-      transition={{ duration: 0.55, delay }}
+      transition={{ duration: 0.28, delay }}
       className={className}
     >
       {children}
@@ -91,10 +91,12 @@ export default function SettingDetail({ palette }) {
 
   const Icon = iconsForSetting[settingId];
   const cardStyle = { borderColor: palette.border, backgroundColor: palette.white };
-  const brightButton = { backgroundColor: palette.actionGold, color: "#fff" };
+  const brightButton = { backgroundColor: palette.burgundy, color: "#fff" };
+  const settingValue = { medical: "Medical", business: "Business", community: "General / Community" }[settingId];
+  const requestPath = `/contact${settingValue ? "?" + new URLSearchParams({ setting: settingValue }).toString() : ""}#request-form`;
 
   return (
-    <div className="mls-public-site overflow-hidden bg-white">
+    <div className="mls-public-site mls-editorial-page overflow-hidden bg-white">
       <section className="relative isolate px-5 pb-16 pt-10 md:px-8 md:pb-24 md:pt-16">
         <div className="pointer-events-none absolute inset-0 -z-10" style={{
           background: "radial-gradient(circle at 6% 14%, rgba(221,125,0,.14), transparent 29%), radial-gradient(circle at 100% 8%, rgba(114,17,0,.11), transparent 37%), var(--mls-muted-surface)"
@@ -108,8 +110,8 @@ export default function SettingDetail({ palette }) {
             <ArrowLeft size={17} /> All services
           </Link>
           <div className="mt-9 grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.92fr)] lg:gap-14">
-            <motion.div initial={reduceMotion ? false : { opacity: 0, y: 22 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
-              <div className="mb-6 inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-black uppercase tracking-[0.17em] shadow-sm" style={cardStyle}>
+            <motion.div initial={reduceMotion ? false : { opacity: 1, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
+              <div className="mb-4 inline-flex items-center gap-2 mls-premium-kicker">
                 <Icon size={16} style={{ color: palette.goldText }} aria-hidden="true" />
                 <span style={{ color: palette.brandText }}>{setting.eyebrow}</span>
               </div>
@@ -118,7 +120,7 @@ export default function SettingDetail({ palette }) {
               </h1>
               <p className="mt-7 max-w-2xl text-lg leading-8" style={{ color: palette.body }}>{setting.intro}</p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <Link to="/contact" className="mls-cta-motion inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-black shadow-lg focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-[#dd7d00]" style={brightButton}>
+                <Link to={requestPath} className="mls-cta-motion inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-black shadow-lg focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-[#dd7d00]" style={brightButton}>
                   Request an interpreter <ArrowRight size={18} />
                 </Link>
                 <Link to="/services" className="mls-cta-motion inline-flex items-center justify-center gap-2 rounded-full border px-6 py-3.5 text-sm font-black shadow-sm focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-[#dd7d00]" style={{ borderColor: palette.border, backgroundColor: palette.white, color: palette.charcoal }}>
@@ -127,19 +129,19 @@ export default function SettingDetail({ palette }) {
               </div>
             </motion.div>
             <motion.div
-              initial={reduceMotion ? false : { opacity: 0, x: 25 }}
+              initial={reduceMotion ? false : { opacity: 1, x: 8 }}
               animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.65, delay: 0.1 }}
+              transition={{ duration: 0.28, delay: 0 }}
               className="relative min-w-0"
             >
-              <div className="overflow-hidden rounded-[2rem] border-[5px] shadow-[0_24px_60px_-24px_rgba(70,24,10,.34)]" style={{ borderColor: palette.white, backgroundColor: "#f7f3ef" }}>
+              <div className="mls-editorial-photo overflow-hidden" style={{ borderColor: palette.white, backgroundColor: "#f7f3ef" }}>
                 <img className="block aspect-[5/4] w-full object-cover" src={setting.hero} alt={setting.heroAlt} loading="eager" fetchPriority="high" decoding="async" />
               </div>
-              <div className="relative z-10 -mt-9 ml-auto w-[90%] rounded-[1.5rem] border border-white/10 bg-[#202020] p-5 text-white shadow-xl md:w-[82%] md:p-6">
-                <div className="flex items-center gap-2 text-xs font-black uppercase tracking-[0.13em]" style={{ color: "#ffb23f" }}>
-                  <CheckCircle2 size={16} /> {setting.promise}
+              <div className="mt-4 border-l-2 pl-4 py-2">
+                <div className="flex items-center gap-2 text-xs font-black uppercase tracking-[0.13em]" style={{ color: palette.brandText }}>
+                  <CheckCircle2 size={16} aria-hidden="true" /> {setting.promise}
                 </div>
-                <p className="mt-2 text-base font-semibold leading-7 text-white">{setting.imageCaption}</p>
+                <p className="mt-2 text-sm font-semibold leading-6" style={{ color: palette.body }}>{setting.imageCaption}</p>
               </div>
             </motion.div>
           </div>
@@ -274,7 +276,7 @@ export default function SettingDetail({ palette }) {
             ))}
           </div>
           <div className="mt-7 flex flex-wrap items-center gap-4">
-            <Link to="/contact" className="mls-cta-motion inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-black shadow-sm" style={brightButton}>Start your request <ArrowRight size={17} /></Link>
+            <Link to={requestPath} className="mls-cta-motion inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-black shadow-sm" style={brightButton}>Start your request <ArrowRight size={17} /></Link>
             <Link to="/clients" className="inline-flex items-center gap-2 text-sm font-black" style={{ color: palette.brandText }}>Client planning guide <FileText size={17} /></Link>
           </div>
         </div>
@@ -318,7 +320,7 @@ export default function SettingDetail({ palette }) {
               <h2 className="mt-3 text-3xl font-black leading-tight md:text-4xl">Tell us what communication access needs to look like.</h2>
               <p className="mt-4 text-base leading-8 text-white/75">We'll review the details, recommend an appropriate path, and follow up about availability and next steps.</p>
             </div>
-            <Link to="/contact" className="mls-cta-motion inline-flex shrink-0 items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-black shadow-lg focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-[#ffb23f]" style={brightButton}>
+            <Link to={requestPath} className="mls-cta-motion inline-flex shrink-0 items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-black shadow-lg focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-[#ffb23f]" style={brightButton}>
               Request an interpreter <ArrowRight size={18} />
             </Link>
           </div>

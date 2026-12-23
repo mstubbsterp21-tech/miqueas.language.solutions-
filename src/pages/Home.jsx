@@ -23,7 +23,7 @@ import { formatBlogDate, getBlogPostImage, getFeaturedBlogPost } from "../conten
 import MlsSitePhoto from "../components/MlsSitePhoto";
 
 const fadeUp = {
-  hidden: { opacity: 0, y: 18 },
+  hidden: { opacity: 1, y: 8 },
   show: { opacity: 1, y: 0 },
 };
 
@@ -41,9 +41,8 @@ export default function Home({ palette }) {
     target: heroRef,
     offset: ["start 25%", "end start"],
   });
-  const heroScale = useTransform(heroProgress, [0, 1], [1.045, 1.14]);
-  const heroY = useTransform(heroProgress, [0, 1], ["0%", "6%"]);
-  const heroBlur = useTransform(heroProgress, [0, 1], ["blur(0px)", "blur(5px)"]);
+  const heroScale = useTransform(heroProgress, [0, 1], [1.025, 1.065]);
+  const heroY = useTransform(heroProgress, [0, 1], ["0%", "2%"]);
   const sectorsRef = useRef(null);
   const { scrollYProgress: sectorProgress } = useScroll({
     target: sectorsRef,
@@ -113,7 +112,6 @@ export default function Home({ palette }) {
             style={{
               scale: reduceMotion ? 1.045 : heroScale,
               y: reduceMotion ? "0%" : heroY,
-              filter: reduceMotion ? "none" : heroBlur,
             }}
           >
             <MlsSitePhoto
@@ -149,11 +147,11 @@ export default function Home({ palette }) {
               <span aria-hidden="true" className="h-px w-8 shrink-0 bg-[#ffce83]" />
               People first. Access always.
             </p>
-            <h1 id="mls-home-heading" className="text-4xl font-black leading-[1.03] tracking-tight text-[#fffaf5] [overflow-wrap:anywhere] sm:text-5xl xl:text-6xl">
-              Professional ASL interpreting. Meaningful communication access.
+            <h1 id="mls-home-heading" className="mls-home-display text-4xl font-bold leading-[1.03] tracking-tight text-[#fffaf5] sm:text-5xl xl:text-6xl">
+              Professional ASL interpreting.<br className="hidden sm:block" /> Human connection.
             </h1>
             <p className="mt-5 max-w-xl text-base leading-7 text-[#f3eae4] sm:text-lg md:leading-8">
-              In-person ASL-English interpreting in Florida, nationwide video remote interpreting, and ASL video translation — with thoughtful preparation and people at the center.
+              In-person interpreting in Florida, nationwide video remote interpreting, and ASL video translation. Prepared with care, centered on people.
             </p>
             <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <Link to="/contact" className="mls-cta-motion inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-[#ba765b] px-6 py-3 text-sm font-bold shadow-md transition hover:-translate-y-0.5 hover:shadow-lg" style={goldButton}>
@@ -196,7 +194,7 @@ export default function Home({ palette }) {
           style={{ background: "linear-gradient(90deg, var(--mls-muted-surface) 0%, color-mix(in srgb, var(--mls-muted-surface) 85%, transparent) 19%, color-mix(in srgb, var(--mls-muted-surface) 45%, transparent) 40%, transparent 65%)" }}
         />
         <div className="relative z-10 mx-auto max-w-6xl">
-          <motion.div initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.2 }} variants={fadeUp} transition={{ duration: 0.45 }} className="mb-8 flex flex-wrap items-end justify-between gap-3">
+          <motion.div initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.2 }} variants={fadeUp} transition={{ duration: 0.26 }} className="mb-8 flex flex-wrap items-end justify-between gap-3">
             <div>
               <p className="text-xs font-black uppercase tracking-[0.18em]" style={{ color: palette.brandText }}>Who we support</p>
               <h2 id="mls-sectors-heading" className="mt-2 text-2xl font-black md:text-3xl" style={{ color: palette.charcoal }}>Communication matters in every setting.</h2>
@@ -205,7 +203,7 @@ export default function Home({ palette }) {
           </motion.div>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {sectors.map(({ id, icon: Icon, label, description }, index) => (
-              <motion.div key={id} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.2 }} variants={fadeUp} transition={{ duration: 0.4, delay: index * 0.08 }} className="mls-sector-glass group overflow-hidden rounded-[1.3rem] border border-[#721100]/10 shadow-sm transition-shadow duration-300 hover:shadow-lg focus-within:shadow-lg">
+              <motion.div key={id} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.2 }} variants={fadeUp} transition={{ duration: 0.4, delay: index * 0.08 }} className="mls-sector-glass group overflow-hidden rounded-xl border border-[#721100]/10 transition-colors duration-200">
                 <Link to={"/settings/" + id} aria-label={"Explore " + label.toLowerCase() + " interpreting support"} className="flex h-full flex-col p-5 focus-visible:rounded-[1.3rem] focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-[-4px] focus-visible:outline-[#dd7d00]">
                   <Icon size={24} style={{ color: palette.goldText }} aria-hidden="true" />
                   <h3 className="mt-3 text-base font-black" style={{ color: palette.charcoal }}>{label}</h3>
@@ -271,6 +269,7 @@ export default function Home({ palette }) {
             <p className="mt-4 text-base leading-7" style={{ color: palette.body }}>MLS reviews service type, setting, logistics, preparation needs, and fit before confirming next steps.</p>
           </div>
           <ol className="mls-process-track relative mt-10 grid gap-8 md:mt-12 md:grid-cols-3 md:gap-10">
+            <motion.li role="presentation" aria-hidden="true" className="mls-process-line" initial={reduceMotion ? false : { scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={{ once: true }} transition={{ duration: reduceMotion ? 0 : 0.65, ease: "easeOut" }} />
             {[
               { icon: Send, title: "Request", copy: "Submit the details you have through the contact form." },
               { icon: ClipboardList, title: "Review", copy: "MLS reviews setting, service fit, logistics, and preparation needs." },

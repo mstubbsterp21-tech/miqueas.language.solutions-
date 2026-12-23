@@ -1,23 +1,14 @@
-import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
-  CheckCircle2,
   Compass,
   HeartHandshake,
   Languages,
-  MapPinned,
   ShieldCheck,
-  Sparkles,
 } from "lucide-react";
 import profilePic from "../assets/lightX.PNG";
 
 const bridgeImageUrl = "/bridge.png";
-
-const fadeUp = {
-  hidden: { opacity: 0, y: 18 },
-  show: { opacity: 1, y: 0 },
-};
 
 const storyBlocks = [
   {
@@ -63,7 +54,7 @@ const approachItems = [
   {
     icon: Compass,
     title: "Context first",
-    copy: "I look at who is involved, what the setting requires, and what communication needs may show up before the assignment begins.",
+    copy: "MLS considers the participants, setting and access needs before confirming an assignment.",
   },
   {
     icon: Languages,
@@ -78,363 +69,88 @@ const approachItems = [
   {
     icon: ShieldCheck,
     title: "Prepared and ethical",
-    copy: "I take fit, confidentiality, boundaries, and professional readiness seriously before confirming work.",
+    copy: "MLS takes assignment fit, confidentiality, professional boundaries and readiness seriously.",
   },
 ];
 
-const nextSteps = [
-  "Submit your request with the details you have.",
-  "I review the setting, participants, and communication needs.",
-  "You receive follow-up with availability and clear next steps.",
-];
-
 export default function About({ palette }) {
-  const cardStyle = {
-    borderColor: palette.border,
-    backgroundColor: palette.white,
-  };
-
-  const goldBackground = {
-    backgroundColor: palette.actionGold,
-    color: "#ffffff",
-  };
-
   return (
-    <div className="mls-public-site overflow-hidden bg-white">
-      <section className="relative px-5 py-14 md:px-8 md:py-20">
-        <div
-          className="absolute inset-0 -z-10"
-          style={{
-            background:
-              "radial-gradient(circle at 15% 15%, rgba(221,125,0,0.18), transparent 28%), radial-gradient(circle at 85% 10%, rgba(114,17,0,0.12), transparent 32%), linear-gradient(180deg, var(--mls-page) 0%, var(--mls-muted-surface) 100%)",
-          }}
-        />
-        <div className="mx-auto max-w-6xl">
-          <motion.div
-            initial="hidden"
-            animate="show"
-            variants={fadeUp}
-            transition={{ duration: 0.55 }}
-            className="grid items-center gap-10 lg:grid-cols-[minmax(0,1.1fr)_390px]"
-          >
-            <div>
-              <div
-                className="mb-5 inline-flex items-center gap-2 rounded-full border bg-white/80 px-4 py-2 text-xs font-bold uppercase tracking-[0.18em] shadow-sm backdrop-blur"
-                style={{ borderColor: palette.border, color: palette.brandText }}
-              >
-                <Sparkles size={15} style={{ color: palette.goldText }} />
-                Meet MLS
-              </div>
-
-              <h1
-                className="max-w-4xl text-4xl font-black leading-[1.03] tracking-tight md:text-6xl"
-                style={{ color: palette.charcoal }}
-              >
-                Interpreting that feels clear, prepared, and genuinely human.
-              </h1>
-
-              <p className="mt-6 max-w-2xl text-lg leading-8 text-[#555] md:text-xl">
-                I’m Micah — the interpreter behind Miqueas Language Solutions. My work is built around one simple goal: helping people cross the communication gap with clarity, respect, and confidence.
-              </p>
-
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <Link
-                  to="/contact"
-                  className="mls-cta-motion inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-bold shadow-md transition hover:-translate-y-0.5 hover:shadow-lg"
-                  style={goldBackground}
-                >
-                  Request an Interpreter
-                  <ArrowRight size={17} />
-                </Link>
-                <Link
-                  to="/services"
-                  className="mls-cta-motion inline-flex items-center justify-center rounded-full border bg-white px-6 py-3 text-sm font-bold shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
-                  style={{ borderColor: palette.border, color: palette.charcoal }}
-                >
-                  Explore Services
-                </Link>
-              </div>
-
-              <div className="mt-8 grid gap-3 sm:grid-cols-3">
-                {[
-                  "ASL/English Interpreting",
-                  "ASL Video Translation",
-                  "Medical • Education • Community",
-                ].map((item) => (
-                  <div
-                    key={item}
-                    className="rounded-2xl border bg-white/80 px-4 py-4 text-sm font-semibold shadow-sm backdrop-blur"
-                    style={{ borderColor: palette.border, color: palette.charcoal }}
-                  >
-                    {item}
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="relative mx-auto w-full max-w-[390px]">
-              <div className="absolute -left-6 -top-6 h-28 w-28 rounded-full opacity-90" style={{ backgroundColor: palette.actionGold }} />
-              <div className="absolute -bottom-6 -right-6 h-36 w-36 rounded-full opacity-20" style={{ backgroundColor: palette.burgundy }} />
-
-              <div className="relative rounded-[2.2rem] border bg-white p-4 shadow-2xl" style={{ borderColor: palette.border }}>
-                <div className="rounded-[1.8rem] bg-[#f7f3ef] p-6">
-                  <img src={profilePic} alt="Micah" className="mx-auto w-full max-w-[260px] object-contain" />
-                </div>
-
-                <div className="mt-4 rounded-[1.5rem] border bg-white p-5" style={{ borderColor: palette.border }}>
-                  <p className="text-xs font-bold uppercase tracking-[0.18em]" style={{ color: palette.goldText }}>
-                    Philosophy
-                  </p>
-                  <p className="mt-2 text-xl font-black leading-tight" style={{ color: palette.charcoal }}>
-                    Bridging Perspectives. Delivering Understanding.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      <section className="px-5 py-12 md:px-8 md:py-16">
-        <div className="mx-auto max-w-6xl">
-          <div className="grid gap-8 lg:grid-cols-[0.92fr_1.08fr]">
-            <motion.div
-              initial="hidden"
-              whileInView="show"
-              viewport={{ once: true, amount: 0.25 }}
-              variants={fadeUp}
-              transition={{ duration: 0.45 }}
-              className="mls-dark-panel overflow-hidden rounded-[2rem] border shadow-sm"
-              style={{ borderColor: palette.border, backgroundColor: "#202020" }}
-            >
-              <div className="p-7 pb-5 md:p-8 md:pb-5">
-                <p className="text-xs font-bold uppercase tracking-[0.18em]" style={{ color: palette.goldText }}>
-                  The bridge concept
-                </p>
-                <h2 className="mt-3 text-3xl font-black leading-tight text-white md:text-4xl">
-                  Interpreting is not just transferring words. It is building access in real time.
-                </h2>
-                <p className="mt-5 text-base leading-8 text-white/75">
-                  On one side is you. On the other side is the person you’re trying to communicate with. My role is to help both of you cross that space clearly, naturally, and without unnecessary confusion.
-                </p>
-              </div>
-
-              <div className="relative mx-5 mb-5 overflow-hidden rounded-[1.8rem] border bg-[#f7f3ef] shadow-2xl md:mx-7 md:mb-7" style={{ borderColor: "rgba(255,255,255,0.18)" }}>
-                <div className="absolute inset-0" style={{ background: "radial-gradient(circle at 18% 20%, rgba(221,125,0,0.24), transparent 34%), radial-gradient(circle at 90% 8%, rgba(114,17,0,0.18), transparent 38%), linear-gradient(180deg, var(--mls-card), var(--mls-muted-surface))" }} />
-                <div className="absolute -left-24 top-10 h-48 w-48 rounded-full blur-3xl" style={{ backgroundColor: "rgba(221,125,0,0.22)" }} />
-                <div className="absolute -right-20 bottom-6 h-56 w-56 rounded-full blur-3xl" style={{ backgroundColor: "rgba(114,17,0,0.16)" }} />
-
-                <div className="relative z-10 flex items-center justify-center p-4 sm:p-6 md:p-8">
-                  <img
-                    src={bridgeImageUrl}
-                    alt="Stylized burgundy bridge representing communication access"
-                    className="block h-auto w-full max-w-full object-contain drop-shadow-2xl"
-                  />
-                </div>
-              </div>
-            </motion.div>
-
-            <div className="grid gap-4 sm:grid-cols-2">
-              {approachItems.map(({ icon: Icon, title, copy }, index) => (
-                <motion.div
-                  key={title}
-                  initial="hidden"
-                  whileInView="show"
-                  viewport={{ once: true, amount: 0.25 }}
-                  variants={fadeUp}
-                  transition={{ duration: 0.45, delay: index * 0.04 }}
-                  className="rounded-[1.6rem] border bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
-                  style={cardStyle}
-                >
-                  <div className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-2xl" style={{ backgroundColor: "rgba(221,125,0,0.12)", color: palette.goldText }}>
-                    <Icon size={22} />
-                  </div>
-                  <h3 className="text-lg font-black" style={{ color: palette.charcoal }}>{title}</h3>
-                  <p className="mt-3 text-sm leading-7 text-[#666]">{copy}</p>
-                </motion.div>
-              ))}
+    <div className="mls-public-site mls-editorial-page bg-white">
+      <section aria-labelledby="about-heading">
+        <div className="mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-[minmax(0,1.22fr)_minmax(0,.78fr)] lg:gap-16">
+          <div>
+            <p className="mls-premium-kicker">About MLS</p>
+            <h1 id="about-heading" className="mt-4" style={{ color: palette.charcoal }}>Bridging perspectives. Delivering understanding.</h1>
+            <p className="mls-premium-copy mt-5 max-w-2xl">Miqueas Language Solutions coordinates professional ASL/English interpreting and ASL video translation with care, preparation and respect for the people at the center of each conversation.</p>
+            <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">
+              <Link to="/contact#request-form" className="mls-premium-button">Request Services <ArrowRight size={17} aria-hidden="true" /></Link>
+              <Link to="/services" className="mls-premium-secondary">Explore Services</Link>
             </div>
           </div>
-        </div>
-      </section>
-
-      <section className="px-5 py-12 md:px-8 md:py-16">
-        <div className="mx-auto max-w-6xl">
-          <motion.div
-            initial="hidden"
-            whileInView="show"
-            viewport={{ once: true, amount: 0.2 }}
-            variants={fadeUp}
-            transition={{ duration: 0.45 }}
-            className="mb-8 max-w-3xl"
-          >
-            <p className="text-xs font-bold uppercase tracking-[0.18em]" style={{ color: palette.goldText }}>
-              My story
-            </p>
-            <h2 className="mt-3 text-3xl font-black tracking-tight md:text-5xl" style={{ color: palette.charcoal }}>
-              From real-world immersion to professional interpreting.
-            </h2>
-          </motion.div>
-
-          <div className="relative">
-            <div className="absolute left-5 top-0 hidden h-full w-px bg-black/10 md:block" />
-            <div className="space-y-5">
-              {storyBlocks.map((block, index) => (
-                <motion.article
-                  key={block.title}
-                  initial="hidden"
-                  whileInView="show"
-                  viewport={{ once: true, amount: 0.22 }}
-                  variants={fadeUp}
-                  transition={{ duration: 0.45, delay: index * 0.04 }}
-                  className="relative rounded-[1.75rem] border bg-white p-6 shadow-sm md:ml-14 md:p-7"
-                  style={cardStyle}
-                >
-                  <div className="absolute -left-[4.35rem] top-7 hidden h-10 w-10 items-center justify-center rounded-full border-4 border-white text-sm font-black text-white shadow-md md:flex" style={{ backgroundColor: palette.actionGold }}>
-                    {index + 1}
-                  </div>
-                  <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
-                    <div>
-                      <p className="text-xs font-bold uppercase tracking-[0.18em]" style={{ color: palette.brandText }}>
-                        {block.eyebrow}
-                      </p>
-                      <h3 className="mt-2 text-2xl font-black" style={{ color: palette.charcoal }}>
-                        {block.title}
-                      </h3>
-                    </div>
-                    <div className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl" style={{ backgroundColor: "rgba(114,17,0,0.08)", color: palette.brandText }}>
-                      <MapPinned size={20} />
-                    </div>
-                  </div>
-                  <p className="mt-4 text-base leading-8 text-[#5f6368]">
-                    {block.body}
-                  </p>
-                </motion.article>
-              ))}
+          <figure className="mx-auto w-full max-w-[25rem] lg:mx-0 lg:max-w-none">
+            <div className="mls-editorial-photo bg-white" style={{ borderColor: palette.border }}>
+              <img src={profilePic} alt="Micah Stubbs, founder of Miqueas Language Solutions" className="mx-auto h-[17rem] w-full object-contain sm:h-[21rem] lg:h-[23rem]" fetchPriority="high" decoding="async" />
             </div>
-          </div>
+            <figcaption className="flex flex-wrap items-center justify-between gap-2 border-t pt-4 text-sm" style={{ borderColor: palette.border, color: palette.body }}>
+              <strong style={{ color: palette.charcoal }}>Micah Stubbs</strong><span>Founder & ASL/English interpreter</span>
+            </figcaption>
+          </figure>
         </div>
       </section>
-
-      <section className="px-5 py-12 md:px-8 md:py-16">
-        <div className="mx-auto max-w-6xl rounded-[2.2rem] border bg-[#fafafa] p-6 md:p-8" style={{ borderColor: palette.border }}>
-          <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
-            <motion.div
-              initial="hidden"
-              whileInView="show"
-              viewport={{ once: true, amount: 0.25 }}
-              variants={fadeUp}
-              transition={{ duration: 0.45 }}
-            >
-              <p className="text-xs font-bold uppercase tracking-[0.18em]" style={{ color: palette.goldText }}>
-                Experience across settings
-              </p>
-              <h2 className="mt-3 text-3xl font-black leading-tight md:text-4xl" style={{ color: palette.charcoal }}>
-                Different environments require different decisions.
-              </h2>
-              <p className="mt-4 text-base leading-8 text-[#5f6368]">
-                Each assignment has its own pacing, participants, power dynamics, vocabulary, and access needs. That is why I treat every request as its own situation — not a copy-and-paste job.
-              </p>
-            </motion.div>
-
-            <div className="grid gap-4 sm:grid-cols-2">
-              {settingCards.map((setting, index) => (
-                <motion.div
-                  key={setting.title}
-                  initial="hidden"
-                  whileInView="show"
-                  viewport={{ once: true, amount: 0.25 }}
-                  variants={fadeUp}
-                  transition={{ duration: 0.45, delay: index * 0.04 }}
-                  className="rounded-[1.5rem] border bg-white p-5 shadow-sm"
-                  style={cardStyle}
-                >
-                  <CheckCircle2 size={22} style={{ color: palette.goldText }} />
-                  <h3 className="mt-4 text-lg font-black" style={{ color: palette.charcoal }}>
-                    {setting.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-7 text-[#666]">{setting.copy}</p>
-                </motion.div>
-              ))}
-            </div>
+      <section className="border-y" style={{ backgroundColor: "var(--mls-muted-surface)", borderColor: palette.border }}>
+        <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[minmax(0,.9fr)_minmax(0,1.1fr)] lg:gap-16">
+          <div>
+            <p className="mls-premium-kicker">Our philosophy</p>
+            <h2 className="mls-premium-heading mt-3">Interpreting is more than transferring words.</h2>
+            <p className="mls-premium-copy mt-5">Communication access is about understanding meaning, participating fully and connecting with people in real time.</p>
+            <img src={bridgeImageUrl} alt="Stylized burgundy bridge symbolizing communication access" className="mt-8 w-full object-contain" loading="lazy" decoding="async" />
           </div>
-        </div>
-      </section>
-
-      <section className="px-5 py-12 md:px-8 md:py-16">
-        <div className="mx-auto max-w-6xl">
-          <motion.div
-            initial="hidden"
-            whileInView="show"
-            viewport={{ once: true, amount: 0.25 }}
-            variants={fadeUp}
-            transition={{ duration: 0.45 }}
-            className="mx-auto max-w-3xl text-center"
-          >
-            <p className="text-xs font-bold uppercase tracking-[0.18em]" style={{ color: palette.goldText }}>
-              What happens next
-            </p>
-            <h2 className="mt-3 text-3xl font-black tracking-tight md:text-5xl" style={{ color: palette.charcoal }}>
-              No guesswork. No confusion. Just a clear start.
-            </h2>
-            <p className="mt-4 text-base leading-8 text-[#5f6368]">
-              Submitting a request does not lock you into anything. It simply starts the process so we can make sure the assignment is the right fit.
-            </p>
-          </motion.div>
-
-          <div className="mt-9 grid gap-4 md:grid-cols-3">
-            {nextSteps.map((step, index) => (
-              <motion.div
-                key={step}
-                initial="hidden"
-                whileInView="show"
-                viewport={{ once: true, amount: 0.25 }}
-                variants={fadeUp}
-                transition={{ duration: 0.45, delay: index * 0.04 }}
-                className="rounded-[1.5rem] border bg-white p-6 text-center shadow-sm"
-                style={cardStyle}
-              >
-                <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full text-lg font-black text-white" style={{ backgroundColor: palette.burgundy }}>
-                  {index + 1}
-                </div>
-                <p className="text-base font-bold leading-7" style={{ color: palette.charcoal }}>{step}</p>
-              </motion.div>
+          <div className="divide-y" style={{ borderColor: palette.border }}>
+            {approachItems.map(({ icon: Icon, title, copy }) => (
+              <article key={title} className="flex gap-4 py-5 first:pt-0 last:pb-0" style={{ borderColor: palette.border }}>
+                <Icon size={23} className="shrink-0 mt-1" style={{ color: palette.brandText }} aria-hidden="true"/>
+                <div><h3 className="text-lg font-bold" style={{ color: palette.charcoal }}>{title}</h3><p className="mt-2 text-base leading-7" style={{ color: palette.body }}>{copy}</p></div>
+              </article>
             ))}
           </div>
-
-          <motion.div
-            initial="hidden"
-            whileInView="show"
-            viewport={{ once: true, amount: 0.25 }}
-            variants={fadeUp}
-            transition={{ duration: 0.45, delay: 0.08 }}
-            className="mt-10 overflow-hidden rounded-[2rem] border shadow-lg"
-            style={{ borderColor: palette.border }}
-          >
-            <div className="grid gap-0 lg:grid-cols-[1fr_auto]">
-              <div className="bg-[#202020] p-7 md:p-9">
-                <p className="text-sm font-semibold leading-7 text-white/70">
-                  “This work is guided by accuracy, professionalism, and respect — but more than anything, it is about making sure people can understand and be understood.”
-                </p>
-              </div>
-              <div className="flex flex-col justify-center gap-4 bg-white p-7 md:min-w-[320px] md:p-9">
-                <p className="text-sm leading-6 text-[#5f6368]">
-                  Ready to get the process started?
-                </p>
-                <Link
-                  to="/contact"
-                  className="mls-cta-motion inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-bold shadow-md transition hover:-translate-y-0.5 hover:shadow-lg"
-                  style={goldBackground}
-                >
-                  Request an Interpreter
-                  <ArrowRight size={17} />
-                </Link>
-                <p className="text-xs font-medium text-[#777]">
-                  Takes less than 5 minutes • No commitment required
-                </p>
-              </div>
-            </div>
-          </motion.div>
+        </div>
+      </section>
+      <section>
+        <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[minmax(0,.72fr)_minmax(0,1.28fr)] lg:gap-16">
+          <div>
+            <p className="mls-premium-kicker">Meet our founder</p>
+            <h2 className="mls-premium-heading mt-3">From immersion to professional practice.</h2>
+            <p className="mls-premium-copy mt-4">Micah’s experience in the Deaf community and ongoing professional development shape the standards behind MLS.</p>
+          </div>
+          <ol className="space-y-0 border-t" style={{ borderColor: palette.border }}>
+            {storyBlocks.map(({ eyebrow, title, body }) => (
+              <li key={title} className="grid gap-2 border-b py-5 sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-5" style={{ borderColor: palette.border }}>
+                <p className="text-sm font-bold" style={{ color: palette.brandText }}>{eyebrow}</p>
+                <div><h3 className="text-lg font-bold" style={{ color: palette.charcoal }}>{title}</h3><p className="mt-2 leading-7 text-sm sm:text-base" style={{ color: palette.body }}>{body}</p></div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+      <section className="border-t" style={{ borderColor: palette.border }}>
+        <div className="mx-auto max-w-6xl">
+          <h2 className="mls-premium-heading">Experience across settings.</h2>
+          <div className="mt-7 grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-4">
+            {settingCards.map(({ title, copy }) => (
+              <article key={title} className="border-t pt-4" style={{ borderColor: palette.border }}>
+                <h3 className="text-lg font-bold" style={{ color: palette.charcoal }}>{title}</h3>
+                <p className="mt-2 text-sm leading-7" style={{ color: palette.body }}>{copy}</p>
+              </article>
+            ))}
+          </div>
+          <div className="mt-8"><Link to="/services" className="mls-premium-secondary">Find the right service <ArrowRight size={16} aria-hidden="true" /></Link></div>
+        </div>
+      </section>
+      <section className="mls-final-cta relative isolate overflow-hidden">
+        <img src={bridgeImageUrl} alt="" aria-hidden="true" loading="lazy" className="mls-cta-bridge pointer-events-none absolute inset-y-0 right-0 h-full w-[65%] object-contain object-right-bottom" />
+        <div className="relative mx-auto grid max-w-6xl items-center gap-6 lg:grid-cols-[1fr_auto]">
+          <div><h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Let’s talk about your access needs.</h2><p className="mt-4 text-lg">Our team reviews each request for fit, preparation and availability before confirming next steps.</p></div>
+          <Link className="mls-cta-light inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-bold" to="/contact#request-form">Start a request <ArrowRight size={17} aria-hidden="true" /></Link>
         </div>
       </section>
     </div>

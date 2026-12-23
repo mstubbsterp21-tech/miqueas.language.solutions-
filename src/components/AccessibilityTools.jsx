@@ -531,7 +531,7 @@ export default function AccessibilityTools() {
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls="mls-accessibility-panel"
-        className="fixed bottom-5 right-5 z-[100] inline-flex min-h-14 items-center gap-3 rounded-full border-2 border-white px-3 py-2.5 text-sm font-black text-white shadow-2xl transition hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#ffd400] md:bottom-6 md:right-6 md:px-4"
+        className="mls-a11y-trigger fixed bottom-5 right-5 z-[100] inline-flex min-h-14 items-center gap-3 rounded-full border-2 border-white px-3 py-2.5 text-sm font-black text-white shadow-2xl transition hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#ffd400] md:bottom-6 md:right-6 md:px-4"
         style={{ backgroundColor: '#721100', boxShadow: '0 14px 40px rgba(0,0,0,0.28)' }}
         data-a11y-ui="true"
       >

@@ -14,7 +14,7 @@ import {
 import { formatBlogDate, getBlogPostImage, getPublishedBlogPosts } from "../content/blogPostsLive";
 
 const fadeUp = {
-  hidden: { opacity: 0, y: 16 },
+  hidden: { opacity: 1, y: 8 },
   show: { opacity: 1, y: 0 },
 };
 
@@ -104,8 +104,8 @@ function FeaturedArticle({ post, palette, accentText }) {
       whileInView="show"
       viewport={{ once: true, amount: 0.15 }}
       variants={fadeUp}
-      transition={{ duration: 0.45 }}
-      className="group overflow-hidden rounded-[1.6rem] border shadow-sm transition hover:shadow-lg"
+      transition={{ duration: 0.26 }}
+      className="group overflow-hidden rounded-xl border transition-colors"
       style={{ borderColor: palette.border, backgroundColor: palette.white }}
     >
       <Link
@@ -302,24 +302,25 @@ export default function Blog({ palette }) {
   const posts = useMemo(() => getPublishedBlogPosts(), []);
   const featuredPost = posts.find((post) => post.featured) || posts[0];
   const [searchTerm, setSearchTerm] = useState("");
+  const [topic, setTopic] = useState("");
+  const topics = useMemo(() => [...new Set(posts.map(post => post.category).filter(Boolean))].sort(), [posts]);
   const [viewMode, setViewMode] = useState(() => {
     if (typeof window === "undefined") return "card";
     return window.localStorage.getItem("mls-blog-view") === "list" ? "list" : "card";
   });
   const { accentText, heroGradient } = getThemeStyles(palette);
   const hasSearch = searchTerm.trim().length > 0;
+  const hasFilter = hasSearch || Boolean(topic);
 
   const filteredPosts = useMemo(() => {
     const query = searchTerm.trim().toLowerCase();
-    if (!query) return posts;
-
-    return posts.filter((post) => getSearchableText(post).includes(query));
-  }, [posts, searchTerm]);
+    return posts.filter((post) => (!topic || post.category === topic) && (!query || getSearchableText(post).includes(query)));
+  }, [posts, searchTerm, topic]);
 
   const archivePosts = useMemo(() => {
-    if (hasSearch || !featuredPost) return filteredPosts;
+    if (hasFilter || !featuredPost) return filteredPosts;
     return filteredPosts.filter((post) => post.slug !== featuredPost.slug);
-  }, [featuredPost, filteredPosts, hasSearch]);
+  }, [featuredPost, filteredPosts, hasFilter]);
 
   const monthGroups = useMemo(() => groupPostsByMonth(archivePosts), [archivePosts]);
 
@@ -331,14 +332,14 @@ export default function Blog({ palette }) {
   };
 
   return (
-    <div className="overflow-hidden" style={{ backgroundColor: palette.white }}>
-      <section className="relative px-5 py-16 md:px-8 md:py-24">
+    <div className="mls-premium-blog overflow-hidden" style={{ backgroundColor: palette.white }}>
+      <section className="relative px-5 py-10 md:px-8 md:py-14">
         <div className="absolute inset-0 -z-10" style={{ background: heroGradient }} />
         <motion.div
           initial="hidden"
           animate="show"
           variants={fadeUp}
-          transition={{ duration: 0.55 }}
+          transition={{ duration: 0.28 }}
           className="mx-auto max-w-4xl text-center"
         >
           <h1
@@ -348,18 +349,10 @@ export default function Blog({ palette }) {
             Practical guidance for better communication access.
           </h1>
           <p className="mx-auto mt-6 max-w-2xl text-lg leading-8 md:text-xl" style={{ color: palette.body }}>
-            Articles for organizations, interpreters, and Deaf community members, organized by month for simple browsing.
+            Insights for organizations, interpreters and Deaf community members.
           </p>
         </motion.div>
       </section>
-
-      {featuredPost && (
-        <section className="px-5 py-10 md:px-8 md:py-14">
-          <div className="mx-auto max-w-6xl">
-            <FeaturedArticle post={featuredPost} palette={palette} accentText={accentText} />
-          </div>
-        </section>
-      )}
 
       <section className="border-y px-5 py-5 md:px-8" style={{ borderColor: palette.border }}>
         <div className="mx-auto max-w-6xl">
@@ -400,6 +393,13 @@ export default function Blog({ palette }) {
               )}
             </div>
 
+            <div className="min-w-0 sm:w-56">
+              <label htmlFor="blog-topic" className="sr-only">Filter articles by topic</label>
+              <select id="blog-topic" value={topic} onChange={(event) => setTopic(event.target.value)} className="w-full rounded-xl border px-4 py-3.5 text-sm font-semibold" style={{ borderColor: palette.border }}>
+                <option value="">All topics</option>
+                {topics.map((category) => <option key={category} value={category}>{category}</option>)}
+              </select>
+            </div>
             <div
               className="inline-flex w-fit rounded-xl border p-1"
               style={{ borderColor: palette.border, backgroundColor: palette.softGray }}
@@ -438,7 +438,8 @@ export default function Blog({ palette }) {
             </div>
           </div>
 
-          {!hasSearch && monthGroups.length > 1 && (
+          {hasFilter && <p className="mt-4 text-sm" role="status" aria-live="polite" style={{ color: palette.body }}>{filteredPosts.length} {filteredPosts.length === 1 ? "article" : "articles"} found</p>}
+          {!hasFilter && monthGroups.length > 1 && (
             <nav
               aria-label="Browse blog posts by month"
               className="mt-4 flex gap-6 overflow-x-auto pb-1 text-sm font-bold"
@@ -457,6 +458,14 @@ export default function Blog({ palette }) {
           )}
         </div>
       </section>
+
+      {!hasFilter && featuredPost && (
+        <section className="px-5 py-10 md:px-8 md:py-14">
+          <div className="mx-auto max-w-6xl">
+            <FeaturedArticle post={featuredPost} palette={palette} accentText={accentText} />
+          </div>
+        </section>
+      )}
 
       <section className="px-5 py-12 md:px-8 md:py-16">
         <div className="mx-auto max-w-6xl">
@@ -514,21 +523,21 @@ export default function Blog({ palette }) {
                 </section>
               ))}
             </div>
-          ) : hasSearch ? (
+          ) : hasFilter ? (
             <div className="py-16 text-center">
               <h2 className="text-2xl font-black" style={{ color: palette.charcoal }}>
                 No articles found.
               </h2>
               <p className="mt-3" style={{ color: palette.body }}>
-                Try a different search term.
+                Try a different search term or topic.
               </p>
               <button
                 type="button"
-                onClick={() => setSearchTerm("")}
+                onClick={() => { setSearchTerm(""); setTopic(""); }}
                 className="mt-6 rounded-xl border px-5 py-2.5 text-sm font-bold transition hover:shadow-sm"
                 style={{ borderColor: palette.border, color: accentText, backgroundColor: palette.white }}
               >
-                Clear search
+                Clear filters
               </button>
             </div>
           ) : null}

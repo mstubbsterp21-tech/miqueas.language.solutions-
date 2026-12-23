@@ -56,7 +56,7 @@ function EditorialImage({ name, alt, className = "", priority = false }) {
       <img
         src={`/${name}.png`}
         alt={alt}
-        loading="eager"
+        loading={priority ? "eager" : "lazy"}
         decoding="async"
         fetchPriority={priority ? "high" : undefined}
         className="absolute inset-0 block h-full w-full object-cover object-[center_35%]"

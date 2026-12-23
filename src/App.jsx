@@ -32,7 +32,8 @@ import RequirePortalAuth from "./components/RequirePortalAuth";
 import { isClerkConfigured } from "./lib/env";
 import logo from "./logo.png";
 import { FaInstagram, FaLinkedinIn, FaFacebookF } from "react-icons/fa";
-import { Accessibility as AccessibilityIcon, Mail, Moon, Phone, Sun } from "lucide-react";
+import { ArrowRight, ChevronDown, Mail, Menu, Moon, Phone, Sun, X } from "lucide-react";
+import { MotionConfig } from "framer-motion";
 
 const lightPalette = {
   burgundy: "#721100",
@@ -72,7 +73,6 @@ const ridCredlyBadgeUrl = "https://images.credly.com/size/680x680/images/eec9e87
 const ridCredlyBadgeLink = "https://www.credly.com/badges/a160083c-07d6-4c48-adb3-6ad7e0d7b8d5/wallet";
 
 const navItems = [
-  { path: "/", label: "Home" },
   { path: "/services", label: "Services" },
   { path: "/about", label: "About" },
   { path: "/blog", label: "Blog" },
@@ -127,16 +127,12 @@ function NavigationDropdown({ children }) {
     <details
       ref={ref}
       className="group relative"
-      onPointerEnter={(event) => {
-        if (event.pointerType === "mouse") {
+      onToggle={(event) => {
+        if (event.currentTarget.open) {
           event.currentTarget.parentElement.querySelectorAll("details[open]").forEach((menu) => {
             if (menu !== event.currentTarget) menu.removeAttribute("open");
           });
-          event.currentTarget.setAttribute("open", "");
         }
-      }}
-      onPointerLeave={(event) => {
-        if (event.pointerType === "mouse") event.currentTarget.removeAttribute("open");
       }}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.removeAttribute("open");
@@ -153,29 +149,6 @@ function NavigationDropdown({ children }) {
     >
       {children}
     </details>
-  );
-}
-
-function AccessibilityOverlay({ theme, onToggle, palette }) {
-  const isDark = theme === "dark";
-  const ModeIcon = isDark ? Sun : Moon;
-  return (
-    <button
-      type="button"
-      onClick={onToggle}
-      aria-label={`Accessibility: switch to ${isDark ? "light" : "dark"} mode`}
-      className="fixed bottom-5 right-5 z-[70] inline-flex items-center gap-3 rounded-full border px-4 py-3 text-sm font-black shadow-2xl backdrop-blur transition hover:-translate-y-0.5 hover:shadow-[0_18px_45px_rgba(0,0,0,0.22)] focus:outline-none focus:ring-4 md:bottom-6 md:right-6"
-      style={{ borderColor: palette.border, color: palette.charcoal, backgroundColor: palette.white, boxShadow: "0 12px 34px rgba(0,0,0,0.18)" }}
-    >
-      <span className="inline-flex h-9 w-9 items-center justify-center rounded-full text-white" style={{ backgroundColor: lightPalette.burgundy }}>
-        <AccessibilityIcon size={18} />
-      </span>
-      <span className="hidden text-left leading-tight sm:block">
-        <span className="block">Accessibility</span>
-        <span className="block text-[11px] font-bold opacity-75">{isDark ? "Light mode" : "Dark mode"}</span>
-      </span>
-      <ModeIcon size={17} style={{ color: palette.goldText }} />
-    </button>
   );
 }
 
@@ -210,6 +183,8 @@ function InterpreterLoginButton({ palette }) {
 export default function App() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [theme, setTheme] = useState(getInitialTheme);
+  const [compact, setCompact] = useState(false);
+  const [reduceMotion, setReduceMotion] = useState(() => document.documentElement.dataset.a11yReduceMotion === "true");
   const palette = theme === "dark" ? darkPalette : lightPalette;
   const { pathname } = useLocation();
   const isPublic = !/^\/(login|portal|admin)(?:\/|$|\.)/.test(pathname);
@@ -220,175 +195,116 @@ export default function App() {
     window.localStorage.setItem("mls-theme", theme);
   }, [theme]);
 
+  useEffect(() => {
+    const update = () => setCompact(window.scrollY > 100);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, []);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const update = () => setReduceMotion(root.dataset.a11yReduceMotion === "true");
+    const observer = new MutationObserver(update);
+    observer.observe(root, { attributes: true, attributeFilter: ["data-a11y-reduce-motion"] });
+    update();
+    return () => observer.disconnect();
+  }, []);
+
   const toggleTheme = () => {
     setTheme((currentTheme) => (currentTheme === "dark" ? "light" : "dark"));
   };
 
   return (
     <div className={`mls-public-shell ${isPublic ? "mls-quiet-public overflow-x-clip" : "overflow-x-hidden"} theme-${theme} min-h-screen bg-white pb-24 text-slate-900 transition-colors duration-300 md:pb-0`}>
-      <AccessibilityOverlay theme={theme} onToggle={toggleTheme} palette={palette} />
-
-      <header className={`mls-public-header sticky top-0 z-50 bg-white/95 backdrop-blur ${mobileOpen ? "flex max-h-[100dvh] flex-col lg:block lg:max-h-none" : ""}`}>
-        <div className="shrink-0 border-b border-black/5">
-          <div className="mx-auto grid max-w-[96rem] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 px-4 py-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-x-6 lg:px-8 lg:py-3 xl:px-10">
-            <Link to="/" className="min-w-0 shrink-0">
-              <div className="hidden lg:block"><BrandLockup palette={palette} /></div>
-              <div className="lg:hidden"><BrandLockup palette={palette} compact /></div>
+      <header className={`mls-public-header mls-premium-header sticky top-0 z-50 ${mobileOpen ? "flex max-h-[100dvh] flex-col" : ""}`} data-compact={compact}>
+        <div className="mls-header-bar">
+          <div className="mls-header-inner">
+            <Link to="/" aria-label="Miqueas Language Solutions — Home" className="mls-header-brand min-w-0">
+              <BrandLockup palette={palette} compact />
             </Link>
-
-            <nav aria-label="Main navigation" className="order-last col-span-full hidden min-w-0 items-center justify-center lg:flex">
-              <div className="flex min-w-0 flex-wrap items-center justify-center gap-x-7 gap-y-2">
+            <nav aria-label="Main navigation" className="mls-desktop-nav">
+              <div className="flex items-center justify-center gap-1">
                 {navItems.map((item) => item.path === "/services" ? (
                   <NavigationDropdown key={item.path}>
-                    <summary className="flex cursor-pointer list-none items-center gap-1 whitespace-nowrap text-[13px] font-semibold leading-tight xl:text-sm [&::-webkit-details-marker]:hidden" style={{ color: palette.charcoal }}>
-                      Services <span aria-hidden="true" className="text-xs">▾</span>
+                    <summary className="mls-nav-item" data-active={pathname === "/services" || pathname.startsWith("/services/") || pathname.startsWith("/settings/")}>
+                      Services <ChevronDown size={14} aria-hidden="true" />
                     </summary>
-                    <div className="absolute left-0 top-full z-[60] min-w-[250px] pt-3" >
-                      <div className="rounded-xl border bg-white p-2 shadow-xl" style={{ borderColor: palette.border }}>
-                      <Link to="/services" className="block rounded-lg px-3 py-2.5 text-sm font-semibold hover:bg-black/5" style={{ color: palette.charcoal }}>All Services</Link>
-                      {serviceNavItems.map((service) => <Link key={service.path} to={service.path} className="block rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-black/5" style={{ color: palette.charcoal }}>{service.label}</Link>)}
+                    <div className="mls-nav-dropdown">
+                      <div className="mls-nav-menu">
+                        <Link to="/services" className="mls-nav-menu-primary">Explore all services <ArrowRight size={16} aria-hidden="true" /></Link>
+                        {serviceNavItems.map((service) => <Link key={service.path} to={service.path}>{service.label}</Link>)}
+                        <Link to="/services#service-finder">Find the right service</Link>
                       </div>
                     </div>
                   </NavigationDropdown>
                 ) : (
-                  <Link key={item.path} to={item.path} aria-current={pathname === item.path ? "page" : undefined} className="whitespace-nowrap text-[13px] font-semibold leading-tight transition hover:underline hover:underline-offset-4 xl:text-sm" style={{ color: palette.charcoal }}>
-                    {item.label}
-                  </Link>
+                  <Link key={item.path} to={item.path} aria-current={pathname === item.path || pathname.startsWith(item.path + "/") ? "page" : undefined} className="mls-nav-item">{item.label}</Link>
                 ))}
                 <NavigationDropdown>
-                  <summary className="flex cursor-pointer list-none items-center gap-1 whitespace-nowrap text-[13px] font-semibold leading-tight xl:text-sm [&::-webkit-details-marker]:hidden" style={{ color: palette.charcoal }}>
-                    Resources <span aria-hidden="true" className="text-xs">▾</span>
-                  </summary>
-                  <div className="absolute left-0 top-full z-[60] min-w-[240px] pt-3">
-                    <div className="rounded-xl border bg-white p-2 shadow-xl" style={{ borderColor: palette.border }}>
-                      {resourceNavItems.map((item) => <Link key={item.path} to={item.path} className="block rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-black/5" style={{ color: palette.charcoal }}>{item.label}</Link>)}
-                    </div>
-                  </div>
+                  <summary className="mls-nav-item">Resources <ChevronDown size={14} aria-hidden="true" /></summary>
+                  <div className="mls-nav-dropdown"><div className="mls-nav-menu">
+                    {resourceNavItems.map((item) => <Link key={item.path} to={item.path}>{item.label}</Link>)}
+                    <Link to="/policies">Policies</Link>
+                  </div></div>
                 </NavigationDropdown>
                 <NavigationDropdown>
-                  <summary className="flex cursor-pointer list-none items-center gap-1 whitespace-nowrap text-[13px] font-semibold leading-tight xl:text-sm [&::-webkit-details-marker]:hidden" style={{ color: palette.charcoal }}>
-                    Mentorship <span aria-hidden="true" className="text-xs">▾</span>
-                  </summary>
-                  <div className="absolute right-0 top-full z-[60] min-w-[210px] pt-3" >
-                    <div className="rounded-xl border bg-white p-2 shadow-xl" style={{ borderColor: palette.border }}>
-                    <a href="/mentor-profile/" className="block rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-black/5" style={{ color: palette.charcoal }}>Meet Your Mentor</a>
-                    <Link to="/mentee-interest" className="block rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-black/5" style={{ color: palette.charcoal }}>Apply for Mentorship</Link>
-                    </div>
-                  </div>
+                  <summary className="mls-nav-item">Interpreters <ChevronDown size={14} aria-hidden="true" /></summary>
+                  <div className="mls-nav-dropdown mls-nav-dropdown-end"><div className="mls-nav-menu">
+                    <Link to="/join-our-team">Join Our Team</Link>
+                    <Link to="/interpreters">Interpreter Resources</Link>
+                    <a href="/mentor-profile/">Meet Your Mentor</a>
+                    <Link to="/mentee-interest">Apply for Mentorship</Link>
+                    <div className="mls-nav-auth"><InterpreterLoginButton palette={palette} /></div>
+                  </div></div>
                 </NavigationDropdown>
               </div>
             </nav>
-
-            <div className="hidden shrink-0 items-center gap-3 lg:flex lg:self-center">
-              <Link to="/contact" className="whitespace-nowrap rounded-2xl px-4 py-2.5 text-sm font-semibold leading-tight text-white transition hover:-translate-y-0.5 xl:px-5" style={{ backgroundColor: lightPalette.burgundy }}>
-                Request an Interpreter
-              </Link>
-              <Link to="/join-our-team" className="whitespace-nowrap rounded-2xl border px-4 py-2.5 text-sm font-semibold leading-tight transition xl:px-5" style={{ borderColor: palette.border, color: palette.charcoal }}>
-                Join Our Team
-              </Link>
-              <InterpreterLoginButton palette={palette} />
-            </div>
-
-            <div className="ml-auto flex items-center gap-2 lg:hidden">
-              <button className="shrink-0 rounded-xl border border-black/10 px-3 py-2 text-lg leading-none" onClick={() => setMobileOpen((value) => !value)} aria-label={mobileOpen ? "Close navigation" : "Open navigation"} aria-expanded={mobileOpen} aria-controls="mls-mobile-navigation" onKeyDown={(event) => { if (event.key === "Escape") setMobileOpen(false); }} type="button" style={{ color: palette.charcoal, borderColor: palette.border, backgroundColor: palette.white }}>
-                <span className="mls-menu-icon" aria-hidden="true"><span data-visible={!mobileOpen}>☰</span><span data-visible={mobileOpen}>×</span></span>
+            <div className="mls-header-actions">
+              <Link to="/contact#request-form" className="mls-premium-button mls-header-request">Request Services <ArrowRight size={16} aria-hidden="true" /></Link>
+              <button type="button" onClick={toggleTheme} className="mls-theme-control" aria-label={`Accessibility: switch to ${theme === "dark" ? "light" : "dark"} mode`}>
+                {theme === "dark" ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
+              </button>
+              <button type="button" className="mls-mobile-toggle" onClick={() => setMobileOpen((value) => !value)} aria-label={mobileOpen ? "Close navigation" : "Open navigation"} aria-expanded={mobileOpen} aria-controls="mls-mobile-navigation">
+                {mobileOpen ? <X size={23} aria-hidden="true" /> : <Menu size={23} aria-hidden="true" />}
               </button>
             </div>
           </div>
         </div>
-
-        <div className="mls-contact-strip hidden shrink-0 border-b border-black/5 bg-[rgba(245,245,245,0.85)] lg:block">
-          <div className="mx-auto flex max-w-[96rem] flex-wrap items-center justify-center gap-x-5 gap-y-2 px-4 py-2.5 text-sm lg:px-8 xl:px-10">
-            <div className="inline-flex items-center gap-3 font-semibold" style={{ color: palette.brandText }}>
-              <span>Connect With Us</span>
-              <div className="flex items-center gap-2">
-                {socialItems.map(({ href, label, Icon }) => (
-                  <a key={label} href={href} target="_blank" rel="noreferrer" aria-label={label} className="inline-flex h-8 w-8 items-center justify-center rounded-full text-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md" style={{ backgroundColor: lightPalette.actionGold }}>
-                    <Icon size={14} />
-                  </a>
-                ))}
-              </div>
-            </div>
-            <div className="hidden h-4 w-px bg-black/10 sm:block" />
-            <a href="tel:+13213798010" className="inline-flex items-center gap-2 font-medium transition hover:opacity-75" style={{ color: palette.charcoal }}>
-              <Phone size={14} style={{ color: palette.goldText }} />
-              <span>(321) 379-8010</span>
-            </a>
-            <div className="hidden h-4 w-px bg-black/10 sm:block" />
-            <a href="mailto:m.stubbs@miqueaslanguagesolutions.com" className="inline-flex items-center gap-2 font-medium transition hover:opacity-75" style={{ color: palette.charcoal }}>
-              <Mail size={14} style={{ color: palette.goldText }} />
-              <span className="break-all sm:break-normal">m.stubbs@miqueaslanguagesolutions.com</span>
-            </a>
-          </div>
-        </div>
-
         {mobileOpen && (
-          <div id="mls-mobile-navigation" className="mls-mobile-panel min-h-0 flex-1 overflow-y-auto overscroll-contain border-b border-black/5 bg-white pb-[env(safe-area-inset-bottom)] lg:hidden" onKeyDown={(event) => { if (event.key === "Escape") { setMobileOpen(false); document.querySelector('[aria-controls="mls-mobile-navigation"]')?.focus(); } }}>
-            <div className="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-4">
-              <Link to="/contact" className="mb-3 inline-flex min-h-12 w-full items-center justify-center rounded-xl px-4 py-3 text-sm font-bold text-white" style={{ backgroundColor: lightPalette.burgundy }} onClick={() => setMobileOpen(false)}>Request an Interpreter</Link>
-              {navItems.map((item) => item.path === "/services" ? (
-                <details key={item.path} className="rounded-xl">
-                  <summary className="cursor-pointer rounded-xl px-3 py-3 text-sm font-semibold hover:bg-black/5" style={{ color: palette.charcoal }}>Services ▾</summary>
-                  <div className="ml-3 flex flex-col border-l-2 pl-3" style={{ borderColor: palette.gold }}>
-                    <Link to="/services" className="rounded-xl px-3 py-3 text-sm font-semibold hover:bg-black/5" style={{ color: palette.charcoal }} onClick={() => setMobileOpen(false)}>All Services</Link>
-                    {serviceNavItems.map((service) => <Link key={service.path} to={service.path} className="rounded-xl px-3 py-3 text-sm hover:bg-black/5" style={{ color: palette.charcoal }} onClick={() => setMobileOpen(false)}>{service.label}</Link>)}
-                  </div>
-                </details>
-              ) : (
-                <Link key={item.path} to={item.path} className="rounded-xl px-3 py-3 text-sm font-medium hover:bg-black/5" style={{ color: palette.charcoal }} onClick={() => setMobileOpen(false)}>
-                  {item.label}
-                </Link>
-              ))}
-              <details className="rounded-xl">
-                <summary className="cursor-pointer rounded-xl px-3 py-3 text-sm font-semibold hover:bg-black/5" style={{ color: palette.charcoal }}>Resources ▾</summary>
-                <div className="ml-3 flex flex-col border-l-2 pl-3" style={{ borderColor: palette.gold }}>
-                  {resourceNavItems.map((item) => <Link key={item.path} to={item.path} className="rounded-xl px-3 py-3 text-sm hover:bg-black/5" style={{ color: palette.charcoal }} onClick={() => setMobileOpen(false)}>{item.label}</Link>)}
-                </div>
-              </details>
-              <details className="rounded-xl">
-                <summary className="cursor-pointer rounded-xl px-3 py-3 text-sm font-semibold hover:bg-black/5" style={{ color: palette.charcoal }}>Mentorship ▾</summary>
-                <div className="ml-3 flex flex-col border-l-2 pl-3" style={{ borderColor: palette.gold }}>
-                  <a href="/mentor-profile/" className="rounded-xl px-3 py-3 text-sm hover:bg-black/5" style={{ color: palette.charcoal }}>Meet Your Mentor</a>
-                  <Link to="/mentee-interest" className="rounded-xl px-3 py-3 text-sm hover:bg-black/5" style={{ color: palette.charcoal }} onClick={() => setMobileOpen(false)}>Apply for Mentorship</Link>
-                </div>
-              </details>
-
-              <div className="mt-3 border-t border-black/10 pt-4 text-center">
-                <div className="mb-3 text-xs font-bold uppercase tracking-[0.18em]" style={{ color: palette.brandText }}>
-                  Connect With Us
-                </div>
-                <div className="flex flex-wrap justify-center gap-3">
-                  {socialItems.map(({ href, label, Icon }) => (
-                    <a key={label} href={href} target="_blank" rel="noreferrer" aria-label={label} className="inline-flex h-10 w-10 items-center justify-center rounded-full text-white shadow-sm" style={{ backgroundColor: lightPalette.actionGold }} onClick={() => setMobileOpen(false)}>
-                      <Icon size={17} />
-                    </a>
-                  ))}
-                </div>
-                <div className="mt-4 space-y-2">
-                  <a href="tel:+13213798010" className="flex items-center justify-center gap-2 rounded-xl bg-black/[0.03] px-3 py-3 text-sm font-semibold" style={{ color: palette.charcoal }}>
-                    <Phone size={15} style={{ color: palette.goldText }} />
-                    (321) 379-8010
-                  </a>
-                  <a href="mailto:m.stubbs@miqueaslanguagesolutions.com" className="flex items-center justify-center gap-2 rounded-xl bg-black/[0.03] px-3 py-3 text-sm font-semibold" style={{ color: palette.charcoal }}>
-                    <Mail size={15} style={{ color: palette.goldText }} />
-                    <span className="break-all">m.stubbs@miqueaslanguagesolutions.com</span>
-                  </a>
-                </div>
-                <div className="mt-4 grid gap-2 sm:grid-cols-2">
-                  <Link to="/join-our-team" className="inline-flex w-full items-center justify-center rounded-2xl border px-4 py-3 text-sm font-bold" style={{ borderColor: palette.border, color: palette.charcoal }} onClick={() => setMobileOpen(false)}>
-                    Join Our Team
-                  </Link>
-                  <Link to="/login" className="inline-flex w-full items-center justify-center rounded-2xl border px-4 py-3 text-sm font-bold" style={{ borderColor: palette.border, color: palette.charcoal }} onClick={() => setMobileOpen(false)}>
-                    Interpreter Login
-                  </Link>
-                </div>
+          <nav id="mls-mobile-navigation" aria-label="Mobile navigation" className="mls-mobile-panel mls-premium-mobile" onKeyDown={(event) => { if (event.key === "Escape") { setMobileOpen(false); document.querySelector('[aria-controls="mls-mobile-navigation"]')?.focus(); } }}>
+            <div className="mx-auto flex max-w-6xl flex-col gap-1 px-5 py-4">
+              <Link to="/contact#request-form" className="mls-premium-button mb-3" onClick={() => setMobileOpen(false)}>Request Services <ArrowRight size={16} aria-hidden="true" /></Link>
+              <Link to="/" className="mls-mobile-link" onClick={() => setMobileOpen(false)}>Home</Link>
+              <details><summary className="mls-mobile-link">Services <ChevronDown size={16} aria-hidden="true" /></summary><div className="mls-mobile-subnav">
+                <Link to="/services" onClick={() => setMobileOpen(false)}>All Services</Link>
+                {serviceNavItems.map((item) => <Link key={item.path} to={item.path} onClick={() => setMobileOpen(false)}>{item.label}</Link>)}
+                <Link to="/services#service-finder" onClick={() => setMobileOpen(false)}>Find the right service</Link>
+              </div></details>
+              <Link to="/about" className="mls-mobile-link" onClick={() => setMobileOpen(false)}>About</Link>
+              <Link to="/blog" className="mls-mobile-link" onClick={() => setMobileOpen(false)}>Blog</Link>
+              <details><summary className="mls-mobile-link">Resources <ChevronDown size={16} aria-hidden="true" /></summary><div className="mls-mobile-subnav">
+                {resourceNavItems.map((item) => <Link key={item.path} to={item.path} onClick={() => setMobileOpen(false)}>{item.label}</Link>)}
+                <Link to="/policies" onClick={() => setMobileOpen(false)}>Policies</Link>
+              </div></details>
+              <details><summary className="mls-mobile-link">Interpreters & Mentorship <ChevronDown size={16} aria-hidden="true" /></summary><div className="mls-mobile-subnav">
+                <Link to="/join-our-team" onClick={() => setMobileOpen(false)}>Join Our Team</Link>
+                <Link to="/interpreters" onClick={() => setMobileOpen(false)}>Interpreter Resources</Link>
+                <a href="/mentor-profile/">Meet Your Mentor</a>
+                <Link to="/mentee-interest" onClick={() => setMobileOpen(false)}>Apply for Mentorship</Link>
+                <Link to="/login" onClick={() => setMobileOpen(false)}>Portal Login</Link>
+              </div></details>
+              <div className="mt-4 border-t pt-4">
+                <a href="tel:+13213798010" className="mls-mobile-link"><Phone size={16} aria-hidden="true" />(321) 379-8010</a>
+                <a href="mailto:m.stubbs@miqueaslanguagesolutions.com" className="mls-mobile-link"><Mail size={16} aria-hidden="true" /><span className="min-w-0 break-all">Email MLS</span></a>
               </div>
             </div>
-          </div>
+          </nav>
         )}
       </header>
 
-      <main>
+      <main id="main-content" tabIndex={-1} data-mls-page={pathname}>
+        <MotionConfig reducedMotion={reduceMotion ? "always" : "user"}>
         <Routes>
           <Route path="/" element={<Home palette={palette} />} />
           <Route path="/blog" element={<Blog palette={palette} />} />
@@ -425,13 +341,14 @@ export default function App() {
           <Route path="/accessibility" element={<Accessibility palette={palette} />} />
           <Route path="/interpreter-community" element={<InterpreterCommunity palette={palette} />} />
         </Routes>
+        </MotionConfig>
       </main>
 
-      <footer className={`${pathname === "/" ? "mt-0" : "mt-16"} bg-[#202020] px-4 pt-12 pb-8 text-white md:px-8 md:pt-14`}>
+      <footer className={`${pathname === "/" ? "mt-0" : "mt-16"} mls-premium-footer bg-[#202020] px-5 pt-12 pb-8 text-white md:px-8 md:pt-14`}>
         <div className="mx-auto max-w-6xl">
           <div className="grid gap-10 text-center md:text-left lg:grid-cols-[1.25fr_0.8fr_0.9fr_1.15fr]">
             <div className="space-y-5">
-              <Link to="/" className="mx-auto flex w-full min-w-0 max-w-full items-center gap-3 rounded-2xl bg-white px-4 py-3 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md md:mx-0">
+              <Link to="/" className="mx-auto flex w-full min-w-0 max-w-full items-center gap-3 rounded-lg bg-white px-3 py-2 text-left transition md:mx-0">
                 <img src={logo} alt="Miqueas Language Solutions logo" className="h-12 w-auto shrink-0 object-contain sm:h-14" />
                 <div className="min-w-0 flex-1 text-left">
                   <div className="whitespace-normal break-words text-sm font-bold leading-tight text-[#464747] sm:text-base">Miqueas Language Solutions</div>
@@ -441,7 +358,7 @@ export default function App() {
               <p className="mx-auto max-w-md text-sm leading-7 text-white/75 md:mx-0">
                 Professional ASL/English interpreting and ASL video translation services built around clarity, access, and genuine human connection.
               </p>
-              <Link to="/contact" className="inline-flex rounded-2xl px-5 py-3 text-sm font-bold text-white transition hover:-translate-y-0.5" style={{ backgroundColor: lightPalette.actionGold }}>
+              <Link to="/contact" className="inline-flex rounded-2xl px-5 py-3 text-sm font-bold text-white transition hover:-translate-y-0.5" style={{ backgroundColor: lightPalette.burgundy }}>
                 Request Services
               </Link>
             </div>
@@ -471,7 +388,7 @@ export default function App() {
               </div>
             </div>
 
-            <div className="rounded-3xl border border-white/10 bg-white/[0.04] p-6">
+            <div className="mls-footer-contact">
               <h2 className="mb-4 text-xs font-bold uppercase tracking-[0.22em] text-[#dd7d00]">Contact</h2>
               <div className="space-y-4 text-sm text-white/75">
                 <a href="tel:+13213798010" className="flex items-center justify-center gap-3 transition hover:text-white md:justify-start"><Phone size={17} style={{ color: lightPalette.gold }} /><span>(321) 379-8010</span></a>
@@ -487,7 +404,7 @@ export default function App() {
             </div>
           </div>
 
-          <div className="mt-10 rounded-3xl border border-white/10 bg-white/[0.04] p-5 text-center md:p-6 md:text-left">
+          <div className="mt-10 border-t border-white/10 pt-7 text-center md:text-left">
             <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
               <div>
                 <h2 className="text-xs font-bold uppercase tracking-[0.22em] text-[#dd7d00]">Professional Affiliations</h2>
@@ -496,10 +413,10 @@ export default function App() {
                 </p>
               </div>
               <div className="flex flex-wrap items-center justify-center gap-4 md:justify-end">
-                <a href={ridCredlyBadgeLink} target="_blank" rel="noreferrer" aria-label="RID credential badge on Credly" className="flex h-20 w-20 items-center justify-center rounded-2xl bg-white p-2 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
-                  <img src={ridCredlyBadgeUrl} alt="RID credential badge" className="max-h-full max-w-full object-contain" />
+                <a href={ridCredlyBadgeLink} target="_blank" rel="noreferrer" aria-label="RID Associate membership badge on Credly" className="flex h-16 w-16 items-center justify-center rounded-lg bg-white p-2 transition">
+                  <img src={ridCredlyBadgeUrl} alt="RID Associate membership badge" className="max-h-full max-w-full object-contain" />
                 </a>
-                <a href="https://www.fridcentral.org/" target="_blank" rel="noreferrer" aria-label="Florida Registry of Interpreters for the Deaf website" className="flex h-24 w-48 items-center justify-center overflow-hidden rounded-2xl bg-white p-3 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md sm:h-32 sm:w-64">
+                <a href="https://www.fridcentral.org/" target="_blank" rel="noreferrer" aria-label="Florida Registry of Interpreters for the Deaf website" className="flex h-16 w-36 items-center justify-center overflow-hidden rounded-lg bg-white p-2 transition">
                   <img src={flridLogoUrl} alt="Florida Registry of Interpreters for the Deaf logo" className="max-h-full max-w-full object-contain" />
                 </a>
               </div>

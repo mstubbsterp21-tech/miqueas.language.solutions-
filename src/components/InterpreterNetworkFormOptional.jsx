@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import logo from '../logo.png';
 import { interpreterPhoneError } from '../lib/interpreterNetworkContact.js';
 import { evaluatorResponses, evaluatorStatusOptions, evaluationServicesOptions } from '../lib/interpreterNetworkEvaluator.js';
@@ -106,17 +106,11 @@ function ErrorText({ errors, name }) {
   return <p id={`${name}-error`} className="mt-2 text-xs font-medium form-error" role="alert">{errors[name]}</p>;
 }
 
-function SectionCard({ title, subtitle, children, step, totalSteps, borderColor, titleColor }) {
+function SectionCard({ title, subtitle, children, borderColor, titleColor }) {
   return (
-    <div className="rounded-[2rem] border bg-white p-6 shadow-sm md:p-8" style={{ borderColor }}>
+    <div className="mls-application-card border bg-white p-5 md:p-8" style={{ borderColor }}>
       <div className="mb-6">
-        <div
-          className="inline-flex rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em]"
-          style={{ backgroundColor: "var(--mls-muted-surface)", color: "var(--mls-accent-ink)" }}
-        >
-          Section {step} of {totalSteps}
-        </div>
-        <h2 className="mt-4 text-2xl font-bold" style={{ color: titleColor }}>
+<h2 className="text-2xl font-bold" style={{ color: titleColor }}>
           {title}
         </h2>
         {subtitle ? (
@@ -215,6 +209,12 @@ export default function InterpreterNetworkFormOptional({ palette = defaultPalett
     'https://script.google.com/macros/s/AKfycbwVCk2VeLlWlMFDY5r_SIR3nSgv4vQ7mOVZ2jmF5vacH3AP50BixZh-IdVqryu0LJ0/exec';
 
   const [step, setStep] = useState(1);
+  const previousStep = useRef(step);
+  const stepRef = useRef(null);
+  useEffect(() => {
+    if (previousStep.current !== step) stepRef.current?.focus();
+    previousStep.current = step;
+  }, [step]);
   const [errors, setErrors] = useState({});
   const [submitted, setSubmitted] = useState(false);
   const [submitError, setSubmitError] = useState('');
@@ -460,27 +460,18 @@ export default function InterpreterNetworkFormOptional({ palette = defaultPalett
   }
 
   return (
-    <section className="mx-auto max-w-4xl px-5 py-6 md:px-8">
-      <form onSubmit={handleSubmit} className="space-y-6">
-        <div className="rounded-[2rem] border bg-white p-6 shadow-sm md:p-8" style={{ borderColor: p.border }}>
-          <div className="mb-6 text-center">
-            <img src={logo} alt="Miqueas Language Solutions" className="mx-auto h-20 object-contain" />
-          </div>
-          <h2 className="text-center text-3xl font-bold md:text-4xl" style={{ color: p.charcoal }}>
-            Join Our Interpreter Network
-          </h2>
-          <div className="mx-auto mt-6 max-w-3xl space-y-4 text-center text-sm leading-7" style={{ color: p.charcoal }}>
-            <p>
-              Thank you for your interest in providing subcontracted interpreting services with <span className="font-semibold">Miqueas Language Solutions</span>.
-            </p>
-            <p>
-              We are committed to providing high-quality, ethical interpreting services and are seeking qualified interpreters and translators who uphold professional standards. Please complete the form below. Only qualified applicants will be contacted for next steps.
-            </p>
-            <p>
-              If available, please share secure links to your resume, credentials, and sample work so they can be reviewed efficiently. You may still submit the form without links.
-            </p>
-          </div>
-          <p className="mt-6 text-xs font-medium form-note">* Indicates required information</p>
+    <section className="mls-premium-application mx-auto max-w-4xl px-5 py-10 md:px-8 md:py-14">
+      <header className="mb-7">
+        <p className="mls-premium-kicker">For interpreters & translators</p>
+        <h1 className="mt-3" style={{ color: p.charcoal }}>Join Our Interpreter Network</h1>
+        <p className="mls-premium-copy mt-4">Apply to provide subcontracted interpreting or translation services with MLS. We review qualifications, professional standards and assignment fit.</p>
+        <p className="mt-3 text-sm leading-6" style={{ color: p.charcoal }}>You may share secure links to your résumé, credentials and sample work if available. Only qualified applicants will be contacted for next steps.</p>
+      </header>
+      <form onSubmit={handleSubmit} className="space-y-5" aria-busy={isSubmitting}>
+        <div ref={stepRef} tabIndex={-1} className="mls-application-card scroll-mt-6 border p-4" style={{ borderColor: p.border, color: p.charcoal }}>
+          <div className="mb-2 flex items-center justify-between gap-3 text-sm font-bold"><span>Application progress</span><span>Step {step} of {totalSteps}</span></div>
+          <progress aria-label="Application progress" className="mls-application-progress" value={step - 1} max={totalSteps} />
+          <p className="mt-3 text-xs font-medium form-note">* Indicates required information</p>
         </div>
 
         {step === 1 && (

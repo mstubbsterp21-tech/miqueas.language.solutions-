@@ -1,4 +1,5 @@
 import { useParams, Link } from "react-router-dom";
+import { serviceFinderRequestPath } from "../lib/serviceFinder";
 import MlsSitePhoto from "../components/MlsSitePhoto";
 import MlsEditorialImage from "../components/MlsEditorialImage";
 import { motion, useReducedMotion } from "framer-motion";
@@ -17,7 +18,7 @@ import {
 } from "lucide-react";
 
 const fadeUp = {
-  hidden: { opacity: 0, y: 18 },
+  hidden: { opacity: 1, y: 8 },
   show: { opacity: 1, y: 0 },
 };
 
@@ -35,39 +36,25 @@ const workflowIconMap = {
 };
 
 function WorkflowTimeline({ steps, palette }) {
+  const reduceMotion = useReducedMotion();
   return (
-    <section className="px-5 py-12 md:px-8 md:py-16">
-      <div className="mx-auto max-w-6xl rounded-[2.2rem] border bg-[#fafafa] p-6 md:p-8" style={{ borderColor: palette.border }}>
-        <motion.div initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.2 }} variants={fadeUp} transition={{ duration: 0.45 }} className="mb-8 max-w-3xl">
-          <p className="text-xs font-bold uppercase tracking-[0.18em]" style={{ color: palette.goldText }}>Workflow</p>
-          <h2 className="mt-3 text-3xl font-black tracking-tight md:text-5xl" style={{ color: palette.charcoal }}>How this service works.</h2>
-          <p className="mt-4 text-base leading-8 text-[#5f6368]">Clear steps help the request move forward without guesswork.</p>
-        </motion.div>
-
-        <div className="grid auto-rows-fr gap-4 md:grid-cols-5">
+    <section className="border-y" style={{ backgroundColor: "var(--mls-muted-surface)", borderColor: palette.border }}>
+      <div className="mx-auto max-w-6xl">
+        <h2 className="mls-premium-heading">How this service works.</h2>
+        <ol className="mls-service-workflow relative mt-8 grid gap-6 lg:grid-cols-5">
           {steps.map((step, index) => {
             const Icon = workflowIconMap[step.icon] ?? ClipboardList;
             return (
-              <motion.div key={step.title} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.25 }} variants={fadeUp} transition={{ duration: 0.45, delay: index * 0.04 }} className="relative h-full">
-                <div className="flex h-full flex-col rounded-[1.5rem] border bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-lg" style={{ borderColor: palette.border }}>
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl text-white" style={{ backgroundColor: index % 2 === 0 ? palette.actionGold : palette.burgundy }}>
-                      <Icon size={20} />
-                    </div>
-                    <span className="text-xs font-black uppercase tracking-[0.16em]" style={{ color: palette.body }}>Step {index + 1}</span>
-                  </div>
-                  <h3 className="mt-4 text-lg font-black" style={{ color: palette.charcoal }}>{step.title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-[#666]">{step.text}</p>
-                </div>
-                {index < steps.length - 1 && (
-                  <div className="pointer-events-none absolute -right-3 top-1/2 hidden -translate-y-1/2 md:block">
-                    <ArrowRight size={18} style={{ color: palette.goldText }} />
-                  </div>
-                )}
-              </motion.div>
+              <li key={step.title} className="relative min-w-0">
+                <span className="mls-workflow-icon"><Icon size={21} aria-hidden="true" /></span>
+                <p className="mt-4 text-xs font-semibold" style={{ color: palette.brandText }}>Step {index + 1}</p>
+                <h3 className="mt-1 text-lg font-bold" style={{ color: palette.charcoal }}>{step.title}</h3>
+                <p className="mt-2 text-sm leading-6" style={{ color: palette.body }}>{step.text}</p>
+              </li>
             );
           })}
-        </div>
+          <motion.li role="presentation" aria-hidden="true" className="mls-service-workflow-line" initial={reduceMotion ? false : { scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={{ once: true }} transition={{ duration: reduceMotion ? 0 : 0.6, ease: "easeOut" }} />
+        </ol>
       </div>
     </section>
   );
@@ -88,11 +75,11 @@ function InfoList({ title, items, palette, dark = false }) {
       whileInView="show"
       viewport={{ once: true, amount: 0.25 }}
       variants={fadeUp}
-      transition={{ duration: 0.45 }}
-      className="h-full rounded-[2rem] border p-6 md:p-8"
+      transition={{ duration: 0.26 }}
+      className="mls-editorial-panel h-full border p-6 md:p-8"
       style={{ borderColor: panelBorder, backgroundColor: panelBackground }}
     >
-      <h3 className="text-2xl font-black" style={{ color: titleColor }}>{title}</h3>
+      <h2 className="text-2xl font-bold" style={{ color: titleColor }}>{title}</h2>
       <div className="mt-5 space-y-3">
         {items.map((item) => (
           <div key={item} className="flex items-start gap-3 rounded-2xl p-4" style={{ backgroundColor: itemBackground, border: itemBorder }}>
@@ -106,7 +93,6 @@ function InfoList({ title, items, palette, dark = false }) {
 }
 
 export default function ServiceDetail({ palette }) {
-  const reduceMotion = useReducedMotion();
   const { serviceId } = useParams();
 
   const services = {
@@ -197,8 +183,9 @@ export default function ServiceDetail({ palette }) {
   };
 
   const service = services[serviceId];
+  const requestPath = service ? serviceFinderRequestPath({ id: serviceId }) : "/contact#request-form";
   const servicePhoto = ["in-person-interpreting", "video-remote-interpreting", "english-asl-translation", "asl-english-translation"].includes(serviceId) ? serviceId : null;
-  const goldButton = { backgroundColor: palette.actionGold, color: "#ffffff" };
+  const goldButton = { backgroundColor: palette.burgundy, color: "#ffffff" };
 
   if (!service) {
     return (
@@ -214,38 +201,32 @@ export default function ServiceDetail({ palette }) {
   }
 
   return (
-    <div className="mls-public-site overflow-hidden bg-white">
+    <div className="mls-public-site mls-editorial-page overflow-hidden bg-white">
       <section className="relative px-5 py-14 md:px-8 md:py-20">
         <div className="absolute inset-0 -z-10" style={{ background: "radial-gradient(circle at 12% 15%, rgba(221,125,0,0.18), transparent 28%), radial-gradient(circle at 92% 8%, rgba(114,17,0,0.14), transparent 32%), linear-gradient(180deg, var(--mls-page) 0%, var(--mls-muted-surface) 100%)" }} />
         <div className="mx-auto max-w-6xl">
-          <Link to="/services" className="mb-8 inline-flex items-center gap-2 rounded-full border bg-white px-5 py-3 text-sm font-bold shadow-sm transition hover:-translate-y-0.5 hover:shadow-md" style={{ borderColor: palette.border, color: palette.charcoal }}>
+          <Link to="/services" className="mls-premium-secondary mb-5">
             <ArrowLeft size={16} /> Back to Services
           </Link>
-          <motion.div initial="hidden" animate="show" variants={fadeUp} transition={{ duration: 0.55 }} className="grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_420px]">
+          <motion.div initial="hidden" animate="show" variants={fadeUp} transition={{ duration: 0.28 }} className="grid items-center gap-9 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-14">
             <div className="max-w-3xl">
               <p className="text-xs font-bold uppercase tracking-[0.18em]" style={{ color: palette.goldText }}>{service.eyebrow}</p>
               <h1 className="mt-4 text-4xl font-black leading-[1.03] tracking-tight md:text-6xl" style={{ color: palette.charcoal }}>{service.title}</h1>
               <p className="mt-6 max-w-2xl text-lg leading-8 text-[#555] md:text-xl">{service.subtitle}</p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <Link to="/contact" className="mls-cta-motion inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-bold shadow-md transition hover:-translate-y-0.5 hover:shadow-lg" style={goldButton}>Request a Quote <ArrowRight size={17} /></Link>
+                <Link to={requestPath} className="mls-premium-button">Request a Quote <ArrowRight size={17} /></Link>
                 <Link to="/services" className="mls-cta-motion inline-flex items-center justify-center rounded-full border bg-white px-6 py-3 text-sm font-bold shadow-sm transition hover:-translate-y-0.5 hover:shadow-md" style={{ borderColor: palette.border, color: palette.charcoal }}>Compare Services</Link>
               </div>
             </div>
 
-            <div className="relative mx-auto w-full max-w-[520px] lg:mx-0">
-              <motion.div initial={reduceMotion ? false : { opacity: 0, x: 22 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.7, delay: 0.1 }} className="relative overflow-hidden rounded-[2rem] border-4 border-white bg-[#f7f3ef] shadow-[0_26px_72px_-28px_rgba(65,24,10,0.37)]">
+            <figure className="min-w-0">
+              <div className="mls-editorial-photo relative bg-[#f7f3ef]">
                 <MlsSitePhoto name={servicePhoto} alt={`Illustrative ${service.title.toLowerCase()} service scene`} priority className="!rounded-none aspect-[4/3] object-cover" />
-              </motion.div>
-              <motion.div initial={reduceMotion ? false : { opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.58, delay: 0.3 }} className="relative z-10 -mt-7 ml-auto w-[94%] rounded-[1.35rem] border border-[#721100]/10 bg-white p-5 shadow-xl sm:w-[89%] md:p-6">
-                <p className="text-[11px] font-black uppercase tracking-[0.16em]" style={{ color: palette.brandText }}>Plan with confidence</p>
-                <p className="mt-2 text-sm font-semibold leading-6" style={{ color: palette.charcoal }}>We'll review the setting, preparation, and service fit before confirming details.</p>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {service.settings.slice(0, 3).map((item) => (
-                    <span key={item} className="rounded-full border border-[#721100]/10 bg-[#f7f3ef] px-3 py-1.5 text-[11px] font-bold" style={{ color: palette.brandText }}>{item}</span>
-                  ))}
-                </div>
-              </motion.div>
-            </div>
+              </div>
+              <figcaption className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm font-medium" style={{ color: palette.body }}>
+                {service.settings.slice(0, 3).map((item) => <span key={item} className="border-l pl-3" style={{ borderColor: palette.border }}>{item}</span>)}
+              </figcaption>
+            </figure>
           </motion.div>
         </div>
       </section>
@@ -253,13 +234,13 @@ export default function ServiceDetail({ palette }) {
       <section className="px-5 py-12 md:px-8 md:py-16">
         <div className="mx-auto max-w-6xl">
           <div className="grid gap-8 lg:grid-cols-[1.05fr_0.95fr]">
-            <motion.div initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.25 }} variants={fadeUp} transition={{ duration: 0.45 }} className="rounded-[2rem] border bg-white p-6 shadow-sm md:p-8" style={{ borderColor: palette.border }}>
-              <p className="text-xs font-bold uppercase tracking-[0.18em]" style={{ color: palette.goldText }}>Service overview</p>
+            <motion.div initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.25 }} variants={fadeUp} transition={{ duration: 0.26 }} className="mls-editorial-panel border-t pt-6" style={{ borderColor: palette.border }}>
+              <h2 className="mls-premium-heading">Service overview</h2>
               <p className="mt-4 text-base leading-8" style={{ color: palette.body }}>{service.description}</p>
               <p className="mt-5 text-base leading-8" style={{ color: palette.body }}>{service.whyItWorks}</p>
             </motion.div>
-            <motion.div initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.25 }} variants={fadeUp} transition={{ duration: 0.45, delay: 0.04 }} className="rounded-[2rem] border bg-[#202020] p-6 shadow-sm md:p-8" style={{ borderColor: palette.border }}>
-              <p className="text-xs font-bold uppercase tracking-[0.18em]" style={{ color: palette.goldText }}>Policy alignment</p>
+            <motion.div initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.25 }} variants={fadeUp} transition={{ duration: 0.26, delay: 0.04 }} className="mls-editorial-panel border bg-[#202020] p-6 md:p-8" style={{ borderColor: palette.border }}>
+              
               <h2 className="mt-3 text-3xl font-black leading-tight text-white">{service.policyTitle}</h2>
               <p className="mt-5 text-sm leading-7 text-white/72">{service.policyText}</p>
               <p className="mt-4 text-sm leading-7 text-white/72">Full quotes are confirmed after reviewing assignment details, logistics, and any service-specific needs.</p>
@@ -304,18 +285,11 @@ export default function ServiceDetail({ palette }) {
         </div>
       </section>
 
-      <section className="px-5 py-12 md:px-8 md:py-16">
-        <div className="mx-auto max-w-6xl overflow-hidden rounded-[2rem] border shadow-lg" style={{ borderColor: palette.border }}>
-          <div className="grid gap-0 lg:grid-cols-[1fr_auto]">
-            <div className="bg-[#202020] p-7 md:p-9">
-              <p className="text-sm font-semibold leading-7 text-white/70">“The right service path depends on the setting, the communication goal, and the level of preparation needed.”</p>
-            </div>
-            <div className="flex flex-col justify-center gap-4 bg-white p-7 md:min-w-[340px] md:p-9">
-              <p className="text-sm leading-6 text-[#5f6368]">Ready to move forward?</p>
-              <Link to="/contact" className="mls-cta-motion inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-bold shadow-md transition hover:-translate-y-0.5 hover:shadow-lg" style={goldButton}>Request a Quote <ArrowRight size={17} /></Link>
-              <Link to="/services" className="mls-cta-motion inline-flex items-center justify-center gap-2 rounded-full border bg-white px-6 py-3 text-sm font-bold shadow-sm transition hover:-translate-y-0.5 hover:shadow-md" style={{ borderColor: palette.border, color: palette.charcoal }}>Compare Services</Link>
-            </div>
-          </div>
+      <section className="mls-final-cta relative isolate overflow-hidden">
+        <img src="/bridge.png" alt="" aria-hidden="true" loading="lazy" className="mls-cta-bridge pointer-events-none absolute inset-y-0 right-0 h-full w-[65%] object-contain object-right-bottom" />
+        <div className="relative mx-auto grid max-w-6xl items-center gap-6 lg:grid-cols-[1fr_auto]">
+          <div><h2 className="text-3xl font-bold sm:text-4xl">Ready to move forward?</h2><p className="mt-4">Tell us about your assignment. We’ll review the details before confirming services.</p></div>
+          <Link to={requestPath} className="mls-cta-light inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-bold">Request a Quote <ArrowRight size={17} aria-hidden="true" /></Link>
         </div>
       </section>
     </div>

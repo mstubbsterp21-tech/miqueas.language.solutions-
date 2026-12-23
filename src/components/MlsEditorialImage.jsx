@@ -16,7 +16,7 @@ export default function MlsEditorialImage({
   priority = false,
   caption,
   expand = false,
-  tilt = "left",
+  // Historical tilt prop is accepted by callers; imagery is now stationary and readable.
 }) {
   const [missing, setMissing] = useState(false);
   const reducedMotion = useReducedMotion();
@@ -24,11 +24,10 @@ export default function MlsEditorialImage({
 
   const src = `/${name}.webp`;
   const appearance = reducedMotion ? {} : {
-    initial: { opacity: 0, y: 18, x: tilt === "left" ? -24 : 24, rotate: tilt === "left" ? -0.7 : 0.7 },
-    whileInView: { opacity: 1, y: 0, x: 0, rotate: 0 },
+    initial: { opacity: 1, y: 8 },
+    whileInView: { opacity: 1, y: 0 },
     viewport: { once: true, amount: 0.16 },
-    transition: { duration: 0.75, ease: [0.2, 0.7, 0.2, 1] },
-    whileHover: { y: -4, rotate: tilt === "left" ? -0.35 : 0.35 },
+    transition: { duration: 0.28, ease: [0.2, 0.7, 0.2, 1] },
   };
   const image = (
     <img
@@ -38,14 +37,14 @@ export default function MlsEditorialImage({
       fetchPriority={priority ? "high" : undefined}
       decoding="async"
       onError={() => setMissing(true)}
-      className={`h-full w-full transition-transform duration-700 ease-out motion-reduce:transform-none motion-reduce:transition-none ${fit === "contain" ? "object-contain" : "object-cover group-hover:scale-[1.035]"} ${imageClassName}`}
+      className={`h-full w-full transition-transform duration-700 ease-out motion-reduce:transform-none motion-reduce:transition-none ${fit === "contain" ? "object-contain" : "object-cover"} ${imageClassName}`}
     />
   );
 
   return (
     <motion.figure
       {...appearance}
-      className={`group relative min-w-0 overflow-hidden rounded-[1.8rem] border border-[#721100]/10 bg-[#f7f3ef] shadow-[0_22px_54px_-30px_rgba(40,16,11,0.42)] transition-shadow duration-300 hover:shadow-[0_28px_66px_-26px_rgba(40,16,11,0.46)] ${className}`}
+      className={`group relative min-w-0 overflow-hidden rounded-xl bg-[#f7f3ef] ${className}`}
     >
       <div className={`relative w-full overflow-hidden ${aspect}`}>
         {expand ? (

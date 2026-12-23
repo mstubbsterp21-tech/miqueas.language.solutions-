@@ -13,6 +13,14 @@ const App = React.lazy(() => import('./App'));
 const PortalAppRouterHub = React.lazy(() => import('./PortalAppRouterHub'));
 
 function LoadingShell() {
+  const { pathname } = useLocation();
+  const isPortal = pathname.startsWith('/portal') || pathname.startsWith('/login') || pathname.startsWith('/admin/interpreters');
+  if (!isPortal) return (
+    <div className="min-h-[100dvh] bg-[#f7f3ef]">
+      <div className="border-b border-[#d1c6bc] bg-white px-6 py-5 text-sm font-bold text-[#721100]">Miqueas Language Solutions</div>
+      <p className="mx-auto max-w-6xl px-6 py-12 text-sm text-[#464747]" role="status">Loading page…</p>
+    </div>
+  );
   return (
     <div className="flex min-h-[100dvh] items-center justify-center bg-[#f7f3ef] p-6" role="status" aria-live="polite">
       <div className="rounded-3xl border border-[#d1c6bc] bg-white px-8 py-6 text-center shadow-xl">
