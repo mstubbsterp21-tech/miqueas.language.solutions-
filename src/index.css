@@ -954,15 +954,22 @@ html[data-a11y-text-scale]:not([data-a11y-text-scale="0"]) .mls-v2-brand { min-w
 }
 .mls-v2-home h3 { font-weight: 680; letter-spacing: -.02em; line-height: 1.28; }
 .mls-v2-kicker { color: var(--mls-brand-ink); font-size: .74rem; font-weight: 710; text-transform: uppercase; letter-spacing: .12em; line-height: 1.6; }
-.mls-v2-hero { background: var(--mls-muted-surface); padding: clamp(2.5rem,4.2vw,4.4rem) clamp(1.25rem,4.75vw,4rem); border-bottom: 1px solid var(--mls-border); }
-.mls-v2-hero-grid { display: grid; align-items: center; gap: clamp(2rem,4vw,4.75rem); }
-.mls-v2-hero-copy { min-width: 0; }
+/* The photo and scroll effects stay behind the fixed, high-contrast copy. */
+.mls-v2-hero {
+  position: relative; isolation: isolate; overflow: hidden;
+  display: flex; align-items: center; min-height: 39rem;
+  background: #211410; padding: clamp(3rem,6vw,5.5rem) clamp(1.25rem,4.75vw,4rem);
+  border-bottom: 1px solid #4d3026; --mls-focus: #ffce83;
+}
+.mls-v2-hero-grid { position: relative; z-index: 1; }
+.mls-v2-hero-copy { min-width: 0; max-width: 40rem; }
+.mls-v2-hero .mls-v2-kicker { color: #ffce83; }
 .mls-v2-hero h1 {
   font-size: clamp(2.8rem,5.2vw,4.8rem); font-weight: 740; line-height: 1.01;
-  letter-spacing: -.06em; margin-top: .9rem; color: var(--mls-charcoal); text-wrap: balance; overflow-wrap: anywhere;
+  letter-spacing: -.06em; margin-top: .9rem; color: #fffaf5; overflow-wrap: anywhere;
 }
-.mls-v2-hero h1 em { display: block; font-style: normal; color: var(--mls-brand-ink); }
-.mls-v2-hero-intro { margin-top: 1.4rem; max-width: 34rem; color: var(--mls-body); font-size: clamp(1.05rem,1.45vw,1.2rem); line-height: 1.7; }
+.mls-v2-hero h1 em { display: block; font-style: normal; color: #ffce83; }
+.mls-v2-hero-intro { margin-top: 1.4rem; max-width: 34rem; color: #f3eae4; font-size: clamp(1.05rem,1.45vw,1.2rem); line-height: 1.7; }
 .mls-v2-hero-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.4rem; margin-top: 1.85rem; }
 .mls-v2-primary {
   display: inline-flex; align-items: center; justify-content: center; gap: .65rem; min-height: 50px;
@@ -981,26 +988,50 @@ html[data-a11y-text-scale]:not([data-a11y-text-scale="0"]) .mls-v2-brand { min-w
 .mls-v2-coverage { display: flex; flex-wrap: wrap; gap: .7rem 1.3rem; margin-top: 2rem; padding-top: 1.25rem; border-top: 1px solid var(--mls-border); color: var(--mls-body); font-size: .83rem; }
 .mls-v2-coverage > span { display: inline-flex; align-items: center; gap: .4rem; }
 .mls-v2-coverage svg { color: var(--mls-brand-ink); }
+.mls-v2-hero .mls-v2-primary { background: #f6e5d3; border-color: #f6e5d3; color: #421a13 !important; }
+.mls-v2-hero .mls-v2-primary:hover { background: #fff8ef; border-color: #fff8ef; }
+.mls-v2-hero .mls-v2-secondary { color: #fff8ef; }
+.mls-v2-hero .mls-v2-coverage { color: #f3eae4; border-color: rgba(255,238,222,.25); }
+.mls-v2-hero .mls-v2-coverage svg { color: #ffce83; }
+.mls-v2-hero :is(a,button):focus-visible { outline-color: #ffce83 !important; }
 .mls-v2-hero-media {
-  isolation: isolate; position: relative; min-width: 0; aspect-ratio: 1.18;
-  border-radius: .55rem .55rem 2.75rem .55rem; overflow: hidden;
-  background: var(--mls-muted-surface); border-bottom: 5px solid #a75a3d;
+  position: absolute; inset: 0 0 0 auto; width: 85%; overflow: hidden; pointer-events: none;
 }
-.mls-v2-hero-media img, .mls-v2-hero-media picture, .mls-v2-hero-image {
-  display: block; width: 100%; height: 100% !important; object-fit: cover; object-position: 58% center; border-radius: 0 !important;
+.mls-v2-hero-photo-motion { width: 100%; height: 100%; transform-origin: right center; }
+.mls-v2-hero-media .mls-v2-hero-image {
+  display: block; width: 100%; height: 100% !important;
+  object-fit: cover; object-position: center 42%; border-radius: 0 !important;
+}
+.mls-v2-hero-scrim {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(0deg, rgba(33,20,16,.45), transparent 32%),
+    linear-gradient(90deg, #211410 0%, #211410 13%, rgba(33,20,16,.98) 27%, rgba(33,20,16,.91) 43%, rgba(33,20,16,.76) 55%, rgba(33,20,16,.27) 76%, rgba(33,20,16,.08) 100%);
 }
 @media(min-width: 900px) {
-  .mls-v2-hero-grid { grid-template-columns: minmax(0, .96fr) minmax(0, 1.04fr); }
-  .mls-v2-hero-media { aspect-ratio: 1.1; }
+  .mls-v2-hero-copy { width: 56%; }
+}
+@media(max-width: 899px) {
+  .mls-v2-hero { display: block; min-height: 0; padding-top: clamp(15rem,42vw,24rem); padding-bottom: 3rem; }
+  .mls-v2-hero-media { inset: 0 0 auto; width: 100%; height: clamp(20rem,58vw,32rem); }
+  .mls-v2-hero-photo-motion { transform-origin: center; }
+  .mls-v2-hero-media .mls-v2-hero-image { object-position: center 38%; }
+  .mls-v2-hero-scrim {
+    height: clamp(20rem,58vw,32rem);
+    background: linear-gradient(180deg, rgba(33,20,16,.04) 0%, rgba(33,20,16,.10) 28%, rgba(33,20,16,.65) 60%, #211410 91%);
+  }
 }
 @media(max-width: 639px) {
-  .mls-v2-hero { padding-top: 2.25rem; }
-  .mls-v2-hero-grid { gap: 1.65rem; }
-  .mls-v2-hero h1 { font-size: clamp(2.2rem,8.4vw,3.65rem); }
-  .mls-v2-hero-media { aspect-ratio: 1.45; border-bottom-width: 4px; border-radius: .45rem .45rem 1.7rem .45rem; }
+  .mls-v2-hero h1 { font-size: clamp(2.15rem,8.4vw,3.65rem); }
   .mls-v2-hero-buttons { gap: .3rem .8rem; }
   .mls-v2-coverage { margin-top: 1.3rem; padding-top: .9rem; }
 }
+@media(prefers-reduced-motion:reduce) {
+  .mls-v2-hero-photo-motion, .mls-v2-hero-copy { transform: none !important; filter: none !important; }
+}
+html[data-a11y-reduce-motion="true"] :is(.mls-v2-hero-photo-motion,.mls-v2-hero-copy) { transform: none !important; filter: none !important; }
+html:is([data-a11y-high-contrast="true"],[data-a11y-solid-backgrounds="true"]) :is(.mls-v2-hero-media,.mls-v2-hero-scrim) { display: none; }
+html:is([data-a11y-high-contrast="true"],[data-a11y-solid-backgrounds="true"]) .mls-v2-hero { padding-top: clamp(3rem,6vw,5.5rem); min-height: 0; }
 .mls-v2-section-head { display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: .7rem 1.5rem; margin-bottom: clamp(1.6rem,3vw,2.7rem); }
 .mls-v2-section-head h2 { max-width: 46rem; }
 .mls-v2-services-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); border-top: 1px solid var(--mls-border); }
