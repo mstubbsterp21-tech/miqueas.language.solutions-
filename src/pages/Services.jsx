@@ -6,21 +6,17 @@ const serviceGroups = [
   {
     title: "Live Interpreting",
     description: "Real-time communication, in person or online.",
-    image: "video-remote-interpreting",
-    alt: "A Deaf participant and hearing participant using an ASL interpreter by video",
     services: [
-      { name: "In-Person Interpreting", detail: "Appointments, meetings and events", path: "/services/in-person-interpreting" },
-      { name: "Video Remote Interpreting (VRI)", detail: "Virtual meetings and remote access", path: "/services/video-remote-interpreting" },
+      { name: "In-Person Interpreting", detail: "Appointments, meetings and events", path: "/services/in-person-interpreting", image: "in-person-interpreting", imageLabel: "In person", alt: "An in-person ASL interpreting interaction" },
+      { name: "Video Remote Interpreting (VRI)", detail: "Virtual meetings and remote access", path: "/services/video-remote-interpreting", image: "video-remote-interpreting", imageLabel: "VRI", alt: "Participants communicating with an ASL interpreter by video" },
     ],
   },
   {
     title: "Recorded Translation",
     description: "Accessible content in ASL and English.",
-    image: "english-asl-translation",
-    alt: "An ASL presenter recording a video translation in a studio",
     services: [
-      { name: "English to ASL Translation", detail: "ASL videos from English content", path: "/services/english-asl-translation" },
-      { name: "ASL to English Translation", detail: "English transcripts, captions and translations", path: "/services/asl-english-translation" },
+      { name: "English to ASL Translation", detail: "ASL videos from English content", path: "/services/english-asl-translation", image: "english-asl-translation", imageLabel: "English → ASL", alt: "An ASL presenter recording a translation in a studio" },
+      { name: "ASL to English Translation", detail: "English transcripts, captions and translations", path: "/services/asl-english-translation", image: "asl-english-translation", imageLabel: "ASL → English", alt: "ASL video being translated into English content" },
     ],
   },
 ];
@@ -66,14 +62,30 @@ function EditorialImage({ name, alt, className = "", priority = false }) {
   );
 }
 
+function ServiceSplitImage({ services }) {
+  return (
+    <div className="mls-service-split-image">
+      {services.map(({ image, alt, imageLabel }, index) => (
+        <div key={image} className={`mls-service-split-panel mls-service-split-panel--${index === 0 ? "left" : "right"}`}>
+          <img
+            src={`/${image}.png`}
+            alt={alt}
+            loading="lazy"
+            decoding="async"
+            onError={(event) => { event.currentTarget.style.display = "none"; }}
+          />
+          <span aria-hidden="true" className="mls-service-split-label">{imageLabel}</span>
+        </div>
+      ))}
+      <span aria-hidden="true" className="mls-service-split-seam" />
+    </div>
+  );
+}
+
 function ServiceGroup({ group }) {
   return (
     <article className="min-w-0">
-      <EditorialImage
-        name={group.image}
-        alt={group.alt}
-        className="aspect-[2.2/1] sm:aspect-[2.05/1]"
-      />
+      <ServiceSplitImage services={group.services} />
       <div className="mt-6">
         <h3 className="text-2xl font-bold tracking-tight md:text-[1.85rem]" style={ink}>{group.title}</h3>
         <p className="mt-2 text-sm leading-6 md:text-base" style={muted}>{group.description}</p>

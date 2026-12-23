@@ -1313,3 +1313,66 @@ html[data-a11y-reduce-motion="true"] .mls-v2-home :is(.mls-v2-secondary,.mls-v2-
 html[data-a11y-reduce-motion="true"] :is(.mls-founder-rail,.mls-founder-node,.mls-founder-detail-content) { transform: none !important; opacity: 1 !important; }
 html[data-a11y-reduce-motion="true"] :is(.mls-founder-progress,.mls-founder-node) { transition: none !important; }
 html[data-a11y-reduce-motion="true"] .mls-founder-node::after { animation: none !important; }
+
+
+/* Two service contexts in one uninterrupted editorial photo frame. */
+.mls-service-split-image {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  aspect-ratio: 2.05 / 1;
+  border-radius: .75rem;
+  background: var(--mls-muted-surface);
+}
+.mls-service-split-panel {
+  position: absolute;
+  inset-block: 0;
+  width: 58%;
+  overflow: hidden;
+  background: #2d211c;
+}
+.mls-service-split-panel--left {
+  left: 0;
+  clip-path: polygon(0 0, 100% 0, 72.4138% 100%, 0 100%);
+}
+.mls-service-split-panel--right {
+  right: 0;
+  clip-path: polygon(27.5862% 0, 100% 0, 100% 100%, 0 100%);
+}
+.mls-service-split-panel img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 40%;
+}
+.mls-service-split-panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(0deg, rgba(28,17,13,.8), rgba(28,17,13,.32) 17%, transparent 42%);
+}
+.mls-service-split-label {
+  position: absolute;
+  z-index: 1;
+  bottom: clamp(.65rem, 1.7vw, 1.1rem);
+  color: #fffaf5;
+  font-weight: 700;
+  line-height: 1.25;
+  font-size: clamp(.76rem, 1.2vw, .95rem);
+  text-shadow: 0 1px 3px rgba(0,0,0,.6);
+  white-space: normal;
+}
+.mls-service-split-panel--left .mls-service-split-label { left: clamp(.65rem, 1.7vw, 1.1rem); max-width: calc(72% - 1.3rem); }
+.mls-service-split-panel--right .mls-service-split-label { right: clamp(.65rem, 1.7vw, 1.1rem); max-width: calc(90% - 1.3rem); text-align: right; }
+.mls-service-split-seam {
+  position: absolute;
+  inset: 0;
+  background: #fff8ef;
+  clip-path: polygon(calc(58% - 1px) 0, calc(58% + 1px) 0, calc(42% + 1px) 100%, calc(42% - 1px) 100%);
+  pointer-events: none;
+}
+@media(max-width: 639px) {
+  .mls-service-split-image { aspect-ratio: 1.7 / 1; }
+}
