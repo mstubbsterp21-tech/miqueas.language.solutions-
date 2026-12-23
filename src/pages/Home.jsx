@@ -1,8 +1,8 @@
-import { useRef, useState } from "react";
-import { motion, AnimatePresence, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import { motion, useInView, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import {
   ArrowRight, BriefcaseBusiness, Building2, CalendarCheck2, ChevronLeft,
-  ChevronRight, ClipboardList, FileText, FileVideo, Globe, MapPin, Send,
+  ChevronRight, ClipboardList, FileText, FileVideo, Globe, MapPin, Pause, Play, Send,
   Stethoscope, Users, Video,
 } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -58,10 +58,54 @@ export default function Home() {
   const heroY = useTransform(heroProgress, [0, 1], ["0%", "6%"]);
   const heroBlur = useTransform(heroProgress, [0, 1], ["blur(0px)", "blur(5px)"]);
   const [activeTestimonial, setActiveTestimonial] = useState(0);
+  const [testimonialDirection, setTestimonialDirection] = useState("forward");
+  const [rotationEnabled, setRotationEnabled] = useState(true);
+  const [quoteHovered, setQuoteHovered] = useState(false);
+  const [quoteFocused, setQuoteFocused] = useState(false);
+  const [pageVisible, setPageVisible] = useState(true);
+  const [siteReducedMotion, setSiteReducedMotion] = useState(false);
+  const quoteRef = useRef(null);
+  const quoteInView = useInView(quoteRef, { amount: 0.25 });
+  const motionDisabled = reduceMotion || siteReducedMotion;
+  const shouldRotate = rotationEnabled && !motionDisabled && quoteInView && pageVisible && !quoteHovered && !quoteFocused;
+
+  useEffect(() => {
+    const syncPreferences = () => {
+      setSiteReducedMotion(document.documentElement.dataset.a11yReduceMotion === "true");
+      setPageVisible(!document.hidden);
+    };
+    syncPreferences();
+    const observer = new MutationObserver(syncPreferences);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-a11y-reduce-motion"] });
+    document.addEventListener("visibilitychange", syncPreferences);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", syncPreferences);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!shouldRotate) return;
+    // Give longer testimonials proportionately more reading time.
+    const words = testimonials[activeTestimonial].quote.split(/\s+/).length;
+    const interval = Math.max(12000, Math.ceil(words / 220 * 60000));
+    const timer = window.setTimeout(() => {
+      setTestimonialDirection("forward");
+      setActiveTestimonial((index) => (index + 1) % testimonials.length);
+    }, interval);
+    return () => window.clearTimeout(timer);
+  }, [activeTestimonial, shouldRotate]);
+
   const featuredArticle = getFeaturedBlogPost();
   const featuredImage = getBlogPostImage(featuredArticle);
-  const previous = () => setActiveTestimonial((index) => (index + testimonials.length - 1) % testimonials.length);
-  const next = () => setActiveTestimonial((index) => (index + 1) % testimonials.length);
+  const previous = () => {
+    setTestimonialDirection("backward");
+    setActiveTestimonial((index) => (index + testimonials.length - 1) % testimonials.length);
+  };
+  const next = () => {
+    setTestimonialDirection("forward");
+    setActiveTestimonial((index) => (index + 1) % testimonials.length);
+  };
   const heroMotion = reduceMotion ? undefined : { initial: { y: 8 }, animate: { y: 0 }, transition: { duration: 0.45, ease: [0.2, 0.7, 0.3, 1] } };
 
   return (
@@ -167,19 +211,36 @@ export default function Home() {
             <p>Feedback on the interpreting work of MLS founder Micah Stubbs.</p>
             <Link to="/about" className="mls-v2-secondary">Get to know MLS <ArrowRight size={17} aria-hidden="true" /></Link>
           </div>
-          <div className="mls-v2-quote-box">
+          <div
+            ref={quoteRef}
+            className="mls-v2-quote-box"
+            role="region"
+            aria-roledescription="carousel"
+            aria-label="Testimonials"
+            onPointerEnter={(event) => { if (event.pointerType === "mouse") setQuoteHovered(true); }}
+            onPointerLeave={() => setQuoteHovered(false)}
+            onFocusCapture={() => setQuoteFocused(true)}
+            onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setQuoteFocused(false); }}
+          >
             <span aria-hidden="true" className="mls-v2-quote-mark">“</span>
-            <div className="mls-v2-quote-body" aria-live="polite" aria-atomic="true">
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.figure key={activeTestimonial} initial={reduceMotion ? false : { opacity: .85, y: 5 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: reduceMotion ? 0 : .18 }}>
-                  <blockquote>{testimonials[activeTestimonial].quote}</blockquote>
-                  <figcaption>{testimonials[activeTestimonial].role}</figcaption>
-                </motion.figure>
-              </AnimatePresence>
+            <div className="mls-v2-quote-body" data-direction={testimonialDirection} aria-live={shouldRotate ? "off" : "polite"} aria-atomic="true">
+              {testimonials.map(({ quote, role }, index) => (
+                <figure key={role} className="mls-v2-quote-slide" data-active={index === activeTestimonial} aria-hidden={index !== activeTestimonial}>
+                  <blockquote>{quote}</blockquote>
+                  <figcaption>{role}</figcaption>
+                </figure>
+              ))}
             </div>
             <div className="mls-v2-quote-controls">
               <span aria-label={`Testimonial ${activeTestimonial + 1} of ${testimonials.length}`}>{activeTestimonial + 1} / {testimonials.length}</span>
               <div>
+                {!motionDisabled && (
+                  <button type="button" onClick={() => setRotationEnabled((enabled) => !enabled)}
+                    aria-label={rotationEnabled ? "Pause automatic testimonials" : "Play automatic testimonials"}
+                    title={rotationEnabled ? "Pause automatic testimonials" : "Play automatic testimonials"}>
+                    {rotationEnabled ? <Pause size={18} aria-hidden="true" /> : <Play size={18} aria-hidden="true" />}
+                  </button>
+                )}
                 <button type="button" onClick={previous} aria-label="Previous testimonial"><ChevronLeft size={20} aria-hidden="true" /></button>
                 <button type="button" onClick={next} aria-label="Next testimonial"><ChevronRight size={20} aria-hidden="true" /></button>
               </div>
