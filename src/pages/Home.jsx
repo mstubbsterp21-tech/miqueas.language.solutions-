@@ -12,8 +12,8 @@ import MlsSitePhoto from "../components/MlsSitePhoto";
 const services = [
   { icon: Users, title: "In-Person Interpreting", path: "/services/in-person-interpreting", copy: "On-site ASL interpreting for appointments, meetings and events." },
   { icon: Video, title: "Video Remote Interpreting", path: "/services/video-remote-interpreting", copy: "Real-time access for virtual conversations across the U.S." },
-  { icon: FileVideo, title: "English to ASL", path: "/services/english-asl-translation", copy: "Recorded ASL videos that make English content accessible." },
-  { icon: FileText, title: "ASL to English", path: "/services/asl-english-translation", copy: "English translations, transcripts and captions from ASL video." },
+  { icon: FileVideo, title: "English to ASL Translation", path: "/services/english-asl-translation", copy: "Recorded ASL videos that make English content accessible." },
+  { icon: FileText, title: "ASL to English Translation", path: "/services/asl-english-translation", copy: "English translations, transcripts and captions from ASL video." },
 ];
 
 const sectors = [
@@ -62,7 +62,7 @@ export default function Home() {
         <div className="mls-v2-frame mls-v2-hero-grid">
           <motion.div className="mls-v2-hero-copy" {...heroMotion}>
             <p className="mls-v2-kicker">ASL / English interpreting & translation</p>
-            <h1 id="mls-home-heading">Communication should <em>connect us.</em></h1>
+            <h1 id="mls-home-heading">Communication <em>that connects us.</em></h1>
             <p className="mls-v2-hero-intro">Professional interpreting and translation that put Deaf and hard-of-hearing people, organizations and communities at the center.</p>
             <div className="mls-v2-hero-buttons">
               <Link to="/contact#request-form" className="mls-v2-primary">Request an Interpreter <ArrowRight size={19} aria-hidden="true" /></Link>
@@ -82,7 +82,7 @@ export default function Home() {
       <section className="mls-v2-section" aria-labelledby="mls-services-heading">
         <div className="mls-v2-frame">
           <div className="mls-v2-section-head">
-            <h2 id="mls-services-heading">Services for the way you communicate.</h2>
+            <h2 id="mls-services-heading">Interpreting & translation services.</h2>
             <Link to="/services" className="mls-v2-secondary">View all services <ArrowRight size={17} aria-hidden="true" /></Link>
           </div>
           <ul className="mls-v2-services-list">
