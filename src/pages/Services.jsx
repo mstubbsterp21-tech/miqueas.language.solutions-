@@ -1,291 +1,221 @@
 import { Link } from "react-router-dom";
-import MlsSitePhoto from "../components/MlsSitePhoto";
 import ServiceFinder from "../components/ServiceFinder";
-import {
-  ArrowRight,
-  BriefcaseBusiness,
-  CalendarCheck2,
-  CheckCircle2,
-  ClipboardList,
-  FileVideo,
-  Globe,
-  GraduationCap,
-  Layers3,
-  MapPin,
-  MessageSquareText,
-  Mic,
-  Ship,
-  Stethoscope,
-  Users,
-  Video,
-} from "lucide-react";
+import { ArrowRight, ChevronDown } from "lucide-react";
 
-const services = [
+const serviceGroups = [
   {
-    id: "in-person-interpreting",
-    icon: Users,
-    title: "In-Person Interpreting",
-    description: "Face-to-face communication access for appointments, meetings, conferences, and events.",
-    pricing: "Hourly quote",
-    alt: "People communicating through an ASL interpreter at a table",
+    title: "Live Interpreting",
+    description: "Real-time communication, in person or online.",
+    image: "video-remote-interpreting",
+    alt: "A Deaf participant and hearing participant using an ASL interpreter by video",
+    services: [
+      { name: "In-Person Interpreting", detail: "Appointments, meetings and events", path: "/services/in-person-interpreting" },
+      { name: "Video Remote Interpreting (VRI)", detail: "Virtual meetings and remote access", path: "/services/video-remote-interpreting" },
+    ],
   },
   {
-    id: "video-remote-interpreting",
-    icon: Video,
-    title: "Video Remote Interpreting (VRI)",
-    description: "Real-time virtual ASL interpreting for telehealth, online meetings, and remote interactions.",
-    pricing: "Hourly quote",
-    alt: "Video remote interpreting in a virtual communication setting",
+    title: "Recorded Translation",
+    description: "Accessible content in ASL and English.",
+    image: "english-asl-translation",
+    alt: "An ASL presenter recording a video translation in a studio",
+    services: [
+      { name: "English to ASL Translation", detail: "ASL videos from English content", path: "/services/english-asl-translation" },
+      { name: "ASL to English Translation", detail: "English transcripts, captions and translations", path: "/services/asl-english-translation" },
+    ],
   },
-  {
-    id: "english-asl-translation",
-    icon: FileVideo,
-    title: "English to ASL Translation",
-    description: "Make written or spoken English accessible through recorded ASL videos for your audience.",
-    pricing: "Project-based quote",
-    alt: "A signer presenting content for an ASL video translation",
-  },
-  {
-    id: "asl-english-translation",
-    icon: Globe,
-    title: "ASL to English Translation",
-    description: "Turn recorded ASL content into English transcripts, captions, summaries, or written translations.",
-    pricing: "Project-based quote",
-    alt: "ASL video material being reviewed for English translation",
-  },
-];
-
-const specialties = [
-  { icon: Users, title: "Deaf Interpreter Coordination", description: "Coordinate Deaf and hearing interpreters when language, cultural, or communication needs call for a specialized team." },
-  { icon: Layers3, title: "Team Interpreting", description: "Plan interpreter teams for longer, complex, or demanding assignments." },
-  { icon: MessageSquareText, title: "DeafBlind Communication Access", description: "Review individual communication preferences and coordinate tactile or other specialized support when available." },
-  { icon: Mic, title: "Platform & Conference Interpreting", description: "Plan access for presentations, conferences, panels, and larger events." },
-  { icon: ClipboardList, title: "Specialized & Technical Assignments", description: "Review subject matter, preparation materials, and relevant interpreter experience." },
 ];
 
 const settings = [
-  { icon: Stethoscope, title: "Healthcare", description: "Appointments, consultations, and healthcare communication.", path: "/settings/medical" },
-  { icon: GraduationCap, title: "Education", description: "Classrooms, school meetings, college courses, and trainings.", path: "/settings/educational" },
-  { icon: BriefcaseBusiness, title: "Corporate & Workplace", description: "Interviews, meetings, onboarding, and employee training.", path: "/settings/business" },
-  { icon: Users, title: "Community", description: "Public programs, appointments, and everyday interactions.", path: "/settings/community" },
-  { icon: Mic, title: "Conferences & Events", description: "Presentations, professional gatherings, and live events.", path: "/contact" },
-  { icon: Ship, title: "Travel & Hospitality", description: "Communication access for hospitality and travel-related experiences.", path: "/contact" },
-];
-
-const steps = [
-  { icon: ClipboardList, title: "Submit a Request", description: "Tell us about your setting, schedule, and communication needs." },
-  { icon: MessageSquareText, title: "Receive a Customized Quote", description: "We review the details, interpreter availability, staffing, and logistics." },
-  { icon: CalendarCheck2, title: "Confirm Services", description: "Approve the quote and complete the applicable service agreement." },
+  { name: "Healthcare", path: "/settings/medical" },
+  { name: "Education", path: "/settings/educational" },
+  { name: "Corporate & Workplace", path: "/settings/business" },
+  { name: "Community", path: "/settings/community" },
+  { name: "Conferences & Events", path: "/contact" },
+  { name: "Travel & Hospitality", path: "/contact" },
 ];
 
 const coverage = [
-  { title: "Orlando", path: "/locations/orlando" },
-  { title: "Ocala", path: "/locations/ocala" },
-  { title: "Central Florida", path: "/locations/central-florida" },
-  { title: "Nationwide VRI", path: "/services/video-remote-interpreting-nationwide" },
+  { name: "Orlando", path: "/locations/orlando" },
+  { name: "Ocala", path: "/locations/ocala" },
+  { name: "Central Florida", path: "/locations/central-florida" },
+  { name: "Nationwide VRI", path: "/services/video-remote-interpreting-nationwide" },
 ];
 
-const primaryButton = "mls-cta-motion inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-bold";
-const secondaryButton = "mls-cta-motion inline-flex min-h-12 items-center justify-center gap-2 rounded-full border px-6 py-3 text-sm font-bold";
+const ink = { color: "var(--mls-charcoal)" };
+const muted = { color: "var(--mls-muted-text)" };
+const brandInk = { color: "var(--mls-brand-ink)" };
+const border = { borderColor: "var(--mls-border)" };
+const frame = "mx-auto w-full max-w-[76rem]";
+const label = "text-xs font-semibold uppercase tracking-[.15em]";
+const primary = "mls-cta-motion inline-flex min-h-12 items-center justify-center gap-3 rounded-full px-6 py-3.5 text-sm font-semibold";
+const textLink = "inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline-offset-4 hover:underline";
 
-function ServiceCard({ service }) {
-  const Icon = service.icon;
+function EditorialImage({ name, alt, className = "", priority = false }) {
   return (
-    <article className="group flex h-full min-w-0 flex-col overflow-hidden rounded-[1.55rem] border shadow-sm transition-shadow hover:shadow-lg" style={{ borderColor: "var(--mls-border)", backgroundColor: "var(--mls-card)" }}>
-      <div className="relative aspect-[16/10] overflow-hidden" style={{ backgroundColor: "var(--mls-muted-surface)" }}>
-        <div aria-hidden="true" className="absolute inset-0 grid place-items-center" style={{ color: "var(--mls-accent-ink)" }}>
-          <Icon size={46} strokeWidth={1.4} />
-        </div>
-        <img
-          src={`/${service.id}.png`}
-          alt={service.alt}
-          className="relative block h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.025] motion-reduce:transform-none"
-          loading="eager"
-          decoding="async"
-          onError={(event) => { event.currentTarget.style.display = "none"; }}
-        />
+    <div className={`relative isolate overflow-hidden rounded-xl ${className}`} style={{ backgroundColor: "var(--mls-muted-surface)" }}>
+      <img
+        src={`/${name}.png`}
+        alt={alt}
+        loading="eager"
+        decoding="async"
+        fetchPriority={priority ? "high" : undefined}
+        className="absolute inset-0 block h-full w-full object-cover object-center"
+        onError={(event) => { event.currentTarget.style.display = "none"; }}
+      />
+    </div>
+  );
+}
+
+function ServiceGroup({ group }) {
+  return (
+    <article className="min-w-0">
+      <EditorialImage
+        name={group.image}
+        alt={group.alt}
+        className="aspect-[2.2/1] sm:aspect-[2.05/1]"
+      />
+      <div className="mt-6">
+        <h3 className="text-2xl font-bold tracking-tight md:text-[1.85rem]" style={ink}>{group.title}</h3>
+        <p className="mt-2 text-sm leading-6 md:text-base" style={muted}>{group.description}</p>
       </div>
-      <div className="flex flex-1 flex-col p-5 md:p-6">
-        <div className="mb-3 flex items-center gap-2 text-xs font-bold" style={{ color: "var(--mls-accent-ink)" }}>
-          <Icon size={17} aria-hidden="true" />
-          {service.pricing}
-        </div>
-        <h3 className="text-xl font-black leading-tight tracking-tight" style={{ color: "var(--mls-charcoal)" }}>{service.title}</h3>
-        <p className="mb-5 mt-3 text-sm leading-6 sm:text-base sm:leading-7" style={{ color: "var(--mls-muted-text)" }}>{service.description}</p>
-        <Link to={`/services/${service.id}`} aria-label={`Explore ${service.title}`} className="mt-auto inline-flex w-fit items-center gap-2 border-b pb-1 text-sm font-bold transition-all group-hover:gap-3" style={{ color: "var(--mls-brand-ink)", borderColor: "var(--mls-border)" }}>
-          Explore service <ArrowRight size={17} aria-hidden="true" />
-        </Link>
+      <div className="mt-5 border-t" style={border}>
+        {group.services.map((service) => (
+          <Link
+            key={service.path}
+            to={service.path}
+            className="group flex min-h-[76px] items-center justify-between gap-4 border-b py-4 md:py-5"
+            style={border}
+          >
+            <span className="min-w-0">
+              <span className="block text-base font-semibold leading-snug md:text-lg" style={ink}>{service.name}</span>
+              <span className="mt-1 block text-sm leading-5" style={muted}>{service.detail}</span>
+            </span>
+            <ArrowRight size={19} className="shrink-0 transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transform-none" style={brandInk} aria-hidden="true" />
+          </Link>
+        ))}
       </div>
     </article>
   );
 }
 
 export default function Services({ palette }) {
-  const primaryStyle = { backgroundColor: palette.burgundy, color: "#fff" };
-  const surface = { backgroundColor: "var(--mls-muted-surface)", borderColor: "var(--mls-border)" };
-  const card = { backgroundColor: "var(--mls-card)", borderColor: "var(--mls-border)" };
-  const heading = { color: "var(--mls-charcoal)" };
-  const muted = { color: "var(--mls-muted-text)" };
-
   return (
     <div className="mls-public-site" style={{ backgroundColor: "var(--mls-page)" }}>
-      <section aria-labelledby="services-heading" className="px-5 pt-5 sm:pt-8 md:px-8">
-        <div className="mx-auto max-w-6xl overflow-hidden rounded-[2rem]" style={{ background: "linear-gradient(125deg, #721100 0%, #561206 75%, #37130e 100%)", color: "#fff" }}>
-          <div className="grid items-stretch lg:grid-cols-[1.05fr_.95fr]">
-            <div className="flex flex-col justify-center px-7 py-10 sm:px-12 sm:py-14 lg:py-16">
-              <h1 id="services-heading" className="max-w-2xl text-4xl font-black leading-[1.06] tracking-tight sm:text-5xl xl:text-[3.65rem]" style={{ color: "#fffaf5" }}>
-                Communication access that meets you where you are.
-              </h1>
-              <p className="mt-5 max-w-lg text-base leading-7 sm:text-lg sm:leading-8" style={{ color: "#f8e7dd" }}>
-                Professional ASL interpreting and translation solutions tailored to your organization, your environment, and the people you serve.
-              </p>
-              <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-                <Link to="/contact" className={primaryButton} style={{ backgroundColor: "#fff8ef", color: "#721100" }}>
-                  Request Services <ArrowRight size={17} aria-hidden="true" />
-                </Link>
-                <a href="#core-services" className={secondaryButton} style={{ color: "#fff", borderColor: "#e9c6b5" }}>
-                  Explore Our Services
-                </a>
-              </div>
-            </div>
-            <div className="relative min-h-[230px] sm:min-h-[320px] lg:min-h-full" style={{ backgroundColor: "#3b1b15" }}>
-              <MlsSitePhoto name="home-hero" alt="Diverse participants communicating in a professional meeting with ASL interpretation" priority className="!absolute inset-0 !h-full !w-full !rounded-none object-cover object-center" />
-              <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden lg:block" style={{ background: "linear-gradient(90deg, rgba(114,17,0,.18), transparent 30%)" }} />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section id="core-services" aria-labelledby="core-services-heading" className="px-5 py-12 md:px-8 md:py-16">
-        <div className="mx-auto max-w-6xl">
-          <div className="mb-7 flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <h2 id="core-services-heading" className="text-3xl font-black tracking-tight md:text-4xl" style={heading}>Our Core Services</h2>
-              <p className="mt-2 max-w-2xl text-base leading-7" style={muted}>Live interpreting or recorded translation, thoughtfully coordinated for your needs.</p>
-            </div>
-            <a href="#service-finder" className="inline-flex items-center gap-2 text-sm font-bold underline-offset-4 hover:underline" style={{ color: "var(--mls-brand-ink)" }}>
-              Not sure which service? <ArrowRight size={16} aria-hidden="true" />
-            </a>
-          </div>
-          <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-            {services.map((service) => <ServiceCard key={service.id} service={service} />)}
-          </div>
-        </div>
-      </section>
-
-      <section aria-labelledby="specialty-heading" className="px-5 py-10 md:px-8 md:py-14" style={{ backgroundColor: "var(--mls-muted-surface)" }}>
-        <div className="mx-auto max-w-6xl">
-          <div className="grid gap-8 lg:grid-cols-[.78fr_1.22fr] lg:items-start">
-            <div className="lg:pr-8">
-              <h2 id="specialty-heading" className="text-3xl font-black leading-tight tracking-tight md:text-4xl" style={heading}>Specialized Communication Access</h2>
-              <p className="mt-4 max-w-md leading-7" style={muted}>
-                Some situations require more than a standard interpreting arrangement. MLS helps assess individual communication needs, preparation, and staffing before confirming a service plan.
-              </p>
-              <p className="mt-3 text-sm leading-6" style={muted}>Specialized services are subject to assignment fit and interpreter availability.</p>
-              <Link to="/contact" className={primaryButton + " mt-6"} style={primaryStyle}>Discuss Your Needs <ArrowRight size={17} aria-hidden="true" /></Link>
-            </div>
-            <div className="grid gap-3 sm:grid-cols-2">
-              {specialties.map(({ icon: Icon, title, description }, index) => (
-                <div key={title} className={`flex gap-3 rounded-2xl border p-4 sm:p-5 ${index === 4 ? "sm:col-span-2" : ""}`} style={card}>
-                  <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl" style={{ backgroundColor: "rgba(221,125,0,.12)", color: "var(--mls-accent-ink)" }}><Icon size={21} aria-hidden="true" /></div>
-                  <div className="min-w-0">
-                    <h3 className="font-black leading-snug" style={heading}>{title}</h3>
-                    <p className="mt-2 text-sm leading-6" style={muted}>{description}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section aria-labelledby="industries-heading" className="px-5 py-12 md:px-8 md:py-16">
-        <div className="mx-auto max-w-6xl">
-          <h2 id="industries-heading" className="text-center text-3xl font-black tracking-tight md:text-4xl" style={heading}>Industries We Serve</h2>
-          <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {settings.map(({ icon: Icon, title, description, path }) => (
-              <Link key={title} to={path} className="group flex min-w-0 items-start gap-4 rounded-2xl border p-5 transition-shadow hover:shadow-md" style={card}>
-                <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl" style={{ backgroundColor: "rgba(221,125,0,.12)", color: "var(--mls-accent-ink)" }}><Icon size={23} aria-hidden="true" /></div>
-                <div className="min-w-0 flex-1">
-                  <h3 className="font-black" style={heading}>{title}</h3>
-                  <p className="mt-1.5 text-sm leading-6" style={muted}>{description}</p>
-                  <span className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold" style={{ color: "var(--mls-brand-ink)" }}>{path === "/contact" ? "Discuss a request" : "Explore setting"} <ArrowRight size={14} className="transition-transform group-hover:translate-x-1" aria-hidden="true" /></span>
-                </div>
+      {/* Editorial hero: one message, one focal photograph, and a clear next step. */}
+      <section aria-labelledby="services-heading" className="px-5 pb-12 pt-9 sm:px-8 md:pb-16 md:pt-14 lg:pt-16">
+        <div className={`${frame} grid items-center gap-8 lg:grid-cols-[.86fr_1.14fr] lg:gap-14 xl:gap-18`}>
+          <div className="min-w-0 lg:py-8">
+            <p className={label} style={brandInk}>ASL Interpreting &amp; Translation</p>
+            <h1 id="services-heading" className="mt-5 max-w-xl text-[clamp(2.65rem,5.3vw,4.6rem)] font-bold leading-[1.035] tracking-[-.045em] [text-wrap:balance]" style={ink}>
+              Communication made accessible.
+            </h1>
+            <p className="mt-5 max-w-md text-base leading-7 md:text-lg md:leading-8" style={muted}>
+              Professional ASL services designed around the people, places, and conversations that matter.
+            </p>
+            <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3 md:mt-8">
+              <Link to="/contact" className={primary} style={{ backgroundColor: palette.burgundy, color: "#fff" }}>
+                Request Services <ArrowRight size={17} aria-hidden="true" />
               </Link>
-            ))}
+              <a href="#core-services" className={textLink} style={brandInk}>Explore services</a>
+            </div>
+          </div>
+          <EditorialImage
+            name="home-hero"
+            alt="Participants communicating with ASL interpretation in a professional meeting"
+            priority
+            className="aspect-[1.25/1] sm:aspect-[1.55/1] lg:aspect-[1.35/1]"
+          />
+        </div>
+      </section>
+
+      {/* Two service families replace the dense collection of individual cards. */}
+      <section id="core-services" aria-labelledby="core-services-heading" className="px-5 pb-14 sm:px-8 md:pb-20">
+        <div className={frame}>
+          <div className="mb-8 border-t pt-9 md:mb-10 md:pt-12" style={border}>
+            <h2 id="core-services-heading" className="text-3xl font-bold tracking-tight md:text-[2.5rem]" style={ink}>Our Services</h2>
+          </div>
+          <div className="grid gap-12 lg:grid-cols-2 lg:gap-14">
+            {serviceGroups.map((group) => <ServiceGroup key={group.title} group={group} />)}
+          </div>
+
+          <details id="service-finder" className="group mt-8 rounded-xl border md:mt-10" style={{ ...border, backgroundColor: "var(--mls-muted-surface)" }}>
+            <summary className="flex min-h-[64px] cursor-pointer list-none flex-wrap items-center justify-between gap-3 px-5 py-4 sm:flex-nowrap md:px-7 [&::-webkit-details-marker]:hidden">
+              <span className="font-semibold" style={ink}>Not sure which service you need?</span>
+              <span className="flex shrink-0 items-center gap-2 text-sm font-semibold" style={brandInk}>
+                Find your service <ChevronDown size={18} aria-hidden="true" className="transition-transform group-open:rotate-180 motion-reduce:transition-none" />
+              </span>
+            </summary>
+            <div className="px-3 pb-3 sm:px-5 sm:pb-5">
+              <ServiceFinder />
+            </div>
+          </details>
+        </div>
+      </section>
+
+      {/* Single restrained brand feature rather than multiple competing panels. */}
+      <section aria-labelledby="specialized-heading" className="px-5 pb-14 sm:px-8 md:pb-20">
+        <div
+          className={`${frame} overflow-hidden rounded-2xl px-6 py-10 sm:px-10 sm:py-12 md:px-12 lg:px-14 lg:py-14`}
+          style={{ background: "linear-gradient(125deg, #48150d 0%, #721100 100%)", color: "#fff8f0", "--mls-focus": "#ffce83" }}
+        >
+          <div className="grid gap-9 lg:grid-cols-[.95fr_1.05fr] lg:gap-14 lg:items-center">
+            <div>
+              <h2 id="specialized-heading" className="max-w-lg text-3xl font-bold leading-tight tracking-tight sm:text-4xl md:text-[2.75rem] [text-wrap:balance]" style={{ color: "#fffaf5" }}>
+                Specialized &amp; ongoing access.
+              </h2>
+              <p className="mt-4 max-w-md text-base leading-7" style={{ color: "#f3ddd2" }}>
+                Thoughtful coordination for complex assignments and organizations with recurring access needs.
+              </p>
+              <Link to="/contact" className={primary + " mt-6"} style={{ backgroundColor: "#fff8ef", color: "#721100" }}>Discuss Your Needs <ArrowRight size={17} aria-hidden="true" /></Link>
+            </div>
+            <div className="grid gap-7 lg:border-l lg:pl-12" style={{ borderColor: "rgba(255,255,255,.24)" }}>
+              <div>
+                <h3 className="text-lg font-bold" style={{ color: "#fffaf5" }}>Specialized Interpreting</h3>
+                <p className="mt-2 text-sm leading-7 sm:text-base" style={{ color: "#f3ddd2" }}>Deaf interpreter and team coordination, DeafBlind access, conferences, and technical assignments.</p>
+              </div>
+              <div className="border-t pt-7" style={{ borderColor: "rgba(255,255,255,.24)" }}>
+                <h3 className="text-lg font-bold" style={{ color: "#fffaf5" }}>Ongoing Partnerships</h3>
+                <p className="mt-2 text-sm leading-7 sm:text-base" style={{ color: "#f3ddd2" }}>Recurring services, semester-long assignments, and long-term service agreements.</p>
+                <Link to="/clients" className="mt-3 inline-flex items-center gap-2 text-sm font-semibold underline underline-offset-4" style={{ color: "#fff8ef" }}>Client Planning Guide <ArrowRight size={15} aria-hidden="true" /></Link>
+              </div>
+              <p className="text-xs leading-5" style={{ color: "#f3ddd2" }}>Services are coordinated based on assignment fit and interpreter availability.</p>
+            </div>
           </div>
         </div>
       </section>
 
-      <section aria-labelledby="partnership-heading" className="px-5 pb-12 md:px-8 md:pb-16">
-        <div className="mx-auto grid max-w-6xl overflow-hidden rounded-[2rem] lg:grid-cols-[.9fr_1.1fr]" style={{ backgroundColor: "#202020", color: "#fff8f0" }}>
-          <div className="relative min-h-[230px] sm:min-h-[300px] lg:min-h-full" style={{ backgroundColor: "#332b27" }}>
-            <MlsSitePhoto name="in-person-interpreting" alt="A professional meeting in which participants use ASL interpreting" className="!absolute inset-0 !h-full !w-full !rounded-none object-cover" />
-          </div>
-          <div className="p-7 sm:p-10 lg:p-12">
-            <h2 id="partnership-heading" className="text-3xl font-black leading-tight tracking-tight md:text-4xl" style={{ color: "#fff8f0" }}>Your Partner for Ongoing Access</h2>
-            <p className="mt-3 leading-7" style={{ color: "#eaded5" }}>Need more than a single appointment? MLS works with organizations to plan recurring interpreting services and build sustainable communication access.</p>
-            <ul className="mt-5 grid gap-3 sm:grid-cols-2">
-              {["Recurring assignments", "Semester-long educational access", "Long-term service agreements", "Consistent interpreter coordination"].map((item) => (
-                <li key={item} className="flex items-start gap-2 text-sm font-semibold leading-6"><CheckCircle2 size={18} className="mt-0.5 shrink-0" style={{ color: "#ffce83" }} aria-hidden="true" />{item}</li>
+      {/* Compact setting and service-area information, with existing URLs retained. */}
+      <section aria-labelledby="settings-heading" className="px-5 pb-14 sm:px-8 md:pb-20">
+        <div className={`${frame} grid gap-10 lg:grid-cols-[1.15fr_.85fr] lg:gap-16`}>
+          <div>
+            <h2 id="settings-heading" className="text-2xl font-bold tracking-tight md:text-3xl" style={ink}>Where We Work</h2>
+            <ul className="mt-5 grid grid-cols-1 gap-x-7 sm:grid-cols-2">
+              {settings.map(({ name, path }) => (
+                <li key={name} className="border-b" style={border}>
+                  <Link to={path} className="group flex min-h-12 items-center justify-between gap-2 py-3 text-sm font-semibold md:text-base" style={ink}>{name}<ArrowRight size={16} className="shrink-0 transition-transform group-hover:translate-x-1 motion-reduce:transform-none" style={brandInk} aria-hidden="true" /></Link>
+                </li>
               ))}
             </ul>
-            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-              <Link to="/contact" className={primaryButton} style={{ backgroundColor: "#a65300", color: "#fff" }}>Discuss a Partnership <ArrowRight size={17} aria-hidden="true" /></Link>
-              <Link to="/clients" className={secondaryButton} style={{ borderColor: "#bda89c", color: "#fff8f0" }}>Client Planning Guide</Link>
+          </div>
+          <div className="border-t pt-8 lg:border-l lg:border-t-0 lg:pl-12 lg:pt-0" style={border}>
+            <h2 className="text-2xl font-bold leading-snug tracking-tight md:text-3xl" style={ink}>Florida in person.<br />Nationwide online.</h2>
+            <p className="mt-3 max-w-md text-sm leading-6" style={muted}>On-site coverage is subject to interpreter availability. Video remote interpreting is available nationwide, when appropriate.</p>
+            <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1">
+              {coverage.map(({ name, path }) => (
+                <Link key={path} to={path} className={textLink} style={brandInk}>{name}<ArrowRight size={13} aria-hidden="true" /></Link>
+              ))}
             </div>
           </div>
         </div>
       </section>
 
-      <section aria-labelledby="workflow-heading" className="px-5 py-10 md:px-8 md:py-14" style={{ backgroundColor: "var(--mls-muted-surface)" }}>
-        <div className="mx-auto max-w-6xl">
-          <h2 id="workflow-heading" className="text-center text-3xl font-black tracking-tight md:text-4xl" style={heading}>How to Get Started</h2>
-          <ol className="mt-7 grid gap-4 md:grid-cols-3">
-            {steps.map(({ icon: Icon, title, description }, index) => (
-              <li key={title} className="rounded-2xl border p-6" style={card}>
-                <div className="flex items-center justify-between gap-2">
-                  <div className="grid h-11 w-11 place-items-center rounded-xl" style={{ backgroundColor: "rgba(221,125,0,.12)", color: "var(--mls-accent-ink)" }}><Icon size={23} aria-hidden="true" /></div>
-                  <span className="text-sm font-black" style={{ color: "var(--mls-accent-ink)" }}>Step {index + 1}</span>
-                </div>
-                <h3 className="mt-4 text-lg font-black leading-tight" style={heading}>{title}</h3>
-                <p className="mt-2 text-sm leading-6" style={muted}>{description}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      <section aria-labelledby="coverage-heading" className="px-5 py-10 md:px-8 md:py-14">
-        <div className="mx-auto max-w-6xl rounded-[1.75rem] border p-6 md:p-8" style={surface}>
-          <div className="flex items-start gap-3">
-            <MapPin className="mt-1 shrink-0" size={25} style={{ color: "var(--mls-accent-ink)" }} aria-hidden="true" />
-            <div>
-              <h2 id="coverage-heading" className="text-2xl font-black tracking-tight md:text-3xl" style={heading}>Florida In Person. Nationwide Online.</h2>
-              <p className="mt-2 max-w-3xl text-sm leading-6 sm:text-base" style={muted}>Explore our local Florida service areas or request video remote interpreting anywhere in the United States. Availability depends on assignment fit and interpreter coverage.</p>
-            </div>
-          </div>
-          <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {coverage.map(({ title, path }) => (
-              <Link key={path} to={path} className="group flex items-center justify-between rounded-xl border px-4 py-3 text-sm font-bold transition-shadow hover:shadow-sm" style={{ ...card, color: "var(--mls-brand-ink)" }}>{title}<ArrowRight size={15} aria-hidden="true" className="transition-transform group-hover:translate-x-1" /></Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section id="service-finder" aria-labelledby="service-finder-title" className="px-5 pb-12 md:px-8 md:pb-16">
-        <div className="mx-auto max-w-6xl">
-          <ServiceFinder />
-        </div>
-      </section>
-
-      <section aria-labelledby="request-heading" className="px-5 pb-12 md:px-8 md:pb-16">
-        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-5 rounded-[1.75rem] px-7 py-8 sm:flex-row sm:items-center md:px-10" style={{ backgroundColor: "#721100", color: "#fff8f0" }}>
+      <section aria-labelledby="request-heading" className="px-5 pb-14 sm:px-8 md:pb-20">
+        <div className={`${frame} flex flex-col items-start justify-between gap-5 border-t pt-9 sm:flex-row sm:items-center md:pt-11`} style={border}>
           <div>
-            <h2 id="request-heading" className="text-2xl font-black tracking-tight md:text-3xl" style={{ color: "#fff8f0" }}>Let's plan your communication access.</h2>
-            <p className="mt-2 text-sm leading-6" style={{ color: "#f8e7dd" }}>Share your request and MLS will follow up with the next steps.</p>
+            <h2 id="request-heading" className="text-2xl font-bold tracking-tight md:text-3xl" style={ink}>Let's make access happen.</h2>
+            <p className="mt-2 text-sm leading-6" style={muted}>Submit your request, receive a customized quote, and confirm your services.</p>
           </div>
-          <Link to="/contact" className={primaryButton + " shrink-0"} style={{ backgroundColor: "#fff8ef", color: "#721100" }}>Request a Quote <ArrowRight size={17} aria-hidden="true" /></Link>
+          <Link to="/contact" className={primary + " shrink-0"} style={{ backgroundColor: palette.burgundy, color: "#fff" }}>Request a Quote <ArrowRight size={17} aria-hidden="true" /></Link>
         </div>
       </section>
     </div>
