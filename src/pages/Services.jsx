@@ -59,7 +59,7 @@ function EditorialImage({ name, alt, className = "", priority = false }) {
         loading="eager"
         decoding="async"
         fetchPriority={priority ? "high" : undefined}
-        className="absolute inset-0 block h-full w-full object-cover object-center"
+        className="absolute inset-0 block h-full w-full object-cover object-[center_35%]"
         onError={(event) => { event.currentTarget.style.display = "none"; }}
       />
     </div>
@@ -106,7 +106,7 @@ export default function Services({ palette }) {
         <div className={`${frame} grid items-center gap-8 lg:grid-cols-[.86fr_1.14fr] lg:gap-14 xl:gap-18`}>
           <div className="min-w-0 lg:py-8">
             <p className={label} style={brandInk}>ASL Interpreting &amp; Translation</p>
-            <h1 id="services-heading" className="mt-5 max-w-xl text-[clamp(2.65rem,5.3vw,4.6rem)] font-bold leading-[1.035] tracking-[-.045em] [text-wrap:balance]" style={ink}>
+            <h1 id="services-heading" className="mt-5 max-w-xl text-[clamp(2.25rem,4.7vw,4rem)] font-bold leading-[1.035] tracking-[-.045em] [text-wrap:balance]" style={ink}>
               Communication made accessible.
             </h1>
             <p className="mt-5 max-w-md text-base leading-7 md:text-lg md:leading-8" style={muted}>
