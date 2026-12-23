@@ -46,22 +46,6 @@ const label = "text-xs font-semibold uppercase tracking-[.15em]";
 const primary = "mls-cta-motion inline-flex min-h-12 items-center justify-center gap-3 rounded-full px-6 py-3.5 text-sm font-semibold";
 const textLink = "inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline-offset-4 hover:underline";
 
-function EditorialImage({ name, alt, className = "", priority = false }) {
-  return (
-    <div className={`relative isolate overflow-hidden rounded-xl ${className}`} style={{ backgroundColor: "var(--mls-muted-surface)" }}>
-      <img
-        src={`/${name}.png`}
-        alt={alt}
-        loading={priority ? "eager" : "lazy"}
-        decoding="async"
-        fetchPriority={priority ? "high" : undefined}
-        className="absolute inset-0 block h-full w-full object-cover object-[center_35%]"
-        onError={(event) => { event.currentTarget.style.display = "none"; }}
-      />
-    </div>
-  );
-}
-
 function ServiceSplitImage({ services }) {
   return (
     <div className="mls-service-split-image">
@@ -113,30 +97,27 @@ function ServiceGroup({ group }) {
 export default function Services({ palette }) {
   return (
     <div className="mls-public-site" style={{ backgroundColor: "var(--mls-page)" }}>
-      {/* Editorial hero: one message, one focal photograph, and a clear next step. */}
-      <section aria-labelledby="services-heading" className="px-5 pb-12 pt-9 sm:px-8 md:pb-16 md:pt-14 lg:pt-16">
-        <div className={`${frame} grid items-center gap-8 lg:grid-cols-[.86fr_1.14fr] lg:gap-14 xl:gap-18`}>
-          <div className="min-w-0 lg:py-8">
-            <p className={label} style={brandInk}>ASL Interpreting &amp; Translation</p>
-            <h1 id="services-heading" className="mt-5 max-w-xl text-[clamp(2.25rem,4.7vw,4rem)] font-bold leading-[1.035] tracking-[-.045em] [text-wrap:balance]" style={ink}>
+      {/* Full-width services hero with its own editorial background. */}
+      <section aria-labelledby="services-heading" className="mls-services-hero">
+        <div className="mls-services-hero-media">
+          <img src="/services-hero.webp" alt="Professionals communicating in ASL in a meeting with a remote video participant" width="1672" height="941" fetchPriority="high" decoding="async" />
+        </div>
+        <div className={frame}>
+          <div className="mls-services-hero-copy">
+            <p className={label}>ASL Interpreting &amp; Translation</p>
+            <h1 id="services-heading" className="mt-5 max-w-xl text-[clamp(2.25rem,4.7vw,4rem)] font-bold leading-[1.035] tracking-[-.045em] [text-wrap:balance]">
               Communication made accessible.
             </h1>
-            <p className="mt-5 max-w-md text-base leading-7 md:text-lg md:leading-8" style={muted}>
+            <p className="mls-services-hero-description mt-5 max-w-md text-base leading-7 md:text-lg md:leading-8">
               Professional ASL services designed around the people, places, and conversations that matter.
             </p>
             <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3 md:mt-8">
-              <Link to="/contact" className={primary} style={{ backgroundColor: palette.burgundy, color: "#fff" }}>
+              <Link to="/contact" className="mls-premium-button">
                 Request Services <ArrowRight size={17} aria-hidden="true" />
               </Link>
-              <a href="#core-services" className={textLink} style={brandInk}>Explore services</a>
+              <a href="#core-services" className="mls-premium-secondary">Explore services</a>
             </div>
           </div>
-          <EditorialImage
-            name="home-hero"
-            alt="Participants communicating with ASL interpretation in a professional meeting"
-            priority
-            className="aspect-[1.25/1] sm:aspect-[1.55/1] lg:aspect-[1.35/1]"
-          />
         </div>
       </section>
 
