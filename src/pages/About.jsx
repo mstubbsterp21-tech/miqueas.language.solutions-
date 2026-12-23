@@ -14,7 +14,6 @@ import {
   Languages,
   ShieldCheck,
 } from "lucide-react";
-import profilePic from "../assets/lightX.PNG";
 
 const bridgeImageUrl = "/bridge.png";
 
@@ -189,25 +188,21 @@ function FounderTimeline() {
 export default function About({ palette }) {
   return (
     <div className="mls-public-site mls-editorial-page bg-white">
-      <section aria-labelledby="about-heading">
-        <div className="mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-[minmax(0,1.22fr)_minmax(0,.78fr)] lg:gap-16">
-          <div>
+      <section className="mls-about-hero" aria-labelledby="about-heading">
+        <div className="mls-about-hero-media">
+          <img src="/about-hero.webp" alt="Micah Stubbs interpreting American Sign Language during a live stage performance" width="1536" height="1024" fetchPriority="high" decoding="async" />
+        </div>
+        <div className="mls-about-hero-inner">
+          <div className="mls-about-hero-copy">
             <p className="mls-premium-kicker">About MLS</p>
-            <h1 id="about-heading" className="mt-4" style={{ color: palette.charcoal }}>Bridging perspectives. Delivering understanding.</h1>
-            <p className="mls-premium-copy mt-5 max-w-2xl">Miqueas Language Solutions coordinates professional ASL/English interpreting and ASL video translation with care, preparation and respect for the people at the center of each conversation.</p>
+            <h1 id="about-heading" className="mt-4">Bridging perspectives. Delivering understanding.</h1>
+            <p className="mls-premium-copy mt-5">Miqueas Language Solutions coordinates professional ASL/English interpreting and ASL video translation with care, preparation and respect for the people at the center of each conversation.</p>
             <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">
               <Link to="/contact#request-form" className="mls-premium-button">Request Services <ArrowRight size={17} aria-hidden="true" /></Link>
               <Link to="/services" className="mls-premium-secondary">Explore Services</Link>
             </div>
+            <p className="mls-about-hero-credit"><strong>Micah Stubbs</strong> <span>· Founder &amp; ASL/English interpreter</span></p>
           </div>
-          <figure className="mx-auto w-full max-w-[25rem] lg:mx-0 lg:max-w-none">
-            <div className="mls-editorial-photo bg-white" style={{ borderColor: palette.border }}>
-              <img src={profilePic} alt="Micah Stubbs, founder of Miqueas Language Solutions" className="mx-auto h-[17rem] w-full object-contain sm:h-[21rem] lg:h-[23rem]" fetchPriority="high" decoding="async" />
-            </div>
-            <figcaption className="flex flex-wrap items-center justify-between gap-2 border-t pt-4 text-sm" style={{ borderColor: palette.border, color: palette.body }}>
-              <strong style={{ color: palette.charcoal }}>Micah Stubbs</strong><span>Founder & ASL/English interpreter</span>
-            </figcaption>
-          </figure>
         </div>
       </section>
       <section className="border-y" style={{ backgroundColor: "var(--mls-muted-surface)", borderColor: palette.border }}>
