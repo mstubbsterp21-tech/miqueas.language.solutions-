@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import ServiceFinder from "../components/ServiceFinder";
-import { ArrowRight, ChevronDown } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 const serviceGroups = [
   {
@@ -131,17 +131,7 @@ export default function Services({ palette }) {
             {serviceGroups.map((group) => <ServiceGroup key={group.title} group={group} />)}
           </div>
 
-          <details id="service-finder" className="group mt-8 rounded-xl border md:mt-10" style={{ ...border, backgroundColor: "var(--mls-muted-surface)" }}>
-            <summary className="flex min-h-[64px] cursor-pointer list-none flex-wrap items-center justify-between gap-3 px-5 py-4 sm:flex-nowrap md:px-7 [&::-webkit-details-marker]:hidden">
-              <span className="font-semibold" style={ink}>Not sure which service you need?</span>
-              <span className="flex shrink-0 items-center gap-2 text-sm font-semibold" style={brandInk}>
-                Find your service <ChevronDown size={18} aria-hidden="true" className="transition-transform group-open:rotate-180 motion-reduce:transition-none" />
-              </span>
-            </summary>
-            <div className="px-3 pb-3 sm:px-5 sm:pb-5">
-              <ServiceFinder />
-            </div>
-          </details>
+          <ServiceFinder />
         </div>
       </section>
 
