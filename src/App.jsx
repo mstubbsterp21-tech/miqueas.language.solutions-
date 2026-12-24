@@ -81,20 +81,15 @@ const primaryNav = [
   {
     label: "Resources",
     children: [
-      { path: "/clients", label: "For Clients" },
+      { path: "/clients", label: "Clients" },
       { path: "/deaf-and-hard-of-hearing", label: "Deaf & Hard of Hearing" },
-      { path: "/blog", label: "Blog & Insights" },
-    ],
-  },
-  {
-    label: "For Interpreters",
-    children: [
+      { path: "/interpreters", label: "Interpreters" },
       { path: "/join-our-team", label: "Join Our Network" },
-      { path: "/interpreters", label: "Interpreter Resources" },
       { path: "/mentorship", label: "Mentorship Program" },
     ],
     login: true,
   },
+  { path: "/blog", label: "MLS Insights" },
   { path: "/contact", label: "Contact" },
 ];
 
