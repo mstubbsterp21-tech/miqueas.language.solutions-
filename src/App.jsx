@@ -185,9 +185,13 @@ function NavigationDropdown({ children }) {
 }
 
 function BrandLockup({ header = false }) {
+  if (header) {
+    return <span className="mls-v2-header-logo" aria-hidden="true"><img src={logo} alt="" /></span>;
+  }
+
   return (
     <span className="mls-v2-brand-lockup">
-      <span className={header ? "mls-v2-header-symbol" : "mls-v2-logo"} aria-hidden="true"><img src={logo} alt="" /></span>
+      <span className="mls-v2-logo" aria-hidden="true"><img src={logo} alt="" /></span>
       <span className="mls-v2-brand-name">Miqueas<br />Language Solutions</span>
     </span>
   );
