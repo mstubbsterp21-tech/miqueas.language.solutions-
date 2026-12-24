@@ -25,61 +25,41 @@ export const SERVICE_OPTIONS = {
 
 const question = (id, title, help, options) => ({ id, title, help, options });
 
-const GOAL = question("goal", "What are you trying to accomplish?", "Choose the description closest to your situation.", [
-  ["live", "Communicate during a live conversation, appointment, or event"],
-  ["english-asl", "Turn English content into an ASL video"],
-  ["asl-english", "Turn an ASL video into written English or captions"],
-  ["unsure", "I'm not sure yet"],
+const GOAL = question("goal", "What do you need help with?", "Choose the option that best describes your needs.", [
+  ["live", "Live interpreting", "A conversation, appointment, meeting or event"],
+  ["english-asl", "English to ASL translation", "Create an ASL video from English content"],
+  ["asl-english", "ASL to English translation", "Turn ASL video into English text or captions"],
+  ["unsure", "I'm not sure", "Get personalized guidance from MLS"],
 ]);
 
-const MATERIAL = question("material", "Which description comes closest?", "This helps us distinguish live interpreting from prepared translation.", [
-  ["live", "People need to communicate with each other live"],
-  ["english-asl", "I have English text, audio, or video to make accessible in ASL"],
-  ["asl-english", "I have ASL video that needs an English version"],
-  ["unsure", "I could use guidance from MLS"],
-]);
-
-const VENUE = question("venue", "Where will the conversation happen?", "Choose based on how participants will meet.", [
-  ["in-person", "In person, at a physical location"],
-  ["remote", "Online, by video"],
-  ["hybrid", "A mix of in-person and remote participants"],
+const VENUE = question("venue", "How will people meet?", "", [
+  ["in-person", "In person"],
+  ["remote", "Online"],
+  ["hybrid", "Hybrid", "In-person and online participants"],
   ["unsure", "Not decided yet"],
 ]);
 
-const SETTING = question("setting", "What kind of interaction is this?", "This helps flag situations that may need extra preparation or specialist review.", [
-  ["medical", "Medical or healthcare"],
-  ["mental", "Mental health or counseling"],
-  ["legal", "Legal or court-related"],
-  ["education", "School or education"],
-  ["business", "Workplace or business"],
-  ["event", "Conference or large event"],
-  ["community", "Everyday community interaction"],
+const SETTING = question("setting", "What is the setting?", "", [
+  ["medical", "Healthcare"],
+  ["mental", "Mental health"],
+  ["legal", "Legal or court"],
+  ["education", "Education"],
+  ["business", "Business or workplace"],
+  ["event", "Conference or event"],
+  ["community", "Community"],
   ["other", "Other / not sure"],
 ]);
 
-const ACCESS = question("access", "Are additional communication supports likely to be needed?", "For example: tactile/pro-tactile communication, DeafBlind access, a Deaf interpreter, or emerging language needs.", [
-  ["no", "No additional needs that I'm aware of"],
-  ["yes", "Yes, additional communication supports may be needed"],
+const ACCESS = question("access", "Are additional communication supports needed?", "For example, DeafBlind access, tactile or pro-tactile communication, a Deaf interpreter, or emerging language needs.", [
+  ["no", "No, not that I know of"],
+  ["yes", "Yes, additional support is needed"],
   ["unsure", "I'm not sure"],
 ]);
 
-const TECH = question("tech", "Is reliable, accessible video communication available?", "Think stable internet, clear audio, good camera framing, and a screen that makes signing easy to see.", [
-  ["yes", "Yes, the setup supports clear video and audio"],
-  ["no", "No, the video setup is not suitable"],
-  ["unsure", "I'm not sure / it hasn't been tested"],
-]);
-
-const USE = question("use", "How will the translated content be used?", "Your answer helps MLS plan the format and review process.", [
-  ["public", "Website, public announcement, or patient-facing information"],
-  ["internal", "Training, employee, or internal communication"],
-  ["individual", "Personal message, interview, or documentation"],
-  ["unsure", "Not decided yet"],
-]);
-
-const TIMING = question("timing", "When do you need the service?", "This does not reserve or guarantee availability.", [
-  ["soon", "It's time-sensitive"],
-  ["planned", "I can plan ahead"],
-  ["unsure", "I don't have a timeline yet"],
+const TECH = question("tech", "Is the video setup accessible and reliable?", "Consider internet, audio, camera framing and whether signing can be seen clearly.", [
+  ["yes", "Yes"],
+  ["no", "No"],
+  ["unsure", "I'm not sure"],
 ]);
 
 export function resolveGoal(answers = {}) {
@@ -88,13 +68,13 @@ export function resolveGoal(answers = {}) {
 
 export function getServiceFinderQuestions(answers = {}) {
   const start = [GOAL];
-  if (answers.goal === "unsure") start.push(MATERIAL);
-  const resolved = resolveGoal(answers);
-  if (resolved === "live") {
-    start.push(VENUE, SETTING, ACCESS);
-    if (["remote", "hybrid"].includes(answers.venue)) start.push(TECH);
-  } else if (["english-asl", "asl-english"].includes(resolved)) {
-    start.push(USE, TIMING);
+  if (resolveGoal(answers) !== "live") return start;
+
+  // Only ask questions that influence the recommendation or the request.
+  start.push(VENUE, SETTING, ACCESS);
+  if (answers.venue === "unsure") return start.slice(0, 3);
+  if (["remote", "hybrid"].includes(answers.venue) && !["yes", "unsure"].includes(answers.access)) {
+    start.push(TECH);
   }
   return start;
 }
@@ -112,7 +92,7 @@ export function getServiceFinderResult(answers = {}) {
   const goal = resolveGoal(answers);
   const review = (reason) => ({
     id: null,
-    title: "Let's find the right access plan together",
+    title: "Let’s find the right service together",
     description: "Your situation would benefit from a short, individualized review instead of an automatic recommendation.",
     reason,
     review: true,
@@ -129,16 +109,16 @@ export function getServiceFinderResult(answers = {}) {
       reason: goal === "english-asl"
         ? "You have English source material and need a recorded ASL deliverable, rather than a live conversation."
         : "You already have content in ASL and need a reusable English-language output.",
-      note: answers.timing === "soon" ? "Mention your deadline in the request so MLS can review feasibility and turnaround." : "MLS will review your source material, intended audience, output format, and timeline before quoting.",
+      note: answers.timing === "soon" ? "Mention your deadline in the request so MLS can review feasibility and turnaround." : "MLS will review your source material, preferred output, audience and deadline before quoting.",
       review: false,
       requestSetting: "",
     };
   }
-  if (answers.access !== "no") {
-    return review("Communication preferences or additional supports should be discussed with the people receiving services before deciding on a modality or interpreter team.");
-  }
   if (answers.venue === "unsure" || !answers.venue) {
     return review("The meeting format needs to be confirmed before we can recommend on-site or video interpreting.");
+  }
+  if (answers.access !== "no") {
+    return review("MLS will help review communication preferences and additional supports before recommending a service or interpreter team.");
   }
   if (["remote", "hybrid"].includes(answers.venue) && answers.tech !== "yes") {
     return review("Remote interpreting should not be assumed appropriate without reliable, accessible video and audio; an alternative arrangement may be needed.");
