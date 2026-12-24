@@ -1908,3 +1908,121 @@ html[data-a11y-text-scale]:not([data-a11y-text-scale="0"]) .mls-finder-options[d
 }
 html[data-a11y-reduce-motion="true"] .mls-finder * { transition: none !important; }
 html[data-a11y-reduce-motion="true"] .mls-finder-choice:hover svg { transform: none; }
+
+/* MLS Insights: an editorial publication identity, distinct from service pages. */
+.mls-insights-hero {
+  background: #351a13;
+  color: #fff8ef;
+  --mls-focus: #ffd79e;
+  border-bottom: 1px solid #78513f;
+}
+.theme-dark .mls-insights-hero { background: #2a1510; }
+.mls-insights-hero-inner {
+  max-width: 88rem;
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0,1.03fr) minmax(0,1fr);
+  align-items: stretch;
+  min-height: clamp(24rem,32vw,30rem);
+}
+.mls-insights-hero-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: clamp(2rem,5vw,4.75rem) clamp(1.5rem,3.8vw,3.75rem);
+  padding-inline-start: max(clamp(1.5rem,4.9vw,4.25rem), calc((min(100vw,88rem) - 76rem) / 2));
+}
+.mls-premium-blog .mls-insights-wordmark {
+  display: flex;
+  align-items: center;
+  gap: clamp(.55rem,1.5vw,1.35rem);
+  margin: 0;
+  color: #fff8ef !important;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0;
+  text-wrap: initial;
+  min-width: 0;
+  width: fit-content;
+  max-width: 100%;
+}
+.mls-insights-mark {
+  display: block;
+  width: clamp(4.6rem,8.7vw,7.6rem);
+  height: auto;
+  flex-shrink: 0;
+  align-self: center;
+  margin-block: -.85rem;
+}
+.mls-insights-wordmark-type { display: grid; gap: .1rem; min-width: 0; }
+.mls-insights-wordmark-prefix {
+  display: block; font-size: clamp(.9rem,1.3vw,1.2rem); font-weight: 720;
+  letter-spacing: .28em; line-height: 1.2; color: #e9bd88 !important;
+}
+.mls-insights-wordmark-name {
+  display: block;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(3.5rem,6.1vw,5.4rem);
+  line-height: .98; font-weight: 400; letter-spacing: -.05em;
+  color: #fff8ef !important;
+}
+.mls-insights-hero-tagline {
+  color: #fff8ef !important;
+  font-size: clamp(1.15rem,2vw,1.6rem);
+  font-weight: 650;
+  letter-spacing: -.025em;
+  line-height: 1.4;
+  margin-top: 1.8rem;
+  max-width: 26rem;
+  text-wrap: balance;
+}
+.mls-insights-hero-description {
+  font-size: clamp(.94rem,1.3vw,1.1rem);
+  line-height: 1.7;
+  color: #f1ded2 !important;
+  margin-top: .7rem;
+  max-width: 29rem;
+}
+.mls-insights-hero .mls-insights-hero-action {
+  margin-top: 1.65rem;
+  background: #f6e5d3;
+  border-color: #f6e5d3;
+  color: #421a13 !important;
+}
+.mls-insights-hero .mls-insights-hero-action:hover {
+  background: #fff8ef; border-color: #fff8ef;
+}
+.mls-insights-hero .mls-insights-hero-action:focus-visible { outline-color: #ffd79e !important; }
+.mls-insights-hero-media {
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+  min-height: 100%;
+  background: #342018;
+}
+.mls-insights-hero-media img {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%; object-fit: cover;
+  object-position: 54% 52%;
+}
+#insights-articles { scroll-margin-top: 1rem; }
+@media (max-width: 767px) {
+  .mls-insights-hero-inner { grid-template-columns: 1fr; min-height: 0; }
+  .mls-insights-hero-copy { padding: 2rem 1.4rem 2.15rem; }
+  .mls-insights-hero-media { min-height: 0; height: clamp(10rem,45vw,19rem); }
+  .mls-insights-hero-media img { object-position: 50% 56%; }
+  .mls-insights-hero-tagline { margin-top: 1.45rem; }
+  .mls-insights-hero .mls-insights-hero-action { margin-top: 1.25rem; }
+}
+@media (max-width: 359px) {
+  .mls-insights-wordmark-name { font-size: 3.05rem; }
+  .mls-insights-mark { width: 3.75rem; }
+  .mls-insights-hero-copy { padding-inline: 1rem; }
+}
+html[data-a11y-text-scale]:not([data-a11y-text-scale="0"]) .mls-insights-hero-inner { grid-template-columns: 1fr; min-height: 0; }
+html[data-a11y-text-scale]:not([data-a11y-text-scale="0"]) .mls-insights-hero-media { min-height: 0; height: clamp(12rem,35vw,24rem); }
+html[data-a11y-text-scale]:not([data-a11y-text-scale="0"]) .mls-insights-wordmark { flex-wrap: wrap; }
+html:is([data-a11y-high-contrast="true"],[data-a11y-solid-backgrounds="true"]) .mls-insights-hero-media { display: none; }
+html:is([data-a11y-high-contrast="true"],[data-a11y-solid-backgrounds="true"]) .mls-insights-hero-inner { grid-template-columns: 1fr; min-height: 0; }

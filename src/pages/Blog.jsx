@@ -27,16 +27,6 @@ const staggerGroup = {
   },
 };
 
-function getThemeStyles(palette) {
-  const isDark = palette.white !== "#ffffff";
-  const accentText = palette.goldText;
-  const heroGradient = isDark
-    ? "radial-gradient(circle at 12% 12%, rgba(221,125,0,0.12), transparent 30%), linear-gradient(180deg, #15100e 0%, #211714 100%)"
-    : "radial-gradient(circle at 12% 12%, rgba(221,125,0,0.10), transparent 30%), linear-gradient(180deg, var(--mls-page) 0%, #f8f5f2 100%)";
-
-  return { accentText, heroGradient };
-}
-
 function formatMonthLabel(publishDate) {
   const [year, month] = publishDate.split("-").map(Number);
 
@@ -308,7 +298,7 @@ export default function Blog({ palette }) {
     if (typeof window === "undefined") return "card";
     return window.localStorage.getItem("mls-blog-view") === "list" ? "list" : "card";
   });
-  const { accentText, heroGradient } = getThemeStyles(palette);
+  const accentText = palette.goldText;
   const hasSearch = searchTerm.trim().length > 0;
   const hasFilter = hasSearch || Boolean(topic);
 
@@ -333,28 +323,45 @@ export default function Blog({ palette }) {
 
   return (
     <div className="mls-premium-blog overflow-hidden" style={{ backgroundColor: palette.white }}>
-      <section className="relative px-5 py-10 md:px-8 md:py-14">
-        <div className="absolute inset-0 -z-10" style={{ background: heroGradient }} />
-        <motion.div
-          initial="hidden"
-          animate="show"
-          variants={fadeUp}
-          transition={{ duration: 0.28 }}
-          className="mx-auto max-w-4xl text-center"
-        >
-          <h1
-            className="text-4xl font-black leading-[1.04] tracking-tight md:text-6xl"
-            style={{ color: palette.charcoal }}
-          >
-            Practical guidance for better communication access.
-          </h1>
-          <p className="mx-auto mt-6 max-w-2xl text-lg leading-8 md:text-xl" style={{ color: palette.body }}>
-            Insights for organizations, interpreters and Deaf community members.
-          </p>
-        </motion.div>
+      <section className="mls-insights-hero" aria-labelledby="insights-heading">
+        <div className="mls-insights-hero-inner">
+          <div className="mls-insights-hero-copy">
+            <h1 id="insights-heading" className="mls-insights-wordmark" aria-label="MLS Insights">
+              <img
+                className="mls-insights-mark"
+                src="/mls-insights-mark.webp"
+                alt=""
+                width={320}
+                height={320}
+                decoding="async"
+              />
+              <span className="mls-insights-wordmark-type">
+                <span className="mls-insights-wordmark-prefix">MLS</span>
+                <span className="mls-insights-wordmark-name">Insights</span>
+              </span>
+            </h1>
+            <p className="mls-insights-hero-tagline">A clearer perspective on communication access.</p>
+            <p className="mls-insights-hero-description">
+              Practical guidance and industry perspectives for organizations, interpreters and Deaf communities.
+            </p>
+            <a href="#insights-articles" className="mls-v2-primary mls-insights-hero-action">
+              Explore articles <ArrowRight size={17} aria-hidden="true" />
+            </a>
+          </div>
+          <div className="mls-insights-hero-media" aria-hidden="true">
+            <img
+              src="/mls-insights-hero.webp"
+              alt=""
+              width={1280}
+              height={960}
+              fetchPriority="high"
+              decoding="async"
+            />
+          </div>
+        </div>
       </section>
 
-      <section className="border-y px-5 py-5 md:px-8" style={{ borderColor: palette.border }}>
+      <section id="insights-articles" aria-label="Explore MLS Insights articles" className="border-y px-5 py-5 md:px-8" style={{ borderColor: palette.border }}>
         <div className="mx-auto max-w-6xl">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
             <div className="relative flex-1">
