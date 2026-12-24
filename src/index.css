@@ -870,6 +870,26 @@ html[data-a11y-reduce-motion="true"] .mls-service-workflow-line { transform:none
   flex-shrink: 0;
 }
 .mls-v2-logo img { width: 100%; height: 100%; object-fit: contain; }
+/* Use the original transparent logo, cropped to its bridge-and-people symbol.
+   The footer continues to show the full logo. */
+.mls-v2-header-symbol {
+  position: relative;
+  display: block;
+  width: 4.8rem;
+  aspect-ratio: 253 / 103;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.mls-v2-header-symbol img {
+  position: absolute;
+  display: block;
+  width: 145.454545%;
+  max-width: none;
+  height: auto;
+  left: -21.343874%;
+  top: -27.184466%;
+  filter: brightness(0) invert(1) sepia(.18);
+}
 .mls-v2-brand-name { font-weight: 700; font-size: .94rem; letter-spacing: -.01em; line-height: 1.35; white-space: nowrap; color: #fff8ef; }
 .mls-v2-desktop-nav { display: none; align-items: center; gap: clamp(.35rem,1.15vw,1.15rem); }
 .mls-v2-nav-link {
@@ -955,6 +975,7 @@ html[data-a11y-reduce-motion="true"] .mls-service-workflow-line { transform:none
 @media (max-width: 479px) {
   .mls-v2-header-inner { padding: .65rem 1rem; gap: .3rem; }
   .mls-v2-logo { width: 3.4rem; height: 3rem; }
+  .mls-v2-header-symbol { width: 4.15rem; }
   .mls-v2-brand-lockup { gap: .5rem; }
   .mls-v2-brand-name { font-size: .77rem; white-space: normal; }
   .mls-v2-mobile-toggle { padding: .5rem; font-size: .8rem; }
