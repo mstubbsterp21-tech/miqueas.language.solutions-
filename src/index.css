@@ -893,19 +893,34 @@ html[data-a11y-reduce-motion="true"] .mls-service-workflow-line { transform:none
   transition: background-color 150ms, color 150ms, border-color 150ms;
 }
 .mls-v2-header-cta:hover { background: #fff7ee; border-color: #fff7ee; }
+.mls-v2-action-stack { display: none; grid-template-columns: 1fr; gap: .4rem; }
+.mls-v2-header-login {
+  display: flex; min-height: 44px; align-items: center; justify-content: center;
+  border: 1px solid #af8776; border-radius: .35rem; padding: .45rem 1rem;
+  background: transparent; color: #fff8ef !important; font-size: .85rem; font-weight: 650;
+  text-decoration: none; line-height: 1.25; transition: background-color 150ms, border-color 150ms;
+}
+.mls-v2-header-login:hover { background: rgba(255,248,239,.12); border-color: #f6e5d3; }
+.mls-v2-header-login[aria-current="page"] { text-decoration: underline; }
 .mls-v2-dropdown { position: absolute; z-index: 60; top: 100%; left: -.7rem; min-width: 15.75rem; padding-top: 1rem; }
 .mls-v2-dropdown-inner { color: var(--mls-body); background: var(--mls-card); border: 1px solid var(--mls-border); padding: .5rem; border-radius: .55rem; box-shadow: 0 16px 36px #21141028; }
-.mls-v2-dropdown-inner a, .mls-v2-mobile-subnav a {
+.mls-v2-dropdown-inner a, .mls-v2-mobile-subnav a, .mls-v2-subnav-summary {
   display: flex; align-items: center; min-height: 44px; padding: .65rem .75rem;
   color: var(--mls-charcoal) !important; text-decoration: none; font-size: .9rem; line-height: 1.4; font-weight: 550;
 }
 .mls-v2-dropdown-inner a:hover, .mls-v2-dropdown-inner a:focus-visible, .mls-v2-dropdown-inner a[aria-current="page"] {
   color: var(--mls-brand-ink) !important; background: var(--mls-muted-surface); border-radius: .3rem;
 }
-.mls-v2-nav-login { padding-top: .3rem; margin-top: .3rem; border-top: 1px solid var(--mls-border); }
-.mls-v2-nav-login a { color: var(--mls-brand-ink) !important; background: transparent !important; border: 0 !important; font-weight: 700; }
+.mls-v2-subnav-summary { justify-content: space-between; gap: 1rem; cursor: pointer; list-style: none; border-radius: .3rem; }
+.mls-v2-subnav-summary::-webkit-details-marker { display: none; }
+.mls-v2-subnav-summary:is(:hover,:focus-visible,[data-active="true"]), .mls-v2-nested-menu[open] > .mls-v2-subnav-summary {
+  color: var(--mls-brand-ink) !important; background: var(--mls-muted-surface);
+}
+.mls-v2-nested-menu[open] > .mls-v2-subnav-summary svg { transform: rotate(180deg); }
+.mls-v2-nested-links { border-left: 2px solid var(--mls-border); margin: .25rem 0 .3rem .75rem; padding-left: .25rem; }
+.mls-v2-nested-links a { padding-left: .65rem; font-size: .84rem; }
 .mls-v2-header :is(a,button,summary):focus-visible { outline-color: #ffd897 !important; outline-offset: 4px !important; }
-.mls-v2-dropdown-inner :is(a,button):focus-visible { outline-color: var(--mls-focus) !important; outline-offset: -2px !important; }
+.mls-v2-dropdown-inner :is(a,button,summary):focus-visible { outline-color: var(--mls-focus) !important; outline-offset: -2px !important; }
 .mls-v2-mobile-toggle {
   min-height: 44px; display: inline-flex; gap: .45rem; align-items: center; color: #fff8ef;
   font-size: .875rem; font-weight: 650; cursor: pointer; border: 1px solid #af8776;
@@ -919,12 +934,20 @@ html[data-a11y-reduce-motion="true"] .mls-service-workflow-line { transform:none
   min-height: 52px; padding: .75rem .3rem; border-bottom: 1px solid var(--mls-border); text-decoration: none;
   color: var(--mls-charcoal) !important; font-size: 1rem; font-weight: 650; list-style: none;
 }
-.mls-v2-mobile-link[aria-current="page"] { color: var(--mls-brand-ink) !important; }
+.mls-v2-mobile-link:is([aria-current="page"],[data-active="true"]) { color: var(--mls-brand-ink) !important; }
 .mls-v2-mobile-subnav { border-left: 2px solid var(--mls-border); margin: .55rem 0 .65rem .4rem; padding-left: .25rem; }
 .mls-v2-mobile-subnav a:hover { color: var(--mls-brand-ink) !important; background: var(--mls-muted-surface); }
-.mls-v2-mobile-cta { display: flex !important; background: #721100; color: #fff8ef !important; border-color: #721100; margin-top: 1rem; }
+.mls-v2-mobile-actions { display: grid; grid-template-columns: 1fr; gap: .5rem; margin-top: 1rem; }
+.mls-v2-mobile-cta { display: flex !important; background: #721100; color: #fff8ef !important; border-color: #721100; }
 .mls-v2-mobile-cta:hover { background: #561003; border-color: #561003; }
-@media (min-width: 640px) { .mls-v2-header-actions .mls-v2-header-cta { display: inline-flex; } }
+.mls-v2-mobile-actions .mls-v2-header-login { color: var(--mls-brand-ink) !important; border-color: var(--mls-border); }
+.mls-v2-mobile-actions .mls-v2-header-login:hover { background: var(--mls-muted-surface); border-color: var(--mls-brand-ink); }
+@media (min-width: 640px) {
+  .mls-v2-action-stack { display: grid; }
+  .mls-v2-header-actions .mls-v2-header-cta { display: inline-flex; }
+  .mls-v2-mobile-actions { display: none; }
+  .mls-v2-header-inner { padding-block: .6rem; }
+}
 @media (min-width: 1180px) {
   .mls-v2-desktop-nav { display: flex; }
   .mls-v2-mobile-toggle, .mls-v2-mobile-nav { display: none; }
@@ -937,11 +960,13 @@ html[data-a11y-reduce-motion="true"] .mls-service-workflow-line { transform:none
   .mls-v2-mobile-toggle { padding: .5rem; font-size: .8rem; }
 }
 html:has(.mls-v2-header) { scroll-padding-top: 6.5rem; }
+@media (min-width: 640px) { html:has(.mls-v2-header) { scroll-padding-top: 8rem; } }
 html:has(.mls-v2-header) :is(#request-form,#info-session,#service-finder) { scroll-margin-top: 1rem; }
 html[data-a11y-text-scale]:not([data-a11y-text-scale="0"]) .mls-v2-desktop-nav { display: none; }
 html[data-a11y-text-scale]:not([data-a11y-text-scale="0"]) .mls-v2-mobile-toggle { display: inline-flex; }
 html[data-a11y-text-scale]:not([data-a11y-text-scale="0"]) .mls-v2-mobile-nav { display: block; }
-html[data-a11y-text-scale]:not([data-a11y-text-scale="0"]) .mls-v2-header-actions .mls-v2-header-cta { display: none; }
+html[data-a11y-text-scale]:not([data-a11y-text-scale="0"]) .mls-v2-action-stack { display: none; }
+html[data-a11y-text-scale]:not([data-a11y-text-scale="0"]) .mls-v2-mobile-actions { display: grid; }
 html[data-a11y-text-scale]:not([data-a11y-text-scale="0"]) .mls-v2-brand-name { white-space: normal; }
 html[data-a11y-text-scale]:not([data-a11y-text-scale="0"]) .mls-v2-brand { min-width: 0; flex-shrink: 1; }
 

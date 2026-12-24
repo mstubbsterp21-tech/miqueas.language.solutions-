@@ -27,7 +27,6 @@ import Login from "./pages/Login";
 import InterpreterPortal from "./pages/InterpreterPortal";
 import AdminInterpreters from "./pages/AdminInterpreters";
 import AdminInterpreterProfile from "./pages/AdminInterpreterProfile";
-import AuthStatus from "./components/AuthStatus";
 import PortalSetupNotice from "./components/PortalSetupNotice";
 import RequirePortalAuth from "./components/RequirePortalAuth";
 import { isClerkConfigured } from "./lib/env";
@@ -73,21 +72,35 @@ const flridLogoUrl = "/FRID-Logo-wText-2.png";
 const ridCredlyBadgeUrl = "https://images.credly.com/size/680x680/images/eec9e878-8dcd-48fe-b57e-7e4d55637755/image.png";
 const ridCredlyBadgeLink = "https://www.credly.com/badges/a160083c-07d6-4c48-adb3-6ad7e0d7b8d5/wallet";
 
-// Each audience has one navigation home. Service details live on Services.
+// Service and audience menus share the same navigation configuration on desktop and mobile.
 const primaryNav = [
   { path: "/", label: "Home" },
   { path: "/about", label: "About" },
-  { path: "/services", label: "Services" },
+  {
+    path: "/services",
+    label: "Services",
+    children: [
+      { path: "/services", label: "All Services", exact: true },
+      { path: "/services/in-person-interpreting", label: "In-Person Interpreting" },
+      { path: "/services/video-remote-interpreting", label: "Video Remote Interpreting (VRI)" },
+      { path: "/services/english-asl-translation", label: "English to ASL Translation" },
+      { path: "/services/asl-english-translation", label: "ASL to English Translation" },
+    ],
+  },
   {
     label: "Resources",
     children: [
       { path: "/clients", label: "Clients" },
       { path: "/deaf-and-hard-of-hearing", label: "Deaf & Hard of Hearing" },
-      { path: "/interpreters", label: "Interpreters" },
-      { path: "/join-our-team", label: "Join Our Network" },
-      { path: "/mentorship", label: "Mentorship Program" },
+      {
+        label: "Interpreters",
+        children: [
+          { path: "/interpreters", label: "Interpreter Resources" },
+          { path: "/join-our-team", label: "Join Our Network" },
+          { path: "/mentorship", label: "MLS Mentorship" },
+        ],
+      },
     ],
-    login: true,
   },
   { path: "/blog", label: "MLS Insights" },
   { path: "/contact", label: "Contact" },
@@ -97,6 +110,10 @@ const currentNavPath = (pathname, path) => path === "/"
   ? pathname === "/"
   : pathname === path || pathname.startsWith(path.replace(/\/$/, "") + "/")
     || (path === "/services" && (pathname.startsWith("/settings/") || pathname.startsWith("/locations/")));
+
+const navItemActive = (pathname, item) =>
+  (item.path && (item.exact ? pathname === item.path : currentNavPath(pathname, item.path))) ||
+  Boolean(item.children?.some((child) => navItemActive(pathname, child)));
 
 const socialItems = [
   { href: "https://www.instagram.com/miqueas.language.solutions/", label: "Instagram", Icon: FaInstagram },
@@ -136,17 +153,24 @@ function NavigationDropdown({ children }) {
       ref={ref}
       className="group relative"
       onToggle={(event) => {
-        if (event.currentTarget.open) {
-          event.currentTarget.parentElement.querySelectorAll("details[open]").forEach((menu) => {
-            if (menu !== event.currentTarget) menu.removeAttribute("open");
+        // Nested interpreter disclosures must never close their parent menu.
+        if (event.target !== event.currentTarget) return;
+        const menu = event.currentTarget;
+        if (menu.open) {
+          Array.from(menu.parentElement.children).forEach((sibling) => {
+            if (sibling !== menu && sibling.matches("details[open]")) sibling.removeAttribute("open");
           });
+        } else {
+          menu.querySelectorAll("details[open]").forEach((child) => child.removeAttribute("open"));
         }
       }}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.removeAttribute("open");
       }}
       onKeyDown={(event) => {
-        if (event.key === "Escape") {
+        if (event.key === "Escape" && event.currentTarget.open) {
+          event.preventDefault();
+          event.stopPropagation();
           event.currentTarget.removeAttribute("open");
           event.currentTarget.querySelector("summary").focus();
         }
@@ -169,15 +193,39 @@ function BrandLockup() {
   );
 }
 
-function InterpreterLoginButton({ palette }) {
-  if (isClerkConfigured) {
-    return <AuthStatus palette={palette} />;
-  }
+function NavigationItems({ items, pathname, onNavigate }) {
+  return items.map((item) => item.children ? (
+    <details key={item.label} className="mls-v2-nested-menu"
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && event.currentTarget.open) {
+          event.preventDefault();
+          event.stopPropagation();
+          event.currentTarget.removeAttribute("open");
+          event.currentTarget.querySelector("summary")?.focus();
+        }
+      }}>
+      <summary className="mls-v2-subnav-summary" data-active={navItemActive(pathname, item)}>
+        {item.label}<ChevronDown size={15} aria-hidden="true" />
+      </summary>
+      <div className="mls-v2-nested-links">
+        <NavigationItems items={item.children} pathname={pathname} onNavigate={onNavigate} />
+      </div>
+    </details>
+  ) : item.externalPage ? (
+    <a key={item.path} href={item.path} onClick={onNavigate}>{item.label}</a>
+  ) : (
+    <Link key={item.path} to={item.path} onClick={onNavigate}
+      aria-current={navItemActive(pathname, item) ? "page" : undefined}>{item.label}</Link>
+  ));
+}
 
+function HeaderActionButtons({ onNavigate, mobile = false }) {
   return (
-    <Link to="/login" className="whitespace-nowrap rounded-2xl px-4 py-2.5 text-sm font-semibold leading-tight text-white transition hover:-translate-y-0.5" style={{ backgroundColor: lightPalette.burgundy }}>
-      Interpreter Login
-    </Link>
+    <div className={mobile ? "mls-v2-mobile-actions" : "mls-v2-action-stack"}>
+      <Link to="/contact#request-form" className={`mls-v2-header-cta ${mobile ? "mls-v2-mobile-cta" : ""}`}
+        onClick={onNavigate}>Request Services <ArrowRight size={17} aria-hidden="true" /></Link>
+      <Link to="/login" className="mls-v2-header-login" onClick={onNavigate}>Login</Link>
+    </div>
   );
 }
 
@@ -219,16 +267,12 @@ export default function App() {
             {primaryNav.map((item) => item.children ? (
               <NavigationDropdown key={item.label}>
                 <summary className="mls-v2-nav-link"
-                  data-active={item.children.some((child) => currentNavPath(pathname, child.path)) || (item.login && pathname.startsWith("/portal"))}>
+                  data-active={navItemActive(pathname, item)}>
                   {item.label}<ChevronDown size={14} aria-hidden="true" />
                 </summary>
                 <div className="mls-v2-dropdown">
                   <div className="mls-v2-dropdown-inner">
-                    {item.children.map((child) => child.externalPage
-                      ? <a key={child.path} href={child.path}>{child.label}</a>
-                      : <Link key={child.path} to={child.path} aria-current={currentNavPath(pathname, child.path) ? "page" : undefined}>{child.label}</Link>
-                    )}
-                    {item.login && <div className="mls-v2-nav-login"><InterpreterLoginButton palette={palette} /></div>}
+                    <NavigationItems items={item.children} pathname={pathname} />
                   </div>
                 </div>
               </NavigationDropdown>
@@ -239,7 +283,7 @@ export default function App() {
             ))}
           </nav>
           <div className="mls-v2-header-actions">
-            <Link to="/contact#request-form" className="mls-v2-header-cta" onClick={() => setMobileOpen(false)}>Request Services <ArrowRight size={17} aria-hidden="true" /></Link>
+            <HeaderActionButtons onNavigate={() => setMobileOpen(false)} />
             {/* Accessibility tools retain their existing control of the site theme. */}
             <button type="button" onClick={toggleTheme} hidden aria-label={`Accessibility: switch to ${theme === "dark" ? "light" : "dark"} mode`}>
               {theme === "dark" ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
@@ -257,19 +301,15 @@ export default function App() {
             <div className="mls-v2-mobile-links">
               {primaryNav.map((item) => item.children ? (
                 <details key={item.label}>
-                  <summary className="mls-v2-mobile-link">{item.label}<ChevronDown size={17} aria-hidden="true" /></summary>
+                  <summary className="mls-v2-mobile-link" data-active={navItemActive(pathname, item)}>{item.label}<ChevronDown size={17} aria-hidden="true" /></summary>
                   <div className="mls-v2-mobile-subnav">
-                    {item.children.map((child) => child.externalPage
-                      ? <a key={child.path} href={child.path}>{child.label}</a>
-                      : <Link key={child.path} to={child.path} onClick={() => setMobileOpen(false)} aria-current={currentNavPath(pathname, child.path) ? "page" : undefined}>{child.label}</Link>
-                    )}
-                    {item.login && <Link to="/login" onClick={() => setMobileOpen(false)}>Portal Login</Link>}
+                    <NavigationItems items={item.children} pathname={pathname} onNavigate={() => setMobileOpen(false)} />
                   </div>
                 </details>
               ) : (
                 <Link key={item.path} to={item.path} onClick={() => setMobileOpen(false)} className="mls-v2-mobile-link" aria-current={currentNavPath(pathname, item.path) ? "page" : undefined}>{item.label}</Link>
               ))}
-              <Link to="/contact#request-form" className="mls-v2-header-cta mls-v2-mobile-cta" onClick={() => setMobileOpen(false)}>Request Services <ArrowRight size={17} aria-hidden="true" /></Link>
+              <HeaderActionButtons mobile onNavigate={() => setMobileOpen(false)} />
             </div>
           </nav>
         )}
@@ -343,9 +383,9 @@ export default function App() {
                 <li><Link to="/deaf-and-hard-of-hearing">Deaf & Hard of Hearing</Link></li>
                 <li><Link to="/blog">Blog & Insights</Link></li>
                 <li><Link to="/interpreters">Interpreter Resources</Link></li>
-                <li><Link to="/mentorship">Mentorship Program</Link></li>
+                <li><Link to="/mentorship">MLS Mentorship</Link></li>
                 <li><Link to="/join-our-team">Join Our Network</Link></li>
-                <li><Link to="/login">Portal Login</Link></li>
+                <li><Link to="/login">Login</Link></li>
               </ul>
             </div>
             <div className="mls-v2-footer-contact">
