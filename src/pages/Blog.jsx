@@ -337,7 +337,9 @@ export default function Blog({ palette }) {
               />
               <span className="mls-insights-wordmark-type">
                 <span className="mls-insights-wordmark-prefix">MLS</span>
-                <span className="mls-insights-wordmark-name">Insights</span>
+                <span className="mls-insights-wordmark-name">
+                  Insights<sup aria-hidden="true" style={{ color: "#e9bd88", fontFamily: "system-ui, sans-serif", fontSize: "0.21em", fontWeight: 600, letterSpacing: "0", lineHeight: 1, verticalAlign: "top", position: "relative", top: "0.12em", marginLeft: "0.24em" }}>™</sup>
+                </span>
               </span>
             </h1>
             <p className="mls-insights-hero-tagline">A clearer perspective on communication access.</p>
