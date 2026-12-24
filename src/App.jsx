@@ -184,10 +184,10 @@ function NavigationDropdown({ children }) {
   );
 }
 
-function BrandLockup() {
+function BrandLockup({ header = false }) {
   return (
     <span className="mls-v2-brand-lockup">
-      <span className="mls-v2-logo"><img src={logo} alt="" /></span>
+      <span className={header ? "mls-v2-header-symbol" : "mls-v2-logo"} aria-hidden="true"><img src={logo} alt="" /></span>
       <span className="mls-v2-brand-name">Miqueas<br />Language Solutions</span>
     </span>
   );
@@ -261,7 +261,7 @@ export default function App() {
       <header className={`mls-v2-header sticky top-0 z-50 ${mobileOpen ? "mls-v2-header-open" : ""}`}>
         <div className="mls-v2-header-inner">
           <Link to="/" aria-label="Miqueas Language Solutions home" className="mls-v2-brand" onClick={() => setMobileOpen(false)}>
-            <BrandLockup />
+            <BrandLockup header />
           </Link>
           <nav aria-label="Main navigation" className="mls-v2-desktop-nav">
             {primaryNav.map((item) => item.children ? (
