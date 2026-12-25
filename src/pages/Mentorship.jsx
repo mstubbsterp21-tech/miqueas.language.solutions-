@@ -14,18 +14,18 @@ const tiers = [
   { name: "Sustainer", description: "Help sustain accessible mentoring opportunities." },
 ];
 const individual = {
-  30: { prices: [45, 60, 70], links: ["https://calendar.app.google/9QCoSgZJqgiECv8b9", "https://calendar.app.google/7f3Kwi1ZBgTXBfNj8", "https://calendar.app.google/6hG11B2Fi9u1R2n77"] },
-  60: { prices: [80, 95, 115], links: ["https://calendar.app.google/wL5UrswyDy59jEoZ7", "https://calendar.app.google/8GfJNEBBV551Sq7N8", "https://calendar.app.google/SC5jx3VC1LrgjsLc8"] },
-  90: { prices: [110, 135, 165], links: ["https://calendar.app.google/XRGa7Fd95CrHuSAw8", "https://calendar.app.google/3GiRcc4U2nMSkMzA9", "https://calendar.app.google/ggpyv1dxLTuZ4ZoH8"] },
+  30: { prices: [40, 50, 60], links: ["https://calendar.app.google/9QCoSgZJqgiECv8b9", "https://calendar.app.google/7f3Kwi1ZBgTXBfNj8", "https://calendar.app.google/6hG11B2Fi9u1R2n77"] },
+  60: { prices: [75, 85, 95], links: ["https://calendar.app.google/wL5UrswyDy59jEoZ7", "https://calendar.app.google/8GfJNEBBV551Sq7N8", "https://calendar.app.google/SC5jx3VC1LrgjsLc8"] },
+  90: { prices: [105, 120, 135], links: ["https://calendar.app.google/XRGa7Fd95CrHuSAw8", "https://calendar.app.google/3GiRcc4U2nMSkMzA9", "https://calendar.app.google/ggpyv1dxLTuZ4ZoH8"] },
 };
 const standalone = [
-  { id: "individual", icon: MessageCircle, name: "Individual Mentoring", meta: "30, 60 or 90 minutes", from: 45, description: "Work through specific challenges, practice interpreting skills, or get focused feedback in a live, one-on-one session." },
-  { id: "analysis", icon: Play, name: "Recorded Performance Analysis", meta: "Up to 10 minutes of footage", from: 80, description: "Receive written, actionable feedback on an authorized interpreting sample within five business days of usable submission." },
-  { id: "business", icon: BriefcaseBusiness, name: "Business Development Consultation", meta: "60 minutes", from: 85, description: "Explore freelance rates, business workflows, client communication and sustainable professional practices." },
+  { id: "individual", icon: MessageCircle, name: "Individual Mentoring", meta: "30, 60 or 90 minutes", from: 40, description: "Work through specific challenges, practice interpreting skills, or get focused feedback in a live, one-on-one session." },
+  { id: "analysis", icon: Play, name: "Recorded Performance Analysis", meta: "Up to 10 minutes of footage", from: 75, description: "Receive written, actionable feedback on an authorized interpreting sample within five business days of usable submission." },
+  { id: "business", icon: BriefcaseBusiness, name: "Business Development Consultation", meta: "60 minutes", from: 80, description: "Explore freelance rates, business workflows, client communication and sustainable professional practices." },
 ];
 const programs = [
-  { name: "MLS Growth", icon: Sprout, copy: "Build a steady rhythm of reflection, skill development and accountability.", prices: [600, 750, 900], sessions: "6 biweekly sessions", support: "10 minutes per two-week cycle", extra: "A steady, guided development pace" },
-  { name: "MLS Elevate", icon: TrendingUp, copy: "Deepen your practice with more frequent feedback, guidance and accountability.", prices: [1150, 1475, 1800], sessions: "12 weekly sessions", support: "15 minutes per week", extra: "Priority scheduling, subject to availability" },
+  { name: "MLS Growth", icon: Sprout, copy: "Build a steady rhythm of reflection, skill development and accountability.", prices: [590, 650, 710], sessions: "6 biweekly sessions", support: "10 minutes per two-week cycle", extra: "A steady, guided development pace" },
+  { name: "MLS Elevate", icon: TrendingUp, copy: "Deepen your practice with more frequent feedback, guidance and accountability.", prices: [1180, 1300, 1420], sessions: "12 weekly sessions", support: "15 minutes per week", extra: "Priority scheduling, subject to availability" },
 ];
 const commonBenefits = [
   "Individual development plan and SMART goals",
@@ -44,7 +44,7 @@ const focusAreas = [
 const faqs = [
   ["Do I need to apply before booking a session?", "No. Individual mentoring and business consultations can be booked directly. For structured programs, submit the interest form and complete a discovery consultation and eligibility and fit review. New mentees may request recorded performance analysis separately."],
   ["How does sliding-scale pricing work?", "Choose Access, Standard or Sustainer according to your circumstances. Each tier provides the same service quality and benefits. Income documents are not required for ordinary rate selection; separately awarded need-based scholarships require verification."],
-  ["Can I pay for a program in installments?", "Yes. Growth and Elevate offer payment in full before the program starts (5% off), three installments, or per-session payments. All standalone paid services are paid at booking. No additional financing or processing fees are added."],
+  ["Can I pay for a program in installments?", "Yes. Growth and Elevate offer payment in full before the program starts (10% off), three installments (5% off), or per-session payments at the regular program rate. All standalone paid services are paid at booking. No additional financing or processing fees are added."],
   ["What if I need to cancel or reschedule?", "Give at least 24 hours’ notice for a no-charge cancellation or reschedule of a live appointment. Late cancellations and no-shows ordinarily forfeit the prepaid fee or use a structured session. Emergency, accessibility and technical exceptions may apply. Structured withdrawals and recorded analysis follow their applicable terms."],
   ["Will sessions be recorded?", "Only with separate voluntary consent. Use simulated or authorized, de-identified materials for practice and analysis. Please do not email confidential or identifiable consumer footage."],
   ["Will mentoring guarantee certification or employment?", "No. MLS Mentoring is developmental guidance, not an official certification assessment, supervision, authorization to practice or a guarantee of test results, employment, assignments or CEUs. Mentoring and MLS hiring decisions are kept separate."],
@@ -87,8 +87,8 @@ export default function Mentorship() {
   };
   const active = standalone.find(item => item.id === service);
   const rates = service === "individual" ? individual[duration] : service === "business" ? {
-    prices: [85, 105, 125], links: ["https://calendar.app.google/ZF8cMDhL596iL4Z77", "https://calendar.app.google/7bHfMFKX74mfX3pd7", "https://calendar.app.google/LZbRnMeCAZsM9mK6"],
-  } : { prices: [80, 95, 115] };
+    prices: [80, 90, 100], links: ["https://calendar.app.google/ZF8cMDhL596iL4Z77", "https://calendar.app.google/7bHfMFKX74mfX3pd7", "https://calendar.app.google/LZbRnMeCAZsM9mK6"],
+  } : { prices: [75, 85, 95] };
   const analysisRequest = emailLink("MLS Mentoring – Recorded Performance Analysis", "Hello MLS,\n\nI would like to request recorded performance analysis at the " + tiers[tier].name + " rate (" + money(rates.prices[tier]) + "). Please send the secure submission and payment instructions.\n\nThank you.");
   if (location.hash === "#interest-form") return <Navigate to="/mentorship/interest-form" replace />;
   return (
@@ -158,19 +158,22 @@ export default function Mentorship() {
           <div className="mlsm-intro"><div><h2 id="programs-heading" className="mls-premium-heading">Compare structured programs</h2></div><p>Two 12-week pathways, designed to help you turn reflection into consistent progress with a defined plan and personalized support.</p></div>
           <div className="mlsm-program-controls">
             <label>Pricing tier<select value={programTier} onChange={e => setProgramTier(Number(e.target.value))}>{tiers.map((item, index) => <option key={item.name} value={index}>{item.name}</option>)}</select></label>
-            <label>Payment option<select value={payment} onChange={e => setPayment(e.target.value)}><option value="regular">Regular program total</option><option value="full">Pay in full · 5% off</option><option value="installments">Three installments</option><option value="session">Per session</option></select></label>
+            <label>Payment option<select value={payment} onChange={e => setPayment(e.target.value)}><option value="regular">Regular program total</option><option value="full">Pay in full · 10% off</option><option value="installments">Three installments · 5% off</option><option value="session">Per session · regular rate</option></select></label>
           </div>
           <div className="mlsm-program-grid">
             {programs.map(({ name, icon: Icon, copy, prices, support, extra }, index) => {
               const full = prices[programTier];
-              const amount = payment === "full" ? full * .95 : payment === "installments" ? Math.round(full / 3 * 100) / 100 : payment === "session" ? Math.round(full / (index ? 12 : 6) * 100) / 100 : full;
+              const totalCents = Math.round(full * 100 * (payment === "full" ? .90 : payment === "installments" ? .95 : 1));
+              const paymentCount = payment === "installments" ? 3 : payment === "session" ? (index ? 12 : 6) : 1;
+              const amount = Math.round(totalCents / paymentCount) / 100;
+              const total = totalCents / 100;
               const suffix = payment === "installments" ? "/ installment" : payment === "session" ? "/ session" : "/ program";
               return <article className="mlsm-program" key={name} data-program={index ? "elevate" : "growth"}>
                 <div className="mlsm-program-top"><Icon size={27} aria-hidden="true" /></div>
                 <h3>{name}</h3><p className="mlsm-program-copy">{copy}</p>
                 <ProgramCadence weekly={Boolean(index)} />
                 <div className="mlsm-program-price" aria-live="polite"><strong>{money(amount)}</strong><span>{suffix}</span>{payment === "full" && <del>{money(full)}</del>}</div>
-                <p className="mlsm-program-rate">{tiers[programTier].name} rate{payment === "installments" || payment === "session" ? " · final payment adjusted for rounding" : ""}</p>
+                <p className="mlsm-program-rate">{tiers[programTier].name} rate{payment === "full" ? " · 10% savings" : payment === "installments" ? ` · 5% savings · ${money(total)} total` : payment === "session" ? ` · ${money(total)} total` : ""}{paymentCount > 1 && " · final payment adjusted for rounding"}</p>
                 <ul className="mlsm-checklist"><li><Check size={18} aria-hidden="true" />60-minute live sessions</li><li><Check size={18} aria-hidden="true" />Between-session support: {support}</li><li><Check size={18} aria-hidden="true" />{extra}</li></ul>
                 <Link className={index ? "mls-premium-button mlsm-wide-button" : "mlsm-outline-button"} to={interestPath(name)} aria-label={"Express interest in " + name}>Express Interest <ArrowRight size={17} aria-hidden="true" /></Link>
               </article>;
@@ -227,7 +230,7 @@ export default function Mentorship() {
       <section id="accessibility" className="mlsm-section mlsm-soft" aria-labelledby="access-heading">
         <div className="mls-mentorship-frame mlsm-access-grid">
           <div><h2 id="access-heading" className="mls-premium-heading">Financial accessibility</h2><p>Professional development should be accessible. Sliding-scale pricing is available across all paid services, and structured programs offer flexible payment arrangements.</p><a className="mls-premium-secondary" href={emailLink("MLS Mentoring – Financial assistance", "Hello MLS,\n\nI would like information about need-based financial assistance and the secure application process.\n\nThank you.")}>Ask about scholarships <ArrowRight size={16} aria-hidden="true" /></a></div>
-          <div className="mlsm-access-cards"><article><div className="mlsm-access-icon"><BookOpen size={25} aria-hidden="true" /></div><h3>Scholarships &amp; pro bono</h3><p>Need-based assistance may be available when the Access Rate is unaffordable. Scholarships require a separate application and financial verification; awards are limited by funding and capacity.</p></article><article><div className="mlsm-access-icon"><MessageCircle size={25} aria-hidden="true" /></div><h3>MLS Referral Rewards</h3><p>Eligible new mentees can save $5 on a standalone service, $10 on Growth or $20 on Elevate. Current and former mentees may earn credits after a qualifying paid referral. Referral terms apply.</p></article></div>
+          <div className="mlsm-access-cards"><article><div className="mlsm-access-icon"><BookOpen size={25} aria-hidden="true" /></div><h3>Scholarships &amp; pro bono</h3><p>Need-based assistance may be available when the Access Rate is unaffordable. Scholarships require a separate application and financial verification; awards are limited by funding and capacity.</p></article><article><div className="mlsm-access-icon"><MessageCircle size={25} aria-hidden="true" /></div><h3>MLS Referral Rewards</h3><p>Eligible new mentees can save $5 on a standalone service, $10 on Growth or $20 on Elevate. Current and former mentees may earn credits after a qualifying paid referral. Referral terms and discount-combination limits apply.</p></article></div>
         </div>
       </section>
       <section className="mlsm-section" aria-labelledby="faq-heading">

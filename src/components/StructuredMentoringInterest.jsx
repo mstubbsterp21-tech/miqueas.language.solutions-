@@ -43,7 +43,7 @@ export default function StructuredMentoringInterest({ program, setProgram, tier,
           <div className="mlsm-form-grid">
             <label>Program <span aria-hidden="true">*</span><select required name="program" value={program} onChange={e => setProgram(e.target.value)}><option value="">Select a program</option>{programs.map(p => <option key={p}>{p}</option>)}</select></label>
             <label>Pricing tier <span aria-hidden="true">*</span><select required value={tier} onChange={e => setTier(Number(e.target.value))}>{tiers.map((t,i) => <option key={t} value={i}>{t}</option>)}</select></label>
-            <label>Preferred payment arrangement<select value={payment} onChange={e => setPayment(e.target.value)}>{Object.entries(payments).map(([key,label]) => <option key={key} value={key}>{label}</option>)}</select></label>
+            <label>Preferred payment arrangement<select value={payment} onChange={e => setPayment(e.target.value)}>{Object.entries(payments).map(([key,label]) => <option key={key} value={key}>{label}{key === "full" ? " · 10% off" : key === "installments" ? " · 5% off" : key === "session" ? " · regular rate" : ""}</option>)}</select></label>
             <label>Interested in need-based financial assistance?<select name="financialAssistance" defaultValue="No"><option>No</option><option>Yes, please send more information</option><option>Not sure yet</option></select></label>
           </div>
         </fieldset>
