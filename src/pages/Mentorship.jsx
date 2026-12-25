@@ -94,7 +94,7 @@ export default function Mentorship() {
             <div className="mlsm-hero-meta"><span><Video size={17} aria-hidden="true" /> Virtual, one-on-one</span><span><CalendarDays size={17} aria-hidden="true" /> Launches January 1, 2027</span></div>
             <Link className="mlsm-hero-secondary mlsm-mentor-link" to="/mentorship/mentor-profile">Meet your mentor <ArrowRight size={17} aria-hidden="true" /></Link>
           </div>
-          <figure className="mlsm-meeting-figure"><img src={mentoringMeeting} width={1200} height={900} alt="Illustrative virtual mentoring session: a male professional mentor talks with a mentee over a laptop video call." fetchPriority="high" decoding="async" /><figcaption><Video size={15} aria-hidden="true" /> Illustrative virtual mentoring session</figcaption></figure>
+          <figure className="mlsm-meeting-figure"><img src={mentoringMeeting} width={1200} height={900} alt="Illustrative virtual mentoring session: a Black male professional mentor talks with a mentee over a laptop video call." fetchPriority="high" decoding="async" /><figcaption><Video size={15} aria-hidden="true" /> Illustrative virtual mentoring session</figcaption></figure>
         </div>
       </section>
       <section className="mlsm-paths" aria-label="Choose a mentoring pathway">
