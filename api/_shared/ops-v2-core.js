@@ -1,3 +1,4 @@
+import { validPortalBillableHours } from "./portal-workflow-policy.js";
 import crypto from "node:crypto";
 import { parsePortalCookies, trustedDeviceCutoff } from "./portal-device-policy.js";
 import { createClerkClient, verifyToken } from "@clerk/backend";
@@ -173,8 +174,5 @@ export function money(value) {
 }
 
 export function hoursBetween(start, end, breakMinutes = 0) {
-  const startMs = new Date(start).getTime();
-  const endMs = new Date(end).getTime();
-  if (!Number.isFinite(startMs) || !Number.isFinite(endMs) || endMs <= startMs) return 0;
-  return Math.max(0, Math.round((((endMs - startMs) / 36e5) - Number(breakMinutes || 0) / 60) * 100) / 100);
+  return validPortalBillableHours(start, end, breakMinutes);
 }

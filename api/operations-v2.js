@@ -1,3 +1,4 @@
+import { portalRoleMismatch } from "./_shared/portal-workflow-policy.js";
 import { database, readBody, send, signedInUser } from "./_shared/ops-v2-core.js";
 import submitMenteeInterest from "./_shared/mentee-interest.js";
 import { loadOperationsV2 } from "./_shared/ops-v2-load.js";
@@ -148,7 +149,9 @@ export default async function handler(req, res) {
     if (action === "loadCommunications") return send(res, 200, await loadCommunicationsWithMentions(db, user));
     const fn = actions[action];
     if (typeof fn !== "function") return send(res, 404, { error: "Unknown operations v2 action." });
-    const result = await fn(db, user, readBody(req));
+    const payload = readBody(req);
+    if (portalRoleMismatch(user, action, payload)) return send(res, 403, { error: "This action is not available for your portal account type." });
+    const result = await fn(db, user, payload);
     return send(res, result.status, result.payload);
   } catch (error) {
     console.error("MLS operations v2 API error", error);

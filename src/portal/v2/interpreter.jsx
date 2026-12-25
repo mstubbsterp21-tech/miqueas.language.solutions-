@@ -135,10 +135,14 @@ function Payments({ app, v2, actions, saving }) {
   const [time, setTime] = useState(emptyTime);
   const [expense, setExpense] = useState(emptyExpense);
   const [invoice, setInvoice] = useState(emptyInvoice);
+  const [pendingPaymentForm, setPendingPaymentForm] = useState("");
+  const [paymentFormError, setPaymentFormError] = useState("");
   const [documentAssignmentId, setDocumentAssignmentId] = useState("");
   const assignmentOptions = useMemo(() => assignments.map((item) => ({ value: item.id, label: `${item.service_type} · ${formatDate(item.start_at)}` })), [assignments]);
   const documentAssignment = assignments.find((item) => item.id === documentAssignmentId);
   const timeEntries = v2?.timeEntries || [];
+  const lockedTimeAssignments = new Set(timeEntries.filter((item) => ["approved", "client_verified", "paid"].includes(item.status)).map((item) => item.assignment_id || item.assignments?.id));
+  const timeAssignmentOptions = assignmentOptions.filter((item) => !lockedTimeAssignments.has(item.value));
   const expenses = v2?.expenses || [];
   const payments = v2?.payments || [];
   const contractorInvoices = v2?.contractorInvoices || [];
@@ -152,15 +156,20 @@ function Payments({ app, v2, actions, saving }) {
   }
   async function submitTime(event) {
     event.preventDefault();
-    await actions.submitTime({
-      ...time,
-      actualStartAt: zonedDateTimeToUtc(time.actualStartAt, timeZone),
-      actualEndAt: zonedDateTimeToUtc(time.actualEndAt, timeZone),
-    });
-    setTime(emptyTime);
+    if (pendingPaymentForm) return;
+    setPendingPaymentForm("time"); setPaymentFormError("");
+    try {
+      await actions.submitTime({ ...time, actualStartAt: zonedDateTimeToUtc(time.actualStartAt, timeZone), actualEndAt: zonedDateTimeToUtc(time.actualEndAt, timeZone) });
+      setTime(emptyTime);
+    } catch (error) { setPaymentFormError(error.message || "Time could not be saved."); }
+    finally { setPendingPaymentForm(""); }
   }
   async function submitExpense(event) {
     event.preventDefault();
+    if (pendingPaymentForm) return;
+    const form = event.currentTarget;
+    setPendingPaymentForm("expense"); setPaymentFormError("");
+    try {
     const file = expense.receipt;
     if (!file) return;
     if (file.size > 15 * 1024 * 1024) throw new Error("Receipts must be 15 MB or smaller.");
@@ -170,9 +179,16 @@ function Payments({ app, v2, actions, saving }) {
     await api.automations("recordDocumentUpload", "POST", { assignmentId: expense.assignmentId, category: "expense_receipt", title: `${expense.expenseType} receipt`, visibility: "specific_interpreter", fileName: file.name, fileSize: file.size, mimeType: file.type || null, storagePath: signed.path });
     await actions.submitExpense({ ...expense, receipt: undefined, receiptStoragePath: signed.path });
     setExpense(emptyExpense);
+    form.reset();
+    } catch (error) { setPaymentFormError(error.message || "Expense could not be saved."); }
+    finally { setPendingPaymentForm(""); }
   }
   async function submitInvoice(event) {
     event.preventDefault();
+    if (pendingPaymentForm) return;
+    const form = event.currentTarget;
+    setPendingPaymentForm("invoice"); setPaymentFormError("");
+    try {
     const file = invoice.file;
     if (!file) return;
     if (file.size > 15 * 1024 * 1024) throw new Error("Invoices must be 15 MB or smaller.");
@@ -181,15 +197,19 @@ function Payments({ app, v2, actions, saving }) {
     if (upload.error) throw upload.error;
     await actions.submitContractorInvoice({ ...invoice, file: undefined, storagePath: signed.path, fileName: file.name, mimeType: file.type || null });
     setInvoice(emptyInvoice);
+    form.reset();
+    } catch (error) { setPaymentFormError(error.message || "Invoice could not be saved."); }
+    finally { setPendingPaymentForm(""); }
   }
   return (
     <div className="space-y-6">
       <Hero title="Time, Expenses & Pay" />
+      {paymentFormError && <div role="alert" className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm font-bold text-rose-800">{paymentFormError} Your form entries have been kept.</div>}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"><Metric icon={AlertCircle} name="Time needed" value={completedNeedingTime.length} note="Completed services without actuals" color="#be123c" /><Metric icon={Clock3} name="Under review" value={awaitingReview} note="Time and expense submissions" color="#1d4ed8" /><Metric icon={WalletCards} name="Payment pipeline" value={scheduledPayments.length} note={scheduledPayments.length ? formatMoney(scheduledPayments.reduce((sum, item) => sum + Number(item.contractor_payment_amount || 0), 0)) : "No payment pending"} color="#c2410c" /><Metric icon={CheckCircle2} name="Paid history" value={formatMoney(paidTotal)} note="Recorded contractor payments" color="#15803d" /></div>
       {completedNeedingTime.length > 0 && <Card><SectionHeader title="Time needed" /><div className="mt-5 grid gap-3 md:grid-cols-2">{completedNeedingTime.map((assignment) => <button key={assignment.id} type="button" onClick={() => startTimeEntry(assignment)} className="flex items-center gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-left"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-rose-100 text-rose-700"><Clock3 size={17} /></span><span className="min-w-0 flex-1"><span className="block font-black text-slate-900">{assignment.service_type}</span><span className="mt-1 block text-xs text-slate-500">{formatDate(assignment.start_at)} · Add actual time</span></span></button>)}</div></Card>}
       <div className="grid gap-5 xl:grid-cols-2">
-        <div id="interpreter-time-entry"><Card><SectionHeader title="Actual time" text={timeZoneLabel(timeZone)} /><form onSubmit={submitTime} className="mt-6 grid gap-4"><Field name="Assignment" required><SelectField value={time.assignmentId} onChange={(event) => setTime({ ...time, assignmentId: event.target.value })} options={assignmentOptions} /></Field><div className="grid gap-3 sm:grid-cols-2"><Field name={`Actual start · ${zone}`} required><input className={INPUT} type="datetime-local" value={time.actualStartAt} onChange={(event) => setTime({ ...time, actualStartAt: event.target.value })} /></Field><Field name={`Actual end · ${zone}`} required><input className={INPUT} type="datetime-local" value={time.actualEndAt} onChange={(event) => setTime({ ...time, actualEndAt: event.target.value })} /></Field></div><Field name="Break minutes"><input className={INPUT} type="number" min="0" value={time.breakMinutes} onChange={(event) => setTime({ ...time, breakMinutes: event.target.value })} /></Field><Field name="Notes"><textarea className={INPUT} rows={3} value={time.notes} onChange={(event) => setTime({ ...time, notes: event.target.value })} /></Field><ActionButton type="submit" disabled={saving || !time.assignmentId || !time.actualStartAt || !time.actualEndAt}>Submit time</ActionButton></form></Card></div>
-        <Card><SectionHeader title="Expense" text="Receipt required · 15 MB maximum" /><form onSubmit={submitExpense} className="mt-6 grid gap-4"><Field name="Assignment" required><SelectField value={expense.assignmentId} onChange={(event) => setExpense({ ...expense, assignmentId: event.target.value })} options={assignmentOptions} /></Field><div className="grid gap-3 sm:grid-cols-2"><Field name="Expense type"><SelectField value={expense.expenseType} onChange={(event) => setExpense({ ...expense, expenseType: event.target.value })} options={["mileage", "parking", "toll", "airfare", "lodging", "per_diem", "rideshare", "supplies", "other"]} /></Field><Field name="Amount" required><input className={INPUT} type="number" min="0" step="0.01" value={expense.amount} onChange={(event) => setExpense({ ...expense, amount: event.target.value })} /></Field></div>{expense.expenseType === "mileage" && <Field name="Miles"><input className={INPUT} type="number" step="0.1" value={expense.mileage} onChange={(event) => setExpense({ ...expense, mileage: event.target.value })} /></Field>}<Field name="Receipt" required><input className={INPUT} type="file" required accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.png,.jpg,.jpeg" onChange={(event) => setExpense({ ...expense, receipt: event.target.files?.[0] || null })} /></Field><Field name="Description"><textarea className={INPUT} rows={3} value={expense.description} onChange={(event) => setExpense({ ...expense, description: event.target.value })} /></Field><ActionButton type="submit" disabled={saving || !expense.assignmentId || !expense.amount || !expense.receipt}>Submit expense</ActionButton></form></Card>
+        <div id="interpreter-time-entry"><Card><SectionHeader title="Actual time" text={timeZoneLabel(timeZone)} /><form onSubmit={submitTime} className="mt-6 grid gap-4"><Field name="Assignment" required><SelectField value={time.assignmentId} onChange={(event) => setTime({ ...time, assignmentId: event.target.value })} options={timeAssignmentOptions} /></Field><div className="grid gap-3 sm:grid-cols-2"><Field name={`Actual start · ${zone}`} required><input className={INPUT} type="datetime-local" value={time.actualStartAt} onChange={(event) => setTime({ ...time, actualStartAt: event.target.value })} /></Field><Field name={`Actual end · ${zone}`} required><input className={INPUT} type="datetime-local" value={time.actualEndAt} onChange={(event) => setTime({ ...time, actualEndAt: event.target.value })} /></Field></div><Field name="Break minutes"><input className={INPUT} type="number" min="0" value={time.breakMinutes} onChange={(event) => setTime({ ...time, breakMinutes: event.target.value })} /></Field><Field name="Notes"><textarea className={INPUT} rows={3} value={time.notes} onChange={(event) => setTime({ ...time, notes: event.target.value })} /></Field><ActionButton type="submit" disabled={saving || Boolean(pendingPaymentForm) || !time.assignmentId || lockedTimeAssignments.has(time.assignmentId) || !time.actualStartAt || !time.actualEndAt}>{pendingPaymentForm === "time" ? "Submitting…" : "Submit time"}</ActionButton></form></Card></div>
+        <Card><SectionHeader title="Expense" text="Receipt required · 15 MB maximum" /><form onSubmit={submitExpense} className="mt-6 grid gap-4"><Field name="Assignment" required><SelectField value={expense.assignmentId} onChange={(event) => setExpense({ ...expense, assignmentId: event.target.value })} options={assignmentOptions} /></Field><div className="grid gap-3 sm:grid-cols-2"><Field name="Expense type"><SelectField value={expense.expenseType} onChange={(event) => setExpense({ ...expense, expenseType: event.target.value })} options={["mileage", "parking", "toll", "airfare", "lodging", "per_diem", "rideshare", "supplies", "other"]} /></Field><Field name="Amount" required><input className={INPUT} type="number" min="0" step="0.01" value={expense.amount} onChange={(event) => setExpense({ ...expense, amount: event.target.value })} /></Field></div>{expense.expenseType === "mileage" && <Field name="Miles"><input className={INPUT} type="number" step="0.1" value={expense.mileage} onChange={(event) => setExpense({ ...expense, mileage: event.target.value })} /></Field>}<Field name="Receipt" required><input className={INPUT} type="file" required accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.png,.jpg,.jpeg" onChange={(event) => setExpense({ ...expense, receipt: event.target.files?.[0] || null })} /></Field><Field name="Description"><textarea className={INPUT} rows={3} value={expense.description} onChange={(event) => setExpense({ ...expense, description: event.target.value })} /></Field><ActionButton type="submit" disabled={saving || Boolean(pendingPaymentForm) || !expense.assignmentId || !expense.amount || !expense.receipt}>{pendingPaymentForm === "expense" ? "Uploading…" : "Submit expense"}</ActionButton></form></Card>
       </div>
       <Card>
         <SectionHeader title="Invoice MLS" text="Submit your invoice after the assignment is complete and your time is accurate." />
@@ -200,7 +220,7 @@ function Payments({ app, v2, actions, saving }) {
           <Field name="Invoice amount" required><input className={INPUT} type="number" min="0.01" step="0.01" value={invoice.amount} onChange={(event) => setInvoice({ ...invoice, amount: event.target.value })} /></Field>
           <Field name="Invoice file" required><input className={INPUT} type="file" required accept=".pdf,.doc,.docx,.png,.jpg,.jpeg" onChange={(event) => setInvoice({ ...invoice, file: event.target.files?.[0] || null })} /></Field>
           <Field name="Notes"><textarea className={INPUT} rows={3} value={invoice.notes} onChange={(event) => setInvoice({ ...invoice, notes: event.target.value })} /></Field>
-          <div className="md:col-span-2"><ActionButton type="submit" disabled={saving || !invoice.assignmentId || !invoice.invoiceNumber || !invoice.amount || !invoice.file}>Submit invoice</ActionButton></div>
+          <div className="md:col-span-2"><ActionButton type="submit" disabled={saving || Boolean(pendingPaymentForm) || !invoice.assignmentId || !invoice.invoiceNumber || !invoice.amount || !invoice.file}>{pendingPaymentForm === "invoice" ? "Uploading…" : "Submit invoice"}</ActionButton></div>
         </form>
       </Card>
       <div className="grid gap-5 xl:grid-cols-2">

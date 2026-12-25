@@ -149,6 +149,12 @@ export const siteMetadata = {
     dateModified: "2026-12-23",
     priority: "0.6",
   },
+  "/mentorship/interest-form": {
+    title: "MLS Mentoring Interest Form | Growth and Elevate",
+    description: "Express interest in the MLS Growth or MLS Elevate structured ASL interpreting mentorship programs. Share your professional goals, experience and program preferences for an eligibility and fit review.",
+    dateModified: "2026-12-25",
+    priority: "0.5",
+  },
   "/join-our-team": {
     title: "Join the MLS ASL Interpreter Network | Apply Today",
     description: "Apply to join the Miqueas Language Solutions network of ASL-English interpreters and Certified Deaf Interpreters.",

@@ -11,10 +11,13 @@ export async function interpreterSubmitTime(db, user, payload) {
     .eq("interpreter_id", interpreter.id)
     .maybeSingle();
   if (link.error) throw link.error;
-  if (!link.data) return { status: 403, payload: { error: "You are not assigned to that assignment." } };
+  if (!link.data || ["cancelled", "declined"].includes(link.data.status)) return { status: 403, payload: { error: "You are not assigned to that assignment." } };
+  const existing = await db.from("time_entries").select("id,status").eq("assignment_id", payload.assignmentId).eq("interpreter_id", interpreter.id).maybeSingle();
+  if (existing.error) throw existing.error;
+  if (existing.data && ["approved", "client_verified", "paid"].includes(existing.data.status)) return { status: 409, payload: { error: "This time entry is already approved or paid. Contact MLS if it needs correction." } };
 
   const billableHours = hoursBetween(payload.actualStartAt, payload.actualEndAt, payload.breakMinutes);
-  if (billableHours <= 0) return { status: 400, payload: { error: "Enter a valid start and end time." } };
+  if (billableHours <= 0) return { status: 400, payload: { error: "Enter a valid start, end, and nonnegative break shorter than the assignment." } };
 
   const values = {
     assignment_id: payload.assignmentId,
@@ -32,12 +35,12 @@ export async function interpreterSubmitTime(db, user, payload) {
     updated_at: new Date().toISOString(),
   };
 
-  const result = await db
-    .from("time_entries")
-    .upsert(values, { onConflict: "assignment_id,interpreter_id" })
-    .select()
-    .single();
+  const result = existing.data
+    ? await db.from("time_entries").update(values).eq("id", existing.data.id).in("status", ["draft", "submitted", "rejected"]).select().maybeSingle()
+    : await db.from("time_entries").insert(values).select().single();
+  if (result.error?.code === "23505") return { status: 409, payload: { error: "A time entry was already created. Refresh Time & Pay." } };
   if (result.error) throw result.error;
+  if (!result.data) return { status: 409, payload: { error: "The time entry status changed. Refresh Time & Pay." } };
 
   const assignmentUpdate = await db.from("assignments").update({
     lifecycle_status: "time_submitted",

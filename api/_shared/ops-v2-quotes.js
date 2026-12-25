@@ -1,3 +1,4 @@
+import { canRespondToPortalQuote } from "./portal-workflow-policy.js";
 import { audit, clientFor, money, notify } from "./ops-v2-core.js";
 
 export async function adminCreateQuote(db, user, payload) {
@@ -104,6 +105,7 @@ export async function clientRespondQuote(db, user, payload) {
   if (quote.error) throw quote.error;
   if (!quote.data) return { status: 404, payload: { error: "Quote not found." } };
 
+  if (!canRespondToPortalQuote(quote.data)) return { status: 409, payload: { error: "This quote is no longer awaiting a response. Refresh Requests for the latest status." } };
   const response = String(payload.response || "");
   if (!["approved", "changes_requested", "rejected"].includes(response)) {
     return { status: 400, payload: { error: "Choose approve, request changes, or reject." } };
@@ -116,8 +118,9 @@ export async function clientRespondQuote(db, user, payload) {
     approved_at: response === "approved" ? now : null,
     rejected_at: response === "rejected" ? now : null,
     updated_at: now,
-  }).eq("id", quote.data.id).select().single();
+  }).eq("id", quote.data.id).eq("status", "sent").select("id,assignment_id,quote_number,status,client_note,responded_at,approved_at,rejected_at").maybeSingle();
   if (update.error) throw update.error;
+  if (!update.data) return { status: 409, payload: { error: "The quote changed before your response was saved. Refresh Requests." } };
 
   const lifecycle = response === "approved"
     ? (Number(quote.data.deposit_amount || 0) > 0 ? "deposit_pending" : "staffing")

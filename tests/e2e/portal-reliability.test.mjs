@@ -56,3 +56,33 @@ test("ambiguous mutation network failures are never automatically retried", asyn
   await assert.rejects(createMLSApi({ getToken: async () => "test-token" }).operationsV2("adminCreateQuote", "POST", {}), /Refresh and check/);
   assert.equal(fetch.mock.callCount(), 1);
 });
+
+import { canRespondToPortalQuote, portalRoleMismatch, validPortalTimeRange, validPortalBillableHours } from "../../api/_shared/portal-workflow-policy.js";
+
+test("declared portal roles cannot use another role's operations even with an old profile", () => {
+  const client = { metadataRole: "client" };
+  const interpreter = { metadataRole: "interpreter" };
+  assert.equal(portalRoleMismatch(client, "interpreterSubmitTime"), true);
+  assert.equal(portalRoleMismatch(client, "saveProfileCustomization", { profileType: "interpreter" }), true);
+  assert.equal(portalRoleMismatch(interpreter, "createRequestAssignment"), true);
+  assert.equal(portalRoleMismatch(interpreter, "clientRespondQuote"), true);
+  assert.equal(portalRoleMismatch(interpreter, "interpreterSubmitTime"), false);
+  assert.equal(portalRoleMismatch(client, "createRequestAssignment"), false);
+  assert.equal(portalRoleMismatch({ isAdmin: true }, "createRequestAssignment"), false);
+});
+
+test("assignment and availability ranges reject reversed, equal, invalid and empty timestamps", () => {
+  const start = "2027-01-01T12:00:00Z", end = "2027-01-01T14:00:00Z";
+  assert.equal(validPortalTimeRange(start, end), true);
+  for (const invalid of [null, "", "not-a-date", start]) assert.equal(validPortalTimeRange(start, invalid), false);
+  assert.equal(validPortalTimeRange(end, start), false);
+  assert.equal(validPortalBillableHours(start, end, 15), 1.75);
+  for (const invalid of [-15, 120, 121, "invalid", Infinity]) assert.equal(validPortalBillableHours(start, end, invalid), 0);
+});
+
+test("only sent unexpired quotes can receive a client response", () => {
+  const now = Date.parse("2027-01-01T12:00:00Z");
+  assert.equal(canRespondToPortalQuote({ status: "sent", expires_at: "2027-01-02T12:00:00Z" }, now), true);
+  assert.equal(canRespondToPortalQuote({ status: "sent", expires_at: "2027-01-01T12:00:00Z" }, now), false);
+  for (const status of ["draft", "approved", "rejected", "expired", "void"]) assert.equal(canRespondToPortalQuote({ status }, now), false);
+});

@@ -87,6 +87,7 @@ async function ensureOwnInterpreter(db, user) {
 async function resolveTarget(db, user, body = {}) {
   const profileType = PROFILE_TYPES.has(body.profileType) ? body.profileType : null;
   if (!profileType) return { error: "Choose a client or interpreter profile." };
+  if (!user.isAdmin && user.metadataRole && user.metadataRole !== profileType) return { status: 403, error: "You can only customize the profile for your portal account type." };
 
   const table = profileType === "client" ? "clients" : "interpreters";
   const ownerColumn = profileType === "client" ? "client_id" : "interpreter_id";
@@ -99,7 +100,7 @@ async function resolveTarget(db, user, body = {}) {
   } else if (profileType === "client") {
     record = await clientFor(db, user.id);
   } else {
-    record = await ensureOwnInterpreter(db, user);
+    record = user.isAdmin || user.metadataRole === "interpreter" ? await ensureOwnInterpreter(db, user) : await interpreterFor(db, user.id);
   }
 
   if (!record) return { error: `${profileType === "client" ? "Client" : "Interpreter"} profile not found.` };
@@ -146,7 +147,7 @@ export async function loadProfileCustomizationCollection(db) {
 
 export async function saveProfileCustomization(db, user, body) {
   const target = await resolveTarget(db, user, body);
-  if (target.error) return { status: 400, payload: { error: target.error } };
+  if (target.error) return { status: target.status || 400, payload: { error: target.error } };
   const before = await getCustomization(db, target);
   const source = body?.customization || {};
   const payload = {
@@ -195,7 +196,7 @@ export async function saveProfileCustomization(db, user, body) {
 
 export async function createProfileMediaUploadUrl(db, user, body) {
   const target = await resolveTarget(db, user, body);
-  if (target.error) return { status: 400, payload: { error: target.error } };
+  if (target.error) return { status: target.status || 400, payload: { error: target.error } };
   const mediaType = MEDIA_TYPES.has(body?.mediaType) ? body.mediaType : null;
   if (!mediaType) return { status: 400, payload: { error: "Choose avatar or banner." } };
   const validationError = validateImage(body?.fileName, body?.fileSize);
@@ -209,7 +210,7 @@ export async function createProfileMediaUploadUrl(db, user, body) {
 
 export async function recordProfileMediaUpload(db, user, body) {
   const target = await resolveTarget(db, user, body);
-  if (target.error) return { status: 400, payload: { error: target.error } };
+  if (target.error) return { status: target.status || 400, payload: { error: target.error } };
   const mediaType = MEDIA_TYPES.has(body?.mediaType) ? body.mediaType : null;
   if (!mediaType || !body?.storagePath) return { status: 400, payload: { error: "Incomplete profile image details." } };
   const prefix = `${target.profileType}s/${target.record.id}/${mediaType}/`;
@@ -253,7 +254,7 @@ export async function recordProfileMediaUpload(db, user, body) {
 
 export async function removeProfileMedia(db, user, body) {
   const target = await resolveTarget(db, user, body);
-  if (target.error) return { status: 400, payload: { error: target.error } };
+  if (target.error) return { status: target.status || 400, payload: { error: target.error } };
   const mediaType = MEDIA_TYPES.has(body?.mediaType) ? body.mediaType : null;
   if (!mediaType) return { status: 400, payload: { error: "Choose avatar or banner." } };
   const current = await getCustomization(db, target);
