@@ -35,7 +35,9 @@ test("homepage cards, services chips, router and metadata all expose each settin
   const page = read("src/pages/SettingDetail.jsx");
   assert.match(home, /sectors\.map\(\(\{ id, icon: Icon/);
   assert.match(home, /to=\{"\/settings\/" \+ id\}/);
-  assert.match(services, /to=\{"\/settings\/" \+ title\.toLowerCase\(\)\}/);
+  assert.match(services, /settings\.map\(\(\{ name, path \}\)/);
+  assert.match(services, /<Link to=\{path\}/);
+  for (const id of settingOrder) assert.ok(services.includes(`path: "/settings/${id}"`), `${id} is missing from services navigation`);
   assert.match(router, /path="\/settings\/:settingId"/);
   assert.match(page, /aria-current=\{active \? "page"/);
   assert.match(page, /<summary/);

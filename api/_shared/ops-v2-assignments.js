@@ -1,3 +1,4 @@
+import { validPortalTimeRange } from "./portal-workflow-policy.js";
 import { audit } from "./ops-v2-core.js";
 import { removeAssignmentWorkspaceRecords, syncAssignmentWorkspaceRecord } from "./assignment-workspace-records.js";
 import { INTERPRETER_REQUEST_SERVICE_OPTIONS, INTERPRETER_REQUEST_SETTING_OPTIONS } from "../../src/requestFormConfig.js";
@@ -52,6 +53,7 @@ export async function adminUpdateFullAssignment(db, user, payload) {
   }
   const before = await assignmentRecord(db, payload.assignmentId);
   if (!before) return { status: 404, payload: { error: "Assignment not found." } };
+  if ((Object.hasOwn(updates, "start_at") || Object.hasOwn(updates, "end_at")) && !validPortalTimeRange(Object.hasOwn(updates, "start_at") ? updates.start_at : before.start_at, Object.hasOwn(updates, "end_at") ? updates.end_at : before.end_at)) return { status: 400, payload: { error: "Enter a valid assignment start and an end time after the start." } };
   const result = await db.from("assignments")
     .update({ ...updates, updated_at: new Date().toISOString() })
     .eq("id", payload.assignmentId)

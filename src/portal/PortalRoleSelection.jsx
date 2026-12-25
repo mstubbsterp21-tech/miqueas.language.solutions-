@@ -23,7 +23,7 @@ export default function PortalRoleSelection({ user, saving, error, onSelect }) {
 
   async function continueSetup() {
     if (!selected || saving) return;
-    await onSelect(selected);
+    try { await onSelect(selected); } catch { /* The caller displays the error; keep the selection and allow a retry. */ }
   }
 
   return (

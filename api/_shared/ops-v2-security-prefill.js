@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { parsePortalCookies, trustedDeviceCutoff, TRUSTED_DEVICE_MAX_AGE } from "./portal-device-policy.js";
 import { getGoogleWorkspaceAccessToken, sendGmailEmail } from "./gmail-oauth.js";
 import { brandedPortalEmail } from "./branded-email.js";
 import { sheetsReadonlyScope } from "./workspace-oauth-extension.js";
@@ -9,12 +10,7 @@ const trustedCookie = "mls_trusted_device";
 const pendingCookie = "mls_device_pending";
 
 function cookieMap(req) {
-  const values = {};
-  String(req.headers.cookie || "").split(";").forEach((part) => {
-    const index = part.indexOf("=");
-    if (index > 0) values[part.slice(0, index).trim()] = decodeURIComponent(part.slice(index + 1).trim());
-  });
-  return values;
+  return parsePortalCookies(req.headers.cookie);
 }
 
 function hash(value) {
@@ -49,7 +45,7 @@ export async function portalDeviceStatus(db, user, req) {
   const token = cookieMap(req)[trustedCookie];
   if (!token) return { status: 200, payload: { trusted: false, reason: "new_device" } };
   const deviceHash = hash(token);
-  const result = await db.from("portal_trusted_devices").select("*").eq("clerk_user_id", user.id).eq("device_hash", deviceHash).is("revoked_at", null).maybeSingle();
+  const result = await db.from("portal_trusted_devices").select("*").eq("clerk_user_id", user.id).eq("device_hash", deviceHash).is("revoked_at", null).gte("trusted_at", trustedDeviceCutoff()).maybeSingle();
   if (result.error) throw result.error;
   if (!result.data) return { status: 200, payload: { trusted: false, reason: "unrecognized_device" } };
   await db.from("portal_trusted_devices").update({ last_seen_at: new Date().toISOString() }).eq("clerk_user_id", user.id).eq("device_hash", deviceHash);
@@ -117,7 +113,7 @@ export async function verifyPortalDevice(db, user, req, res, payload = {}) {
   }, { onConflict: "clerk_user_id,device_hash" });
   if (trusted.error) throw trusted.error;
   await db.from("portal_device_challenges").update({ verified_at: new Date().toISOString() }).eq("id", challenge.id);
-  appendCookie(res, secureCookie(trustedCookie, trustedToken, 60 * 60 * 24 * 180));
+  appendCookie(res, secureCookie(trustedCookie, trustedToken, TRUSTED_DEVICE_MAX_AGE));
   appendCookie(res, secureCookie(pendingCookie, "", 0));
   return { status: 200, payload: { trusted: true, device: { label } } };
 }

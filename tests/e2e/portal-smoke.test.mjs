@@ -155,26 +155,51 @@ test('mobile login has content and no page-level horizontal overflow', async () 
 });
 
 const roleSessions = [
-  ['admin', 'MLS_ADMIN_STORAGE_STATE_JSON'],
-  ['interpreter', 'MLS_INTERPRETER_STORAGE_STATE_JSON'],
-  ['client', 'MLS_CLIENT_STORAGE_STATE_JSON'],
+  ["admin", "MLS_ADMIN_STORAGE_STATE_JSON", ["home", "assignments", "people", "finance", "compliance", "reports", "communications"]],
+  ["interpreter", "MLS_INTERPRETER_STORAGE_STATE_JSON", ["home", "work", "payments", "schedule", "documents", "learning", "communications"]],
+  ["client", "MLS_CLIENT_STORAGE_STATE_JSON", ["home", "requests", "assignments", "billing", "documents", "communications"]],
 ];
 
-for (const [role, environmentName] of roleSessions) {
-  test(`${role} session opens a nonblank portal without uncaught or 5xx errors`, async (t) => {
+for (const [role, environmentName, sections] of roleSessions) {
+  test(`${role} opens its actual workspace and all primary sections`, async (t) => {
     const storageState = parseStorageState(environmentName);
-    if (!storageState) {
-      t.skip(`${environmentName} is not configured.`);
+    if (!externalBaseURL || !storageState) {
+      t.skip(`${environmentName} is not configured for a deployed environment; authenticated ${role} coverage remains unverified.`);
       return;
     }
 
     const context = await browser.newContext({ storageState });
-    const result = await inspectPage(context, '/portal');
-    assert.equal(result.initialStatus, 200);
-    assert.ok(result.bodyText.length > 100, `${role} portal rendered too little content`);
-    assert.doesNotMatch(result.bodyText, /The page could not be found|NOT_FOUND/i);
-    assert.equal(result.pageErrors.length, 0, `${role} page errors: ${result.pageErrors.join('; ')}`);
-    assert.equal(result.serverErrors.length, 0, `${role} 5xx responses: ${result.serverErrors.join('; ')}`);
-    await context.close();
+    try {
+      const page = await context.newPage();
+      const pageErrors = [];
+      const serverErrors = [];
+      page.on("pageerror", (error) => pageErrors.push(error.message));
+      page.on("response", (response) => {
+        if (response.status() >= 500) serverErrors.push(`${response.status()} ${response.url()}`);
+      });
+      for (const section of [...sections, "settings", "profile", "notifications"]) {
+        const response = await page.goto(`${baseURL}/portal?section=${section}`, { waitUntil: "domcontentloaded" });
+        assert.equal(response?.status(), 200, `${role}/${section}`);
+        const workspace = page.locator(`[data-portal-role="${role}"][data-portal-section="${section}"]`);
+        await workspace.waitFor({ state: "visible", timeout: 50_000 });
+        assert.ok((await workspace.locator("main").innerText()).trim().length > 20, `${role}/${section} has no content`);
+        assert.doesNotMatch(await page.locator("body").innerText(), /Workspace unavailable|Account check unavailable|Security check unavailable|Reload workspace/i);
+      }
+
+      // An unauthorized role-specific URL must fall back to Home.
+      const forbidden = role === "admin" ? "work" : "finance";
+      await page.goto(`${baseURL}/portal?section=${forbidden}`, { waitUntil: "domcontentloaded" });
+      await page.locator(`[data-portal-role="${role}"][data-portal-section="home"]`).waitFor({ state: "visible", timeout: 50_000 });
+
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.reload({ waitUntil: "domcontentloaded" });
+      await page.locator(`[data-portal-role="${role}"]`).waitFor({ state: "visible", timeout: 50_000 });
+      const widths = await page.evaluate(() => ({ viewport: innerWidth, document: document.documentElement.scrollWidth }));
+      assert.ok(widths.document <= widths.viewport + 1, `${role} mobile portal overflows`);
+      assert.equal(pageErrors.length, 0, `${role} browser errors: ${pageErrors.join("; ")}`);
+      assert.equal(serverErrors.length, 0, `${role} server errors: ${serverErrors.join("; ")}`);
+    } finally {
+      await context.close();
+    }
   });
 }

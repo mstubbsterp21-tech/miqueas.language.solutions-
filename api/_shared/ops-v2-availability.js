@@ -1,3 +1,4 @@
+import { validPortalTimeRange } from "./portal-workflow-policy.js";
 import { audit, interpreterFor } from "./ops-v2-core.js";
 
 const blockLabels = {
@@ -20,7 +21,7 @@ export async function interpreterSaveAvailability(db, user, payload) {
   const interpreter = await interpreterFor(db, user.id);
   if (!interpreter) return { status: 403, payload: { error: "Interpreter access required." } };
 
-  if (new Date(payload.endAt) <= new Date(payload.startAt)) {
+  if (!validPortalTimeRange(payload.startAt, payload.endAt)) {
     return { status: 400, payload: { error: "End time must be after start time." } };
   }
 
@@ -71,7 +72,7 @@ export async function interpreterSaveWeeklyAvailability(db, user, payload) {
     if (!Number.isInteger(window.weekday) || window.weekday < 0 || window.weekday > 6 || !allowedBlocks.has(window.block) || !allowedTypes.has(window.availabilityType)) {
       return { status: 400, payload: { error: "One or more weekly availability selections are invalid." } };
     }
-    if (!window.startAt || !window.endAt || new Date(window.endAt) <= new Date(window.startAt)) {
+    if (!validPortalTimeRange(window.startAt, window.endAt)) {
       return { status: 400, payload: { error: "One or more weekly availability times are invalid." } };
     }
   }

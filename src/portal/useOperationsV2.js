@@ -3,7 +3,7 @@ import { useSession } from "@clerk/clerk-react";
 import { createPortalSupabaseClient } from "../lib/supabaseClient";
 import { createMLSApi } from "./api";
 
-export default function useOperationsV2({ enabled = true, initialData = null, deferInitialLoad = false } = {}) {
+export default function useOperationsV2({ enabled = true, initialData = null, deferInitialLoad = false, refreshWorkspace = null } = {}) {
   const { session } = useSession();
   const api = useMemo(() => createMLSApi(session), [session]);
   const storage = useMemo(() => createPortalSupabaseClient(null), []);
@@ -32,6 +32,8 @@ export default function useOperationsV2({ enabled = true, initialData = null, de
     }
   }, [api, enabled, session]);
 
+  const refresh = useCallback(() => refreshWorkspace ? refreshWorkspace(true) : load(true), [refreshWorkspace, load]);
+
   useEffect(() => {
     if (initialData) {
       setData(initialData);
@@ -42,15 +44,15 @@ export default function useOperationsV2({ enabled = true, initialData = null, de
   }, [deferInitialLoad, initialData, load]);
 
   useEffect(() => {
-    if (!enabled) return undefined;
-    const refresh = () => load(true);
-    window.addEventListener("mls:assignment-created", refresh);
-    window.addEventListener("mls:assignment-mutated", refresh);
+    if (!enabled || refreshWorkspace) return undefined;
+    const reload = () => load(true);
+    window.addEventListener("mls:assignment-created", reload);
+    window.addEventListener("mls:assignment-mutated", reload);
     return () => {
-      window.removeEventListener("mls:assignment-created", refresh);
-      window.removeEventListener("mls:assignment-mutated", refresh);
+      window.removeEventListener("mls:assignment-created", reload);
+      window.removeEventListener("mls:assignment-mutated", reload);
     };
-  }, [enabled, load]);
+  }, [enabled, refreshWorkspace, load]);
 
   const run = useCallback(async (action, payload, successText) => {
     setSaving(true);
@@ -58,7 +60,7 @@ export default function useOperationsV2({ enabled = true, initialData = null, de
     try {
       const result = await api.operationsV2(action, "POST", payload);
       if (successText) flash(successText);
-      await load(true);
+      await refresh();
       return result;
     } catch (actionError) {
       const text = actionError instanceof Error ? actionError.message : String(actionError);
@@ -67,7 +69,7 @@ export default function useOperationsV2({ enabled = true, initialData = null, de
     } finally {
       setSaving(false);
     }
-  }, [api, flash, load]);
+  }, [api, flash, refresh]);
 
   const runAssignment = useCallback(async (work, successText) => {
     setSaving(true);
@@ -76,7 +78,7 @@ export default function useOperationsV2({ enabled = true, initialData = null, de
       const result = await work();
       flash(typeof successText === "function" ? successText(result) : successText);
       window.dispatchEvent(new CustomEvent("mls:assignment-mutated"));
-      await load(true);
+      await refresh();
       return result;
     } catch (actionError) {
       const text = actionError instanceof Error ? actionError.message : String(actionError);
@@ -85,7 +87,7 @@ export default function useOperationsV2({ enabled = true, initialData = null, de
     } finally {
       setSaving(false);
     }
-  }, [flash, load]);
+  }, [flash, refresh]);
 
   const createAssignment = useCallback((payload) => runAssignment(async () => {
     const created = await api.core("createAssignment", "POST", payload);
@@ -122,6 +124,7 @@ export default function useOperationsV2({ enabled = true, initialData = null, de
     try {
       const result = await api.documentRequestCancel("cancel", "POST", { requestId });
       flash("Document request cancelled.");
+      await refresh();
       return result;
     } catch (actionError) {
       const text = actionError instanceof Error ? actionError.message : String(actionError);
@@ -130,7 +133,7 @@ export default function useOperationsV2({ enabled = true, initialData = null, de
     } finally {
       setSaving(false);
     }
-  }, [api, flash]);
+  }, [api, flash, refresh]);
 
   const uploadAgreementFile = useCallback(async ({ assignmentId, clientId, kind, file }) => {
     if (!assignmentId || !clientId || !file) throw new Error("Choose an assignment and file first.");
@@ -162,7 +165,7 @@ export default function useOperationsV2({ enabled = true, initialData = null, de
       if (upload.error) throw upload.error;
       const recorded = await api.operationsV2("recordProfileMediaUpload", "POST", { profileType, ownerId: ownerId || null, mediaType, storagePath: signed.path });
       flash(`${mediaType === "avatar" ? "Profile picture" : "Banner"} updated.`);
-      await load(true);
+      await refresh();
       return recorded.customization;
     } catch (uploadError) {
       const text = uploadError instanceof Error ? uploadError.message : String(uploadError);
@@ -171,7 +174,7 @@ export default function useOperationsV2({ enabled = true, initialData = null, de
     } finally {
       setSaving(false);
     }
-  }, [api, flash, load, storage]);
+  }, [api, flash, refresh, storage]);
 
   const openAgreementDocument = useCallback(async ({ clientId, documentId }) => {
     if (!clientId || !documentId) return;

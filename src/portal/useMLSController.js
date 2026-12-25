@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSession, useUser } from "@clerk/clerk-react";
 import { createPortalSupabaseClient } from "../lib/supabaseClient";
 import { createMLSApi } from "./api";
@@ -20,6 +20,7 @@ export default function useMLSController() {
   const storage = useMemo(() => createPortalSupabaseClient(null), []);
   const api = useMemo(() => createMLSApi(session), [session]);
 
+  const loadSequence = useRef(0);
   const [workspace, setWorkspace] = useState(null);
   const [operations, setOperations] = useState(null);
   const [app, setApp] = useState(null);
@@ -65,10 +66,10 @@ export default function useMLSController() {
     window.setTimeout(() => setMessage(""), 4500);
   }
 
-  function fail(value) {
+  const fail = useCallback((value) => {
     setError(value instanceof Error ? value.message : String(value));
     setMessage("");
-  }
+  }, []);
 
   async function runAssignmentAutomation(action, payload) {
     try {
@@ -118,46 +119,55 @@ export default function useMLSController() {
     setSectionState(next);
     const url = new URL(window.location.href);
     url.searchParams.set("section", next);
-    window.history.replaceState({}, "", url);
-    window.localStorage.setItem(`mls-app-section-${role}`, next);
+    window.history.replaceState(window.history.state, "", url);
+    try { window.localStorage.setItem(`mls-app-section-${role}`, next); } catch { /* Private browsing may block persistence. */ }
   }
 
-  async function load(quiet = false) {
+  const load = useCallback(async (quiet = false) => {
     if (!session) return;
+    const requestId = ++loadSequence.current;
     quiet ? setRefreshing(true) : setLoading(true);
     setError("");
     try {
       const bootstrap = await api.bootstrap();
+      if (requestId !== loadSequence.current) return;
       const { workspace: workspaceData, operations: operationsData, app: appData } = bootstrap;
+      if (!workspaceData?.user || !appData || !bootstrap.operationsV2) {
+        throw new Error("MLS returned an incomplete workspace. Please try again.");
+      }
       setActivePortalTimeZone(workspaceData.preferences?.timeZone || getPortalTimeZone());
       setWorkspace(workspaceData);
       setOperations(operationsData);
       setApp(appData);
       setOperationsV2(bootstrap.operationsV2 || null);
-      if (workspaceData.client?.profile) setClientDraft({ ...EMPTY_CLIENT, ...workspaceData.client.profile });
-      if (workspaceData.interpreter?.profile) setInterpreterDraft({ ...EMPTY_INTERPRETER, ...workspaceData.interpreter.profile });
+      // Background refreshes must not overwrite draft fields while a user is editing.
+      if (!quiet && workspaceData.client?.profile) setClientDraft({ ...EMPTY_CLIENT, ...workspaceData.client.profile });
+      if (!quiet && workspaceData.interpreter?.profile) setInterpreterDraft({ ...EMPTY_INTERPRETER, ...workspaceData.interpreter.profile });
 
       const nextRole = workspaceData.user?.isAdmin ? "admin" : appData.role || (workspaceData.client ? "client" : "interpreter");
       const requested = new URLSearchParams(window.location.search).get("section");
       if (!requested || requested === "overview") {
-        setSectionState(window.localStorage.getItem(`mls-app-section-${nextRole}`) || "overview");
+        try { setSectionState(window.localStorage.getItem(`mls-app-section-${nextRole}`) || "overview"); } catch { setSectionState("overview"); }
       }
-      if (!workspaceData.user?.isAdmin && nextRole === "client" && workspaceData.client?.profile && !workspaceData.client.profile.onboarding_complete) {
+      if (!quiet && !workspaceData.user?.isAdmin && nextRole === "client" && workspaceData.client?.profile && !workspaceData.client.profile.onboarding_complete) {
         setProfileType("client");
         setProfileRecord(workspaceData.client.profile);
         setModal("profile");
       }
     } catch (loadError) {
-      fail(loadError);
+      if (requestId === loadSequence.current) fail(loadError);
     } finally {
-      setLoading(false);
-      setRefreshing(false);
+      if (requestId === loadSequence.current) {
+        setLoading(false);
+        setRefreshing(false);
+      }
     }
-  }
+  }, [api, fail, session]);
 
   useEffect(() => {
     if (isLoaded && user && session) load();
-  }, [isLoaded, user?.id, session]);
+    return () => { loadSequence.current += 1; };
+  }, [isLoaded, user?.id, session, load]);
 
   useEffect(() => {
     document.title = role === "admin" ? "MLS Admin App" : role === "client" ? "MLS Client App" : "MLS Interpreter App";

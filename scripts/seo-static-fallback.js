@@ -261,6 +261,11 @@ const publicPolicyCopy = {
     "MLS Growth provides six biweekly sessions over 12 weeks, starting at $600. MLS Elevate provides twelve weekly sessions over 12 weeks, starting at $1,150. Structured programs require discovery and eligibility and fit review before enrollment, and offer flexible payment arrangements.",
     "Explore the interactive page for pricing, booking, financial assistance, mentoring scope, and information about your mentor. Mentoring is professional development, not a guarantee of certification or employment."
   ],
+  "/mentorship/interest-form": [
+    "Use the Mentorship Interest Form to express interest in MLS Growth or MLS Elevate. These structured virtual mentoring programs support aspiring and practicing ASL/English interpreters through goal-setting, reflection and individualized professional development.",
+    "Tell MLS about your experience, learning priorities, availability, preferred program and payment arrangement. The information helps MLS determine whether the program fits your goals and the mentor’s available capacity. Submitting interest does not guarantee admission or obligate you to purchase services.",
+    "Review the Mentorship page to compare the two programs, learn about sliding-scale rates and understand what is included. Standalone mentoring services do not require this application. You can also learn more about the mentor before expressing interest."
+  ],
   "/mentorship/mentor-profile": [
     "Micah Stubbs is the founder of Miqueas Language Solutions and an ASL/English interpreter whose work spans educational, medical, community, cruise and video remote settings. He began interpreting professionally in 2019 and learned ASL directly from Deaf people through involvement in the Deaf community.",
     "His professional development includes attendance at the Community College of Baltimore County interpreter training program, an EIPA performance assessment score of 3.9, and passing the CASLI Generalist Knowledge Exam.",
@@ -277,7 +282,7 @@ const legalLinks = [
 ];
 const mentoringLinks = [
   ["/mentorship/mentor-profile", "Meet the ASL interpreter mentor"],
-  ["/mentorship#interest-form", "Structured mentoring enrollment information"],
+  ["/mentorship/interest-form", "Express interest in structured mentoring"],
 ];
 
 function escapeHtml(value) {
@@ -365,12 +370,12 @@ export async function staticFallbackForRoute(path, meta, published = []) {
   const areaSection = (path === "/" || path === "/services")
     ? '<section><h2>Service areas</h2>' + links(areaLinks) + '</section>'
     : "";
-  const settingsSection = (path === "/" || path === "/services" || path.startsWith("/services/"))
+  const settingsSection = (path === "/" || path === "/services" || path === "/blog" || path.startsWith("/services/"))
     ? '<section><h2>Interpreting by setting</h2>' + links(settingLinks) + "</section>" : "";
   const audiencesSection = (path === "/" || path === "/about" || path === "/services" || path === "/blog")
     ? '<section><h2>Resources and next steps</h2>' + links(audienceLinks) + "</section>" : "";
   const articlesSection = path === "/blog" ? articleDirectory(published) : path === "/" ? articleDirectory(published, 5) : "";
-  const mentoringSection = (path === "/" || path === "/interpreter-community" || path === "/mentorship" || path === "/mentorship/mentor-profile" || path === "/interpreters")
+  const mentoringSection = (path === "/" || path === "/interpreter-community" || path === "/mentorship" || path === "/mentorship/mentor-profile" || path === "/mentorship/interest-form" || path === "/interpreters")
     ? '<section><h2>Interpreting mentorship</h2>' + links(mentoringLinks) + "</section>" : "";
   const requestSection = path === "/contact"
     ? '<p>To request services, email <a href="mailto:m.stubbs@miqueaslanguagesolutions.com">m.stubbs@miqueaslanguagesolutions.com</a> or call <a href="tel:+13213798010">(321) 379-8010</a>.</p>'

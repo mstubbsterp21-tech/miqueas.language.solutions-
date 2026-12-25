@@ -1,3 +1,5 @@
+import { validPortalTimeRange } from "./portal-workflow-policy.js";
+import { CLIENT_ASSIGNMENT_FIELDS, publicProfile } from "./portal-boundary-policy.js";
 import { audit, clientFor } from "./ops-v2-core.js";
 import { INTERPRETER_REQUEST_SERVICE_OPTIONS, INTERPRETER_REQUEST_SETTING_OPTIONS } from "../../src/requestFormConfig.js";
 
@@ -114,6 +116,7 @@ export async function createRequestAssignment(db, user, payload = {}) {
   if (!assignment.service_type || !assignment.delivery_mode || !assignment.start_at || !assignment.end_at) {
     return { status: 400, payload: { error: "Service, date, start time, and end time are required." } };
   }
+  if (!validPortalTimeRange(assignment.start_at, assignment.end_at)) return { status: 400, payload: { error: "Enter a valid assignment start and an end time after the start." } };
   if (!assignment.request_form_data || typeof assignment.request_form_data !== "object" || Array.isArray(assignment.request_form_data)) {
     return { status: 400, payload: { error: "The complete Interpreter Request form is required." } };
   }
@@ -171,5 +174,6 @@ export async function createRequestAssignment(db, user, payload = {}) {
     after: { clientId: client.id, newClient: creatingNewClient, requestSource: result.data.request_source, serviceType: result.data.service_type },
   });
 
-  return { status: 201, payload: { assignment: result.data, client, clientCreated: creatingNewClient } };
+  const visibleAssignment = user.isAdmin ? result.data : Object.fromEntries(CLIENT_ASSIGNMENT_FIELDS.filter((field) => Object.hasOwn(result.data, field)).map((field) => [field, result.data[field]]));
+  return { status: 201, payload: { assignment: visibleAssignment, client: publicProfile(client, "client", user.isAdmin), clientCreated: creatingNewClient } };
 }
