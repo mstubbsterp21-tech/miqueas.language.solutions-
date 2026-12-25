@@ -3,11 +3,12 @@ import { motion, useInView, useReducedMotion, useScroll, useTransform } from "fr
 import {
   ArrowRight, BriefcaseBusiness, Building2, CalendarCheck2, ChevronLeft,
   ChevronRight, ClipboardList, FileText, FileVideo, Globe, MapPin, Pause, Play, Send,
-  Stethoscope, Users, Video,
+  MessageCircle, Stethoscope, TrendingUp, Users, Video,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { formatBlogDate, getBlogPostImage, getFeaturedBlogPost } from "../content/blogPostsLive";
 import MlsSitePhoto from "../components/MlsSitePhoto";
+import mentoringMeeting from "../assets/mentoring-virtual-meeting.webp";
 
 const services = [
   { icon: Users, title: "In-Person Interpreting", path: "/services/in-person-interpreting", copy: "On-site ASL interpreting for appointments, meetings and events." },
@@ -245,6 +246,25 @@ export default function Home() {
                 <button type="button" onClick={next} aria-label="Next testimonial"><ChevronRight size={20} aria-hidden="true" /></button>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="mls-v2-section mls-v2-mentorship" aria-labelledby="mls-home-mentorship-heading">
+        <div className="mls-v2-frame mls-v2-mentorship-grid">
+          <div className="mls-v2-mentorship-copy">
+            <p className="mls-v2-kicker">MLS Mentorship</p>
+            <h2 id="mls-home-mentorship-heading">Invest in your growth as an interpreter.</h2>
+            <p className="mls-v2-mentorship-intro">Personalized mentoring for aspiring and practicing ASL/English interpreters. Strengthen your skills, build professional confidence and develop a sustainable career.</p>
+            <ul className="mls-v2-mentorship-list">
+              <li><MessageCircle size={22} strokeWidth={1.7} aria-hidden="true" /><span>Individual mentoring and business guidance</span></li>
+              <li><FileVideo size={22} strokeWidth={1.7} aria-hidden="true" /><span>Recorded performance analysis</span></li>
+              <li><TrendingUp size={22} strokeWidth={1.7} aria-hidden="true" /><span>12-week MLS Growth and MLS Elevate programs</span></li>
+            </ul>
+            <Link to="/mentorship" className="mls-v2-primary">Explore MLS Mentorship <ArrowRight size={18} aria-hidden="true" /></Link>
+          </div>
+          <div className="mls-v2-mentorship-media">
+            <img src={mentoringMeeting} alt="Illustration of a mentor guiding a mentee during a virtual meeting" width={1200} height={900} loading="lazy" decoding="async" />
           </div>
         </div>
       </section>

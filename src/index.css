@@ -1176,6 +1176,26 @@ html[data-a11y-reduce-motion="true"] .mls-v2-quote-slide[data-active="true"] { a
 .mls-v2-quote-controls button { width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--mls-border); border-radius: .3rem; color: var(--mls-brand-ink); background: var(--mls-card); cursor: pointer; }
 .mls-v2-quote-controls button:hover { background: var(--mls-muted-surface); border-color: var(--mls-brand-ink); }
 @media(min-width: 850px) { .mls-v2-quote-grid { grid-template-columns: minmax(0,.68fr) minmax(0,1.32fr); gap: clamp(2rem,6vw,5rem); } }
+
+/* Home: a separate professional-development pathway for interpreters. */
+.mls-v2-mentorship { border-bottom: 1px solid var(--mls-border); }
+.mls-v2-mentorship-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; align-items: center; }
+.mls-v2-mentorship-copy { min-width: 0; }
+.mls-v2-mentorship-copy h2 { margin-top: .65rem; max-width: 34rem; }
+.mls-v2-mentorship-intro { color: var(--mls-body); font-size: 1rem; line-height: 1.7; margin-top: 1rem; max-width: 35rem; }
+.mls-v2-mentorship-list { display: grid; gap: .85rem; list-style: none; margin: 1.5rem 0 1.75rem; padding: 0; }
+.mls-v2-mentorship-list li { display: flex; gap: .8rem; align-items: flex-start; color: var(--mls-charcoal); font-size: .96rem; line-height: 1.5; font-weight: 560; }
+.mls-v2-mentorship-list svg { flex-shrink: 0; color: var(--mls-brand-ink); }
+.mls-v2-mentorship-media { min-width: 0; overflow: hidden; border: 1px solid var(--mls-border); border-radius: .6rem; background: var(--mls-muted-surface); aspect-ratio: 4 / 3; }
+.mls-v2-mentorship-media img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+@media(min-width: 800px) {
+  .mls-v2-mentorship-grid { grid-template-columns: minmax(0,.95fr) minmax(0,1.05fr); gap: clamp(2rem,5vw,5rem); }
+}
+@media(max-width: 520px) {
+  .mls-v2-mentorship-grid { gap: 1.65rem; }
+  .mls-v2-mentorship-copy .mls-v2-primary { max-width: 100%; white-space: normal; }
+}
+
 .mls-v2-article { display: grid; gap: 1.6rem; align-items: center; border-top: 1px solid var(--mls-border); padding-top: 1.7rem; }
 .mls-v2-article-media { display: grid; place-items: center; overflow: hidden; aspect-ratio: 2/1; background: var(--mls-muted-surface); border-radius: .45rem; color: var(--mls-brand-ink); }
 .mls-v2-article-media img { width: 100%; height: 100%; object-fit: contain; }
