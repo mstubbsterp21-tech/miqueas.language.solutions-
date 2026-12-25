@@ -1,7 +1,7 @@
 import { blogFaqs } from "./blogFaqs.js";
 
 export const SITE_URL = "https://miqueaslanguagesolutions.com";
-export const DEFAULT_IMAGE = `${SITE_URL}/preview.png`;
+export const DEFAULT_IMAGE = `${SITE_URL}/mls-social-preview-2026.png`;
 
 const defaultDescription =
   "Professional ASL-English interpreting, VRI, and ASL video translation for Florida healthcare, education, business, and community organizations.";

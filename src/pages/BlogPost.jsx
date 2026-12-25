@@ -30,7 +30,7 @@ function setCanonicalUrl(url) {
 
 function getPostImage(post) {
   const imageMatch = post?.html?.match(/<img\b[^>]*src=["']([^"']+)["']/i);
-  return imageMatch?.[1] || `${window.location.origin}/preview.png`;
+  return imageMatch?.[1] || `${window.location.origin}/mls-social-preview-2026.png`;
 }
 
 function renderBlock(block, index, palette) {
