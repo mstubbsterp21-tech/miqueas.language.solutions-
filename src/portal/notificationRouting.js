@@ -49,7 +49,7 @@ export function navBadgesFor(role, notifications = []) {
     if (item.is_read) return badges;
     const section = notificationSection(role, item);
     badges[section] = (badges[section] || 0) + 1;
-    badges.home = (badges.home || 0) + 1;
+    if (section !== "home") badges.home = (badges.home || 0) + 1;
     return badges;
   }, {});
 }

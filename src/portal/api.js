@@ -2,7 +2,7 @@ const transientStatuses = new Set([502, 503, 504]);
 const transientMessage = "MLS is temporarily unable to connect to its secure workspace. Please try again in a moment.";
 
 function wait(milliseconds) {
-  return new Promise((resolve) => window.setTimeout(resolve, milliseconds));
+  return new Promise((resolve) => setTimeout(resolve, milliseconds));
 }
 
 function rawError(data) {
@@ -28,7 +28,9 @@ function safeRequestError(data, status) {
 
 async function token(session) {
   if (!session) throw new Error("Sign in is required.");
-  return session.getToken();
+  const bearer = await session.getToken();
+  if (!bearer) throw new Error("Your session has expired. Sign in again.");
+  return bearer;
 }
 
 async function request(session, endpoint, action, method = "GET", body) {
@@ -37,35 +39,52 @@ async function request(session, endpoint, action, method = "GET", body) {
 
   for (let attempt = 0; attempt < attempts; attempt += 1) {
     let response;
+    let responseText;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 25_000);
     try {
       response = await fetch(`${endpoint}?action=${encodeURIComponent(action)}`, {
         method,
+        cache: "no-store",
+        signal: controller.signal,
         headers: {
+          Accept: "application/json",
           Authorization: `Bearer ${bearer}`,
           ...(body ? { "Content-Type": "application/json" } : {}),
         },
         ...(body ? { body: JSON.stringify(body) } : {}),
       });
-    } catch (networkError) {
+      responseText = await response.text();
+    } catch {
       if (attempt < attempts - 1) {
         await wait(800 * (attempt + 1));
         continue;
       }
-      console.error("MLS portal network request failed", networkError);
-      throw new Error(transientMessage);
+      throw new Error(method === "GET" ? transientMessage : "MLS could not confirm that your change was saved. Refresh and check its status before trying again.");
+    } finally {
+      clearTimeout(timeout);
     }
 
-    const responseText = await response.text();
-    let data = {};
-    if (responseText) {
-      try {
-        data = JSON.parse(responseText);
-      } catch {
-        data = { error: responseText };
+    let data;
+    try {
+      data = JSON.parse(responseText);
+    } catch {
+      data = { error: responseText };
+      if (response.ok) {
+        if (attempt < attempts - 1) {
+          await wait(800 * (attempt + 1));
+          continue;
+        }
+        throw new Error(method === "GET" ? transientMessage : "MLS could not confirm that your change was saved. Refresh and check its status before trying again.");
       }
     }
 
-    if (response.ok) return data;
+    if (response.ok) {
+      if (!data || typeof data !== "object" || Array.isArray(data) || !responseText.trim()) {
+        throw new Error("MLS returned an unexpected response. Refresh and check your workspace.");
+      }
+      return data;
+    }
 
     const shouldRetry = transientStatuses.has(response.status) || isTransientPayload(data);
     if (shouldRetry && attempt < attempts - 1) {

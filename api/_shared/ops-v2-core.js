@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { parsePortalCookies, trustedDeviceCutoff } from "./portal-device-policy.js";
 import { createClerkClient, verifyToken } from "@clerk/backend";
 import { createClient } from "@supabase/supabase-js";
 import { isBlockedInterpreterRosterStatus } from "./portal-access-policy.js";
@@ -35,12 +36,7 @@ function bearer(req) {
 }
 
 function cookieMap(req) {
-  const values = {};
-  String(req.headers.cookie || "").split(";").forEach((part) => {
-    const index = part.indexOf("=");
-    if (index > 0) values[part.slice(0, index).trim()] = decodeURIComponent(part.slice(index + 1).trim());
-  });
-  return values;
+  return parsePortalCookies(req.headers.cookie);
 }
 
 function hash(value) {
@@ -56,6 +52,7 @@ async function hasTrustedPortalDevice(db, userId, req) {
     .eq("clerk_user_id", userId)
     .eq("device_hash", hash(token))
     .is("revoked_at", null)
+    .gte("trusted_at", trustedDeviceCutoff())
     .maybeSingle();
   if (result.error) throw result.error;
   return Boolean(result.data);

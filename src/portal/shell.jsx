@@ -78,6 +78,7 @@ function NavButton({ item, active, onClick, accent, accentInk, onAccent, onSideb
       ref={buttonRef}
       type="button"
       data-nav-key={value}
+      aria-current={active ? "page" : undefined}
       onClick={activate}
       {...(!editing ? longPress.handlers : {})}
       onPointerDown={editing ? startDrag : longPress.handlers.onPointerDown}
@@ -87,9 +88,9 @@ function NavButton({ item, active, onClick, accent, accentInk, onAccent, onSideb
       onLostPointerCapture={editing ? endDrag : undefined}
       style={active ? { backgroundColor: accent, color: onAccent } : { color: onSidebar }}
       className={cx(
-        "group flex min-h-11 w-full touch-none items-center gap-3 rounded-2xl px-4 py-3 text-sm font-black transition",
+        "group flex min-h-11 w-full touch-pan-y items-center gap-3 rounded-2xl px-4 py-3 text-sm font-black transition",
         active ? "shadow-lg" : "opacity-80 hover:bg-white/10 hover:opacity-100",
-        editing && "mls-nav-jiggle cursor-grab border border-white/15 bg-white/5 active:cursor-grabbing",
+        editing && "mls-nav-jiggle touch-none cursor-grab border border-white/15 bg-white/5 active:cursor-grabbing",
       )}
     >
       <Icon size={18} />
@@ -112,8 +113,9 @@ function MobileNavButton({ item, active, badge, primary, accent, onPrimary, onAc
     onClick(value);
   };
   return (
-    <button type="button" title={label} aria-label={label} onClick={activate} {...longPress.handlers} style={active ? { backgroundColor: primary, color: onPrimary } : undefined} className={cx("relative flex min-h-14 min-w-0 items-center justify-center rounded-xl px-1.5 py-1.5 transition", !active && "text-slate-600")}>
-      <Icon size={22} />
+    <button type="button" title={label} aria-label={label} aria-current={active ? "page" : undefined} onClick={activate} {...longPress.handlers} style={active ? { backgroundColor: primary, color: onPrimary } : undefined} className={cx("relative flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 transition", !active && "text-slate-600")}>
+      <Icon size={20} />
+      <span className="w-full truncate text-center text-[10px] font-bold leading-tight">{({ communications: "Messages", assignments: label, payments: "Time & Pay", schedule: "Availability", finance: "Billing" })[value] || label}</span>
       {badge > 0 && <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[8px] font-black" style={{ backgroundColor: accent, color: onAccent }}>{badge > 99 ? "99+" : badge}</span>}
     </button>
   );
@@ -199,6 +201,8 @@ function AppShellContent({ role, section, setSection, user, personalization, acc
   return (
     <div
       className={cx("mls-portal-theme min-h-[100dvh] overflow-x-hidden text-slate-900", backgroundStyle === "dark" && "mls-dark-theme")}
+      data-portal-role={role}
+      data-portal-section={section}
       data-card-style={cardStyle}
       data-background-style={backgroundStyle}
       data-card-editing={customization.cardEditing ? "true" : "false"}
@@ -212,16 +216,16 @@ function AppShellContent({ role, section, setSection, user, personalization, acc
           <header className="mls-portal-header sticky top-0 z-50 border-b border-black/5 px-3 pb-2.5 backdrop-blur-xl sm:px-4 sm:pb-3 lg:px-7" style={{ backgroundColor: backgroundStyle === "dark" ? `${theme.heroEnd}f2` : "rgba(253,251,249,.94)" }}>
             <div className="flex items-center gap-2 sm:gap-3">
               <button type="button" onClick={() => setMobileOpen(true)} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl lg:hidden" style={{ backgroundColor: theme.sidebar, color: theme.onSidebar }} aria-label="Open navigation"><Menu size={20} /></button>
-              <h1 className="sr-only">{active?.[1] || "MLS"}</h1>
-              <div className="ml-auto flex min-w-0 items-center gap-1.5 rounded-2xl border border-black/5 bg-white p-1.5 shadow-sm sm:gap-2">
+              <div className="min-w-0 flex-1"><p className="text-[10px] font-bold uppercase tracking-wide" style={{ color: backgroundStyle === "dark" ? "#f1e8e3" : theme.primaryInk }}>{pretty(role)} portal</p><h1 className="truncate text-base font-black leading-tight sm:text-xl" style={{ color: backgroundStyle === "dark" ? "#ffffff" : "#464747" }}>{active?.[1] || "MLS"}</h1></div>
+              <div className="ml-auto flex shrink-0 items-center gap-1.5 rounded-2xl border border-black/5 bg-white p-1.5 shadow-sm sm:gap-2">
                 <Clock3 size={16} className="ml-1 shrink-0" style={{ color: theme.primaryInk }} />
                 <span className="relative whitespace-nowrap px-1 text-[10px] font-black text-slate-500 sm:hidden">
                   {timeZoneAbbreviation(selectedTimeZone)}
                   <TimeZoneSelect value={selectedTimeZone} onChange={onTimeZoneChange} disabled={savingTimeZone} className="absolute inset-0 h-full opacity-0" />
                 </span>
-                <TimeZoneSelect value={selectedTimeZone} onChange={onTimeZoneChange} disabled={savingTimeZone} className="hidden w-[230px] border-0 p-2 shadow-none sm:block xl:w-[260px]" />
+                <TimeZoneSelect value={selectedTimeZone} onChange={onTimeZoneChange} disabled={savingTimeZone} className="hidden w-[170px] border-0 p-2 shadow-none sm:block xl:w-[230px]" />
               </div>
-              <div className="hidden md:block">{avatar}</div>
+              <div className="hidden rounded-xl md:block" style={{ backgroundColor: theme.sidebar }}>{avatar}</div>
               <button type="button" onClick={() => navigate("notifications")} style={{ color: theme.primaryInk }} className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-black/5 bg-white shadow-sm" aria-label="Open notifications">
                 <Bell size={19} />
                 {unread > 0 && <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[9px] font-black" style={{ backgroundColor: accent, color: theme.onAccent }}>{unread > 99 ? "99+" : unread}</span>}

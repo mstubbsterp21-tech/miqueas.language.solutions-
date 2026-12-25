@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useSession } from "@clerk/clerk-react";
-import { AlertCircle, Loader2 } from "lucide-react";
+import { AlertCircle, Loader2, RefreshCw } from "lucide-react";
 import PortalSetupNotice from "../components/PortalSetupNotice";
 import { isSupabaseConfigured } from "../lib/env";
 import AppShell from "../portal/shell";
@@ -52,7 +52,7 @@ function PortalLoading({ title = "Opening the MLS app", text = "Loading your sec
 export default function MLSWebAppHub() {
   const { session } = useSession();
   const controller = useMLSController();
-  const v2 = useOperationsV2({ initialData: controller.operationsV2, deferInitialLoad: true });
+  const v2 = useOperationsV2({ initialData: controller.operationsV2, deferInitialLoad: true, refreshWorkspace: controller.load });
   const {
     isLoaded, workspace: rawWorkspace, operations, app, role, section, setSection,
     loading, refreshing, saving, savingTimeZone, busyDoc, message, error, setMessage, setError,
@@ -101,8 +101,9 @@ export default function MLSWebAppHub() {
 
   if (!isSupabaseConfigured) return <PortalSetupNotice />;
   if (!isLoaded || loading) return <PortalLoading />;
-  if (!workspace || !app) return <div className="flex min-h-[100dvh] items-center justify-center bg-[#f7f3ef] p-5"><EmptyState icon={AlertCircle} title="Workspace unavailable" text={error || "Refresh the app and try again."} /></div>;
+  if (!workspace || !app) return <div className="flex min-h-[100dvh] items-center justify-center bg-[#f7f3ef] p-5"><div className="w-full max-w-xl"><EmptyState icon={AlertCircle} title="Workspace unavailable" text={error || "MLS could not load your workspace."} action={<button type="button" onClick={() => load()} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl bg-[#721100] px-5 py-3 text-sm font-black text-white"><RefreshCw size={17} />Try again</button>} /></div></div>;
   if (!workspace.user?.isAdmin && roleSelection.loading) return <PortalLoading title="Checking your account type" text="Preparing the correct MLS profile setup." />;
+  if (!workspace.user?.isAdmin && roleSelection.error && !roleSelection.selectionRequired) return <div className="flex min-h-[100dvh] items-center justify-center bg-[#f7f3ef] p-5"><div className="w-full max-w-xl"><EmptyState icon={AlertCircle} title="Account check unavailable" text={roleSelection.error} action={<button type="button" onClick={roleSelection.load} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl bg-[#721100] px-5 py-3 text-sm font-black text-white"><RefreshCw size={17} />Try again</button>} /></div></div>;
   if (!workspace.user?.isAdmin && roleSelection.selectionRequired) return <PortalRoleSelection user={workspace.user} saving={roleSelection.saving} error={roleSelection.error} onSelect={async (selectedRole) => { await roleSelection.selectRole(selectedRole); setModal(""); await load(true); }} />;
   if (needsFirstLoginSetup(role, workspace)) {
     const profile = role === "client" ? workspace.client?.profile : workspace.interpreter?.profile;

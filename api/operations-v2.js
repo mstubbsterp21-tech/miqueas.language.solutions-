@@ -122,6 +122,15 @@ export default async function handler(req, res) {
     });
     if (!user) return send(res, 401, { error: "Sign in or device verification is required." });
 
+    const readActions = new Set(["deviceStatus", "loadOperationsV2", "loadCommunications"]);
+    const knownAction = readActions.has(action) || deviceAccessActions.has(action) || Object.hasOwn(actions, action);
+    if (!knownAction) return send(res, 404, { error: "Unknown operations v2 action." });
+    const expectedMethod = readActions.has(action) ? "GET" : "POST";
+    if (req.method !== expectedMethod) {
+      res.setHeader("Allow", expectedMethod);
+      return send(res, 405, { error: `Use ${expectedMethod} for this portal action.` });
+    }
+
     const db = database();
     if (action === "deviceStatus") {
       const result = await portalDeviceStatus(db, user, req);
@@ -138,7 +147,7 @@ export default async function handler(req, res) {
     if (action === "loadOperationsV2") return send(res, 200, await loadOperationsV2(db, user));
     if (action === "loadCommunications") return send(res, 200, await loadCommunicationsWithMentions(db, user));
     const fn = actions[action];
-    if (!fn) return send(res, 404, { error: "Unknown operations v2 action." });
+    if (typeof fn !== "function") return send(res, 404, { error: "Unknown operations v2 action." });
     const result = await fn(db, user, readBody(req));
     return send(res, result.status, result.payload);
   } catch (error) {
