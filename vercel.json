@@ -22,7 +22,7 @@
     },
     {
       "source": "/mentee-interest",
-      "destination": "/mentorship#interest-form",
+      "destination": "/mentorship/interest-form",
       "permanent": false
     }
   ],

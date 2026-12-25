@@ -35,7 +35,7 @@ export default function StructuredMentoringInterest({ program, setProgram, tier,
   }
   return (
     <section id="interest-form" className="mlsm-interest" aria-labelledby="mlsm-interest-heading">
-      <div className="mlsm-interest-intro"><h2 id="mlsm-interest-heading">Mentorship Interest Form</h2><p>Interested in MLS Growth or MLS Elevate? Tell us about yourself and your goals. We'll review your application and follow up about fit, availability and a free discovery consultation.</p></div>
+      <div className="mlsm-interest-intro"><h1 id="mlsm-interest-heading">Mentorship Interest Form</h1><p>Interested in MLS Growth or MLS Elevate? Tell us about yourself and your goals. We'll review your application and follow up about fit, availability and a free discovery consultation.</p></div>
       {state === "success" ? <div className="mlsm-interest-success" role="status"><CircleCheck size={32} aria-hidden="true" /><h3>Thank you for your interest!</h3><p>Your form has been received. MLS will follow up regarding next steps. You can also schedule your free discovery consultation.</p><a className="mls-premium-button" href={discoveryUrl} target="_blank" rel="noopener noreferrer">Book discovery <ArrowRight size={16} /></a></div> :
       <form onSubmit={submit} className="mlsm-interest-form">
         <fieldset disabled={state === "sending"}>

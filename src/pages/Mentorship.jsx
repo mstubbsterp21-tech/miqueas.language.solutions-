@@ -1,9 +1,8 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, Navigate, useLocation } from "react-router-dom";
 import { ArrowRight, BookOpen, BriefcaseBusiness, CalendarDays, Check, ChevronDown, CircleCheck, Clock, MessageCircle, Play, Sprout, TrendingUp, Video } from "lucide-react";
 import mentoringMeeting from "../assets/mentoring-virtual-meeting.webp";
 import profilePic from "../assets/lightX.PNG";
-import StructuredMentoringInterest from "../components/StructuredMentoringInterest";
 import "./Mentorship.css";
 
 const discoveryUrl = "https://calendar.app.google/ED3oRBrh6dwBoKMj6";
@@ -79,13 +78,19 @@ export default function Mentorship() {
   const [duration, setDuration] = useState(60);
   const [tier, setTier] = useState(1);
   const [programTier, setProgramTier] = useState(1);
-  const [selectedProgram, setSelectedProgram] = useState("");
   const [payment, setPayment] = useState("regular");
+  const location = useLocation();
+  const interestPath = (program) => {
+    const params = new URLSearchParams({ tier: tiers[programTier].name.toLowerCase(), payment });
+    if (program) params.set("program", program === "MLS Elevate" ? "elevate" : "growth");
+    return "/mentorship/interest-form?" + params.toString();
+  };
   const active = standalone.find(item => item.id === service);
   const rates = service === "individual" ? individual[duration] : service === "business" ? {
     prices: [85, 105, 125], links: ["https://calendar.app.google/ZF8cMDhL596iL4Z77", "https://calendar.app.google/7bHfMFKX74mfX3pd7", "https://calendar.app.google/LZbRnMeCAZsM9mK6"],
   } : { prices: [80, 95, 115] };
   const analysisRequest = emailLink("MLS Mentoring – Recorded Performance Analysis", "Hello MLS,\n\nI would like to request recorded performance analysis at the " + tiers[tier].name + " rate (" + money(rates.prices[tier]) + "). Please send the secure submission and payment instructions.\n\nThank you.");
+  if (location.hash === "#interest-form") return <Navigate to="/mentorship/interest-form" replace />;
   return (
     <div className="mls-public-site mls-editorial-page mls-mentorship-page mlsm-page">
       <section className="mls-mentorship-hero mlsm-hero mlsm-full-hero" aria-labelledby="mentorship-heading">
@@ -167,13 +172,12 @@ export default function Mentorship() {
                 <div className="mlsm-program-price" aria-live="polite"><strong>{money(amount)}</strong><span>{suffix}</span>{payment === "full" && <del>{money(full)}</del>}</div>
                 <p className="mlsm-program-rate">{tiers[programTier].name} rate{payment === "installments" || payment === "session" ? " · final payment adjusted for rounding" : ""}</p>
                 <ul className="mlsm-checklist"><li><Check size={18} aria-hidden="true" />60-minute live sessions</li><li><Check size={18} aria-hidden="true" />Between-session support: {support}</li><li><Check size={18} aria-hidden="true" />{extra}</li></ul>
-                <a className={index ? "mls-premium-button mlsm-wide-button" : "mlsm-outline-button"} href="#interest-form" onClick={() => setSelectedProgram(name)}>Express interest <ArrowRight size={17} aria-hidden="true" /></a>
+                <Link className={index ? "mls-premium-button mlsm-wide-button" : "mlsm-outline-button"} to={interestPath(name)} aria-label={"Express interest in " + name}>Express Interest <ArrowRight size={17} aria-hidden="true" /></Link>
               </article>;
             })}
           </div>
           <div className="mlsm-included"><div><h3>Included in both programs</h3><p>Developmental guidance with practical next steps and clear boundaries.</p></div><ul className="mlsm-checklist">{commonBenefits.map(benefit => <li key={benefit}><Check size={18} aria-hidden="true" />{benefit}</li>)}</ul></div>
           <p className="mlsm-small mlsm-program-note">Enrollment is subject to eligibility, fit and availability. Program savings apply to eligible payment arrangements agreed before the program begins.</p>
-          <StructuredMentoringInterest program={selectedProgram} setProgram={setSelectedProgram} tier={programTier} setTier={setProgramTier} payment={payment} setPayment={setPayment} />
         </div>
       </section>
       <section className="mlsm-section mlsm-steps-section" id="how-it-works" aria-labelledby="how-heading">
@@ -196,7 +200,7 @@ export default function Mentorship() {
                 <li><div className="mlsm-flow-icon"><CircleCheck size={21} aria-hidden="true" /></div><div><strong>Discovery &amp; fit review</strong><p>Meet for a free consultation to discuss your goals and availability.</p></div></li>
                 <li><div className="mlsm-flow-icon"><TrendingUp size={21} aria-hidden="true" /></div><div><strong>Enroll and get started</strong><p>Complete your agreement and onboarding if accepted.</p></div></li>
               </ol>
-              <a href="#interest-form" className="mls-premium-secondary">Submit interest <ArrowRight size={16} aria-hidden="true" /></a>
+              <Link to={interestPath()} className="mls-premium-secondary">Submit interest <ArrowRight size={16} aria-hidden="true" /></Link>
             </article>
           </div>
         </div>

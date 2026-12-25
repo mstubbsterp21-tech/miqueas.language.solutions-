@@ -23,6 +23,7 @@ import LocationService, { NationwideVri } from "./pages/LocationService";
 import InterpreterNetworkApplication from "./pages/InterpreterNetworkApplication";
 import Mentorship from "./pages/Mentorship";
 import MentorProfile from "./pages/MentorProfile";
+import MentoringInterestPage from "./pages/MentoringInterestPage";
 import Login from "./pages/Login";
 import InterpreterPortal from "./pages/InterpreterPortal";
 import AdminInterpreters from "./pages/AdminInterpreters";
@@ -335,7 +336,8 @@ export default function App() {
           <Route path="/join-our-team" element={<InterpreterNetworkApplication palette={palette} />} />
           <Route path="/mentorship" element={<Mentorship palette={palette} />} />
           <Route path="/mentorship/mentor-profile" element={<MentorProfile />} />
-          <Route path="/mentee-interest" element={<Navigate to="/mentorship#interest-form" replace />} />
+          <Route path="/mentorship/interest-form" element={<MentoringInterestPage />} />
+          <Route path="/mentee-interest" element={<Navigate to="/mentorship/interest-form" replace />} />
           <Route path="/mentor-profile" element={<Navigate to="/mentorship/mentor-profile" replace />} />
           <Route path="/login/*" element={<Login palette={palette} />} />
           <Route path="/login.html" element={<Navigate to="/login" replace />} />
