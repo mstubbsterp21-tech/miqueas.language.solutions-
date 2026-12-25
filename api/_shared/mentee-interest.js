@@ -25,7 +25,7 @@ function clipped(value, maxLength = 4000) {
   return typeof value === "string" ? value.trim().slice(0, maxLength) : "";
 }
 function invalid(message) { return { status: 400, message }; }
-function collect(p) {
+function collect(p, structured = false) {
   const name = clipped(p.fullName, 160);
   const email = clipped(p.emailAddress, 254).toLowerCase();
   const location = clipped(p.locationTimeZone, 160);
@@ -43,15 +43,30 @@ function collect(p) {
   if (development.length < 1 || development.length > 3 || development.some((x) => !developmentChoices.has(x)) || new Set(development).size !== development.length) return invalid("Please choose up to three development areas.");
   if (development.includes("Other") && !clipped(p.otherDevelopmentArea, 350)) return invalid("Please specify the other development area.");
   const knownKeys = days.flatMap((day) => blocks.map((block) => day + ":" + block));
-  if (!knownKeys.some((key) => availability[key] === true)) return invalid("Please indicate at least one available time.");
+  if (!structured && !knownKeys.some((key) => availability[key] === true)) return invalid("Please indicate at least one available time.");
   if (Object.entries(availability).some(([key, value]) => !knownKeys.includes(key) || typeof value !== "boolean")) return invalid("Your availability contains invalid selections.");
-  if (p.recordingConsent !== true || p.youtubeObservationConsent !== true || p.consentVersion !== consentVersion) return invalid("Both recording and observation acknowledgments are required.");
+  if (!structured && (p.recordingConsent !== true || p.youtubeObservationConsent !== true || p.consentVersion !== consentVersion)) return invalid("Both recording and observation acknowledgments are required.");
+  if (structured) {
+    if (!["MLS Growth", "MLS Elevate"].includes(p.program)) return invalid("Please select MLS Growth or MLS Elevate.");
+    if (!["Access", "Standard", "Sustainer"].includes(p.pricingTier)) return invalid("Please select a valid pricing tier.");
+    if (!["Discuss payment options", "Pay in full", "Three installments", "Per session"].includes(p.paymentPreference)) return invalid("Please select a valid payment arrangement.");
+    if (!["No", "Yes, please send more information", "Not sure yet"].includes(p.financialAssistance)) return invalid("Please choose a financial assistance preference.");
+    if (!clipped(p.schedulingNotes, 600)) return invalid("Please indicate your typical availability.");
+    if (p.acknowledgment !== true) return invalid("Please acknowledge that MLS may contact you about your mentorship interest.");
+  }
   return {
     name, email, status, location, education, goals, certifications, development, availability,
     phone: clipped(p.phoneNumber, 60),
     otherCertification: clipped(p.otherCertification, 350),
     otherDevelopment: clipped(p.otherDevelopmentArea, 350),
-    notes: clipped(p.schedulingNotes, 1000),
+    notes: structured ? [
+      "Program: " + p.program, "Pricing tier: " + p.pricingTier, "Payment preference: " + p.paymentPreference,
+      "Financial assistance: " + p.financialAssistance, "Availability: " + clipped(p.schedulingNotes, 600),
+      "Accessibility / communication preferences: " + (clipped(p.accessibilityNotes, 450) || "Not provided"),
+      "Referred by: " + (clipped(p.referral, 160) || "Not provided"),
+      "Follow-up contact acknowledgment: Yes",
+    ].join("\n") : clipped(p.schedulingNotes, 1000),
+    program: structured ? p.program : "",
   };
 }
 function dayAvailability(availability, day) {
@@ -62,7 +77,6 @@ export default async function handler(req, res) {
     res.setHeader("Allow", "POST");
     return send(res, 405, { status: "error", message: "Use POST to submit the mentee interest form." });
   }
-  if (!MENTEE_APPLICATIONS_OPEN) return send(res, 403, { status: "error", message: MENTEE_APPLICATIONS_CLOSED_MESSAGE });
   if (Number(req.headers["content-length"] || 0) > maxPayload) return send(res, 413, { status: "error", message: "The submitted form is too large." });
   if (!String(req.headers["content-type"] || "").toLowerCase().startsWith("application/json")) return send(res, 415, { status: "error", message: "Please submit the form as JSON." });
   const origin = String(req.headers.origin || "");
@@ -75,8 +89,11 @@ export default async function handler(req, res) {
     }
   }
   const body = readBody(req);
+  if (!body || typeof body !== "object" || Array.isArray(body)) return send(res, 400, { status: "error", message: "Invalid application." });
+  const structured = body.applicationType === "structured";
+  if (!structured && !MENTEE_APPLICATIONS_OPEN) return send(res, 403, { status: "error", message: MENTEE_APPLICATIONS_CLOSED_MESSAGE });
   if (body.website) return send(res, 200, { status: "success" }); // Honeypot; never persist bot submissions.
-  const data = collect(body);
+  const data = collect(body, structured);
   if (data.status === 400) return send(res, 400, { status: "error", message: data.message });
   try {
     const db = database();
@@ -91,7 +108,7 @@ export default async function handler(req, res) {
       data.location, data.status, data.education, data.certifications.join(", "),
       data.otherCertification, data.development.join(", "), data.otherDevelopment, data.goals,
       ...days.map((day) => dayAvailability(data.availability, day)),
-      data.notes, "Yes", "Yes", consentVersion, "New", "MLS Mentee Interest Form",
+      data.notes, structured ? "Not requested" : "Yes", structured ? "Not requested" : "Yes", structured ? "Not applicable – separate recording consent" : consentVersion, "New", structured ? "MLS Structured Mentoring Interest – " + data.program : "MLS Mentee Interest Form",
     ];
     const range = encodeURIComponent("'Mentee Applications'!A:Z");
     const url = "https://sheets.googleapis.com/v4/spreadsheets/" + encodeURIComponent(spreadsheetId) + "/values/" + range + ":append?valueInputOption=RAW&insertDataOption=INSERT_ROWS";

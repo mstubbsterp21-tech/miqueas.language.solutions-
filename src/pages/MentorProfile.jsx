@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowRight, CircleCheck } from "lucide-react";
 import profilePic from "../assets/lightX.PNG";
+import "./Mentorship.css";
 const discoveryUrl = "https://calendar.app.google/ED3oRBrh6dwBoKMj6";
 
 const settings = ["K–12 Education", "Post-Secondary Education", "Medical", "Community", "Video Remote Interpreting", "Cruise"];
@@ -8,7 +9,7 @@ const expectations = ["Be open to reflection and feedback.", "Bring questions, g
 
 export default function MentorProfile() {
   return (
-    <div className="mls-public-site mls-editorial-page mls-mentorship-page">
+    <div className="mls-public-site mls-editorial-page mls-mentorship-page mlsm-profile-page">
       <section className="mls-mentorship-hero" aria-labelledby="mentor-profile-heading">
         <div className="mls-mentorship-frame">
           <Link className="mls-premium-secondary mls-mentor-back" to="/mentorship"><ArrowLeft size={16} aria-hidden="true" /> MLS Mentoring</Link>
