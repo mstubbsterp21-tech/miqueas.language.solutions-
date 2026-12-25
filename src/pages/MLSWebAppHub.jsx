@@ -119,7 +119,7 @@ export default function MLSWebAppHub() {
 
   return <>
     <PortalRealtimeBridge topic={v2.data?.realtimeTopic} refresh={refreshAll} />
-    <AppShell role={role} section={activeSection} setSection={setSection} user={workspace.user} personalization={personalization} accountName={signedInName} layout={app.layout} unread={app.unreadCount || 0} navBadges={navBadges} refreshing={refreshing || v2.loading} refresh={refreshAll} timeZone={workspace.preferences?.timeZone} onTimeZoneChange={actions.saveTimeZone} savingTimeZone={savingTimeZone}>
+    <AppShell role={role} section={activeSection} setSection={setSection} user={workspace.user} personalization={personalization} accountName={signedInName} layout={app.layout} unread={app.unreadCount || 0} navBadges={navBadges} refreshing={refreshing || v2.loading} refresh={refreshAll} timeZone={workspace.preferences?.timeZone} onTimeZoneChange={actions.saveTimeZone} savingTimeZone={savingTimeZone} overlays={<><ProfileModals controller={controller} v2={v2.data} profileActions={combinedActions} /><WorkflowModals controller={controller} actions={combinedActions} /><BidModal controller={controller} /></>}>
       {message && <Toast message={message} dismiss={() => setMessage("")} />}
       {error && <Toast message={error} type="error" dismiss={() => setError("")} />}
       {v2.message && <Toast message={v2.message} dismiss={() => v2.setMessage("")} />}
@@ -142,8 +142,5 @@ export default function MLSWebAppHub() {
       {role === "interpreter" && ["documents", "learning", "notifications"].includes(activeSection) && <InterpreterWorkspace section={legacyInterpreterSection} workspace={workspace} operations={operations} app={app} actions={combinedActions} busyDoc={busyDoc} />}
     </AppShell>
 
-    <ProfileModals controller={controller} v2={v2.data} profileActions={combinedActions} />
-    <WorkflowModals controller={controller} actions={combinedActions} />
-    <BidModal controller={controller} />
   </>;
 }

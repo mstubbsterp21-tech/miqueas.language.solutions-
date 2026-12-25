@@ -30,9 +30,9 @@ function weeklyRule(item) {
 
 function AvailabilityChoice({ selected, choose }) {
   return (
-    <div className="grid grid-cols-2 gap-2 rounded-2xl border border-slate-200 bg-white p-2">
-      <button type="button" onClick={() => choose("available")} className={cx("min-h-11 rounded-xl px-2 py-2 text-xs font-black transition", selected === "available" ? "bg-emerald-600 text-white" : "bg-emerald-50 text-emerald-800 hover:bg-emerald-100")}><Check size={13} className="mr-1 inline" />Available</button>
-      <button type="button" onClick={() => choose("unavailable")} className={cx("min-h-11 rounded-xl px-2 py-2 text-xs font-black transition", selected === "unavailable" ? "bg-rose-600 text-white" : "bg-rose-50 text-rose-800 hover:bg-rose-100")}><Ban size={13} className="mr-1 inline" />Unavailable</button>
+    <div className="mls-availability-choice grid grid-cols-2 gap-1 rounded-xl border border-slate-200 bg-white p-1.5">
+      <button type="button" onClick={() => choose("available")} className={cx("min-h-10 rounded-lg px-1 py-1.5 text-xs font-semibold transition", selected === "available" ? "bg-emerald-600 text-white" : "bg-emerald-50 text-emerald-800 hover:bg-emerald-100")}><Check size={13} className="mr-0.5 inline" />Available</button>
+      <button type="button" onClick={() => choose("unavailable")} className={cx("min-h-10 rounded-lg px-1 py-1.5 text-xs font-semibold transition", selected === "unavailable" ? "bg-rose-600 text-white" : "bg-rose-50 text-rose-800 hover:bg-rose-100")}><Ban size={13} className="mr-0.5 inline" />Unavailable</button>
     </div>
   );
 }
@@ -304,10 +304,10 @@ function Schedule({ workspace, app, v2, actions, saving }) {
             </section>
           ))}
         </div>
-        <div className="mt-5 hidden overflow-x-auto lg:block">
-          <div className="min-w-[980px] space-y-3">
-            <div className="grid grid-cols-[150px_repeat(4,minmax(180px,1fr))] gap-3"> <div />{BLOCKS.map((block) => <div key={block.key} className="rounded-2xl bg-slate-100 p-3 text-center"><p className="text-sm font-black text-slate-900">{block.label}</p><p className="text-xs text-slate-500">{block.helper} · {zone}</p></div>)}</div>
-            {DAYS.map((day, weekday) => <div key={day} className="grid grid-cols-[150px_repeat(4,minmax(180px,1fr))] gap-3"><div className="flex items-center rounded-2xl bg-[#721100] px-4 font-black text-white">{day}</div>{BLOCKS.map((block) => <AvailabilityChoice key={block.key} selected={weekly[`${weekday}:${block.key}`]} choose={(type) => choose(weekday, block.key, type)} />)}</div>)}
+        <div className="mls-availability-scroll mt-5 hidden overflow-x-auto lg:block" role="region" tabIndex={0} aria-label="Weekly availability grid">
+          <div className="mls-availability-grid min-w-[840px] space-y-2">
+            <div className="grid grid-cols-[120px_repeat(4,minmax(176px,1fr))] gap-2"> <div />{BLOCKS.map((block) => <div key={block.key} className="rounded-2xl bg-slate-100 p-3 text-center"><p className="text-sm font-black text-slate-900">{block.label}</p><p className="text-xs text-slate-500">{block.helper} · {zone}</p></div>)}</div>
+            {DAYS.map((day, weekday) => <div key={day} className="grid grid-cols-[120px_repeat(4,minmax(176px,1fr))] gap-2"><div className="flex items-center rounded-2xl bg-[#721100] px-4 font-black text-white">{day}</div>{BLOCKS.map((block) => <AvailabilityChoice key={block.key} selected={weekly[`${weekday}:${block.key}`]} choose={(type) => choose(weekday, block.key, type)} />)}</div>)}
           </div>
         </div>
         <div className="mt-6 flex justify-end"><div className="w-full sm:w-auto"><ActionButton onClick={saveWeekly} disabled={saving}>Save weekly availability</ActionButton></div></div>

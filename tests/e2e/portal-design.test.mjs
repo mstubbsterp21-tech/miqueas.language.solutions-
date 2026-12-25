@@ -1,0 +1,105 @@
+import test, { before, after } from "node:test";
+import assert from "node:assert/strict";
+import { resolve } from "node:path";
+import { chromium } from "playwright";
+import { createServer } from "vite";
+import react from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
+
+let browser, server, baseURL;
+before(async () => {
+  server = await createServer({
+    configFile: false,
+    plugins: [react(), tailwindcss()],
+    resolve: { alias: { "@clerk/clerk-react": resolve("tests/fixtures/portal-clerk-stub.jsx") } },
+    server: { host: "127.0.0.1", port: 0, strictPort: true, hmr: false },
+    clearScreen: false,
+  });
+  await server.listen();
+  baseURL = `http://127.0.0.1:${server.httpServer.address().port}/tests/fixtures/portal-design.html`;
+  browser = await chromium.launch({ headless: true, ...(process.env.MLS_TEST_CHROMIUM_PATH ? { executablePath: process.env.MLS_TEST_CHROMIUM_PATH } : {}) });
+});
+after(async () => { await browser?.close(); await server?.close(); });
+
+async function noHorizontalPageOverflow(page) {
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), "The page must not scroll horizontally");
+}
+
+test("all portal role dashboards render the branded shell and responsive metric cards", async () => {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
+  try {
+    for (const role of ["admin", "interpreter", "client"]) {
+      await page.goto(`${baseURL}?role=${role}`);
+      await page.locator(".mls-portal-hero h1").waitFor();
+      assert.equal(await page.locator(".mls-metric-card").count(), 4, role);
+      await page.locator(".mls-side-link").first().waitFor();
+      const boxes = await page.locator(".mls-metric-card").evaluateAll((cards) => cards.map((card) => ({ x: card.offsetLeft, y: card.offsetTop, width: card.offsetWidth })));
+      assert.equal(new Set(boxes.map((box) => box.y)).size, 1, `${role}: desktop metrics should occupy one row`);
+      assert.ok(boxes.every((box) => box.width >= 180), role);
+      await noHorizontalPageOverflow(page);
+      await page.evaluate(() => { document.documentElement.dataset.theme = "dark"; });
+      await page.locator(".mls-portal-premium.mls-dark-theme").waitFor();
+      assert.equal(await page.locator(".mls-metric-card").first().evaluate((element) => getComputedStyle(element).backgroundColor), "rgb(33, 24, 21)");
+      await page.evaluate(() => { document.documentElement.dataset.theme = "light"; });
+    }
+  } finally { await page.close(); }
+});
+
+test("directory table keeps columns stable, supports pagination, text wrapping, filters, and profiles", async () => {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
+  try {
+    await page.goto(`${baseURL}?role=admin&section=people`);
+    const table = page.getByRole("table", { name: "Interpreter directory" });
+    await table.waitFor();
+    assert.equal(await table.locator("tbody tr").count(), 25);
+    const text = table.locator("tbody .mls-table-value").first();
+    assert.equal(await text.evaluate((element) => getComputedStyle(element).whiteSpace), "nowrap");
+    const scroll = page.locator(".mls-table-scroll");
+    assert.ok(await scroll.evaluate((element) => element.scrollWidth > element.clientWidth));
+    const pinned = table.locator("thead [data-pinned=start]");
+    const x = (await pinned.boundingBox()).x;
+    await scroll.evaluate((element) => { element.scrollLeft = 500; });
+    assert.ok(Math.abs((await pinned.boundingBox()).x - x) < 3, "Identity column should stay pinned");
+    await page.getByRole("button", { name: "Wrap text" }).click();
+    assert.equal(await text.evaluate((element) => getComputedStyle(element).whiteSpace), "normal");
+    await page.getByRole("button", { name: "Columns" }).click();
+    await page.getByRole("checkbox", { name: "Email", exact: true }).uncheck();
+    assert.equal(await table.getByRole("columnheader", { name: "Email", exact: true }).count(), 0);
+    await page.getByRole("button", { name: "Show all" }).click();
+    assert.equal(await table.getByRole("columnheader", { name: "Email", exact: true }).count(), 1);
+    await page.getByRole("button", { name: "Next page" }).click();
+    assert.equal(await table.locator("tbody tr").count(), 7);
+    await page.getByLabel("Rows per page").selectOption("50");
+    assert.equal(await table.locator("tbody tr").count(), 32);
+    await page.getByRole("button", { name: /Filters/ }).click();
+    await page.locator("#interpreter-filters").waitFor();
+    await page.getByRole("button", { name: /Filters/ }).click();
+    await page.getByRole("textbox", { name: "Search directory" }).fill("test-31@");
+    assert.equal(await table.locator("tbody tr").count(), 1);
+    await table.getByRole("button", { name: /^Open / }).click();
+    assert.equal(await page.getByTestId("open-result").textContent(), "interpreter-31");
+    await page.getByRole("button", { name: /Clients.*Organizations and contacts/ }).click();
+    const clientTable = page.getByRole("table", { name: "Client directory" });
+    await clientTable.waitFor();
+    assert.equal(await clientTable.locator("tbody tr").count(), 2);
+    await noHorizontalPageOverflow(page);
+  } finally { await page.close(); }
+});
+
+test("mobile directories default to cards and still offer a real horizontally scrollable table and More navigation", async () => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: "reduce" });
+  try {
+    await page.goto(`${baseURL}?role=admin&section=people`);
+    const cards = page.getByRole("button", { name: "Cards", exact: true });
+    await cards.waitFor();
+    assert.equal(await cards.getAttribute("aria-pressed"), "true");
+    await page.getByRole("button", { name: "Table", exact: true }).click();
+    await page.getByRole("table", { name: "Interpreter directory" }).waitFor();
+    assert.ok(await page.locator(".mls-table-scroll").evaluate((element) => element.scrollWidth > element.clientWidth));
+    await noHorizontalPageOverflow(page);
+    await page.getByRole("button", { name: "More navigation" }).click();
+    await page.getByRole("dialog", { name: "Workspace navigation" }).waitFor();
+    await page.keyboard.press("Escape");
+    await page.getByRole("dialog", { name: "Workspace navigation" }).waitFor({ state: "hidden" });
+  } finally { await page.close(); }
+});

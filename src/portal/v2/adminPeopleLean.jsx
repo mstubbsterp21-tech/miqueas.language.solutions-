@@ -1,6 +1,8 @@
 import { useMemo, useState } from "react";
 import {
   ArrowDownAZ,
+  ArrowRight,
+  ChevronDown,
   ArrowUpAZ,
   Building2,
   LayoutGrid,
@@ -19,6 +21,7 @@ import {
 import { INTERPRETER_REQUEST_SERVICE_OPTIONS, INTERPRETER_REQUEST_SETTING_OPTIONS } from "../../requestFormConfig";
 import { Badge, Card, EmptyState, Hero, INPUT, SectionHeader, cx, parseRate, pretty } from "../ui";
 import { ActionButton } from "./shared";
+import { DataTable } from "../DataTable";
 
 const CLIENT_STATUS_OPTIONS = ["active", "on_hold", "inactive"];
 const CLIENT_SERVICE_OPTIONS = INTERPRETER_REQUEST_SERVICE_OPTIONS;
@@ -99,10 +102,6 @@ function safeText(value) {
 
 function normalize(value) {
   return safeText(value).toLowerCase();
-}
-
-function displayValue(value) {
-  return safeText(value) || "—";
 }
 
 function getLocation(record) {
@@ -193,31 +192,31 @@ function matchesAvailability(interpreter, selectedDays, selectedBlocks) {
 
 function SearchBar({ value, setValue, placeholder }) {
   return (
-    <label className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 focus-within:border-[#dd7d00] focus-within:ring-4 focus-within:ring-[#dd7d00]/10">
+    <label className="mls-directory-search flex min-w-0 flex-1 items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 focus-within:border-[#dd7d00] focus-within:ring-4 focus-within:ring-[#dd7d00]/10">
       <Search size={18} className="text-[#dd7d00]" />
-      <input value={value} onChange={(event) => setValue(event.target.value)} placeholder={placeholder} className="w-full bg-transparent text-sm font-semibold text-slate-800 outline-none placeholder:text-slate-400" />
+      <input aria-label="Search directory" value={value} onChange={(event) => setValue(event.target.value)} placeholder={placeholder} className="w-full bg-transparent text-sm font-semibold text-slate-800 outline-none placeholder:text-slate-400" />
     </label>
   );
 }
 
 function ViewToggle({ mode, setMode }) {
   return (
-    <div className="flex rounded-2xl border border-slate-200 bg-white p-1">
-      <button type="button" onClick={() => setMode("list")} className={cx("inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-black transition", mode === "list" ? "bg-[#721100] text-white" : "text-slate-600 hover:bg-slate-50")}><List size={16} /> List</button>
-      <button type="button" onClick={() => setMode("cards")} className={cx("inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-black transition", mode === "cards" ? "bg-[#721100] text-white" : "text-slate-600 hover:bg-slate-50")}><LayoutGrid size={16} /> Cards</button>
+    <div className="mls-view-toggle flex rounded-xl border border-slate-200 bg-white p-1" role="group" aria-label="Directory view">
+      <button type="button" aria-pressed={mode === "list"} onClick={() => setMode("list")} className={cx("inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-black transition", mode === "list" ? "bg-[#721100] text-white" : "text-slate-600 hover:bg-slate-50")}><List size={16} /> Table</button>
+      <button type="button" aria-pressed={mode === "cards"} onClick={() => setMode("cards")} className={cx("inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-black transition", mode === "cards" ? "bg-[#721100] text-white" : "text-slate-600 hover:bg-slate-50")}><LayoutGrid size={16} /> Cards</button>
     </div>
   );
 }
 
 function SortControl({ value, direction, options, setValue, setDirection }) {
   return (
-    <label className="block text-xs font-black uppercase tracking-[.1em] text-slate-500">
-      Sort by
-      <span className="mt-2 flex gap-2">
-        <select value={value} onChange={(event) => setValue(event.target.value)} className={cx(INPUT, "min-w-0 flex-1 normal-case tracking-normal")}>
+    <label className="mls-directory-sort flex items-center gap-2 text-xs font-semibold text-slate-500">
+      <span className="whitespace-nowrap">Sort by</span>
+      <span className="flex min-w-0 gap-2">
+        <select value={value} onChange={(event) => setValue(event.target.value)} className={cx(INPUT, "mls-directory-sort-select min-w-0 flex-1 normal-case tracking-normal")}>
           {options.map(([option, label]) => <option key={option} value={option}>{label}</option>)}
         </select>
-        <button type="button" onClick={() => setDirection((current) => current === "asc" ? "desc" : "asc")} className="flex w-12 shrink-0 items-center justify-center rounded-2xl border border-slate-200 bg-white text-[#721100] transition hover:border-[#dd7d00]/50" aria-label="Reverse sort direction">
+        <button type="button" onClick={() => setDirection((current) => current === "asc" ? "desc" : "asc")} className="flex w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-[#721100] transition hover:border-[#dd7d00]/50" aria-label="Reverse sort direction" title={direction === "asc" ? "Ascending" : "Descending"}>
           {direction === "asc" ? <ArrowDownAZ size={19} /> : <ArrowUpAZ size={19} />}
         </button>
       </span>
@@ -227,8 +226,8 @@ function SortControl({ value, direction, options, setValue, setDirection }) {
 
 function OptionGroup({ label, options, values, onToggle, format = (value) => value }) {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-4">
-      <p className="text-xs font-black uppercase tracking-[.11em] text-[#dd7d00]">{label}</p>
+    <div className="mls-filter-group rounded-xl border border-slate-200 bg-white p-4">
+      <p className="text-xs font-bold text-slate-700">{label}</p>
       <div className="mt-3 max-h-44 space-y-2 overflow-y-auto pr-1">
         {options.length ? options.map((option) => (
           <label key={option} className="flex cursor-pointer items-start gap-2 text-sm font-semibold text-slate-700">
@@ -269,91 +268,59 @@ function PersonCard({ icon: Icon, title, subtitle, status, lines, onClick }) {
   );
 }
 
-function ClientTable({ clients, openClient }) {
-  const headings = ["Organization", "Primary Contact", "Email", "Phone", "Location", "Industry", "Default Service", "Default Setting", "Status", "Actions"];
-  return (
-    <>
-      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 lg:hidden">
-        {clients.map((client) => (
-          <PersonCard
-            key={client.id}
-            icon={Building2}
-            title={client.organization_name || client.email}
-            subtitle={client.primary_contact_name || client.email}
-            status={client.account_status}
-            lines={[
-              [getLocation(client), client.industry].filter(Boolean).join(" · "),
-              client.email,
-              client.phone,
-              client.default_service_type && `${client.default_service_type} · ${client.default_delivery_mode || "Setting not set"}`,
-            ]}
-            onClick={() => openClient(client)}
-          />
-        ))}
-      </div>
-      <div className="hidden overflow-hidden rounded-[1.75rem] border border-slate-200 bg-white shadow-sm lg:block">
-        <div className="overflow-x-auto">
-        <table className="min-w-full text-left text-sm">
-          <thead className="bg-[#721100]/5"><tr>{headings.map((heading) => <th key={heading} className="whitespace-nowrap border-b border-slate-200 px-4 py-3 text-[10px] font-black uppercase tracking-[.1em] text-slate-500">{heading}</th>)}</tr></thead>
-          <tbody>{clients.map((client) => (
-            <tr key={client.id} className="align-top transition hover:bg-[#fffaf2]">
-              {[client.organization_name, client.primary_contact_name, client.email || client.billing_email, client.phone || client.billing_phone, getLocation(client), client.industry, client.default_service_type, client.default_delivery_mode].map((value, index) => <td key={index} className="max-w-72 border-b border-slate-100 px-4 py-4 font-semibold text-slate-700"><span className="whitespace-normal">{displayValue(value)}</span></td>)}
-              <td className="border-b border-slate-100 px-4 py-4"><Badge value={client.account_status || "active"} /></td>
-              <td className="border-b border-slate-100 px-4 py-4"><button type="button" onClick={() => openClient(client)} className="rounded-xl bg-[#721100] px-3 py-2 text-xs font-black text-white">Open</button></td>
-            </tr>
-          ))}</tbody>
-        </table>
-        </div>
-      </div>
-    </>
-  );
+function directoryColumns(kind, open, onboarding) {
+  const text = (key, label, width, value = (row) => row[key], extra = {}) => ({ key, label, width, value, ...extra });
+  const identity = kind === "clients"
+    ? text("organization", "Organization", 235, (row) => row.organization_name || row.email, { required: true, pinned: "start" })
+    : text("name", "Interpreter", 210, (row) => [row.first_name, row.last_name].filter(Boolean).join(" ") || row.email, { required: true, pinned: "start" });
+  const detail = kind === "clients" ? [
+    text("contact", "Primary contact", 190, (row) => row.primary_contact_name),
+    text("email", "Email", 260, (row) => row.email || row.billing_email),
+    text("phone", "Phone", 155, (row) => row.phone || row.billing_phone),
+    text("location", "Location", 190, getLocation),
+    text("industry", "Industry", 170),
+    text("service", "Default service", 210, (row) => row.default_service_type),
+    text("setting", "Default setting", 185, (row) => row.default_delivery_mode),
+  ] : [
+    text("email", "Email", 260),
+    text("phone", "Phone", 155),
+    text("location", "Location", 185, getLocation),
+    text("credentials", "Credentials", 210),
+    text("modalities", "Modalities", 185),
+    text("settings", "Settings / experience", 265, (row) => row.areas_of_experience),
+    text("experience", "Years of experience", 165, (row) => row.years_experience),
+    text("preference", "Assignment preference", 195, (row) => row.assignment_type_preference),
+    text("onsite_rate", "On-site rate", 126, (row) => row.onsite_rate, { align: "end" }),
+    text("vri_rate", "VRI rate", 115, (row) => row.vri_rate, { align: "end" }),
+  ];
+  const status = {
+    key: "status", label: "Status", width: 180,
+    render: (row) => <div className="mls-table-status"><Badge value={kind === "clients" ? row.account_status || "active" : row.roster_status || "pending_profile"} />{kind === "interpreters" && onboarding.get(row.id) && <span className="mls-table-value mls-table-secondary" title={pretty(onboarding.get(row.id).stage)}>{pretty(onboarding.get(row.id).stage)}</span>}</div>,
+  };
+  return [identity, status, ...detail, {
+    key: "actions", label: "Actions", width: 108, required: true, pinned: "end",
+    render: (row) => <button type="button" onClick={() => open(row)} className="mls-table-open" aria-label={`Open ${identity.value(row) || "profile"}`}>Open <ArrowRight size={14} /></button>,
+  }];
 }
 
-function InterpreterTable({ interpreters, onboarding, openInterpreter }) {
-  const headings = ["First Name", "Last Name", "Email", "Phone", "Location", "Credentials", "Modalities", "Settings", "Experience", "Assignment Preference", "On-site Rate", "VRI Rate", "Status", "Actions"];
-  return (
-    <>
-      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 lg:hidden">
-        {interpreters.map((interpreter) => {
-          const pipeline = onboarding.get(interpreter.id);
-          return (
-            <PersonCard
-              key={interpreter.id}
-              icon={Users}
-              title={`${interpreter.first_name || ""} ${interpreter.last_name || ""}`.trim() || interpreter.email}
-              subtitle={getLocation(interpreter) || interpreter.email}
-              status={interpreter.roster_status}
-              lines={[
-                interpreter.email,
-                interpreter.phone,
-                interpreter.credentials && `Credentials: ${interpreter.credentials}`,
-                interpreter.assignment_type_preference && `Assignments: ${interpreter.assignment_type_preference}`,
-                pipeline && `Onboarding: ${pretty(pipeline.stage)}`,
-              ]}
-              onClick={() => openInterpreter(interpreter)}
-            />
-          );
-        })}
-      </div>
-      <div className="hidden overflow-hidden rounded-[1.75rem] border border-slate-200 bg-white shadow-sm lg:block">
-        <div className="overflow-x-auto">
-        <table className="min-w-full text-left text-sm">
-          <thead className="bg-[#721100]/5"><tr>{headings.map((heading) => <th key={heading} className="whitespace-nowrap border-b border-slate-200 px-4 py-3 text-[10px] font-black uppercase tracking-[.1em] text-slate-500">{heading}</th>)}</tr></thead>
-          <tbody>{interpreters.map((interpreter) => {
-            const pipeline = onboarding.get(interpreter.id);
-            return (
-              <tr key={interpreter.id} className="align-top transition hover:bg-[#fffaf2]">
-                {[interpreter.first_name, interpreter.last_name, interpreter.email, interpreter.phone, getLocation(interpreter), interpreter.credentials, interpreter.modalities, interpreter.areas_of_experience, interpreter.years_experience, interpreter.assignment_type_preference, interpreter.onsite_rate, interpreter.vri_rate].map((value, index) => <td key={index} className="max-w-72 border-b border-slate-100 px-4 py-4 font-semibold text-slate-700"><span className="whitespace-normal">{displayValue(value)}</span></td>)}
-                <td className="border-b border-slate-100 px-4 py-4"><div className="space-y-2"><Badge value={interpreter.roster_status || "pending_profile"} />{pipeline && <p className="whitespace-nowrap text-[10px] font-black uppercase tracking-[.08em] text-slate-400">{pretty(pipeline.stage)}</p>}</div></td>
-                <td className="border-b border-slate-100 px-4 py-4"><button type="button" onClick={() => openInterpreter(interpreter)} className="rounded-xl bg-[#721100] px-3 py-2 text-xs font-black text-white">Open</button></td>
-              </tr>
-            );
-          })}</tbody>
-        </table>
-        </div>
-      </div>
-    </>
-  );
+export function ClientTable({ clients, openClient }) {
+  return <DataTable label="Client directory" rows={clients} columns={directoryColumns("clients", openClient)} />;
+}
+
+export function InterpreterTable({ interpreters, onboarding, openInterpreter }) {
+  return <DataTable label="Interpreter directory" rows={interpreters} columns={directoryColumns("interpreters", openInterpreter, onboarding)} />;
+}
+
+function filterCount(filters, defaults) {
+  return Object.entries(filters).reduce((count, [key, value]) => count + (Array.isArray(value) ? value.length : value !== defaults[key] && value !== "" ? 1 : 0), 0);
+}
+
+function FilterToggle({ expanded, onClick, count, panelId }) {
+  return <button type="button" className="mls-table-control mls-filter-toggle" aria-expanded={expanded} aria-controls={panelId} onClick={onClick}><SlidersHorizontal size={16} /> Filters{count ? <span className="mls-filter-count">{count}</span> : null}<ChevronDown size={15} className={cx("transition-transform", expanded && "rotate-180")} /></button>;
+}
+
+function initialDirectoryView() {
+  return typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches ? "cards" : "list";
 }
 
 export default function AdminPeopleLean({ workspace, v2, actions }) {
@@ -374,8 +341,10 @@ export default function AdminPeopleLean({ workspace, v2, actions }) {
   }), [interpreters]);
 
   const [directory, setDirectory] = useState("interpreters");
-  const [clientView, setClientView] = useState("list");
-  const [interpreterView, setInterpreterView] = useState("list");
+  const [clientView, setClientView] = useState(initialDirectoryView);
+  const [clientFiltersOpen, setClientFiltersOpen] = useState(false);
+  const [interpreterFiltersOpen, setInterpreterFiltersOpen] = useState(false);
+  const [interpreterView, setInterpreterView] = useState(initialDirectoryView);
   const [clientQuery, setClientQuery] = useState("");
   const [interpreterQuery, setInterpreterQuery] = useState("");
   const [clientFilters, setClientFilters] = useState(EMPTY_CLIENT_FILTERS);
@@ -490,7 +459,7 @@ export default function AdminPeopleLean({ workspace, v2, actions }) {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="mls-directory space-y-5">
       <Hero title="People" actions={<ActionButton tone="gold" onClick={actions.openInvite}>Invite user</ActionButton>} />
 
       <DirectoryTabs active={directory} setActive={setDirectory} clients={clients.length} interpreters={interpreters.length} />
@@ -499,20 +468,19 @@ export default function AdminPeopleLean({ workspace, v2, actions }) {
         <>
           <Card>
             <SectionHeader title="Clients" />
-            <div className="mt-6 flex flex-col gap-3 xl:flex-row xl:items-center">
+            <div className="mls-directory-toolbar mt-4 flex flex-col gap-3 lg:flex-row lg:items-center">
               <SearchBar value={clientQuery} setValue={setClientQuery} placeholder="Search organization, contact, email, phone, or location" />
-              <ViewToggle mode={clientView} setMode={setClientView} />
+              <div className="mls-directory-tools"><FilterToggle expanded={clientFiltersOpen} onClick={() => setClientFiltersOpen((value) => !value)} count={filterCount(clientFilters, EMPTY_CLIENT_FILTERS)} panelId="client-filters" /><ViewToggle mode={clientView} setMode={setClientView} /></div>
             </div>
-            <div className="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-5">
+            {clientFiltersOpen && <div id="client-filters" className="mls-filter-panel mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
               <OptionGroup label="Industry" options={clientOptions.industries} values={clientFilters.industries} onToggle={(value) => toggleSelection(setClientFilters, "industries", value)} />
               <OptionGroup label="Account status" options={clientOptions.statuses} values={clientFilters.statuses} onToggle={(value) => toggleSelection(setClientFilters, "statuses", value)} format={pretty} />
               <OptionGroup label="Default service" options={clientOptions.services} values={clientFilters.services} onToggle={(value) => toggleSelection(setClientFilters, "services", value)} />
               <OptionGroup label="Default setting" options={clientOptions.deliveryModes} values={clientFilters.deliveryModes} onToggle={(value) => toggleSelection(setClientFilters, "deliveryModes", value)} />
-              <SortControl value={clientSort} direction={clientDirection} options={CLIENT_SORT_OPTIONS} setValue={setClientSort} setDirection={setClientDirection} />
-            </div>
-            <div className="mt-5 flex flex-col gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
+            </div>}
+            <div className="mls-directory-results mt-4 flex flex-col gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:items-center sm:justify-between">
               <p className="flex items-center gap-2 text-sm font-bold text-slate-500"><SlidersHorizontal size={16} /> Showing {filteredClients.length} of {clients.length} clients</p>
-              <ActionButton tone="soft" icon={X} onClick={clearClients}>Clear filters</ActionButton>
+              <div className="mls-directory-tools"><SortControl value={clientSort} direction={clientDirection} options={CLIENT_SORT_OPTIONS} setValue={setClientSort} setDirection={setClientDirection} />{(clientQuery || filterCount(clientFilters, EMPTY_CLIENT_FILTERS) || clientSort !== "organization" || clientDirection !== "asc") ? <ActionButton tone="soft" icon={X} onClick={clearClients}>Clear</ActionButton> : null}</div>
             </div>
           </Card>
           {filteredClients.length ? clientView === "list" ? <ClientTable clients={filteredClients} openClient={actions.openClient} /> : (
@@ -527,9 +495,9 @@ export default function AdminPeopleLean({ workspace, v2, actions }) {
             <SectionHeader title="Interpreters" />
             <div className="mt-6 flex flex-col gap-3 xl:flex-row xl:items-center">
               <SearchBar value={interpreterQuery} setValue={setInterpreterQuery} placeholder="Search name, email, phone, location, credentials, or experience" />
-              <ViewToggle mode={interpreterView} setMode={setInterpreterView} />
+              <div className="mls-directory-tools"><FilterToggle expanded={interpreterFiltersOpen} onClick={() => setInterpreterFiltersOpen((value) => !value)} count={filterCount(interpreterFilters, EMPTY_INTERPRETER_FILTERS)} panelId="interpreter-filters" /><ViewToggle mode={interpreterView} setMode={setInterpreterView} /></div>
             </div>
-            <div className="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+            {interpreterFiltersOpen && <div id="interpreter-filters" className="mls-filter-panel mt-4 space-y-3"><div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
               <OptionGroup label="Credentials" options={CREDENTIAL_OPTIONS} values={interpreterFilters.credentials} onToggle={(value) => toggleSelection(setInterpreterFilters, "credentials", value)} />
               <OptionGroup label="Modalities" options={MODALITY_OPTIONS} values={interpreterFilters.modalities} onToggle={(value) => toggleSelection(setInterpreterFilters, "modalities", value)} />
               <OptionGroup label="Settings / experience" options={SETTING_OPTIONS} values={interpreterFilters.settings} onToggle={(value) => toggleSelection(setInterpreterFilters, "settings", value)} />
@@ -545,11 +513,10 @@ export default function AdminPeopleLean({ workspace, v2, actions }) {
               <label className="text-xs font-black uppercase tracking-[.1em] text-slate-500">Rate type<select className={cx(INPUT, "mt-2 normal-case tracking-normal")} value={interpreterFilters.rateType} onChange={(event) => setInterpreterFilters({ ...interpreterFilters, rateType: event.target.value })}><option value="either">Either rate</option><option value="onsite">On-site rate</option><option value="vri">VRI rate</option></select></label>
               <label className="text-xs font-black uppercase tracking-[.1em] text-slate-500">Minimum rate<input type="number" min="0" className={cx(INPUT, "mt-2 normal-case tracking-normal")} value={interpreterFilters.minRate} onChange={(event) => setInterpreterFilters({ ...interpreterFilters, minRate: event.target.value })} /></label>
               <label className="text-xs font-black uppercase tracking-[.1em] text-slate-500">Maximum rate<input type="number" min="0" className={cx(INPUT, "mt-2 normal-case tracking-normal")} value={interpreterFilters.maxRate} onChange={(event) => setInterpreterFilters({ ...interpreterFilters, maxRate: event.target.value })} /></label>
-              <SortControl value={interpreterSort} direction={interpreterDirection} options={INTERPRETER_SORT_OPTIONS} setValue={setInterpreterSort} setDirection={setInterpreterDirection} />
-            </div>
+            </div></div>}
             <div className="mt-5 flex flex-col gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
               <p className="flex items-center gap-2 text-sm font-bold text-slate-500"><SlidersHorizontal size={16} /> Showing {filteredInterpreters.length} of {interpreters.length} interpreters</p>
-              <ActionButton tone="soft" icon={X} onClick={clearInterpreters}>Clear filters</ActionButton>
+              <div className="mls-directory-tools"><SortControl value={interpreterSort} direction={interpreterDirection} options={INTERPRETER_SORT_OPTIONS} setValue={setInterpreterSort} setDirection={setInterpreterDirection} />{(interpreterQuery || filterCount(interpreterFilters, EMPTY_INTERPRETER_FILTERS) || interpreterSort !== "last_name" || interpreterDirection !== "asc") ? <ActionButton tone="soft" icon={X} onClick={clearInterpreters}>Clear</ActionButton> : null}</div>
             </div>
           </Card>
           {filteredInterpreters.length ? interpreterView === "list" ? <InterpreterTable interpreters={filteredInterpreters} onboarding={onboarding} openInterpreter={actions.openInterpreter} /> : (

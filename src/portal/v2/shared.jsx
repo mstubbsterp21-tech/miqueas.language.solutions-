@@ -22,7 +22,7 @@ export function ActionButton({ children, onClick, type = "button", tone = "prima
     danger: "bg-rose-50 text-rose-700 hover:bg-rose-100",
   };
   return (
-    <button type={type} onClick={onClick} disabled={disabled} className={cx("inline-flex min-h-11 min-w-0 max-w-full items-center justify-center gap-2 rounded-2xl px-4 py-3 text-center text-sm font-black leading-5 transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50", styles[tone])}>
+    <button type={type} onClick={onClick} disabled={disabled} className={cx("mls-action-button inline-flex min-h-11 min-w-0 max-w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-center text-sm font-semibold leading-5 transition disabled:cursor-not-allowed disabled:opacity-50", styles[tone])}>
       {disabled ? <Loader2 size={16} className="animate-spin" /> : Icon ? <Icon size={16} /> : null}
       {children}
     </button>

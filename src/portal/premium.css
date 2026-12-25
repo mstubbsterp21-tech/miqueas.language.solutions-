@@ -1,0 +1,264 @@
+/* Portal workspace skin. The public website's warm neutrals and brand accents
+   carry into a compact operational UI, without overriding account customization. */
+.mls-public-shell:has(.mls-portal-premium) { overflow-x: clip; }
+.mls-portal-premium {
+  --mls-portal-surface: #fffdfa;
+  --mls-portal-subtle: #f7f3ee;
+  --mls-portal-border: #e3d8ce;
+  --mls-portal-line: #ede6df;
+  --mls-portal-text: #30231e;
+  --mls-portal-muted: #71645d;
+  --mls-portal-hover: #fbf2e8;
+  --mls-portal-header: rgba(255, 253, 250, .96);
+  --mls-portal-shadow: 0 3px 15px rgba(64, 39, 24, .055);
+  --mls-portal-action-text: var(--mls-primary-ink);
+  color: var(--mls-portal-text);
+  overflow-x: clip !important;
+  font-variant-numeric: tabular-nums;
+}
+.mls-portal-premium.mls-dark-theme {
+  --mls-portal-surface: #211815;
+  --mls-portal-subtle: #2a1f1a;
+  --mls-portal-border: #4e382d;
+  --mls-portal-line: #3c2a22;
+  --mls-portal-text: #f6ece3;
+  --mls-portal-muted: #cfbfb3;
+  --mls-portal-hover: #36251c;
+  --mls-portal-header: rgba(29, 20, 16, .96);
+  --mls-portal-shadow: 0 4px 15px rgba(0, 0, 0, .17);
+  --mls-portal-action-text: var(--mls-primary-on-dark);
+  color-scheme: dark;
+}
+.mls-portal-premium .mls-portal-ambient { background: radial-gradient(ellipse at 86% 0%, color-mix(in srgb, var(--mls-accent) 6%, transparent), transparent 42%); }
+.mls-portal-premium .mls-portal-frame { width: 100%; grid-template-columns: minmax(0, 1fr); }
+.mls-portal-premium .mls-shell-content { min-width: 0; }
+.mls-portal-premium .mls-portal-content { width: 100%; max-width: 112rem; margin-inline: auto; padding-bottom: 2rem; }
+.mls-portal-premium .mls-portal-sidebar { border-right: 1px solid color-mix(in srgb, var(--mls-accent) 20%, var(--mls-sidebar)); box-shadow: 4px 0 24px rgba(36,19,14,.09); }
+.mls-portal-premium .mls-sidebar-brand { padding: 1.15rem 1rem .9rem; }
+.mls-portal-premium .mls-portal-logo {
+  display: flex; min-height: 78px; align-items: center; justify-content: center;
+  padding: .55rem .85rem; background: #fdf9f5; border: 1px solid rgba(223,125,0,.16); border-radius: .85rem;
+}
+.mls-portal-premium .mls-portal-logo img { width: auto; height: auto; max-height: 73px; max-width: 100%; }
+.mls-portal-premium .mls-sidebar-account { border-radius: .7rem; padding: .65rem .3rem; }
+.mls-portal-premium .mls-sidebar-account .truncate { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mls-portal-premium .mls-sidebar-navigation { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.18) transparent; }
+.mls-portal-premium .mls-side-link { position: relative; line-height: 1.3; min-height: 43px; white-space: normal; overflow-wrap: normal; }
+.mls-portal-premium .mls-side-link-active { box-shadow: inset 3px 0 var(--mls-accent); font-weight: 700; }
+.mls-portal-premium .mls-side-link-active > svg:first-child { color: var(--mls-accent-on-dark); }
+.mls-portal-premium .mls-portal-header {
+  background: var(--mls-portal-header) !important;
+  border-color: var(--mls-portal-border) !important; min-height: 66px;
+  display: flex; align-items: center; padding-top: max(.65rem, env(safe-area-inset-top)); padding-bottom: .65rem;
+}
+.mls-portal-premium .mls-portal-header > div { width: 100%; }
+.mls-portal-premium .mls-header-role { color: var(--mls-portal-muted); font-size: .71rem; font-weight: 600; line-height: 1.2; }
+.mls-portal-premium .mls-header-title { color: var(--mls-portal-text); margin-top: .15rem; font-size: 1.16rem; font-weight: 730; letter-spacing: -.025em; line-height: 1.2; }
+.mls-portal-premium .mls-header-control { border-color: var(--mls-portal-border) !important; background: var(--mls-portal-surface) !important; color: var(--mls-portal-action-text) !important; }
+.mls-portal-premium .mls-header-control svg { color: var(--mls-portal-action-text) !important; }
+.mls-portal-premium .mls-header-control select { color: var(--mls-portal-text); background: transparent; }
+.mls-portal-premium .mls-header-control .text-slate-500 { color: var(--mls-portal-muted); }
+.mls-portal-premium .mls-mobile-nav { border-color: var(--mls-portal-border) !important; background: var(--mls-portal-header) !important; }
+.mls-portal-premium .mls-mobile-nav button:not([aria-current="page"]) { color: var(--mls-portal-muted); }
+.mls-portal-premium .mls-mobile-nav .mls-mobile-more-active { background: var(--mls-primary); color: var(--mls-on-primary) !important; }
+
+/* Avoid breaking ordinary words into letters. Allow exceptionally long tokens
+   to wrap at a cell boundary, not in the middle of every normal word. */
+.mls-portal-premium main :is(p, span, h1, h2, h3, h4, button, a, label) {
+  word-break: normal;
+  overflow-wrap: break-word;
+  hyphens: none;
+}
+.mls-portal-premium main :is(button, a, label) > svg { flex-shrink: 0; }
+.mls-portal-premium main :is(.truncate, .whitespace-nowrap) { overflow-wrap: normal; word-break: normal; }
+.mls-portal-premium main .mls-status-pill { font-size: .71rem; font-weight: 650; text-transform: none; letter-spacing: 0; line-height: 1.15; white-space: normal; overflow-wrap: normal; }
+.mls-portal-premium main .mls-card {
+  color: var(--mls-portal-text); background: var(--mls-portal-surface) !important;
+  border: 1px solid var(--mls-portal-border) !important; box-shadow: var(--mls-portal-shadow) !important;
+}
+.mls-portal-premium main .mls-card[data-custom-shape="soft"] { border-radius: 1.2rem !important; }
+.mls-portal-premium main .mls-card[data-custom-shape="rounded"] { border-radius: .9rem !important; }
+.mls-portal-premium main .mls-card[data-custom-shape="square"] { border-radius: .4rem !important; }
+.mls-portal-premium main .mls-card[data-custom-size="medium"] { min-height: 0; padding: clamp(1rem, 1.7vw, 1.35rem) !important; overflow: visible !important; }
+.mls-portal-premium main .mls-card[data-custom-size="large"] { min-height: 0; }
+.mls-portal-premium main .mls-card[role="button"]:hover,
+.mls-portal-premium main button.mls-card:hover { border-color: color-mix(in srgb, var(--mls-accent) 50%, var(--mls-portal-border)) !important; box-shadow: 0 5px 19px rgba(63,33,13,.1) !important; }
+.mls-portal-premium[data-card-style="glass"] main .mls-card { background: color-mix(in srgb, var(--mls-portal-surface) 90%, transparent) !important; backdrop-filter: blur(20px); }
+.mls-portal-premium[data-card-style="flat"] main .mls-card { box-shadow: none !important; }
+.mls-portal-premium main .mls-section-title { font-size: clamp(1.15rem, 1.7vw, 1.55rem); font-weight: 720; line-height: 1.2; letter-spacing: -.025em; }
+.mls-portal-premium main .mls-section-header > div:last-child { min-width: 0; }
+.mls-portal-premium main .mls-section-header p { color: var(--mls-portal-muted) !important; line-height: 1.55; }
+.mls-portal-premium main .mls-portal-hero {
+  min-height: 0; padding: clamp(1.1rem, 2.4vw, 2rem);
+  border-radius: 1rem; border: 1px solid color-mix(in srgb, var(--mls-accent) 25%, var(--mls-hero-end));
+  box-shadow: 0 5px 20px rgba(58, 25, 12, .09);
+  background-image: linear-gradient(116deg, color-mix(in srgb, var(--mls-hero-end) 70%, var(--mls-hero-start)), var(--mls-hero-end)) !important;
+}
+.mls-portal-premium main .mls-hero-accent {
+  background: radial-gradient(ellipse at 4% 100%, color-mix(in srgb, var(--mls-accent) 13%, transparent), transparent 44%),
+              radial-gradient(ellipse at 96% 3%, color-mix(in srgb, var(--mls-accent) 10%, transparent), transparent 45%);
+}
+.mls-portal-premium main .mls-portal-hero-title { margin: 0; line-height: 1.12; font-weight: 720; letter-spacing: -.035em; color: var(--mls-on-hero) !important; }
+.mls-portal-premium main .mls-hero-actions { justify-content: flex-start; align-items: stretch; flex-shrink: 0; max-width: min(100%, 32rem); }
+.mls-portal-premium main .mls-hero-actions :is(button, a) { min-height: 44px; border-radius: .65rem; box-shadow: none !important; }
+.mls-portal-premium main .mls-hero-actions [class~="bg-[#dd7d00]"] { background: #f6e5d4 !important; color: #421a13 !important; border: 1px solid #f6e5d4 !important; }
+.mls-portal-premium main .mls-hero-actions [class~="bg-white"] { background: transparent !important; color: #fff7ef !important; border: 1px solid rgba(255,241,224,.4) !important; }
+.mls-portal-premium main .mls-hero-actions [class~="bg-white"]:hover { background: rgba(255,255,255,.10) !important; }
+.mls-portal-premium main .mls-hero-actions [class~="text-[#721100]"] { color: #fff7ef !important; }
+.mls-portal-premium main .mls-action-button { border-radius: .65rem; font-weight: 650; }
+.mls-portal-premium main .mls-action-button[class~="bg-white"] { background: var(--mls-portal-surface) !important; border-color: var(--mls-portal-border) !important; color: var(--mls-portal-action-text) !important; }
+.mls-portal-premium main .mls-input, .mls-portal-premium .mls-modal-surface .mls-input {
+  background: var(--mls-portal-surface) !important; border-color: var(--mls-portal-border) !important; color: var(--mls-portal-text) !important;
+  border-radius: .7rem; min-height: 44px; box-shadow: none; line-height: 1.4;
+}
+.mls-portal-premium .mls-input:focus { border-color: var(--mls-accent) !important; }
+.mls-portal-premium .mls-input::placeholder { color: var(--mls-portal-muted); opacity: .82; }
+.mls-portal-premium main .mls-empty-state { background: var(--mls-portal-subtle) !important; border-color: var(--mls-portal-border) !important; }
+.mls-portal-premium .mls-modal-surface { background: var(--mls-portal-subtle) !important; color: var(--mls-portal-text) !important; border-radius: 1rem; }
+.mls-portal-premium .mls-modal-header { background: var(--mls-portal-surface) !important; border-color: var(--mls-portal-border) !important; }
+.mls-portal-premium .mls-modal-header :is(h2, p) { color: var(--mls-portal-text) !important; }
+.mls-portal-premium.mls-dark-theme .mls-modal-surface :is(.bg-white,.bg-slate-50) { background: var(--mls-portal-surface) !important; }
+.mls-portal-premium.mls-dark-theme .mls-modal-surface :is(.text-slate-950,.text-slate-900,.text-slate-800,.text-slate-700) { color: var(--mls-portal-text) !important; }
+.mls-portal-premium.mls-dark-theme .mls-modal-surface :is(.text-slate-600,.text-slate-500,.text-slate-400) { color: var(--mls-portal-muted) !important; }
+.mls-portal-premium.mls-dark-theme .mls-modal-surface [class~="text-[#721100]"] { color: var(--mls-primary-on-dark) !important; }
+.mls-portal-premium.mls-dark-theme main :is(.bg-slate-50,.bg-white) { border-color: var(--mls-portal-border) !important; }
+.mls-portal-premium main .mls-card :is(.text-slate-950,.text-slate-900,.text-slate-800) { color: var(--mls-portal-text) !important; }
+.mls-portal-premium main .mls-card :is(.text-slate-500,.text-slate-600) { color: var(--mls-portal-muted) !important; }
+.mls-portal-premium main .mls-status-pill.bg-slate-50,
+.mls-portal-premium main .mls-status-pill.bg-slate-100 { color: var(--mls-portal-muted) !important; background: var(--mls-portal-subtle) !important; border-color: var(--mls-portal-border) !important; }
+
+/* Metrics keep their existing customization controls, but use responsive,
+   content-aware four-column packing instead of oversized half-width cards. */
+.mls-portal-premium main :is(div, section, article):has(> .mls-metric-card) {
+  container-type: inline-size;
+  gap: .85rem;
+  align-items: stretch;
+}
+.mls-portal-premium main .mls-metric-card[data-custom-size="medium"] { min-height: 7.5rem; padding: .95rem !important; }
+.mls-portal-premium main .mls-metric-inner { display: grid; gap: .3rem; min-width: 0; }
+.mls-portal-premium main .mls-metric-top { display: flex; align-items: center; justify-content: space-between; gap: .45rem; min-width: 0; }
+.mls-portal-premium main .mls-metric-label { font-size: .8rem; font-weight: 650; color: var(--mls-portal-muted); line-height: 1.3; }
+.mls-portal-premium main .mls-metric-icon { width: 2.15rem; height: 2.15rem; flex-shrink: 0; }
+.mls-portal-premium.mls-dark-theme main .mls-metric-icon { background: color-mix(in srgb, var(--mls-accent) 15%, var(--mls-portal-surface)) !important; color: var(--mls-accent-on-dark) !important; }
+.mls-portal-premium main .mls-metric-value { font-size: clamp(1.4rem, 2.2vw, 2rem); font-weight: 740; line-height: 1.18; letter-spacing: -.035em; font-variant-numeric: tabular-nums; overflow-wrap: normal; }
+.mls-portal-premium main .mls-metric-note { font-size: .73rem; line-height: 1.4; color: var(--mls-portal-muted); }
+@container (min-width: 360px) {
+  .mls-portal-premium main :is(div, section, article):has(> .mls-metric-card) > .mls-metric-card[data-custom-size="medium"] { grid-column: span 6 !important; }
+}
+@container (min-width: 820px) {
+  .mls-portal-premium main :is(div, section, article):has(> .mls-metric-card) > .mls-metric-card[data-custom-size="medium"] { grid-column: span 3 !important; }
+}
+@container (min-width: 1180px) {
+  .mls-portal-premium main :is(div, section, article):has(> .mls-metric-card) > .mls-metric-card[data-custom-size="small"] { grid-column: span 3 !important; }
+}
+
+/* Directory table: fixed column widths, independently scrollable, sticky
+   header and identity/action columns, optional wrapping and compact pagination. */
+.mls-portal-premium .mls-data-table {
+  color: var(--mls-portal-text); background: var(--mls-portal-surface); border: 1px solid var(--mls-portal-border);
+  border-radius: 1rem; box-shadow: var(--mls-portal-shadow); width: 100%; min-width: 0; overflow: hidden;
+}
+.mls-portal-premium .mls-table-toolbar, .mls-portal-premium .mls-table-footer {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .65rem;
+  padding: .75rem 1rem; background: var(--mls-portal-surface);
+}
+.mls-portal-premium .mls-table-toolbar { border-bottom: 1px solid var(--mls-portal-border); }
+.mls-portal-premium .mls-table-footer { border-top: 1px solid var(--mls-portal-border); color: var(--mls-portal-muted); font-size: .8rem; }
+.mls-portal-premium .mls-table-count { color: var(--mls-portal-muted); font-size: .83rem; }
+.mls-portal-premium .mls-table-count strong { color: var(--mls-portal-text); }
+.mls-portal-premium .mls-table-controls, .mls-portal-premium .mls-directory-tools { display: flex; min-width: 0; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.mls-portal-premium .mls-table-control, .mls-portal-premium .mls-table-open {
+  display: inline-flex; min-height: 36px; align-items: center; justify-content: center; gap: .4rem;
+  padding: .4rem .7rem; border: 1px solid var(--mls-portal-border); border-radius: .55rem;
+  color: var(--mls-portal-action-text); background: var(--mls-portal-surface);
+  white-space: nowrap; overflow-wrap: normal; font-size: .79rem; font-weight: 650; line-height: 1.2;
+}
+.mls-portal-premium .mls-table-control svg, .mls-portal-premium .mls-table-open svg { flex-shrink: 0; }
+.mls-portal-premium .mls-table-control:hover:not(:disabled), .mls-portal-premium .mls-table-open:hover { background: var(--mls-portal-hover); border-color: var(--mls-accent); }
+.mls-portal-premium .mls-table-control[aria-pressed="true"], .mls-portal-premium .mls-table-control[aria-expanded="true"] { background: var(--mls-portal-hover); border-color: var(--mls-accent); }
+.mls-portal-premium .mls-table-control:disabled { opacity: .35; cursor: not-allowed; }
+.mls-portal-premium .mls-table-page { width: 34px; padding: .3rem; }
+.mls-portal-premium .mls-table-page-number { min-width: 3rem; text-align: center; white-space: nowrap; }
+.mls-portal-premium .mls-table-page-size { display: flex; align-items: center; gap: .4rem; white-space: nowrap; }
+.mls-portal-premium .mls-table-page-size select { min-height: 34px; border: 1px solid var(--mls-portal-border); border-radius: .5rem; color: var(--mls-portal-text); background: var(--mls-portal-surface); padding: .25rem .4rem; }
+.mls-portal-premium .mls-table-column-panel { padding: .85rem 1rem; background: var(--mls-portal-subtle); border-bottom: 1px solid var(--mls-portal-border); }
+.mls-portal-premium .mls-table-column-heading { display: flex; justify-content: space-between; align-items: center; gap: .75rem; font-size: .82rem; }
+.mls-portal-premium .mls-table-link { color: var(--mls-portal-action-text); font-size: .8rem; font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
+.mls-portal-premium .mls-table-column-options { display: grid; gap: .55rem .9rem; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin-top: .75rem; }
+.mls-portal-premium .mls-table-column-options label { display: flex; align-items: center; gap: .5rem; min-width: 0; font-size: .8rem; color: var(--mls-portal-text); }
+.mls-portal-premium .mls-table-column-options input { flex-shrink: 0; width: 16px; height: 16px; }
+.mls-portal-premium .mls-table-scroll {
+  width: 100%; min-width: 0; max-height: min(62vh, 37rem);
+  overflow: auto; overscroll-behavior: contain; scrollbar-width: auto;
+  scrollbar-color: color-mix(in srgb, var(--mls-accent) 40%, var(--mls-portal-border)) var(--mls-portal-subtle);
+}
+.mls-portal-premium .mls-table-scroll:focus-visible { outline: 2px solid var(--mls-accent); outline-offset: -2px; }
+.mls-portal-premium .mls-table-scroll table {
+  border-collapse: separate; border-spacing: 0; table-layout: fixed; color: var(--mls-portal-text); text-align: left; font-size: .84rem;
+}
+.mls-portal-premium .mls-table-scroll :is(th,td) {
+  padding: .72rem .85rem; vertical-align: middle; line-height: 1.4; border-bottom: 1px solid var(--mls-portal-line);
+  background: var(--table-row, var(--mls-portal-surface)); overflow-wrap: normal; word-break: normal; white-space: nowrap;
+  font-weight: 450;
+}
+.mls-portal-premium .mls-table-scroll thead th {
+  position: sticky; top: 0; z-index: 2; background: var(--mls-portal-subtle);
+  font-size: .73rem; font-weight: 700; letter-spacing: .012em; color: var(--mls-portal-muted);
+  border-bottom: 1px solid var(--mls-portal-border);
+}
+.mls-portal-premium .mls-table-scroll tbody tr:nth-child(even) { --table-row: color-mix(in srgb, var(--mls-portal-subtle) 50%, var(--mls-portal-surface)); }
+.mls-portal-premium .mls-table-scroll tbody tr:hover, .mls-portal-premium .mls-table-scroll tbody tr:focus-within { --table-row: var(--mls-portal-hover); }
+.mls-portal-premium .mls-table-scroll tbody tr:last-child :is(th,td) { border-bottom: 0; }
+.mls-portal-premium .mls-table-scroll tbody th { font-weight: 700; color: var(--mls-portal-text); }
+.mls-portal-premium .mls-table-scroll [data-align="end"] { text-align: right; font-variant-numeric: tabular-nums; }
+.mls-portal-premium .mls-table-value {
+  display: block; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  word-break: normal; overflow-wrap: normal; hyphens: none;
+}
+.mls-portal-premium .mls-data-table[data-wrap="true"] .mls-table-value { white-space: normal; overflow-wrap: break-word; text-overflow: clip; }
+.mls-portal-premium .mls-table-status { display: flex; flex-direction: column; gap: .25rem; align-items: flex-start; min-width: 0; }
+.mls-portal-premium .mls-table-status .mls-status-pill { white-space: nowrap; max-width: 100%; }
+.mls-portal-premium .mls-table-secondary { color: var(--mls-portal-muted); font-size: .71rem; }
+.mls-portal-premium .mls-table-open { min-height: 32px; padding: .37rem .5rem; }
+.mls-portal-premium .mls-directory-search { background: var(--mls-portal-surface) !important; border-color: var(--mls-portal-border) !important; }
+.mls-portal-premium .mls-directory-search input { color: var(--mls-portal-text) !important; background: transparent !important; border: 0 !important; min-width: 0; }
+.mls-portal-premium .mls-directory-search svg { flex-shrink: 0; color: var(--mls-portal-action-text) !important; }
+.mls-portal-premium .mls-view-toggle { background: var(--mls-portal-subtle) !important; border-color: var(--mls-portal-border) !important; flex-shrink: 0; }
+.mls-portal-premium .mls-view-toggle button { border-radius: .5rem; padding: .48rem .7rem; font-size: .8rem; font-weight: 650; }
+.mls-portal-premium .mls-filter-toggle { min-height: 40px; }
+.mls-portal-premium .mls-filter-count { display: inline-grid; place-items: center; min-width: 1.2rem; height: 1.2rem; padding: 0 .2rem; background: var(--mls-accent); color: var(--mls-on-accent); border-radius: 999px; font-size: .67rem; }
+.mls-portal-premium .mls-directory-sort-select { min-height: 38px; max-width: 180px; width: auto; padding: .4rem .6rem; font-size: .8rem; }
+.mls-portal-premium .mls-directory-sort button { border-color: var(--mls-portal-border) !important; background: var(--mls-portal-surface) !important; }
+.mls-portal-premium .mls-filter-panel { border-top: 1px solid var(--mls-portal-line); padding-top: .85rem; }
+.mls-portal-premium .mls-filter-group { border-color: var(--mls-portal-border) !important; background: var(--mls-portal-subtle) !important; }
+.mls-portal-premium .mls-filter-group input { flex-shrink: 0; }
+.mls-portal-premium .mls-directory-results { border-color: var(--mls-portal-line) !important; }
+.mls-portal-premium .mls-availability-scroll { max-width: 100%; overscroll-behavior-inline: contain; scrollbar-color: var(--mls-portal-border) transparent; }
+.mls-portal-premium .mls-availability-grid .mls-availability-choice button { white-space: nowrap; font-size: .7rem; overflow-wrap: normal; }
+@media (min-width: 768px) {
+  .mls-portal-premium .mls-table-scroll [data-pinned="start"] { position: sticky; left: 0; z-index: 1; box-shadow: 3px 0 5px rgba(58,30,14,.04); border-right: 1px solid var(--mls-portal-border); }
+  .mls-portal-premium .mls-table-scroll thead [data-pinned="start"] { z-index: 3; }
+  .mls-portal-premium .mls-table-scroll [data-pinned="end"] { position: sticky; right: 0; z-index: 1; border-left: 1px solid var(--mls-portal-border); box-shadow: -3px 0 5px rgba(58,30,14,.04); }
+  .mls-portal-premium .mls-table-scroll thead [data-pinned="end"] { z-index: 3; }
+}
+@media (min-width: 1024px) {
+  .mls-portal-premium .mls-portal-frame { grid-template-columns: 248px minmax(0,1fr); }
+  .mls-portal-premium .mls-portal-content { padding: 1.6rem 1.75rem 2.25rem; }
+}
+@media (min-width: 1440px) {
+  .mls-portal-premium .mls-portal-frame { grid-template-columns: 260px minmax(0,1fr); }
+  .mls-portal-premium .mls-portal-content { padding-inline: 2.1rem; }
+}
+@media (max-width: 767px) {
+  .mls-portal-premium .mls-table-toolbar, .mls-portal-premium .mls-table-footer { padding: .65rem .75rem; }
+  .mls-portal-premium .mls-table-scroll { max-height: 58vh; }
+  .mls-portal-premium .mls-directory-tools { gap: .3rem; }
+  .mls-portal-premium .mls-portal-hero { padding: 1.15rem; }
+  .mls-portal-premium .mls-hero-actions { max-width: 100%; }
+  .mls-portal-premium .mls-header-title { font-size: 1.01rem; }
+  .mls-portal-premium .mls-portal-content { padding: .85rem; padding-bottom: 1.25rem; }
+  .mls-portal-premium .mls-table-control, .mls-portal-premium .mls-table-open { min-height: 40px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mls-portal-premium * { scroll-behavior: auto !important; }
+}
