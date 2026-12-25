@@ -38,6 +38,6 @@
     "globals": "^17.4.0",
     "playwright": "^1.59.1",
     "tailwindcss": "^4.2.2",
-    "vite": "8.1.5"
+    "vite": "8.1.7"
   }
 }
