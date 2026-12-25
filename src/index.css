@@ -2026,3 +2026,68 @@ html[data-a11y-text-scale]:not([data-a11y-text-scale="0"]) .mls-insights-hero-me
 html[data-a11y-text-scale]:not([data-a11y-text-scale="0"]) .mls-insights-wordmark { flex-wrap: wrap; }
 html:is([data-a11y-high-contrast="true"],[data-a11y-solid-backgrounds="true"]) .mls-insights-hero-media { display: none; }
 html:is([data-a11y-high-contrast="true"],[data-a11y-solid-backgrounds="true"]) .mls-insights-hero-inner { grid-template-columns: 1fr; min-height: 0; }
+
+/* Interpreter network application: centered introduction, independent question scroll.
+   Progress and navigation remain visible as each section is completed. */
+.mls-network-background .mls-network-application-intro {
+  text-align: center;
+}
+.mls-network-background .mls-network-application-intro :is(h1, p) {
+  margin-inline: auto;
+}
+.mls-network-background .mls-network-application-intro p {
+  max-width: 46rem;
+}
+.mls-network-background .mls-network-application-form {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: clamp(27rem, 64vh, 47rem);
+  height: clamp(27rem, 64dvh, 47rem);
+  border: 1px solid var(--mls-border);
+  border-radius: var(--mls-editorial-radius);
+  background: var(--mls-card);
+  min-width: 0;
+  margin: 0;
+}
+.mls-network-background .mls-network-application-form > * {
+  margin-block: 0 !important;
+  min-width: 0;
+}
+.mls-network-background .mls-network-form-progress {
+  border: 0;
+  border-bottom: 1px solid var(--mls-border) !important;
+  border-radius: var(--mls-editorial-radius) var(--mls-editorial-radius) 0 0 !important;
+  padding: 1rem clamp(1.1rem, 3.5vw, 2rem);
+}
+.mls-network-background .mls-network-form-questions {
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior-y: contain;
+  scrollbar-gutter: stable;
+  scrollbar-color: var(--mls-brand-ink) var(--mls-muted-surface);
+  scroll-padding-block: 1rem;
+  -webkit-overflow-scrolling: touch;
+}
+.mls-network-background .mls-network-form-questions:focus-visible {
+  outline: 2px solid var(--mls-brand-ink);
+  outline-offset: -2px;
+}
+.mls-network-background .mls-network-form-questions > .mls-application-card {
+  border: 0;
+  border-radius: 0 !important;
+  min-width: 0;
+}
+.mls-network-background .mls-network-application-form > .mls-network-form-controls {
+  border-top: 1px solid var(--mls-border);
+  border-radius: 0 0 var(--mls-editorial-radius) var(--mls-editorial-radius);
+  padding: .8rem clamp(1.1rem, 3.5vw, 2rem);
+}
+@media (max-width:639px) {
+  .mls-network-background .mls-network-application-form {
+    height: clamp(25rem, 67vh, 42rem);
+    height: clamp(25rem, 67dvh, 42rem);
+  }
+  .mls-network-background .mls-network-form-controls { flex-direction: row; }
+  .mls-network-background .mls-network-form-controls .btn { flex: 1; min-width: 0; }
+}

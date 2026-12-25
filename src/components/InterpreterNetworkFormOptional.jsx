@@ -211,11 +211,25 @@ export default function InterpreterNetworkFormOptional({ palette = defaultPalett
   const [step, setStep] = useState(1);
   const previousStep = useRef(step);
   const stepRef = useRef(null);
+  const questionsRef = useRef(null);
+  const scrollToValidationError = useRef(false);
+  const [errors, setErrors] = useState({});
   useEffect(() => {
-    if (previousStep.current !== step) stepRef.current?.focus();
+    if (previousStep.current !== step) {
+      if (questionsRef.current) questionsRef.current.scrollTop = 0;
+      stepRef.current?.focus({ preventScroll: true });
+    }
     previousStep.current = step;
   }, [step]);
-  const [errors, setErrors] = useState({});
+  useEffect(() => {
+    if (!scrollToValidationError.current) return;
+    scrollToValidationError.current = false;
+    const panel = questionsRef.current;
+    const firstError = panel?.querySelector('[role="alert"]');
+    if (panel && firstError) {
+      panel.scrollTop += firstError.getBoundingClientRect().top - panel.getBoundingClientRect().top - 80;
+    }
+  }, [errors]);
   const [submitted, setSubmitted] = useState(false);
   const [submitError, setSubmitError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -351,6 +365,7 @@ export default function InterpreterNetworkFormOptional({ palette = defaultPalett
 
   const validateStep = (currentStep) => {
     const nextErrors = getStepErrors(currentStep);
+    scrollToValidationError.current = Object.keys(nextErrors).length > 0;
     setErrors(nextErrors);
     return Object.keys(nextErrors).length === 0;
   };
@@ -359,6 +374,7 @@ export default function InterpreterNetworkFormOptional({ palette = defaultPalett
     for (let currentStep = 1; currentStep <= totalSteps; currentStep += 1) {
       const nextErrors = getStepErrors(currentStep);
       if (Object.keys(nextErrors).length > 0) {
+        scrollToValidationError.current = true;
         setErrors(nextErrors);
         setStep(currentStep);
         return false;
@@ -461,19 +477,20 @@ export default function InterpreterNetworkFormOptional({ palette = defaultPalett
 
   return (
     <section className="mls-premium-application mx-auto max-w-4xl px-5 py-10 md:px-8 md:py-14">
-      <header className="mb-7">
+      <header className="mb-7 mls-network-application-intro">
         <p className="mls-premium-kicker">For interpreters & translators</p>
         <h1 className="mt-3" style={{ color: p.charcoal }}>Join Our Interpreter Network</h1>
         <p className="mls-premium-copy mt-4">Apply to provide subcontracted interpreting or translation services with MLS. We review qualifications, professional standards and assignment fit.</p>
         <p className="mt-3 text-sm leading-6" style={{ color: p.charcoal }}>You may share secure links to your résumé, credentials and sample work if available. Only qualified applicants will be contacted for next steps.</p>
       </header>
-      <form onSubmit={handleSubmit} className="space-y-5" aria-busy={isSubmitting}>
-        <div ref={stepRef} tabIndex={-1} className="mls-application-card scroll-mt-6 border p-4" style={{ borderColor: p.border, color: p.charcoal }}>
+      <form onSubmit={handleSubmit} className="space-y-5 mls-network-application-form" aria-busy={isSubmitting}>
+        <div ref={stepRef} tabIndex={-1} className="mls-application-card mls-network-form-progress scroll-mt-6 border p-4" style={{ borderColor: p.border, color: p.charcoal }}>
           <div className="mb-2 flex items-center justify-between gap-3 text-sm font-bold"><span>Application progress</span><span>Step {step} of {totalSteps}</span></div>
           <progress aria-label="Application progress" className="mls-application-progress" value={step - 1} max={totalSteps} />
           <p className="mt-3 text-xs font-medium form-note">* Indicates required information</p>
         </div>
 
+        <div className="mls-network-form-questions" ref={questionsRef} role="region" aria-label="Application questions" tabIndex={0}>
         {step === 1 && (
           <SectionCard step={1} totalSteps={totalSteps} borderColor={p.border} titleColor={p.charcoal} title="Contact Information" subtitle="Start with the best contact details to use for future subcontracting opportunities.">
             <div className="grid gap-5 md:grid-cols-2">
@@ -761,7 +778,8 @@ export default function InterpreterNetworkFormOptional({ palette = defaultPalett
           </SectionCard>
         )}
 
-        <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
+        </div>
+        <div className="mls-network-form-controls flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
           <button type="button" onClick={handleBack} disabled={step === 1 || isSubmitting} className="btn btn-secondary disabled:cursor-not-allowed disabled:opacity-50">
             Back
           </button>
