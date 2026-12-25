@@ -138,9 +138,9 @@ export const siteMetadata = {
     priority: "0.7",
   },
   "/mentorship": {
-    title: "ASL Interpreter Mentorship Program | MLS",
-    description: "Explore virtual ASL/English interpreter mentorship, professional development, reflective feedback, and the MLS mentorship interest form.",
-    dateModified: "2026-12-23",
+    title: "MLS Mentoring | ASL Interpreter Professional Development",
+    description: "Book virtual ASL/English interpreter mentoring, recorded performance analysis and business consultations. Compare MLS Growth and Elevate with accessible sliding-scale pricing.",
+    dateModified: "2026-12-24",
     priority: "0.7",
   },
   "/mentorship/mentor-profile": {

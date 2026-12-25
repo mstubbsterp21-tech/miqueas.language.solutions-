@@ -256,15 +256,15 @@ const publicPolicyCopy = {
     "If an individual has trouble accessing the site or its content, MLS encourages them to contact the company. MLS will make reasonable efforts to provide information or services in an accessible format and to address the difficulty."
   ],
   "/mentorship": [
-    "MLS offers a free, virtual mentoring opportunity for individuals who are studying interpreting, beginning professional work, returning to interpreting, or seeking focused skill development. Sessions take place live through video conferencing rather than in person.",
-    "The opportunity is connected to the So You Want to Be an Interpreter Mentor practicum and includes constructive feedback, interpreting skill development, professional discussion, and reflection. Applicants are asked about their interpreting backgrounds, goals, development areas, and availability.",
-    "The application also includes information about recording and peer observation as part of the practicum. Read that information carefully before submitting. An application expresses interest and does not guarantee a mentoring placement.",
-    "To learn about the mentor's experience and focus areas, review the public mentor profile and then review the current application status and the interactive interest form when applications are open."
+    "MLS Mentoring offers virtual professional development for aspiring and practicing ASL/English interpreters. The six launch services are a free 20-minute discovery consultation, 30-, 60- or 90-minute individual mentoring, recorded performance analysis, a business development consultation, MLS Growth and MLS Elevate.",
+    "Choose an Access, Standard or Sustainer rate according to your circumstances; all three tiers receive the same service quality. Individual mentoring starts at $45, recorded performance analysis at $80, and business consultations at $85. Paid standalone services are paid at booking.",
+    "MLS Growth provides six biweekly sessions over 12 weeks, starting at $600. MLS Elevate provides twelve weekly sessions over 12 weeks, starting at $1,150. Structured programs require discovery and eligibility and fit review before enrollment, and offer flexible payment arrangements.",
+    "Explore the interactive page for pricing, booking, financial assistance, mentoring scope, and information about your mentor. Mentoring is professional development, not a guarantee of certification or employment."
   ],
   "/mentorship/mentor-profile": [
     "Micah Stubbs is the founder of Miqueas Language Solutions and an ASL/English interpreter whose work spans educational, medical, community, cruise and video remote settings. He began interpreting professionally in 2019 and learned ASL directly from Deaf people through involvement in the Deaf community.",
     "His professional development includes attendance at the Community College of Baltimore County interpreter training program, an EIPA performance assessment score of 3.9, and passing the CASLI Generalist Knowledge Exam.",
-    "His mentoring approach emphasizes reflection, constructive feedback, interpreting skill development, ethical judgment, and practical next steps. Visit the Mentorship Program page for current opportunities, eligibility, and application status."
+    "His mentoring approach emphasizes reflection, constructive feedback, interpreting skill development, ethical judgment, and practical next steps. Visit the MLS Mentoring page for services, pricing, discovery consultations and structured enrollment."
   ]
 };
 const legalLinks = [
@@ -277,7 +277,7 @@ const legalLinks = [
 ];
 const mentoringLinks = [
   ["/mentorship/mentor-profile", "Meet the ASL interpreter mentor"],
-  ["/mentorship#interest-form", "Mentorship interest form and application status"],
+  ["/mentorship#interest-form", "Structured mentoring enrollment information"],
 ];
 
 function escapeHtml(value) {

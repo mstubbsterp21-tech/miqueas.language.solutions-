@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowRight, CircleCheck } from "lucide-react";
 import profilePic from "../assets/lightX.PNG";
-import { MENTEE_APPLICATIONS_OPEN } from "../../config/mentee-intake.js";
+const discoveryUrl = "https://calendar.app.google/ED3oRBrh6dwBoKMj6";
 
 const settings = ["K–12 Education", "Post-Secondary Education", "Medical", "Community", "Video Remote Interpreting", "Cruise"];
 const expectations = ["Be open to reflection and feedback.", "Bring questions, goals, or work you want to examine.", "Participate actively in identifying next steps.", "Practice between sessions when it supports the goal."];
@@ -11,15 +11,15 @@ export default function MentorProfile() {
     <div className="mls-public-site mls-editorial-page mls-mentorship-page">
       <section className="mls-mentorship-hero" aria-labelledby="mentor-profile-heading">
         <div className="mls-mentorship-frame">
-          <Link className="mls-premium-secondary mls-mentor-back" to="/mentorship"><ArrowLeft size={16} aria-hidden="true" /> Mentorship Program</Link>
+          <Link className="mls-premium-secondary mls-mentor-back" to="/mentorship"><ArrowLeft size={16} aria-hidden="true" /> MLS Mentoring</Link>
           <div className="mls-mentorship-hero-grid mt-5">
             <div>
               <p className="mls-premium-kicker">Meet your mentor</p>
               <h1 id="mentor-profile-heading" className="mt-4">Micah Stubbs</h1>
               <p className="mt-3 text-lg font-semibold" style={{ color: "var(--mls-brand-ink)" }}>ASL/English Interpreter &amp; Mentor</p>
               <p className="mls-premium-copy mt-5">I approach mentorship as a collaborative, reflective process that helps interpreters understand their work, identify patterns, and turn feedback into practical next steps for growth.</p>
-              <div className="mls-mentorship-meta mt-6">Virtual <span aria-hidden="true">·</span> Primarily one-on-one <span aria-hidden="true">·</span> Approx. 60 minutes</div>
-              <Link className="mls-premium-button mt-7" to="/mentorship#interest-form">{MENTEE_APPLICATIONS_OPEN ? "Apply for mentorship" : "View application status"} <ArrowRight size={17} aria-hidden="true" /></Link>
+              <div className="mls-mentorship-meta mt-6">Virtual <span aria-hidden="true">·</span> Primarily one-on-one <span aria-hidden="true">·</span> Flexible &amp; structured</div>
+              <a className="mls-premium-button mt-7" href={discoveryUrl} target="_blank" rel="noopener noreferrer">Book a free consultation <ArrowRight size={17} aria-hidden="true" /></a>
             </div>
             <figure className="mls-mentor-portrait mls-mentor-profile-portrait"><img src={profilePic} alt="Micah Stubbs, ASL/English interpreter and mentor" fetchPriority="high" decoding="async" /></figure>
           </div>
@@ -54,7 +54,7 @@ export default function MentorProfile() {
             <h2 id="mentor-why-heading" className="mls-premium-heading">Why I mentor</h2>
             <p><strong>Professional growth shouldn’t depend on knowing where to look for help.</strong></p>
             <p>Throughout my interpreting career, I’ve noticed that many interpreters want to improve but aren’t always sure where to find reliable resources or how to turn them into a realistic professional development plan. I mentor because I want to help bridge that gap.</p>
-            <p>Mentoring with me means having access to a resource library as well as someone who can help you identify your goals, choose useful tools, reflect on your work, and follow through on practical next steps. I’ll encourage you and recognize your strengths, while also challenging you to build the skills and judgment your work requires.</p>
+            <p>Mentoring with me means having someone who can help you identify your goals, choose useful tools, reflect on your work, and follow through on practical next steps. Structured programs also include access to a resource library. I’ll encourage you and recognize your strengths, while also challenging you to build the skills and judgment your work requires.</p>
             <p>Certification is a worthwhile goal, and I encourage interpreters to pursue it. But my focus goes beyond exam preparation. I want mentees to develop the competence and confidence to work effectively in settings they’re qualified to accept, whether they’re certified yet or not.</p>
           </div>
           <div>
@@ -69,9 +69,9 @@ export default function MentorProfile() {
         <div className="mls-mentorship-frame mls-mentorship-info-grid items-center">
           <div className="mls-mentor-prose">
             <h2 id="mentor-connect-heading" className="mls-premium-heading">Interested in mentorship?</h2>
-            <p>We begin by discussing your experience and goals. Sessions typically last about 60 minutes and may include interpreting samples, self-analysis, discussion, exercises or goal review. Mentorship can be short-term or ongoing.</p>
-            <p>Learn about eligibility, the current free virtual practicum, recording requirements and availability on the Mentorship Program page.</p>
-            <Link className="mls-premium-button mt-4" to="/mentorship#interest-form">{MENTEE_APPLICATIONS_OPEN ? "Apply for mentorship" : "View application status"} <ArrowRight size={17} aria-hidden="true" /></Link>
+            <p>We begin by discussing your experience and goals. Choose flexible 30-, 60- or 90-minute individual sessions, recorded performance analysis, a business consultation, or a structured 12-week program.</p>
+            <p>Explore approved services, sliding-scale pricing and the structured enrollment process on the MLS Mentoring page.</p>
+            <Link className="mls-premium-button mt-4" to="/mentorship">Explore mentoring services <ArrowRight size={17} aria-hidden="true" /></Link>
           </div>
           <img className="mls-mentor-business-card" src="/Business%20Card%20.png" alt="Miqueas Language Solutions business card for Micah Stubbs" loading="lazy" decoding="async" />
         </div>
