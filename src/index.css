@@ -2091,3 +2091,10 @@ html:is([data-a11y-high-contrast="true"],[data-a11y-solid-backgrounds="true"]) .
   .mls-network-background .mls-network-form-controls { flex-direction: row; }
   .mls-network-background .mls-network-form-controls .btn { flex: 1; min-width: 0; }
 }
+
+/* Keep the complete form panel in view on typical desktop screens. */
+@media (min-width:640px) {
+  .mls-network-background .mls-premium-application { padding-block: clamp(1.35rem, 2.65vw, 2.1rem); }
+  .mls-network-background .mls-network-application-intro { padding-block: .75rem 1rem; margin-bottom: 1.2rem; }
+  .mls-network-background .mls-network-application-form { height: clamp(23rem, calc(100vh - 26rem), 45rem); height: clamp(23rem, calc(100dvh - 26rem), 45rem); }
+}
