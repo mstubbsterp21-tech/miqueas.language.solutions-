@@ -908,9 +908,9 @@ html[data-a11y-reduce-motion="true"] .mls-service-workflow-line { transform:none
   transition: background-color 150ms, color 150ms, border-color 150ms;
 }
 .mls-v2-header-cta:hover { background: #fff7ee; border-color: #fff7ee; }
-.mls-v2-action-stack { display: none; grid-template-columns: 1fr; gap: .4rem; }
+.mls-v2-action-stack { display: none; grid-template-columns: auto auto; align-items: stretch; gap: .5rem; }
 .mls-v2-header-login {
-  display: flex; min-height: 44px; align-items: center; justify-content: center;
+  display: flex; min-height: 46px; align-items: center; justify-content: center;
   border: 1px solid #af8776; border-radius: .35rem; padding: .45rem 1rem;
   background: transparent; color: #fff8ef !important; font-size: .85rem; font-weight: 650;
   text-decoration: none; line-height: 1.25; transition: background-color 150ms, border-color 150ms;
@@ -957,7 +957,10 @@ html[data-a11y-reduce-motion="true"] .mls-service-workflow-line { transform:none
 .mls-v2-mobile-cta:hover { background: #561003; border-color: #561003; }
 .mls-v2-mobile-actions .mls-v2-header-login { color: var(--mls-brand-ink) !important; border-color: var(--mls-border); }
 .mls-v2-mobile-actions .mls-v2-header-login:hover { background: var(--mls-muted-surface); border-color: var(--mls-brand-ink); }
-@media (min-width: 768px) {
+@media (min-width: 420px) {
+  .mls-v2-mobile-actions { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+}
+@media (min-width: 960px) {
   .mls-v2-action-stack { display: grid; }
   .mls-v2-header-actions .mls-v2-header-cta { display: inline-flex; }
   .mls-v2-mobile-actions { display: none; }
@@ -999,7 +1002,7 @@ html[data-a11y-text-scale]:not([data-a11y-text-scale="0"]) .mls-v2-desktop-nav {
 html[data-a11y-text-scale]:not([data-a11y-text-scale="0"]) .mls-v2-mobile-toggle { display: inline-flex; }
 html[data-a11y-text-scale]:not([data-a11y-text-scale="0"]) .mls-v2-mobile-nav { display: block; }
 html[data-a11y-text-scale]:not([data-a11y-text-scale="0"]) .mls-v2-action-stack { display: none; }
-html[data-a11y-text-scale]:not([data-a11y-text-scale="0"]) .mls-v2-mobile-actions { display: grid; }
+html[data-a11y-text-scale]:not([data-a11y-text-scale="0"]) .mls-v2-mobile-actions { display: grid; grid-template-columns: 1fr; }
 html[data-a11y-text-scale]:not([data-a11y-text-scale="0"]) .mls-v2-brand-name { white-space: normal; }
 html[data-a11y-text-scale]:not([data-a11y-text-scale="0"]) .mls-v2-header-inner {
   display: grid;
