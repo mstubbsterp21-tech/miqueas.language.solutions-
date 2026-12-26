@@ -27,7 +27,7 @@ function Action({ children, onClick, tone = "primary" }) {
   const style = tone === "gold"
     ? "bg-[#dd7d00] text-white"
     : "bg-white text-[#721100] shadow";
-  return <button type="button" onClick={onClick} className={`rounded-2xl px-4 py-3 text-sm font-black transition hover:-translate-y-0.5 ${style}`}>{children}</button>;
+  return <button type="button" onClick={onClick} className={`mls-action-button rounded-xl px-4 py-2.5 text-sm font-semibold transition ${style}`}>{children}</button>;
 }
 
 function ViewAll({ children = "View all", onClick }) {
@@ -83,7 +83,17 @@ function Announcements({ items = [], actions }) {
 
 function DashboardSections({ role, layout, sections }) {
   const hidden = new Set(layout?.hidden_home_sections || []);
-  return <div className="space-y-6">{orderedLayoutKeys(role, "home", layout?.home_order).filter((key) => sections[key] && !hidden.has(key)).map((key) => <div key={key} data-layout-section={key}>{sections[key]}</div>)}</div>;
+  const keys = orderedLayoutKeys(role, "home", layout?.home_order).filter((key) => sections[key] && !hidden.has(key));
+  const compact = new Set(["decision_queue", "staffed_schedule", "announcements", "action_queue", "upcoming_services", "recommended", "readiness", "schedule"]);
+  const pairs = {};
+  for (let index = 0; index < keys.length - 1; index += 1) {
+    if (compact.has(keys[index]) && compact.has(keys[index + 1])) {
+      pairs[keys[index]] = "first";
+      pairs[keys[index + 1]] = "second";
+      index += 1;
+    }
+  }
+  return <div className="mls-dashboard">{keys.map((key) => <div key={key} data-layout-section={key} data-pair={pairs[key]}>{sections[key]}</div>)}</div>;
 }
 
 function AdminHome({ workspace, app, v2, actions, layout }) {

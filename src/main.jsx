@@ -8,6 +8,7 @@ import { clerkPublishableKey, isClerkConfigured } from './lib/env';
 import './index.css';
 import './portal/portal-theme.css';
 import './portal/fluid-card-editor.css';
+import './portal/premium.css';
 
 const App = React.lazy(() => import('./App'));
 const PortalAppRouterHub = React.lazy(() => import('./PortalAppRouterHub'));
