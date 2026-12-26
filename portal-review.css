@@ -1,0 +1,13 @@
+/* Only the separate, sample-data review build uses this toolbar. */
+.review-toolbar { position:relative; z-index:20; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding:12px 22px; background:#f7e5ce; color:#362117; border-bottom:1px solid #d5bca3; font:14px/1.4 system-ui,sans-serif; }
+.review-context { display:grid; gap:2px; }
+.review-context span { color:#604b3d; font-size:12px; }
+.review-tools { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.review-switch { display:flex; gap:3px; background:#e9d5bf; border-radius:10px; padding:3px; }
+.review-switch button,.review-theme { border:none; border-radius:8px; padding:8px 13px; font-weight:650; font-size:13px; color:#4b3021; cursor:pointer; white-space:nowrap; }
+.review-switch button[aria-pressed=true] { background:#4e2017; color:#fff5e9; }
+.review-theme { border:1px solid #c7a98d; background:#fff3e5; }
+.review-message { position:fixed; z-index:400; bottom:25px; right:25px; display:flex; align-items:center; gap:16px; max-width:calc(100% - 32px); background:#fffdfa; color:#30231e; border:1px solid #d5bca3; border-radius:14px; padding:16px; box-shadow:0 12px 40px #160b0930; overflow-wrap:anywhere; }
+.review-message p { font-size:12px; margin-top:4px; }
+.review-message button { font-size:12px; font-weight:700; color:#721100; cursor:pointer; flex-shrink:0; }
+@media(max-width:767px){.review-toolbar{padding:10px 12px;gap:8px}.review-tools{gap:6px}.review-switch button,.review-theme{padding:7px 9px}.review-message{bottom:94px;right:16px}}
