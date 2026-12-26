@@ -110,3 +110,18 @@ test("mobile directories default to cards and still offer a real horizontally sc
     await page.getByRole("dialog", { name: "Workspace navigation" }).waitFor({ state: "hidden" });
   } finally { await page.close(); }
 });
+
+test("portal authentication displays a non-blank, fail-closed loading state", async () => {
+  const page = await browser.newPage();
+  try {
+    const fixture = baseURL.replace("portal-design.html", "portal-auth-loading.html");
+    await page.goto(fixture + "?auth=pending");
+    await page.getByRole("heading", { name: "Connecting to MLS Portal" }).waitFor();
+    assert.equal(await page.getByTestId("private-content").count(), 0);
+    await page.goto(fixture + "?auth=signed-out");
+    await page.getByRole("heading", { name: "Sign in required" }).waitFor();
+    assert.equal(await page.getByTestId("private-content").count(), 0);
+    await page.goto(fixture + "?auth=signed-in");
+    await page.getByTestId("private-content").waitFor();
+  } finally { await page.close(); }
+});
