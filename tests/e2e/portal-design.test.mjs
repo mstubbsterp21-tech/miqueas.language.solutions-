@@ -10,6 +10,7 @@ let browser, server, baseURL;
 before(async () => {
   server = await createServer({
     configFile: false,
+    define: { "import.meta.env.VITE_CLERK_PUBLISHABLE_KEY": JSON.stringify("synthetic-test-key") },
     plugins: [react(), tailwindcss()],
     resolve: { alias: { "@clerk/clerk-react": resolve("tests/fixtures/portal-clerk-stub.jsx") } },
     server: { host: "127.0.0.1", port: 0, strictPort: true, hmr: false },
@@ -124,4 +125,35 @@ test("portal authentication displays a non-blank, fail-closed loading state", as
     await page.goto(fixture + "?auth=signed-in");
     await page.getByTestId("private-content").waitFor();
   } finally { await page.close(); }
+});
+
+test("branded login shows the photo, one sign-in card, and redirect recovery on desktop and mobile", async () => {
+  for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }, { width: 320, height: 700 }]) {
+    const page = await browser.newPage({ viewport, reducedMotion: "reduce" });
+    try {
+      const fixture = baseURL.replace("portal-design.html", "portal-login-design.html");
+      await page.goto(fixture + "?auth=signed-out");
+      await page.getByRole("heading", { name: "Welcome to MLS Portal." }).waitFor();
+      const panel = page.locator(".mls-login-panel");
+      assert.equal(await panel.count(), 1);
+      assert.equal(await page.getByTestId("sign-in-fixture").getAttribute("data-destination"), "/portal");
+      assert.equal(await page.getByTestId("redirect-login").getAttribute("data-mode"), "redirect");
+      await page.getByRole("button", { name: "Use secure redirect" }).waitFor();
+      assert.equal(await page.getByRole("link", { name: "Need access help?" }).getAttribute("href"), "/contact");
+      assert.equal(await page.getByRole("link", { name: "Apply as an interpreter" }).getAttribute("href"), "/join-our-team");
+      assert.equal(await page.locator(".mls-login-background").evaluate((element) => getComputedStyle(element).filter), "blur(2px)");
+      assert.ok(await page.locator(".mls-login-background").evaluate(async (element) => {
+        const url = getComputedStyle(element).backgroundImage.match(/url\(["']?(.*?)["']?\)/)?.[1];
+        if (!url) return false;
+        const image = new Image(); image.src = url;
+        await image.decode(); return image.naturalWidth > 1000;
+      }), "The background photo must load");
+      await noHorizontalPageOverflow(page);
+      const bounds = await panel.boundingBox();
+      assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= viewport.width + 1);
+      await page.goto(fixture + "?auth=pending");
+      await page.getByRole("heading", { name: "Loading secure login" }).waitFor();
+      assert.equal(await page.getByTestId("sign-in-fixture").count(), 0);
+    } finally { await page.close(); }
+  }
 });
