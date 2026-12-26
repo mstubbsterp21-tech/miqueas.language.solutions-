@@ -120,10 +120,9 @@ function NewConversationPanel({ role, contacts, saving, close, create }) {
   const [mode, setMode] = useState("direct");
   const [selected, setSelected] = useState([]);
   const [title, setTitle] = useState("");
+  const [search, setSearch] = useState("");
   const groupsAllowed = role !== "client";
-  const filtered = mode === "group" && role === "interpreter"
-    ? contacts.filter((item) => item.role !== "client")
-    : contacts;
+  const filtered = (mode === "group" && role === "interpreter" ? contacts.filter(item => item.role !== "client") : contacts).filter(item => !search.trim() || [item.name, item.email, item.role].some(value => String(value || "").toLowerCase().includes(search.trim().toLowerCase())));
 
   function toggle(id) {
     setSelected((current) => current.includes(id)
@@ -174,10 +173,11 @@ function NewConversationPanel({ role, contacts, saving, close, create }) {
         </label>
       )}
 
-      <div className="mt-4 max-h-72 space-y-2 overflow-y-auto">
+      <input className={cx(INPUT, "mt-4")} aria-label="Search contacts" placeholder="Search contacts" value={search} onChange={event => setSearch(event.target.value)} />
+      <div className="mt-3 max-h-72 space-y-2 overflow-y-auto">
         {filtered.map((contact) => {
           const active = selected.includes(contact.clerkUserId);
-          const disabled = mode === "direct" && selected.length > 0 && !active;
+          const disabled = saving;
           return (
             <button
               key={contact.clerkUserId}
@@ -387,6 +387,8 @@ function MentionComposer({ value, onChange, members, currentUserId, mentionIds, 
 export default function CommunicationsCenter({ workspace, onRefresh }) {
   const { session } = useSession();
   const storage = useMemo(() => createPortalSupabaseClient(null), []);
+  const loadSequence = useRef(0);
+  const messageList = useRef(null);
   const [data, setData] = useState(null);
   const [tab, setTab] = useState("messages");
   const [selectedConversationId, setSelectedConversationId] = useState(
@@ -410,7 +412,8 @@ export default function CommunicationsCenter({ workspace, onRefresh }) {
   async function request(action, method = "GET", payload) {
     const bearer = await session?.getToken();
     if (!bearer) throw new Error("Sign in is required.");
-    const response = await fetch(`/api/communications?action=${encodeURIComponent(action)}`, {
+    const response = await fetch(`/api/operations-v2?action=${encodeURIComponent(action)}`, {
+      cache: "no-store",
       method,
       headers: {
         Authorization: `Bearer ${bearer}`,
@@ -419,34 +422,51 @@ export default function CommunicationsCenter({ workspace, onRefresh }) {
       ...(payload ? { body: JSON.stringify(payload) } : {}),
     });
     const result = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(result.error || `Communications request failed (${response.status}).`);
+    if (!response.ok || !result || typeof result !== "object" || !Object.keys(result).length) throw new Error(result?.error || `Communications request failed (${response.status}).`);
     return result;
   }
 
   async function load(quiet = false) {
     if (!session) return;
-    if (!quiet) setLoading(true);
-    setError("");
+    const sequence = ++loadSequence.current;
+    if (!quiet) { setLoading(true); setError(""); }
     try {
       const result = await request("loadCommunications");
+      if (sequence !== loadSequence.current) return;
       setData(result);
-      const requested = new URLSearchParams(window.location.search).get("conversation");
-      setSelectedConversationId((current) => requested || current || (window.innerWidth >= 1024 ? result.conversations?.[0]?.id : "") || "");
+      setSelectedConversationId(current => {
+        const available = result.conversations || [];
+        const requested = new URLSearchParams(window.location.search).get("conversation");
+        if (current && available.some(item => item.id === current)) return current;
+        if (requested && available.some(item => item.id === requested)) return requested;
+        return window.innerWidth >= 1024 ? available[0]?.id || "" : "";
+      });
+      return result;
     } catch (loadError) {
-      setError(loadError instanceof Error ? loadError.message : String(loadError));
+      if (sequence === loadSequence.current && !quiet) setError(loadError instanceof Error ? loadError.message : String(loadError));
+      else if (sequence === loadSequence.current && !data) setError("Unable to load messages. Please retry.");
     } finally {
-      setLoading(false);
+      if (sequence === loadSequence.current) setLoading(false);
     }
   }
 
   useEffect(() => { load(); }, [session]);
   useEffect(() => {
-    const listener = () => load(true);
+    const listener = () => { if (!document.hidden) load(true); };
     window.addEventListener("mls:portal-realtime", listener);
-    return () => window.removeEventListener("mls:portal-realtime", listener);
+    window.addEventListener("focus", listener);
+    document.addEventListener("visibilitychange", listener);
+    const timer = window.setInterval(listener, 15000);
+    return () => {
+      window.removeEventListener("mls:portal-realtime", listener);
+      window.removeEventListener("focus", listener);
+      document.removeEventListener("visibilitychange", listener);
+      window.clearInterval(timer);
+    };
   }, [session]);
   useEffect(() => {
     setMessage("");
+    setMessageSubmissionId(newSubmissionId());
     setMentionIds([]);
     setMessageFiles([]);
     setEditingTitle(false);
@@ -455,6 +475,10 @@ export default function CommunicationsCenter({ workspace, onRefresh }) {
   const conversations = data?.conversations || [];
   const selectedConversation = conversations.find((item) => item.id === selectedConversationId) || null;
   const conversationMessages = (data?.messages || []).filter((item) => item.conversation_id === selectedConversationId);
+  const newestMessageId = conversationMessages.at(-1)?.id;
+  useEffect(() => {
+    if (messageList.current) messageList.current.scrollTop = messageList.current.scrollHeight;
+  }, [selectedConversationId, newestMessageId]);
 
   async function markConversationRead() {
     if (!selectedConversationId || !selectedConversation?.unreadCount) return;
@@ -501,8 +525,10 @@ export default function CommunicationsCenter({ workspace, onRefresh }) {
           : { recipientClerkUserId: selected[0] },
       );
       setShowConversationComposer(false);
-      await load(true);
+      if (!result.conversation?.id) throw new Error("MLS could not open the conversation. Please retry.");
+      setData(current => current ? { ...current, conversations: [result.conversation, ...(current.conversations || []).filter(item => item.id !== result.conversation.id)] } : current);
       selectConversation(result.conversation.id);
+      await load(true);
     } catch (actionError) {
       setError(actionError instanceof Error ? actionError.message : String(actionError));
     } finally {
@@ -536,7 +562,7 @@ export default function CommunicationsCenter({ workspace, onRefresh }) {
       setNotice(successMessage);
       await load(true);
       await onRefresh?.();
-      if (action === "deleteConversation") setSelectedConversationId("");
+      if (action === "deleteConversation") closeConversation();
     } catch (actionError) {
       setError(actionError instanceof Error ? actionError.message : String(actionError));
     } finally {
@@ -568,6 +594,7 @@ export default function CommunicationsCenter({ workspace, onRefresh }) {
         fileSize: file.size,
         mimeType: file.type,
       });
+      if (!storage) throw new Error("Attachment storage is not configured. You can still send text messages.");
       const result = await storage.storage.from(signed.bucket).uploadToSignedUrl(signed.path, signed.token, file);
       if (result.error) throw result.error;
       uploaded.push({
@@ -582,18 +609,22 @@ export default function CommunicationsCenter({ workspace, onRefresh }) {
 
   async function sendDirectMessage(event) {
     event.preventDefault();
-    if (!selectedConversationId || (!message.trim() && !messageFiles.length)) return;
+    if (saving || !selectedConversationId || (!message.trim() && !messageFiles.length)) return;
     setSaving(true);
     setError("");
     try {
       const attachments = await uploadFiles(messageFiles, "message");
-      await request("sendDirectMessage", "POST", {
+      const result = await request("sendDirectMessage", "POST", {
         conversationId: selectedConversationId,
         message,
         idempotencyKey: messageSubmissionId,
         mentionClerkUserIds: mentionIds,
         attachments,
       });
+      if (result.message?.id) {
+        // Show the persisted message immediately, even if a refresh or email notification fails.
+        setData(current => current ? { ...current, messages: [...(current.messages || []).filter(item => item.id !== result.message.id), { ...result.message, attachments: result.message.attachments || [] }] } : current);
+      }
       setMessage("");
       setMessageSubmissionId(newSubmissionId());
       setMentionIds([]);
@@ -698,7 +729,7 @@ export default function CommunicationsCenter({ workspace, onRefresh }) {
       {error && (
         <div className="flex items-start gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm font-bold text-rose-800">
           <AlertCircle size={18} className="mt-0.5 shrink-0" />
-          {error}
+          <span className="flex-1">{error}</span><button type="button" onClick={() => load()} className="shrink-0 underline">Retry</button>
         </div>
       )}
       {notice && <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-bold text-emerald-800">{notice}</div>}
@@ -774,7 +805,7 @@ export default function CommunicationsCenter({ workspace, onRefresh }) {
                     <button
                       key={conversation.id}
                       type="button"
-                      onClick={() => selectConversation(conversation.id)}
+                      disabled={saving} onClick={() => selectConversation(conversation.id)}
                       className={cx(
                         "w-full rounded-2xl p-4 text-left transition",
                         selectedConversationId === conversation.id
@@ -817,7 +848,7 @@ export default function CommunicationsCenter({ workspace, onRefresh }) {
               {selectedConversation ? (
                 <>
                   <header className="border-b border-slate-200 bg-white p-4 sm:p-5">
-                    <button type="button" onClick={closeConversation} className="mb-3 inline-flex min-h-10 items-center gap-2 rounded-xl bg-slate-100 px-3 text-xs font-black text-[#721100] lg:hidden"><ArrowLeft size={16} /> All messages</button>
+                    <button type="button" disabled={saving} onClick={closeConversation} className="mb-3 inline-flex min-h-10 items-center gap-2 rounded-xl bg-slate-100 px-3 text-xs font-black text-[#721100] lg:hidden"><ArrowLeft size={16} /> All messages</button>
                     {editingTitle ? (
                       <div className="space-y-3">
                         <div className="flex flex-col gap-2 sm:flex-row">
@@ -862,7 +893,7 @@ export default function CommunicationsCenter({ workspace, onRefresh }) {
                     )}
                   </header>
 
-                  <div className="mls-hide-scrollbar min-h-0 flex-1 space-y-3 overflow-y-auto bg-[#faf8f6] p-3 sm:p-5">
+                  <div ref={messageList} className="mls-hide-scrollbar max-h-[60dvh] min-h-0 flex-1 space-y-3 overflow-y-auto bg-[#faf8f6] p-3 sm:p-5" role="log" aria-label="Conversation messages">
                     {conversationMessages.map((item) => {
                       const mine = item.sender_clerk_user_id === workspace.user?.id;
                       const sender = selectedConversation.members?.find((member) => member.clerk_user_id === item.sender_clerk_user_id);
@@ -870,7 +901,7 @@ export default function CommunicationsCenter({ workspace, onRefresh }) {
                       return (
                         <div key={item.id} className={cx("flex", mine ? "justify-end" : "justify-start")}>
                           <div className={cx(
-                            "max-w-[92%] rounded-[1.35rem] px-4 py-3 text-sm shadow-sm sm:max-w-[86%]",
+                            "min-w-0 max-w-[92%] break-words rounded-[1.35rem] px-4 py-3 text-sm shadow-sm sm:max-w-[86%]",
                             mine ? "rounded-br-md bg-[#721100] text-white" : "rounded-bl-md bg-white text-slate-700",
                             mentionedMe && !mine ? "ring-2 ring-[#dd7d00]/50" : "",
                           )}>
@@ -924,7 +955,7 @@ export default function CommunicationsCenter({ workspace, onRefresh }) {
                         disabled={saving}
                       />
                       <button
-                        type="submit"
+                        type="submit" aria-label="Send message"
                         disabled={saving || (!message.trim() && !messageFiles.length)}
                         className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#721100] text-white disabled:opacity-40"
                       >

@@ -71,10 +71,10 @@ function buildRawMessage({ to, subject, text, html, attachments = [] }) {
   return { raw: Buffer.from(lines.join("\r\n"), "utf8").toString("base64url"), messageId };
 }
 
-export async function sendGmailEmailWithAttachments(db, { to, subject, text, html, attachments = [], threadId = null }) {
+export async function sendGmailEmailWithAttachments(db, { to, subject, text, html, attachments = [], threadId = null, allowSenderRecipient = false }) {
   const recipient = String(to || "").trim().toLowerCase();
   if (!recipient) return { sent: false, status: "skipped", error: "Recipient email is unavailable." };
-  if (recipient === senderEmail) return { sent: false, status: "skipped", error: "The sending admin is excluded from their own announcement email." };
+  if (recipient === senderEmail && !allowSenderRecipient) return { sent: false, status: "skipped", error: "The sending admin is excluded from their own announcement email." };
   const totalAttachmentBytes = attachments.reduce((sum, attachment) => sum + attachmentSize(attachment), 0);
   if (totalAttachmentBytes > maxAttachmentBytes) {
     return { sent: false, status: "failed", error: "Email attachments must total 18 MB or less. The portal message and files are still available inside MLS Portal." };

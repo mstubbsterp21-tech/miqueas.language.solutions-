@@ -1,5 +1,6 @@
 // Only used by the isolated visual test's Vite server. Never imported by the website.
-export function useSession() { return { session: null, isLoaded: true }; }
+const fixtureSession = { getToken: async () => "synthetic-token" };
+export function useSession() { return { session: new URLSearchParams(window.location.search).get("messaging") === "1" ? fixtureSession : null, isLoaded: true }; }
 export function useAuth() { const state = new URLSearchParams(window.location.search).get("auth"); return { isLoaded: state !== "pending", isSignedIn: state === "signed-in" }; }
 export function useUser() { return { user: null, isLoaded: true }; }
 export function SignedIn({ children }) { const state = new URLSearchParams(window.location.search).get("auth"); return !state || state === "signed-in" ? children : null; }

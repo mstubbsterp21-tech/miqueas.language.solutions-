@@ -1,3 +1,4 @@
+import { applicationFields, validateApplicationDetails } from "../src/lib/interpreterNetworkOptions.js";
 import { createClerkClient } from "@clerk/backend";
 import { randomUUID } from "node:crypto";
 import { database as getDb, signedInUser as getSignedInUser } from "./_shared/ops-v2-core.js";
@@ -21,6 +22,7 @@ const portalTimeZones = new Set([
 ]);
 
 const allowedInterpreterProfileFields = [
+  ...applicationFields, "education_itp", "challenging_situation_description", "comfortable_with_rates",
   "first_name", "last_name", "email", "phone", "city", "state", "current_location",
   "preferred_contact_method", "credentials", "state_license", "state_license_details",
   "years_experience", "modalities", "areas_of_experience", "assignment_type_preference",
@@ -218,6 +220,8 @@ async function saveInterpreterProfile(db, user, body) {
     return { status: 403, payload: { error: "Interpreter profile access required." } };
   }
   const safeProfile = cleanInput(safeProfileWrite(body?.profile, "interpreter", user.isAdmin), allowedInterpreterProfileFields);
+  const detailsError = validateApplicationDetails(safeProfile);
+  if (detailsError) return { status: 400, payload: { error: detailsError } };
   const payload = {
     ...safeProfile,
     clerk_user_id: user.id,
@@ -568,7 +572,9 @@ async function loadAdminRoster(db, user) {
 async function adminUpdateInterpreterProfile(db, user, body) {
   if (!user.isAdmin) return { status: 403, payload: { error: "Admin access required." } };
   if (!body?.interpreterId) return { status: 400, payload: { error: "Interpreter ID is required." } };
-  const safeProfile = cleanInput(body?.profile || {}, allowedInterpreterProfileFields);
+  const safeProfile = cleanInput(body?.profile || {}, allowedInterpreterProfileFields.filter(field => field !== "certification_agreement"));
+  const detailsError = validateApplicationDetails(safeProfile);
+  if (detailsError) return { status: 400, payload: { error: detailsError } };
   const { data, error } = await db
     .from("interpreters")
     .update({ ...safeProfile, updated_at: new Date().toISOString() })

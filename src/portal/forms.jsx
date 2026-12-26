@@ -1,3 +1,4 @@
+import { credentialOptions as CREDENTIAL_OPTIONS, modalityOptions as MODALITY_OPTIONS, experienceOptions as SETTING_OPTIONS, yearsOptions as EXPERIENCE_OPTIONS } from "../lib/interpreterNetworkOptions.js";
 import { ChoiceChecklist, ChoiceSelect, ChoiceRadio, INDUSTRY_OPTIONS, LANGUAGE_OPTIONS, STATE_OPTIONS, TRAVEL_OPTIONS } from "./ChoiceControls";
 import { Loader2, Save, Send } from "lucide-react";
 import {
@@ -36,48 +37,7 @@ export const INTERPRETER_OPTIONAL_DOCUMENTS = [
 
 export const INTERPRETER_DOCUMENTS = [...INTERPRETER_REQUIRED_DOCUMENTS, ...INTERPRETER_OPTIONAL_DOCUMENTS];
 
-export const CREDENTIAL_OPTIONS = [
-  "National Interpreter Certification (NIC)",
-  "Certified Deaf Interpreter (CDI)",
-  "Board for Evaluation of Interpreters (BEI)",
-  "Educational Interpreter Performance Assessment (EIPA)",
-  "Uncertified",
-  "Other",
-];
-
-export const MODALITY_OPTIONS = [
-  "ASL (American Sign Language)",
-  "PTASL (Pro-Tactile ASL)",
-  "CASE (Conceptually Accurate Signed English)",
-  "Trilingual (ASL, English, Spanish)",
-  "MCE (Manually Coded English)",
-  "Cued Speech",
-  "Other",
-];
-
-export const SETTING_OPTIONS = [
-  "Medical",
-  "Legal",
-  "Edu.(K-12)",
-  "Edu.(Post-Secondary)",
-  "Mental Health",
-  "General / Community",
-  "Platform / Conference",
-  "Performance / Arts",
-  "Cruise",
-  "Video Relay Service (VRS)",
-  "Video Remote Interpreting (VRI)",
-  "English > ASL Translation",
-  "ASL > English Translation",
-];
-
-export const EXPERIENCE_OPTIONS = [
-  "Less than 1 year",
-  "1-3 years",
-  "4-6 years",
-  "7-10 years",
-  "10+ years",
-];
+export { credentialOptions as CREDENTIAL_OPTIONS, modalityOptions as MODALITY_OPTIONS, experienceOptions as SETTING_OPTIONS, yearsOptions as EXPERIENCE_OPTIONS } from "../lib/interpreterNetworkOptions.js";
 
 export const EMPTY_CLIENT = {
   organization_name: "",
@@ -108,7 +68,7 @@ export const EMPTY_INTERPRETER = {
   city: "",
   state: "",
   current_location: "",
-  preferred_contact_method: "Email",
+  preferred_contact_method: "",
   credentials: "",
   state_license: "",
   state_license_details: "",
@@ -228,8 +188,8 @@ export function InterpreterProfileForm({ draft, setDraft, submit, saving, admin 
         <Field name="Current location" className="md:col-span-2"><input className={INPUT} value={draft.current_location || ""} onChange={set("current_location")} /></Field>
         <Field name="Preferred contact" group><ChoiceRadio label="Preferred contact" options={["Email", "Phone", "Text"]} value={draft.preferred_contact_method || "Email"} onChange={(value) => setDraft((current) => ({ ...current, preferred_contact_method: value }))} /></Field>
         <Field name="Years of experience"><select className={INPUT} value={draft.years_experience || ""} onChange={set("years_experience")}><option value="">Choose</option>{EXPERIENCE_OPTIONS.map((option) => <option key={option}>{option}</option>)}</select></Field>
-        <Field name="Credentials" className="md:col-span-2" group><ChoiceChecklist label="Credentials" options={CREDENTIAL_OPTIONS} value={draft.credentials} onChange={(value) => setDraft((current) => ({ ...current, credentials: value }))} /></Field>
-        <Field name="Modalities" className="md:col-span-2" group><ChoiceChecklist label="Modalities" options={MODALITY_OPTIONS} value={draft.modalities} onChange={(value) => setDraft((current) => ({ ...current, modalities: value }))} /></Field>
+        <Field name="Credentials" className="md:col-span-2" group><ChoiceChecklist describeOther label="Credentials" options={CREDENTIAL_OPTIONS} value={draft.credentials} onChange={(value) => setDraft((current) => ({ ...current, credentials: value }))} /></Field>
+        <Field name="Modalities" className="md:col-span-2" group><ChoiceChecklist describeOther label="Modalities" options={MODALITY_OPTIONS} value={draft.modalities} onChange={(value) => setDraft((current) => ({ ...current, modalities: value }))} /></Field>
         <Field name="Settings / experience" className="md:col-span-2" group><ChoiceChecklist label="Settings / experience" options={SETTING_OPTIONS} value={draft.areas_of_experience} onChange={(value) => setDraft((current) => ({ ...current, areas_of_experience: value }))} /></Field>
         <Field name="State license" group><ChoiceSelect label="State license" value={draft.state_license || ""} options={["Yes", "No", "In progress", "Not applicable"]} onChange={(value) => setDraft((current) => ({ ...current, state_license: value }))} /></Field>
         <Field name="License details"><input className={INPUT} value={draft.state_license_details || ""} onChange={set("state_license_details")} /></Field>

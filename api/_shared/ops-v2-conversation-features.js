@@ -247,6 +247,11 @@ export async function restorePortalDirectMessage(db, user, payload = {}) {
 export async function sendPortalMessageWithMentions(db, user, payload = {}) {
   const text = String(payload.message || payload.body || "").trim();
   const attachments = normalizedAttachments(payload.attachments);
+  if (Array.isArray(payload.attachments) && (attachments.length !== payload.attachments.length || attachments.some(item =>
+    !item.storage_path.startsWith(`messages/${user.id}/`) || item.storage_path.includes("..") ||
+    !Number.isFinite(item.file_size) || item.file_size < 0 || item.file_size > 10 * 1024 * 1024))) {
+    return { status: 400, payload: { error: "One or more attachments are invalid. Upload the files again." } };
+  }
   const submittedKey = String(payload.idempotencyKey || "").trim().slice(0, 160);
   const idempotencyKey = submittedKey ? `${user.id}:${submittedKey}` : null;
   if (!text && !attachments.length) return { status: 400, payload: { error: "Enter a message or attach a file." } };
@@ -294,15 +299,25 @@ export async function sendPortalMessageWithMentions(db, user, payload = {}) {
     body: text,
     idempotency_key: idempotencyKey,
   }).select().single();
-  if (inserted.error) throw inserted.error;
+  if (inserted.error) {
+    if (idempotencyKey && inserted.error.code === "23505") {
+      const duplicate = await db.from("portal_direct_messages").select("*").eq("idempotency_key", idempotencyKey).maybeSingle();
+      if (!duplicate.error && duplicate.data?.conversation_id === conversation.id && duplicate.data?.sender_clerk_user_id === user.id) {
+        return { status: 200, payload: { message: duplicate.data, duplicate: true } };
+      }
+    }
+    throw inserted.error;
+  }
 
+  let savedAttachments = [];
   if (attachments.length) {
     const attachmentResult = await db.from("portal_communication_attachments").insert(attachments.map((item) => ({
       ...item,
       direct_message_id: inserted.data.id,
       uploaded_by_clerk_user_id: user.id,
-    })));
+    }))).select();
     if (attachmentResult.error) throw attachmentResult.error;
+    savedAttachments = attachmentResult.data || [];
   }
 
   if (mentionedMembers.length) {
@@ -315,7 +330,7 @@ export async function sendPortalMessageWithMentions(db, user, payload = {}) {
   }
 
   await db.from("portal_conversations").update({
-    last_message_at: new Date().toISOString(),
+    last_message_at: inserted.data.created_at || new Date().toISOString(),
     updated_at: new Date().toISOString(),
   }).eq("id", conversation.id);
 
@@ -324,7 +339,7 @@ export async function sendPortalMessageWithMentions(db, user, payload = {}) {
   const mentionedIds = new Set(mentionedMembers.map((item) => item.clerk_user_id));
   const recipients = members.filter((item) => item.clerk_user_id !== user.id);
   const label = conversationLabel(conversation, members, user.id);
-  await Promise.all(recipients.map((recipient) => notify(db, recipient.clerk_user_id, {
+  const notificationResults = await Promise.allSettled(recipients.map((recipient) => notify(db, recipient.clerk_user_id, {
     category: mentionedIds.has(recipient.clerk_user_id) ? "mention" : "message",
     title: mentionedIds.has(recipient.clerk_user_id)
       ? `${identity.name} mentioned you in ${label}`
@@ -338,7 +353,8 @@ export async function sendPortalMessageWithMentions(db, user, payload = {}) {
     key: `message:${inserted.data.id}:${recipient.clerk_user_id}`,
   })));
 
-  const files = user.isAdmin && process.env.MLS_EMAIL_ATTACHMENTS_ENABLED === "true" ? await emailAttachments(db, attachments) : [];
+  if (notificationResults.some(result => result.status === "rejected")) console.warn("MLS message saved; one or more notification deliveries failed.");
+  const files = user.isAdmin && process.env.MLS_EMAIL_ATTACHMENTS_ENABLED === "true" ? await emailAttachments(db, attachments).catch(() => []) : [];
   const deliveries = [];
   for (let index = 0; index < recipients.length; index += 5) {
     const batch = recipients.slice(index, index + 5);
@@ -364,14 +380,15 @@ export async function sendPortalMessageWithMentions(db, user, payload = {}) {
           subject: `MLS Portal: ${heading}`,
           ...copy,
           attachments: files,
-        }),
+          allowSenderRecipient: true,
+        }).catch(() => ({ sent: false, status: "failed", error: "Email delivery unavailable." })),
       };
     })));
   }
 
   const sent = deliveries.filter((item) => item.sent);
   const failed = deliveries.filter((item) => !item.sent && item.status !== "skipped");
-  const status = !deliveries.length
+  const status = !deliveries.length || deliveries.every(item => item.status === "skipped")
     ? "skipped"
     : sent.length === deliveries.length
       ? "sent"
@@ -386,13 +403,15 @@ export async function sendPortalMessageWithMentions(db, user, payload = {}) {
     email_sent_at: sent.length ? new Date().toISOString() : null,
     email_last_error: failed.map((item) => `${item.email}: ${item.error}`).join(" | ") || null,
   }).eq("id", inserted.data.id);
-  if (update.error) throw update.error;
+  if (update.error) console.warn("MLS message saved; could not update email delivery metadata.");
 
   return {
     status: 201,
     payload: {
       message: {
         ...inserted.data,
+        email_status: status,
+        attachments: savedAttachments,
         mentions: mentionedMembers.map((member) => ({
           direct_message_id: inserted.data.id,
           mentioned_clerk_user_id: member.clerk_user_id,

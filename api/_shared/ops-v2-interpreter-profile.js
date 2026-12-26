@@ -1,7 +1,9 @@
+import { applicationFields, validateApplicationDetails } from "../../src/lib/interpreterNetworkOptions.js";
 import { audit } from "./ops-v2-core.js";
 import { canWriteAsRole, publicProfile } from "./portal-boundary-policy.js";
 
 const editableFields = [
+  ...applicationFields, "availability_status", "availability_timezone",
   "first_name", "last_name", "phone", "address_line_1", "address_line_2", "city", "state", "postal_code", "country", "current_location",
   "preferred_contact_method", "credentials", "state_license", "state_license_details", "years_experience", "education_itp",
   "modalities", "areas_of_experience", "situations_successfully_navigated", "challenging_situation_description",
@@ -34,6 +36,8 @@ export async function saveInterpreterProfileDetails(db, user, payload) {
   if (existing.error) throw existing.error;
   if (!canWriteAsRole(user, "interpreter", existing.data)) return { status: 403, payload: { error: "Interpreter access required." } };
   const safe = clean(payload.profile, editableFields);
+  const detailsError = validateApplicationDetails(safe);
+  if (detailsError) return { status: 400, payload: { error: detailsError } };
   const merged = { ...(existing.data || {}), ...safe };
   const values = {
     ...safe,
@@ -68,7 +72,9 @@ export async function adminUpdateInterpreterProfileDetails(db, user, payload) {
   const existing = await db.from("interpreters").select("*").eq("id", payload.interpreterId).maybeSingle();
   if (existing.error) throw existing.error;
   if (!existing.data) return { status: 404, payload: { error: "Interpreter not found." } };
-  const safe = clean(payload.profile, adminFields);
+  const safe = clean(payload.profile, adminFields.filter(field => field !== "certification_agreement"));
+  const detailsError = validateApplicationDetails(safe);
+  if (detailsError) return { status: 400, payload: { error: detailsError } };
   const merged = { ...existing.data, ...safe };
   const result = await db.from("interpreters").update({ ...safe, ...availabilityFlags(merged), updated_at: new Date().toISOString() }).eq("id", payload.interpreterId).select().single();
   if (result.error) throw result.error;

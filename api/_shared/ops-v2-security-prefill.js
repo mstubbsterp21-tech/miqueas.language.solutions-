@@ -1,4 +1,6 @@
 import crypto from "node:crypto";
+import { publicProfile } from "./portal-boundary-policy.js";
+import { validApplicationLink, normalizeProfileChoices } from "../../src/lib/interpreterNetworkOptions.js";
 import { parsePortalCookies, trustedDeviceCutoff, TRUSTED_DEVICE_MAX_AGE } from "./portal-device-policy.js";
 import { getGoogleWorkspaceAccessToken, sendGmailEmail } from "./gmail-oauth.js";
 import { brandedPortalEmail } from "./branded-email.js";
@@ -118,22 +120,16 @@ export async function verifyPortalDevice(db, user, req, res, payload = {}) {
   return { status: 200, payload: { trusted: true, device: { label } } };
 }
 
-function normalizedAvailability(value) {
-  return String(value || "").replaceAll("Afternoon (1PM-5PM EST)", "Afternoon (12PM-6PM EST)").replaceAll("Evening (6PM-9PM EST)", "Evening (6PM-12AM EST)");
-}
-
 function splitName(value) {
   const parts = String(value || "").trim().split(/\s+/).filter(Boolean);
   return { first_name: parts.shift() || "", last_name: parts.join(" ") };
 }
 
-function mappedPrefill(headers, row) {
+export function mappedPrefill(headers, row) {
   const data = Object.fromEntries(headers.map((header, index) => [header, row[index] || ""]));
   const name = splitName(data["Full Name"]);
   const location = String(data["Current Location"] || "").trim();
   const locationParts = location.split(",").map((item) => item.trim()).filter(Boolean);
-  const pli = String(data["Professional Liability Insurance"] || "").toLowerCase();
-  const technical = String(data["Technical Readiness Confirmed"] || "").toLowerCase();
   return {
     network_submission_id: data["Interpreter ID"] || null,
     first_name: name.first_name,
@@ -156,17 +152,26 @@ function mappedPrefill(headers, row) {
     challenging_situation_description: data["Challenging Situation Description"] || "",
     assignment_type_preference: data["Assignment Type Preference"] || "",
     willing_to_travel: data["Willing To Travel"] || "",
-    technical_readiness_confirmed: technical === "yes" ? "Confirmed" : data["Technical Readiness Confirmed"] || "",
-    professional_liability_insurance: pli === "yes" ? "Current" : pli.includes("planning") || pli.includes("pending") ? "Pending" : pli === "no" ? "Not currently held" : data["Professional Liability Insurance"] || "",
+    technical_readiness_confirmed: data["Technical Readiness Confirmed"] || "",
+    professional_liability_insurance: data["Professional Liability Insurance"] || "",
     comfortable_with_rates: data["Comfortable With Standard Industry Rates"] || "",
     travel_radius: data["Travel Radius"] || "",
-    availability_sunday: normalizedAvailability(data["Sunday Availability"]),
-    availability_monday: normalizedAvailability(data["Monday Availability"]),
-    availability_tuesday: normalizedAvailability(data["Tuesday Availability"]),
-    availability_wednesday: normalizedAvailability(data["Wednesday Availability"]),
-    availability_thursday: normalizedAvailability(data["Thursday Availability"]),
-    availability_friday: normalizedAvailability(data["Friday Availability"]),
-    availability_saturday: normalizedAvailability(data["Saturday Availability"]),
+    is_interpreter_evaluator: data["Interpreter Evaluator"] || "",
+    interpreter_evaluator_experience: data["Evaluator Experience"] || "",
+    interpreter_evaluation_services_interest: data["Contracted Evaluation Services Interest"] || "",
+    open_to_independent_contractor: data["Open To Independent Contractor"] || "",
+    resume_link: data["Resume Link"] || "",
+    certifications_link: data["Certifications Link"] || "",
+    work_sample_link: data["Work Sample Link"] || "",
+    certification_agreement: data["Certification Agreement"] || "",
+    availability_timezone: "America/New_York",
+    availability_sunday: normalizeProfileChoices(data["Sunday Availability"] || ""),
+    availability_monday: normalizeProfileChoices(data["Monday Availability"] || ""),
+    availability_tuesday: normalizeProfileChoices(data["Tuesday Availability"] || ""),
+    availability_wednesday: normalizeProfileChoices(data["Wednesday Availability"] || ""),
+    availability_thursday: normalizeProfileChoices(data["Thursday Availability"] || ""),
+    availability_friday: normalizeProfileChoices(data["Friday Availability"] || ""),
+    availability_saturday: normalizeProfileChoices(data["Saturday Availability"] || ""),
   };
 }
 
@@ -174,8 +179,8 @@ function present(value) {
   return value !== null && value !== undefined && String(value).trim() !== "";
 }
 
-async function persistPrefill(db, user, prefill) {
-  const current = await db.from("interpreters").select("*").eq("clerk_user_id", user.id).maybeSingle();
+async function persistPrefill(db, user, prefill, targetProfile = null) {
+  const current = targetProfile ? { data: targetProfile, error: null } : await db.from("interpreters").select("*").eq("clerk_user_id", user.id).maybeSingle();
   if (current.error) throw current.error;
   const existing = current.data || {};
   const fillable = [
@@ -183,34 +188,56 @@ async function persistPrefill(db, user, prefill) {
     "credentials", "state_license", "state_license_details", "years_experience", "education_itp", "modalities", "areas_of_experience",
     "situations_successfully_navigated", "challenging_situation_description", "assignment_type_preference", "willing_to_travel",
     "technical_readiness_confirmed", "professional_liability_insurance", "comfortable_with_rates", "travel_radius",
+    "is_interpreter_evaluator", "interpreter_evaluator_experience", "interpreter_evaluation_services_interest", "open_to_independent_contractor", "resume_link", "certifications_link", "work_sample_link", "certification_agreement", "availability_timezone",
     "availability_sunday", "availability_monday", "availability_tuesday", "availability_wednesday", "availability_thursday", "availability_friday", "availability_saturday",
   ];
   const values = fillable.reduce((result, field) => {
+    // Do not shift existing schedules to Eastern time or reinterpret intake windows in another zone.
+    if (field.startsWith("availability_") && present(existing.availability_timezone) && existing.availability_timezone !== prefill.availability_timezone) return result;
     if (!present(existing[field]) && present(prefill[field])) result[field] = prefill[field];
     return result;
   }, {});
+  if (!present(existing.availability_status) && Object.keys(values).some(field => /^availability_(sunday|monday|tuesday|wednesday|thursday|friday|saturday)$/.test(field))) values.availability_status = "scheduled";
   values.network_submission_id = prefill.network_submission_id || existing.network_submission_id || null;
   values.network_submission_synced_at = new Date().toISOString();
-  values.clerk_user_id = user.id;
-  values.email = user.email;
-  values.first_name = values.first_name || existing.first_name || user.firstName || "";
-  values.last_name = values.last_name || existing.last_name || user.lastName || "";
+  if (!targetProfile) { values.clerk_user_id = user.id; values.email = user.email; }
+  values.first_name = values.first_name || existing.first_name || (!targetProfile ? user.firstName : "") || "";
+  values.last_name = values.last_name || existing.last_name || (!targetProfile ? user.lastName : "") || "";
   values.country = existing.country || "United States";
   values.updated_at = new Date().toISOString();
   if (!current.data) {
     values.roster_status = "pending_profile";
     values.screening_status = "not_started";
   }
-  const saved = await db.from("interpreters").upsert(values, { onConflict: "clerk_user_id" }).select().single();
+  for (const field of ["resume_link", "certifications_link", "work_sample_link"]) if (values[field] && !validApplicationLink(values[field])) delete values[field];
+  const saved = targetProfile
+    ? await db.from("interpreters").update(values).eq("id", targetProfile.id).select().single()
+    : await db.from("interpreters").upsert(values, { onConflict: "clerk_user_id" }).select().single();
   if (saved.error) throw saved.error;
   return saved.data;
 }
 
-export async function interpreterNetworkPrefill(db, user) {
-  if (user.isAdmin || user.metadataRole === "client") return { status: 403, payload: { error: "Interpreter access required." } };
+export async function interpreterNetworkPrefill(db, user, payload = {}) {
+  let targetProfile = null;
+  if (user.isAdmin) {
+    if (!payload.interpreterId) return { status: 400, payload: { error: "Select an interpreter to import." } };
+    const target = await db.from("interpreters").select("*").eq("id", payload.interpreterId).maybeSingle();
+    if (target.error) throw target.error;
+    if (!target.data) return { status: 404, payload: { error: "Interpreter not found." } };
+    targetProfile = target.data;
+  } else {
+    if (payload.interpreterId || user.metadataRole === "client") return { status: 403, payload: { error: "Interpreter access required." } };
+    if (user.metadataRole !== "interpreter") {
+      const current = await db.from("interpreters").select("id").eq("clerk_user_id", user.id).maybeSingle();
+      if (current.error) throw current.error;
+      if (!current.data) return { status: 403, payload: { error: "Interpreter access required." } };
+    }
+  }
+  const email = String(targetProfile?.email || (!targetProfile ? user.email : "") || "").trim().toLowerCase();
+  if (!email) return { status: 400, payload: { error: "An interpreter email is required to match an application." } };
   const access = await getGoogleWorkspaceAccessToken(db, [sheetsReadonlyScope]);
   if (!access.accessToken) return { status: 200, payload: { matched: false, requiresWorkspaceReconnect: true, error: access.error } };
-  const range = encodeURIComponent("Interpreters!A:AZ");
+  const range = encodeURIComponent("Interpreters!A:BC");
   const response = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(spreadsheetId)}/values/${range}?majorDimension=ROWS`, { headers: { authorization: `Bearer ${access.accessToken}` } });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) return { status: 200, payload: { matched: false, error: data.error?.message || "The Interpreter Network sheet could not be read." } };
@@ -218,9 +245,9 @@ export async function interpreterNetworkPrefill(db, user) {
   const headers = rows[0] || [];
   const emailIndex = headers.indexOf("Email Address");
   if (emailIndex < 0) return { status: 200, payload: { matched: false, error: "The Interpreter Network email column is unavailable." } };
-  const matches = rows.slice(1).filter((row) => String(row[emailIndex] || "").trim().toLowerCase() === user.email);
+  const matches = rows.slice(1).filter((row) => String(row[emailIndex] || "").trim().toLowerCase() === email);
   if (!matches.length) return { status: 200, payload: { matched: false } };
   const prefill = mappedPrefill(headers, matches[matches.length - 1]);
-  const profile = await persistPrefill(db, user, prefill);
-  return { status: 200, payload: { matched: true, source: "MLS Interpreter Network form", prefill: profile } };
+  const profile = await persistPrefill(db, user, prefill, targetProfile);
+  return { status: 200, payload: { matched: true, source: "MLS Interpreter Network form", prefill: publicProfile(profile, "interpreter", user.isAdmin) } };
 }

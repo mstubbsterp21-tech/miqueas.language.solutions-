@@ -55,17 +55,16 @@ async function adminDirectory(db) {
   } catch {
     // Active staff-role records remain the fallback directory.
   }
-  const admins = [];
-  for (const id of ids) {
+  const admins = await Promise.all([...ids].map(async id => {
     try {
       const record = await client.users.getUser(id);
       const email = record.primaryEmailAddress?.emailAddress?.toLowerCase() || "";
-      admins.push({ clerkUserId: record.id, role: "admin", name: displayName(record, "MLS Admin"), email });
+      return { clerkUserId: record.id, role: "admin", name: displayName(record, "MLS Admin"), email };
     } catch {
-      // Ignore stale Clerk references.
+      return null;
     }
-  }
-  return admins;
+  }));
+  return admins.filter(Boolean);
 }
 
 async function directories(db) {
@@ -333,14 +332,14 @@ export async function createCommunicationConversation(db, user, payload) {
   }));
   const memberResult = await db.from("portal_conversation_members").upsert(memberValues, { onConflict: "conversation_id,clerk_user_id" });
   if (memberResult.error) throw memberResult.error;
-  const selfRead = await db.from("portal_conversation_members").update({ last_read_at: new Date().toISOString() })
+  const selfRead = await db.from("portal_conversation_members").update({ last_read_at: new Date().toISOString(), hidden_at: null, hidden_restore_until: null })
     .eq("conversation_id", conversation.id)
     .eq("clerk_user_id", user.id);
   if (selfRead.error) throw selfRead.error;
   const members = await activeMembers(db, [conversation.id]);
 
   if (isGroup) {
-    await Promise.all(selected.map((person) => notify(db, person.clerkUserId, {
+    await Promise.allSettled(selected.map((person) => notify(db, person.clerkUserId, {
       category: "message",
       title: `Added to ${conversation.title}`,
       body: `${identity.name} added you to an MLS Portal group chat.`,

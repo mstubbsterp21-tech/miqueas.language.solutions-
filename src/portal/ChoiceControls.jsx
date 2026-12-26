@@ -37,15 +37,18 @@ export function ChoiceSelect({ value = "", onChange, options, required = false, 
   </div>;
 }
 
-export function ChoiceChecklist({ options, value, onChange, exclusive = [], label, custom = true }) {
-  const selected = splitChoices(value);
+export function ChoiceChecklist({ options, value, onChange, exclusive = [], label, custom = true, describeOther = false }) {
+  const original = splitChoices(value);
+  const other = describeOther ? original.find(item => item === "Other" || item.startsWith("Other:")) : null;
+  const rawOther = describeOther ? String(value || "").split(/,(?![^()]*\))/).map(item => item.trimStart()).find(item => item.startsWith("Other:")) : "";
+  const selected = other ? [...new Set(original.map(item => item.startsWith("Other:") ? "Other" : item))] : original;
   const available = [...new Set([...options, ...selected])];
   const [entry, setEntry] = useState("");
   const [adding, setAdding] = useState(false);
   function toggle(option) {
     const next = selected.includes(option) ? selected.filter((item) => item !== option)
       : exclusive.includes(option) ? [option] : [...selected.filter((item) => !exclusive.includes(item)), option];
-    onChange(next.join(", "));
+    onChange(next.map(item => item === "Other" && other ? other : item).join(", "));
   }
   function add() {
     const option = entry.trim().replaceAll(",", ";");
@@ -58,6 +61,7 @@ export function ChoiceChecklist({ options, value, onChange, exclusive = [], labe
     <div className="mls-choice-grid">
       {available.map((option) => <label key={option} className="mls-choice-item"><input type="checkbox" checked={selected.includes(option)} onChange={() => toggle(option)} /><span>{option}</span></label>)}
     </div>
+    {describeOther && selected.includes("Other") && <input className={INPUT} aria-label={`Other ${label || "option"}`} placeholder="Please specify" value={rawOther?.slice(6).trimStart() || ""} onChange={event => onChange(selected.map(item => item === "Other" && event.target.value ? `Other: ${event.target.value.replaceAll(",", ";")}` : item).join(", "))} />}
     {custom && !adding && <button type="button" className="mls-choice-add mls-choice-reveal" onClick={() => setAdding(true)}>Add another option</button>}
     {custom && adding && <div className="mls-choice-other"><input className={INPUT} aria-label={`Add custom ${label || "option"}`} placeholder="Other (optional)" value={entry} onChange={(event) => setEntry(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); add(); } }} /><button type="button" className="mls-choice-add" disabled={!entry.trim()} onClick={add}>Add</button><button type="button" className="mls-choice-add" onClick={() => { setAdding(false); setEntry(""); }}>Cancel</button></div>}
   </div>;

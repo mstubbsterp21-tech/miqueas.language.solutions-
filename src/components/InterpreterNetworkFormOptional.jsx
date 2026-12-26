@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import logo from '../logo.png';
+import { contactOptions, credentialOptions, modalityOptions, experienceOptions, availabilityBlocks, yearsOptions, yesNoOptions, assignmentOptions, contractorOptions, insuranceOptions, rateOptions } from '../lib/interpreterNetworkOptions.js';
 import { interpreterPhoneError } from '../lib/interpreterNetworkContact.js';
 import { evaluatorResponses, evaluatorStatusOptions, evaluationServicesOptions } from '../lib/interpreterNetworkEvaluator.js';
 
@@ -57,40 +58,6 @@ const initialFormData = {
   certificationAgreement: false,
 };
 
-const contactOptions = ['Email', 'Phone', 'Text'];
-const credentialOptions = [
-  'National Interpreter Certification (NIC)',
-  'Certified Deaf Interpreter (CDI)',
-  'Board for Evaluation of Interpreters (BEI)',
-  'Educational Interpreter Performance Assessment (EIPA)',
-  'Uncertified',
-  'Other',
-];
-const modalityOptions = [
-  'ASL (American Sign Language)',
-  'PTASL (Pro-Tactile ASL)',
-  'CASE (Conceptually Accurate Signed English)',
-  'Trilingual (ASL, English, Spanish)',
-  'MCE (Manually Coded English)',
-  'Cued Speech',
-  'Other',
-];
-const experienceOptions = [
-  'Medical',
-  'Legal',
-  'Edu.(K-12)',
-  'Edu.(Post-Secondary)',
-  'Mental Health',
-  'General / Community',
-  'Platform / Conference',
-  'Performance / Arts',
-  'Cruise',
-  'Video Relay Service (VRS)',
-  'Video Remote Interpreting (VRI)',
-  'English > ASL Translation',
-  'ASL > English Translation',
-];
-const availabilityBlocks = ['Morning (6AM-12PM EST)', 'Afternoon (1PM-5PM EST)', 'Evening (6PM-9PM EST)', 'Overnight (12AM-6AM EST)', 'Unavailable'];
 const dayConfigs = [
   ['Sunday', 'sundayAvailability'],
   ['Monday', 'mondayAvailability'],
@@ -548,7 +515,7 @@ export default function InterpreterNetworkFormOptional({ palette = defaultPalett
               </div>
               <div>
                 <label className={labelClass}>Do you hold any state license? *</label>
-                <RadioGroup name="stateLicense" options={['Yes', 'No']} value={formData.stateLicense} onChange={(value) => setField('stateLicense', value)} palette={p} />
+                <RadioGroup name="stateLicense" options={yesNoOptions} value={formData.stateLicense} onChange={(value) => setField('stateLicense', value)} palette={p} />
                 <ErrorText errors={errors} name="stateLicense" />
               </div>
               {formData.stateLicense === 'Yes' && (
@@ -562,11 +529,7 @@ export default function InterpreterNetworkFormOptional({ palette = defaultPalett
                 <label htmlFor="yearsExperience" className={labelClass}>Years of interpreting / translating experience *</label>
                 <select id="yearsExperience" value={formData.yearsExperience} onChange={(e) => setField('yearsExperience', e.target.value)} className={inputClass}>
                   <option value="">Choose</option>
-                  <option>Less than 1 year</option>
-                  <option>1-3 years</option>
-                  <option>4-6 years</option>
-                  <option>7-10 years</option>
-                  <option>10+ years</option>
+                  {yearsOptions.map(option => <option key={option}>{option}</option>)}
                 </select>
                 <ErrorText errors={errors} name="yearsExperience" />
               </div>
@@ -674,12 +637,12 @@ export default function InterpreterNetworkFormOptional({ palette = defaultPalett
               </div>
               <div>
                 <label className={labelClass}>Preferred assignment type *</label>
-                <RadioGroup name="assignmentTypePreference" options={['In-Person', 'VRI', 'Both']} value={formData.assignmentTypePreference} onChange={(value) => setField('assignmentTypePreference', value)} palette={p} />
+                <RadioGroup name="assignmentTypePreference" options={assignmentOptions} value={formData.assignmentTypePreference} onChange={(value) => setField('assignmentTypePreference', value)} palette={p} />
                 <ErrorText errors={errors} name="assignmentTypePreference" />
               </div>
               <div>
                 <label className={labelClass}>I am willing to travel for my assignments. *</label>
-                <RadioGroup name="willingToTravel" options={['Yes', 'No']} value={formData.willingToTravel} onChange={(value) => setField('willingToTravel', value)} palette={p} />
+                <RadioGroup name="willingToTravel" options={yesNoOptions} value={formData.willingToTravel} onChange={(value) => setField('willingToTravel', value)} palette={p} />
                 <ErrorText errors={errors} name="willingToTravel" />
               </div>
               <div>
@@ -695,7 +658,7 @@ export default function InterpreterNetworkFormOptional({ palette = defaultPalett
                   </ul>
                 </div>
                 <div className="mt-4">
-                  <RadioGroup name="technicalReadinessConfirmed" options={['Yes', 'No']} value={formData.technicalReadinessConfirmed} onChange={(value) => setField('technicalReadinessConfirmed', value)} palette={p} />
+                  <RadioGroup name="technicalReadinessConfirmed" options={yesNoOptions} value={formData.technicalReadinessConfirmed} onChange={(value) => setField('technicalReadinessConfirmed', value)} palette={p} />
                 </div>
                 <ErrorText errors={errors} name="technicalReadinessConfirmed" />
               </div>
@@ -740,17 +703,17 @@ export default function InterpreterNetworkFormOptional({ palette = defaultPalett
             <div className="space-y-6">
               <div>
                 <label className={labelClass}>Are you open to working as an independent contractor? *</label>
-                <RadioGroup name="openToIndependentContractor" options={['Yes', 'No', 'Maybe; I would like more information']} value={formData.openToIndependentContractor} onChange={(value) => setField('openToIndependentContractor', value)} palette={p} />
+                <RadioGroup name="openToIndependentContractor" options={contractorOptions} value={formData.openToIndependentContractor} onChange={(value) => setField('openToIndependentContractor', value)} palette={p} />
                 <ErrorText errors={errors} name="openToIndependentContractor" />
               </div>
               <div>
                 <label className={labelClass}>Do you currently carry professional liability insurance? *</label>
-                <RadioGroup name="professionalLiabilityInsurance" options={['Yes', 'No', 'Planning to obtain']} value={formData.professionalLiabilityInsurance} onChange={(value) => setField('professionalLiabilityInsurance', value)} palette={p} />
+                <RadioGroup name="professionalLiabilityInsurance" options={insuranceOptions} value={formData.professionalLiabilityInsurance} onChange={(value) => setField('professionalLiabilityInsurance', value)} palette={p} />
                 <ErrorText errors={errors} name="professionalLiabilityInsurance" />
               </div>
               <div>
                 <label className={labelClass}>Are you comfortable with standard industry rates based on experience and assignment type? *</label>
-                <RadioGroup name="comfortableWithStandardIndustryRates" options={['Yes', 'No', 'Would like to discuss']} value={formData.comfortableWithStandardIndustryRates} onChange={(value) => setField('comfortableWithStandardIndustryRates', value)} palette={p} />
+                <RadioGroup name="comfortableWithStandardIndustryRates" options={rateOptions} value={formData.comfortableWithStandardIndustryRates} onChange={(value) => setField('comfortableWithStandardIndustryRates', value)} palette={p} />
                 <ErrorText errors={errors} name="comfortableWithStandardIndustryRates" />
               </div>
             </div>

@@ -1,3 +1,4 @@
+import { applicationFields, validateApplicationDetails } from "../src/lib/interpreterNetworkOptions.js";
 import { createClerkClient } from "@clerk/backend";
 import { INTERPRETER_REQUEST_SERVICE_OPTIONS, INTERPRETER_REQUEST_SETTING_OPTIONS } from "../src/requestFormConfig.js";
 import {
@@ -34,6 +35,7 @@ const clientFields = [
 ];
 
 const interpreterFields = [
+  ...applicationFields, "current_location", "education_itp", "challenging_situation_description", "comfortable_with_rates",
   "first_name",
   "last_name",
   "email",
@@ -149,11 +151,7 @@ function interpreterMissing(profile) {
     ["email", "Email"],
     ["phone", "Phone number"],
     ["preferred_contact_method", "Preferred contact method"],
-    ["address_line_1", "Address line 1"],
-    ["city", "City"],
-    ["state", "State"],
-    ["country", "Country"],
-    ["postal_code", "ZIP code"],
+
     ["credentials", "Credentials"],
     ["years_experience", "Years of experience"],
     ["modalities", "Modalities"],
@@ -164,6 +162,7 @@ function interpreterMissing(profile) {
     ["professional_liability_insurance", "Professional liability insurance status"],
   ];
   const missing = required.filter(([field]) => !present(profile[field])).map(([, label]) => label);
+  if (!present(profile.current_location) && !present(profile.city)) missing.push("Current location");
   return missing;
 }
 
@@ -393,6 +392,8 @@ async function saveInterpreterSetup(db, user, body) {
     return { status: 400, payload: { error: "Choose at least one weekly window or select a different availability preference." } };
   }
 
+  const detailsError = validateApplicationDetails(merged);
+  if (detailsError) return { status: 400, payload: { error: detailsError } };
   const complete = Boolean(body.complete);
   const missing = complete ? interpreterMissing(merged) : [];
   if (missing.length) {

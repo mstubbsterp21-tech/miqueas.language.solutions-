@@ -1,4 +1,6 @@
-import { ChoiceSelect, INDUSTRY_OPTIONS, STATE_OPTIONS, TRAVEL_OPTIONS, splitChoices } from "./ChoiceControls";
+import { contactOptions, assignmentOptions, yesNoOptions, insuranceOptions, profileAvailabilityBlocks, normalizeProfileChoices, validateApplicationDetails } from "../lib/interpreterNetworkOptions.js";
+import { EvaluatorFields, ContractorFields, ApplicationLinks } from "./NetworkApplicationFields";
+import { ChoiceChecklist, ChoiceRadio, ChoiceSelect, INDUSTRY_OPTIONS, STATE_OPTIONS, TRAVEL_OPTIONS, splitChoices } from "./ChoiceControls";
 import { useEffect, useMemo, useState } from "react";
 import { useSession } from "@clerk/clerk-react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -38,13 +40,7 @@ import { cx } from "./ui";
 import TimeZoneSelect from "./TimeZoneSelect";
 import { detectedUSTimeZone, normalizeUSTimeZone, timeZoneAbbreviation } from "./timezones";
 
-const AVAILABILITY_BLOCKS = [
-  "Morning (6AM-12PM)",
-  "Afternoon (12PM-6PM)",
-  "Evening (6PM-12AM)",
-  "Overnight (12AM-6AM)",
-  "Unavailable",
-];
+const AVAILABILITY_BLOCKS = profileAvailabilityBlocks;
 
 const AVAILABILITY_STATUS_OPTIONS = [
   ["scheduled", "Use my weekly schedule"],
@@ -165,12 +161,9 @@ function interpreterStepErrors(step, draft) {
       ["email", "Email"],
       ["phone", "Phone number"],
       ["preferred_contact_method", "Preferred contact method"],
-      ["address_line_1", "Address line 1"],
-      ["city", "City"],
-      ["state", "State"],
-      ["country", "Country"],
-      ["postal_code", "ZIP code"],
+
     ].filter(([field]) => !present(draft[field])).map(([, label]) => label);
+    if (!present(draft.current_location) && !present(draft.city)) missing.push("Current location");
     if (present(draft.email) && !validEmail(draft.email)) missing.push("Valid email address");
     return missing;
   }
@@ -194,6 +187,7 @@ function interpreterStepErrors(step, draft) {
       ["professional_liability_insurance", "Professional liability insurance status"],
     ].filter(([field]) => !present(draft[field])).map(([, label]) => label);
   }
+  if (step === 3 && validateApplicationDetails(draft)) return [validateApplicationDetails(draft)];
   if (step === 3 && draft.availability_status === "scheduled" && !DAY_FIELDS.some(([, field]) => present(draft[field]))) {
     return ["At least one weekly window, or choose a different availability preference"];
   }
@@ -350,14 +344,10 @@ function InterpreterSteps({ step, draft, setDraft }) {
         <Field label="Last name" required><input className={INPUT} value={draft.last_name || ""} onChange={set("last_name")} /></Field>
         <Field label="Email" required help="Prefilled from your MLS sign-in. Update it here when MLS should use a different contact email."><input className={INPUT} type="email" required value={draft.email || ""} onChange={set("email")} /></Field>
         <Field label="Phone" required><input className={INPUT} value={draft.phone || ""} onChange={set("phone")} /></Field>
-        <Field label="Preferred contact method" required><Select value={draft.preferred_contact_method} onChange={set("preferred_contact_method")} options={["Email", "Phone", "Text"]} /></Field>
-        <div className="hidden md:block" />
-        <Field label="Address line 1" required className="md:col-span-2"><input className={INPUT} value={draft.address_line_1 || ""} onChange={set("address_line_1")} placeholder="Street address" autoComplete="address-line1" /></Field>
-        <Field label="Address line 2" className="md:col-span-2"><input className={INPUT} value={draft.address_line_2 || ""} onChange={set("address_line_2")} placeholder="Apartment, suite, unit, building, floor, etc." autoComplete="address-line2" /></Field>
-        <Field label="City" required><input className={INPUT} value={draft.city || ""} onChange={set("city")} autoComplete="address-level2" /></Field>
-        <Field label="State" required group><ChoiceSelect label="State" value={draft.state || ""} options={STATE_OPTIONS} required onChange={(value) => setDraft((current) => ({ ...current, state: value }))} /></Field>
-        <Field label="Country" required group><ChoiceSelect label="Country" value={draft.country || "United States"} options={["United States", "Canada", "Mexico", "Dominican Republic", "United Kingdom"]} required onChange={(value) => setDraft((current) => ({ ...current, country: value }))} /></Field>
-        <Field label="ZIP" required><input className={INPUT} value={draft.postal_code || ""} onChange={set("postal_code")} autoComplete="postal-code" /></Field>
+        <Field label="Preferred contact method" required group className="md:col-span-2"><ChoiceChecklist label="Preferred contact" options={contactOptions} custom={false} value={draft.preferred_contact_method} onChange={value => setDraft(current => ({ ...current, preferred_contact_method: value }))} /></Field>
+        <Field label="Current location" required className="md:col-span-2"><input className={INPUT} value={draft.current_location || ""} onChange={set("current_location")} placeholder="City, state or region" /></Field>
+        <Field label="City (optional)"><input className={INPUT} value={draft.city || ""} onChange={set("city")} autoComplete="address-level2" /></Field>
+        <Field label="State (optional)" group><ChoiceSelect label="State" value={draft.state || ""} options={STATE_OPTIONS} onChange={value => setDraft(current => ({ ...current, state: value }))} /></Field>
       </div>
     );
   }
@@ -372,9 +362,10 @@ function InterpreterSteps({ step, draft, setDraft }) {
           </Field>
         )}
         <div className="grid gap-4 md:grid-cols-2">
-          <Field label="Years of experience" required><Select value={draft.years_experience} onChange={set("years_experience")} options={EXPERIENCE_OPTIONS} /></Field>
-          <Field label="State license status"><Select value={draft.state_license} onChange={set("state_license")} options={["Yes", "No", "In progress", "Not applicable"]} /></Field>
-          <Field label="State license details" className="md:col-span-2"><input className={INPUT} value={draft.state_license_details || ""} onChange={set("state_license_details")} placeholder="State, license number, or current status" /></Field>
+          <Field label="Years of experience" required group><ChoiceSelect label="Years of experience" value={draft.years_experience} custom={false} onChange={value => setDraft(current => ({ ...current, years_experience: value }))} options={EXPERIENCE_OPTIONS} /></Field>
+          <Field label="State license status" group><ChoiceRadio label="State license" options={yesNoOptions} value={draft.state_license} onChange={value => setDraft(current => ({ ...current, state_license: value }))} /></Field>
+          {(draft.state_license === "Yes" || draft.state_license_details) && <Field label="State license details" className="md:col-span-2"><input className={INPUT} value={draft.state_license_details || ""} onChange={set("state_license_details")} /></Field>}
+          <Field label="Education / Interpreter Training Program" className="md:col-span-2"><textarea className={INPUT} rows={3} value={draft.education_itp || ""} onChange={set("education_itp")} /></Field>
         </div>
       </div>
     );
@@ -382,14 +373,17 @@ function InterpreterSteps({ step, draft, setDraft }) {
   if (step === 2) {
     return (
       <div className="space-y-7">
-        <Field group label="Modalities" required><Pills options={MODALITY_OPTIONS} value={draft.modalities} onToggle={(option) => toggle("modalities", option)} /></Field>
-        <Field group label="Settings / areas of experience" required><Pills options={SETTING_OPTIONS} value={draft.areas_of_experience} onToggle={(option) => toggle("areas_of_experience", option)} /></Field>
+        <Field group label="Modalities" required><ChoiceChecklist describeOther label="Modalities" options={MODALITY_OPTIONS} value={draft.modalities} onChange={value => setDraft(current => ({ ...current, modalities: value }))} /></Field>
+        <Field group label="Settings / areas of experience" required><ChoiceChecklist label="Areas of experience" custom={false} options={SETTING_OPTIONS} value={draft.areas_of_experience} onChange={value => setDraft(current => ({ ...current, areas_of_experience: value }))} /></Field>
         <div className="grid gap-4 md:grid-cols-2">
-          <Field label="Assignment preference" required><Select value={draft.assignment_type_preference} onChange={set("assignment_type_preference")} options={["On-site only", "VRI only", "Both", "Depends on setting"]} /></Field>
-          <Field label="Willing to travel" required><Select value={draft.willing_to_travel} onChange={set("willing_to_travel")} options={["Yes", "No", "Depends on assignment"]} /></Field>
+          <Field label="Challenging interpreting situation" className="md:col-span-2"><textarea className={INPUT} rows={3} value={draft.challenging_situation_description || ""} onChange={set("challenging_situation_description")} /></Field>
+          <EvaluatorFields draft={draft} setDraft={setDraft} />
+          <Field label="Assignment preference" required group><ChoiceRadio label="Assignment preference" options={assignmentOptions} value={draft.assignment_type_preference} onChange={value => setDraft(current => ({ ...current, assignment_type_preference: value }))} /></Field>
+          <Field label="Willing to travel" required group><ChoiceRadio label="Willing to travel" options={yesNoOptions} value={draft.willing_to_travel} onChange={value => setDraft(current => ({ ...current, willing_to_travel: value }))} /></Field>
           <Field label="Travel radius" group><ChoiceSelect label="Travel radius" value={draft.travel_radius || ""} options={TRAVEL_OPTIONS} onChange={(value) => setDraft((current) => ({ ...current, travel_radius: value }))} /></Field>
-          <Field label="VRI readiness" required><Select value={draft.technical_readiness_confirmed} onChange={set("technical_readiness_confirmed")} options={["Confirmed", "Needs review", "Not available"]} /></Field>
-          <Field label="Professional liability insurance" required><Select value={draft.professional_liability_insurance} onChange={set("professional_liability_insurance")} options={["Current", "Pending", "Not currently held"]} /></Field>
+          <Field label="VRI readiness" required group><ChoiceRadio label="VRI readiness" options={yesNoOptions} value={draft.technical_readiness_confirmed} onChange={value => setDraft(current => ({ ...current, technical_readiness_confirmed: value }))} /></Field>
+          <Field label="Professional liability insurance" required group><ChoiceRadio label="Professional liability insurance" options={insuranceOptions} value={draft.professional_liability_insurance} onChange={value => setDraft(current => ({ ...current, professional_liability_insurance: value }))} /></Field>
+          <ContractorFields draft={draft} setDraft={setDraft} />
         </div>
       </div>
     );
@@ -414,7 +408,7 @@ function InterpreterSteps({ step, draft, setDraft }) {
               <div key={field} className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
                 <p className="mb-3 text-sm font-black text-slate-900">{day}</p>
                 <div className="grid gap-2">
-                  {AVAILABILITY_BLOCKS.map((block) => {
+                  {[...new Set([...AVAILABILITY_BLOCKS, ...splitValues(draft[field])])].map((block) => {
                     const active = splitValues(draft[field]).includes(block);
                     return <button key={block} type="button" aria-pressed={active} onClick={() => toggle(field, block)} className={cx("rounded-xl border px-3 py-2 text-left text-xs font-black transition", active ? "border-[#dd7d00] bg-[#fff4df] text-[#721100]" : "border-slate-200 bg-white text-slate-600 hover:border-[#dd7d00]/50")}>{active && <Check size={13} className="mr-1 inline" />}{block}{block !== "Unavailable" && <span className="ml-1 text-[10px] opacity-65">· {timeZoneAbbreviation(draft.availability_timezone)}</span>}</button>;
                   })}
@@ -428,6 +422,7 @@ function InterpreterSteps({ step, draft, setDraft }) {
           You can finish setup now. MLS will use this preference until you add weekly availability from the Availability page.
         </div>
       )}
+      <div className="grid gap-4 border-t border-slate-200 pt-6 md:grid-cols-2"><h3 className="text-lg font-bold md:col-span-2">Application links (optional)</h3><ApplicationLinks draft={draft} setDraft={setDraft} /></div>
     </div>
   );
 }
@@ -449,6 +444,7 @@ export default function FirstLoginSetupWizard({ role, profile, user, onComplete 
     country: savedDraft.country || profile?.country || defaults.country || "United States",
     first_name: savedDraft.first_name || profile?.first_name || user?.firstName || "",
     last_name: savedDraft.last_name || profile?.last_name || user?.lastName || "",
+    current_location: profile?.current_location || [profile?.city, profile?.state].filter(Boolean).join(", "),
     other_credential: savedDraft.other_credential || profile?.other_credential || otherCredentialFrom(savedDraft.credentials || profile?.credentials),
     primary_contact_name: savedDraft.primary_contact_name || profile?.primary_contact_name || [user?.firstName, user?.lastName].filter(Boolean).join(" "),
     billing_email: savedDraft.billing_email || profile?.billing_email || user?.email || "",
@@ -456,7 +452,7 @@ export default function FirstLoginSetupWizard({ role, profile, user, onComplete 
     availability_timezone: normalizeUSTimeZone(savedDraft.availability_timezone || profile?.availability_timezone || detectedUSTimeZone()),
     areas_of_experience: normalizedExperience(savedDraft.areas_of_experience || profile?.areas_of_experience || defaults.areas_of_experience),
   };
-  const [draft, setDraft] = useState(role === "client" ? applyRequestDefaultsToClient(seedDraft, requestDefaultsFromClient(seedDraft)) : seedDraft);
+  const [draft, setDraft] = useState(role === "client" ? applyRequestDefaultsToClient(seedDraft, requestDefaultsFromClient(seedDraft)) : { ...seedDraft, ...Object.fromEntries(DAY_FIELDS.map(([, field]) => [field, normalizeProfileChoices(seedDraft[field])])) });
   const initialStep = Math.min(Math.max(Number(profile?.setup_current_step || 0), 0), steps.length - 1);
   const [step, setStep] = useState(initialStep);
   const [saving, setSaving] = useState(false);

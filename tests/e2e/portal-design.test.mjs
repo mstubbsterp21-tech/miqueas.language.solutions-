@@ -185,16 +185,24 @@ test("profile choices preserve existing values, support checklists and radios, a
     assert.equal(await page.getByRole("checkbox", { name: "Legacy credential", exact: true }).isChecked(), true);
     assert.equal(await page.getByRole("checkbox", { name: "Trilingual (ASL, English, Spanish)", exact: true }).isChecked(), true);
     await page.getByRole("checkbox", { name: "National Interpreter Certification (NIC)", exact: true }).check();
-    await page.getByRole("radio", { name: "Text", exact: true }).check();
+    await page.getByRole("checkbox", { name: "Text", exact: true }).check();
     await page.getByRole("combobox", { name: "State", exact: true }).selectOption("NY");
     const monday = page.getByRole("group", { name: "Monday", exact: true }).last();
     await monday.getByRole("checkbox", { name: "Unavailable", exact: true }).check();
     assert.equal(await monday.getByRole("checkbox", { name: "Morning (6AM-12PM)" }).isChecked(), false);
     const saved = JSON.parse(await page.getByTestId("profile-values").textContent());
     assert.equal(saved.state, "NY");
-    assert.equal(saved.preferred_contact_method, "Text");
+    assert.ok(saved.preferred_contact_method.split(", ").includes("Text"));
     assert.match(saved.credentials, /Legacy credential.*National Interpreter/);
     assert.equal(saved.availability_monday, "Unavailable");
+    await page.getByRole("radiogroup", { name: "Are you an interpreter evaluator?" }).getByRole("radio", { name: "Yes", exact: true }).check();
+    await page.getByLabel("Evaluator experience").fill("Reviewed interpreting samples");
+    await page.getByRole("radiogroup", { name: "Evaluation services interest" }).getByRole("radio", { name: "Let's discuss" }).check();
+    await page.getByLabel("Résumé link").fill("https://example.invalid/resume");
+    const application = JSON.parse(await page.getByTestId("profile-values").textContent());
+    assert.equal(application.interpreter_evaluator_experience, "Reviewed interpreting samples");
+    assert.equal(application.interpreter_evaluation_services_interest, "Let's discuss");
+    assert.equal(application.resume_link, "https://example.invalid/resume");
     await noHorizontalPageOverflow(page);
     await page.getByRole("button", { name: "Edit in dialog" }).click();
     await page.getByRole("dialog", { name: "Edit profile" }).waitFor();
@@ -209,4 +217,48 @@ test("profile choices preserve existing values, support checklists and radios, a
     assert.equal(JSON.parse(await page.getByTestId("profile-values").textContent()).industry, "Public health cooperative");
     await noHorizontalPageOverflow(page);
   } finally { await page.close(); }
+});
+
+test("messaging shows a saved message immediately, supports direct contacts and mobile back navigation", async () => {
+  for (const role of ["admin", "interpreter", "client"]) {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+    try {
+      let conversation = null, messages = [], sendCount = 0, failRefresh = false;
+      await page.route("**/api/operations-v2?*", async route => {
+        const action = new URL(route.request().url()).searchParams.get("action");
+        const contact = { clerkUserId: "test-recipient", role: "admin", name: "Test MLS admin" };
+        let result;
+        if (action === "loadCommunications") {
+          if (failRefresh) { await route.fulfill({ status: 503, json: { error: "Temporary test outage" } }); return; }
+          result = { role, contacts: [contact], conversations: conversation ? [conversation] : [], messages, announcements: [] };
+        } else if (action === "createConversation") {
+          assert.equal(route.request().postDataJSON().recipientClerkUserId, contact.clerkUserId);
+          conversation = { id: "test-thread", conversation_type: "direct", displayTitle: contact.name, members: [], participant: { otherRole: "admin" } };
+          result = { conversation };
+        } else if (action === "sendDirectMessage") {
+          sendCount++;
+          const body = route.request().postDataJSON();
+          assert.equal(body.conversationId, "test-thread");
+          assert.ok(body.idempotencyKey);
+          const entry = { id: "test-message", body: body.message, conversation_id: body.conversationId, sender_clerk_user_id: "fixture-user", created_at: new Date().toISOString() };
+          messages.push(entry);
+          result = { message: entry, email: { status: "failed" } };
+          failRefresh = true;
+        } else result = { ok: true };
+        await route.fulfill({ status: 200, json: result });
+      });
+      await page.goto(`${baseURL}?role=${role}&section=communications&messaging=1&conversation=stale-id`);
+      await page.getByRole("button", { name: "New conversation" }).click();
+      await page.getByRole("textbox", { name: "Search contacts" }).fill("Test MLS");
+      await page.getByRole("button", { name: /Test MLS admin/ }).click();
+      await page.getByRole("button", { name: "Start message" }).click();
+      await page.getByPlaceholder("Write a message. Type @ to mention someone.").fill("Synthetic test message");
+      await page.getByRole("button", { name: "Send message" }).click();
+      await page.getByRole("log", { name: "Conversation messages" }).getByText("Synthetic test message").waitFor();
+      assert.equal(sendCount, 1);
+      await page.getByRole("button", { name: "All messages" }).click();
+      assert.ok(await page.getByRole("button", { name: "New conversation" }).isVisible());
+      await noHorizontalPageOverflow(page);
+    } finally { await page.close(); }
+  }
 });
