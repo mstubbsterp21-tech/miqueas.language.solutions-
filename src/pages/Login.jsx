@@ -1,6 +1,8 @@
 import { ClerkLoaded, ClerkLoading, SignIn, SignInButton, SignedIn, SignedOut } from "@clerk/clerk-react";
 import { Link, Navigate } from "react-router-dom";
-import { ArrowLeft, LoaderCircle } from "lucide-react";
+import { useEffect, useState } from "react";
+import { QuietSkeleton } from "../components/PortalEntryFrame";
+import { ArrowLeft } from "lucide-react";
 import PortalSetupNotice from "../components/PortalSetupNotice";
 import { isClerkConfigured } from "../lib/env";
 import logo from "../logo.png";
@@ -32,6 +34,19 @@ const appearance = {
   layout: { logoPlacement: "none" },
 };
 
+function LoginPlaceholder() {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setSlow(true), 10000);
+    return () => window.clearTimeout(timer);
+  }, []);
+  return <div className="mls-login-loading">
+    <h2>Sign in</h2>
+    <QuietSkeleton label="Preparing secure sign-in" rows={4} />
+    {slow && <p role="alert">Can't connect? <button type="button" onClick={() => window.location.reload()}>Try again</button>.</p>}
+  </div>;
+}
+
 export default function Login({ palette }) {
   if (!isClerkConfigured) return <PortalSetupNotice palette={palette} />;
 
@@ -59,11 +74,7 @@ export default function Login({ palette }) {
 
           <section className="mls-login-panel" aria-label="Secure sign in">
             <ClerkLoading>
-              <div className="mls-login-loading" role="status" aria-live="polite">
-                <LoaderCircle className="animate-spin" size={32} aria-hidden="true" />
-                <h2>Loading secure login</h2>
-                <p>If it takes longer than expected, <button type="button" onClick={() => window.location.reload()}>refresh this page</button>.</p>
-              </div>
+              <LoginPlaceholder />
             </ClerkLoading>
             <ClerkLoaded>
               <SignedOut>

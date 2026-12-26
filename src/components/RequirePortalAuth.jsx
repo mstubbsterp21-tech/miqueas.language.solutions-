@@ -1,31 +1,11 @@
 import { useAuth } from "@clerk/clerk-react";
-import { useEffect, useState } from "react";
+import PortalEntryFrame from "./PortalEntryFrame";
 import { Link } from "react-router-dom";
 
 export default function RequirePortalAuth({ children }) {
   const { isLoaded, isSignedIn } = useAuth();
-  const [takingLonger, setTakingLonger] = useState(false);
-  useEffect(() => {
-    if (isLoaded) return;
-    const timer = window.setTimeout(() => setTakingLonger(true), 10000);
-    return () => window.clearTimeout(timer);
-  }, [isLoaded]);
-
-  // SignedIn and SignedOut both render nothing until Clerk is ready. Keep a
-  // visible, fail-closed screen during that interval, including slow previews.
-  if (!isLoaded) return (
-    <main className="flex min-h-[100dvh] items-center justify-center bg-[#f7f3ef] p-5">
-      <section className="w-full max-w-lg rounded-3xl border border-[#d1c6bc] bg-white p-8 text-center shadow-xl" role="status" aria-live="polite">
-        {!takingLonger && <div className="mx-auto h-9 w-9 animate-spin rounded-full border-4 border-[#721100]/20 border-t-[#721100]" aria-hidden="true" />}
-        <h1 className="mt-4 text-xl font-black text-[#464747]">{takingLonger ? "Secure login is taking longer than expected" : "Connecting to MLS Portal"}</h1>
-        <p className="mt-3 text-sm leading-6 text-slate-600">{takingLonger ? "We couldn't finish checking your account. Try refreshing, or return to the secure login page." : "We’re checking your account before opening your workspace."}</p>
-        {takingLonger && <div className="mt-6 flex flex-wrap justify-center gap-3">
-          <button type="button" onClick={() => window.location.reload()} className="rounded-xl bg-[#721100] px-5 py-3 text-sm font-bold text-white">Refresh</button>
-          <Link to="/login" className="rounded-xl border border-[#d1c6bc] px-5 py-3 text-sm font-bold text-[#464747]">Return to login</Link>
-        </div>}
-      </section>
-    </main>
-  );
+  // Do not render protected children until Clerk has actually authorized them.
+  if (!isLoaded) return <PortalEntryFrame label="Checking your account" />;
   if (isSignedIn === true) return children;
 
   return (

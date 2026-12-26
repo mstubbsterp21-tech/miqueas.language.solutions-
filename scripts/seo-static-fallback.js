@@ -361,9 +361,11 @@ export async function staticFallbackForRoute(path, meta, published = []) {
   const isArticle = path.startsWith("/blog/");
   const article = isArticle ? await blogBody(path.slice("/blog/".length)) : "";
   const more = extraContent(path);
+  const headingTag = path === "/" ? "h2" : "h1";
+  const homeHero = path === "/" ? '<section class="mls-v2-home mls-v2-hero"><div class="mls-v2-hero-media"><div class="mls-v2-hero-photo-motion"><img src="/home-hero.webp" srcset="/home-hero-mobile.webp 800w, /home-hero.webp 1448w" sizes="(max-width: 850px) 100vw, 64vw" alt="Participants communicating during a professional meeting with ASL interpreting" fetchpriority="high" class="mls-v2-hero-image"></div></div><div class="mls-v2-hero-scrim" aria-hidden="true"></div><div class="mls-v2-frame mls-v2-hero-grid"><div class="mls-v2-hero-copy"><p class="mls-v2-kicker">ASL / English interpreting &amp; translation</p><h1>Communication <em>that connects us.</em></h1><p class="mls-v2-hero-intro">Professional interpreting and translation that put Deaf and hard-of-hearing people, organizations and communities at the center.</p><div class="mls-v2-hero-buttons"><a href="/contact#request-form" class="mls-v2-primary">Request an Interpreter</a><a href="/services" class="mls-v2-secondary">Explore Services</a></div><div class="mls-v2-coverage"><span>In-person in Florida</span><span>Remote nationwide</span></div></div></div></section>' : "";
   const sections = isArticle
     ? '<article><h1>' + escapeHtml(title) + '</h1><p>' + escapeHtml(description) + '</p>' + article + '</article>'
-    : '<article><h1>' + escapeHtml(title) + '</h1><p>' + escapeHtml(description) + '</p>' + more + '</article>';
+    : '<article><' + headingTag + '>' + escapeHtml(title) + '</' + headingTag + '>' + '<p>' + escapeHtml(description) + '</p>' + more + '</article>';
 
   const servicesSection = (path === "/" || path === "/services" || path.startsWith("/locations/"))
     ? '<section><h2>ASL interpreting and translation services</h2>' + links(serviceLinks) + '</section>'
@@ -390,18 +392,22 @@ export async function staticFallbackForRoute(path, meta, published = []) {
     : '<p><a href="/contact">Request an interpreter or discuss a translation project</a></p>';
 
   return '<div class="mls-static-content" data-mls-seo-fallback="true">'
-    + '<header><a href="/">Miqueas Language Solutions</a><nav aria-label="Main navigation">' + links(globalLinks) + '</nav></header>'
-    + '<main>' + sections + servicesSection + areaSection + settingsSection + audiencesSection + mentoringSection + articlesSection + requestSection + '</main>'
+    +  '<header class="mls-v2-header"><div class="mls-static-header"><a href="/" aria-label="Miqueas Language Solutions home"><span class="mls-v2-header-logo"><img src="/logo.png" alt="Miqueas Language Solutions"></span></a><nav aria-label="Main navigation">' + links(globalLinks) + '</nav><div class="mls-static-actions"><a class="mls-v2-header-cta" href="/contact">Request Services</a><a class="mls-v2-header-login" href="/login">Login</a></div></div></header>'
+    + '<main>' + homeHero + sections + servicesSection + areaSection + settingsSection + audiencesSection + mentoringSection + articlesSection + requestSection + '</main>'
     + '<footer><p>Bridging Perspectives. Delivering Understanding.</p><nav aria-label="Legal and access information">' + links(legalLinks) + '</nav></footer></div>';
 }
 
 export const fallbackStyles =
-  "<style id=\"mls-seo-fallback-css\">"
-  + ".mls-static-content{font:16px/1.65 system-ui,sans-serif;max-width:960px;padding:2rem;margin:auto;color:#202020;background:#fff}"
-  + ".mls-static-content header,.mls-static-content section{margin-bottom:1.5rem}"
-  + ".mls-static-content h1{font-size:2rem;line-height:1.2}"
-  + ".mls-static-content h2{font-size:1.4rem;line-height:1.3;margin-top:1.5rem}"
-  + ".mls-static-content a{color:#721100;text-decoration:underline}"
-  + ".mls-static-content ul{padding-left:1.5rem}"
-  + ".mls-static-content footer{margin-top:2rem}"
-  + "</style>";
+  '<style id="mls-seo-fallback-css">'
+  + '.mls-static-content{font:16px/1.65 system-ui,sans-serif;color:#202020;background:#fff}'
+  + '.mls-static-header{display:flex;align-items:center;justify-content:space-between;gap:1.2rem;width:min(100%,82rem);margin:auto;padding:.6rem 1.5rem;min-height:6.5rem}'
+  + '.mls-static-header nav ul{display:flex;align-items:center;gap:1.25rem;flex-wrap:wrap;list-style:none;margin:0;padding:0}'
+  + '.mls-static-header nav a{color:#fff8ef;font-weight:600;text-decoration:none;font-size:.95rem}'
+  + '.mls-static-actions{display:grid;gap:.3rem;flex-shrink:0}'
+  + '.mls-static-content main>article,.mls-static-content main>section:not(.mls-v2-hero),.mls-static-content main>p,.mls-static-content footer{max-width:76rem;padding:1.5rem clamp(1rem,4vw,2.5rem);margin:auto}'
+  + '.mls-static-content main>article h1{font-size:clamp(2rem,4vw,3.5rem);line-height:1.2}'
+  + '.mls-static-content main>article h2,.mls-static-content main>section:not(.mls-v2-hero) h2{font-size:1.4rem;line-height:1.3;margin-top:1.5rem}'
+  + '.mls-static-content main>article a,.mls-static-content main>section:not(.mls-v2-hero) a,.mls-static-content main>p a,.mls-static-content footer a{color:#721100;text-decoration:underline}'
+  + '.mls-static-content main>article ul,.mls-static-content main>section:not(.mls-v2-hero) ul,.mls-static-content footer ul{padding-left:1.5rem;list-style:disc}'
+  + '@media(max-width:850px){.mls-static-header{flex-wrap:wrap;justify-content:space-between;min-height:0;padding:.5rem 1rem}.mls-static-header nav{order:3;flex-basis:100%}.mls-static-header nav ul{gap:.6rem 1rem;justify-content:center}.mls-static-actions{display:flex}.mls-static-actions a{font-size:.75rem}}'
+  + '</style>';

@@ -1,3 +1,4 @@
+import { QuietSkeleton } from "../../components/PortalEntryFrame";
 import { useEffect, useState } from "react";
 import { ArrowRight, CalendarDays, ExternalLink, Loader2 } from "lucide-react";
 import { Badge, Card, EmptyState, INPUT, SectionHeader, cx, formatDate, formatMoney, pretty } from "../ui";
@@ -91,5 +92,5 @@ export function SelectField({ value, onChange, options, placeholder = "Select", 
 }
 
 export function LoadingPanel({ text = "Loading operations" }) {
-  return <Card><div className="flex items-center justify-center gap-3 py-12 text-sm font-black text-slate-500"><Loader2 className="animate-spin text-[#721100]" size={20} />{text}</div></Card>;
+  return <Card><QuietSkeleton label={text} rows={5} className="py-10" /></Card>;
 }

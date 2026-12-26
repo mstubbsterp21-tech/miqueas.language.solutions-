@@ -1,3 +1,4 @@
+import { QuietSkeleton } from "../components/PortalEntryFrame";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSession, useUser } from "@clerk/clerk-react";
 import {
@@ -412,7 +413,7 @@ export default function AssignmentDocumentCenter({ assignment, role }) {
 
         <div className="mt-6 space-y-3">
           {loading ? (
-            <div className="flex items-center justify-center gap-2 rounded-2xl bg-slate-50 p-8 text-sm font-bold text-slate-500"><Loader2 className="animate-spin" size={18} /> Loading secure records…</div>
+            <div className="rounded-2xl bg-slate-50 p-6"><QuietSkeleton label="Preparing secure records" rows={3} /></div>
           ) : documents.map((document) => (
             <div key={document.id} className="rounded-2xl border border-slate-200 bg-white p-4">
               <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">

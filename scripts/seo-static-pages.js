@@ -1,7 +1,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { cwd } from "node:process";
-import { DEFAULT_IMAGE, SITE_URL, schemaForRoute, siteMetadata } from "../src/seo/siteMetadata.js";
+import { SITE_URL, schemaForRoute, siteMetadata } from "../src/seo/siteMetadata.js";
 import { publicSiteEntries } from "../src/seo/publishing.js";
 import { staticFallbackForRoute, fallbackStyles } from "./seo-static-fallback.js";
 
@@ -11,6 +11,7 @@ async function replaceHead(html, path, meta, published) {
   const canonical = `${SITE_URL}${path === "/" ? "/" : path}`;
   const schemas = schemaForRoute(path, meta);
   const fallback = await staticFallbackForRoute(path, meta, published);
+  const heroPreload = path === "/" ? '<link rel="preload" as="image" href="/home-hero.webp" imagesrcset="/home-hero-mobile.webp 800w, /home-hero.webp 1448w" imagesizes="(max-width: 850px) 100vw, 64vw" fetchpriority="high" />' : "";
   return html
     .replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeAttribute(meta.title)}</title>`)
     .replace(/<meta\s+name="description"[\s\S]*?\/>/, `<meta name="description" content="${escapeAttribute(meta.description)}" />`)
@@ -22,7 +23,7 @@ async function replaceHead(html, path, meta, published) {
     .replace(/<meta\s+name="twitter:description"[\s\S]*?\/>/, `<meta name="twitter:description" content="${escapeAttribute(meta.description)}" />`)
     .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, `<script type="application/ld+json">${JSON.stringify(schemas)}</script>`)
     .replace(/<meta\s+name="keywords"[\s\S]*?\/>/, "")
-    .replace("</head>", '<meta name="mls-prerendered-page" content="1" />' + fallbackStyles + "</head>")
+    .replace("</head>", '<meta name="mls-prerendered-page" content="1" />' + heroPreload + fallbackStyles + "</head>")
     .replace('<div id="root"></div>', '<div id="root">' + fallback + "</div>");
 }
 
@@ -34,6 +35,18 @@ export default function seoStaticPages() {
       const dist = join(cwd(), "dist");
       const template = await readFile(join(dist, "index.html"), "utf8");
       const published = publicSiteEntries(siteMetadata);
+      // Private routes get their own public-safe HTML shell (no user data).
+      // Keep the branded screen visible while the auth/router chunk downloads.
+      const portalEntry = template
+        .replace(/<title>[\s\S]*?<\/title>/, "<title>MLS Portal</title>")
+        .replace(/<meta name="robots"[^>]*>/, '<meta name="robots" content="noindex, nofollow, noarchive" />')
+        .replace(/<link rel="canonical"[^>]*>/, "")
+        .replace(/<meta\s+(?:name="(?:description|twitter:[^"]+)"|property="og:[^"]+")[^>]*>/g, "")
+        .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, "")
+        .replace(/<script>\s*\(function \(\) \{[\s\S]*?<\/script>/, "")
+        .replace('<div id="root"></div>', '<div id="root"><main class="mls-entry-frame" data-mls-entry="true"><section class="mls-entry-card"><img src="/logo.png" alt="Miqueas Language Solutions" width="160" height="116"><h1>MLS Portal</h1><div class="mls-quiet-skeleton" role="status" aria-label="Preparing your secure workspace" aria-busy="true"><div class="mls-quiet-skeleton-lines" aria-hidden="true"><span></span><span></span><span></span></div></div><noscript><p>Enable JavaScript to securely sign in to MLS Portal.</p><a href="/contact">Contact MLS</a></noscript></section></main></div>');
+      await writeFile(join(dist, "portal-entry.html"), portalEntry);
+
 
       for (const [path, meta] of published) {
         // This profile is a separately authored static HTML page in public/mentor-profile/index.html.

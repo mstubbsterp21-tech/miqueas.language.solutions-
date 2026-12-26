@@ -1,3 +1,4 @@
+import { QuietSkeleton } from "../components/PortalEntryFrame";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSession } from "@clerk/clerk-react";
 import {
@@ -705,12 +706,10 @@ export default function CommunicationsCenter({ workspace, onRefresh }) {
     }
   }
 
-  if (loading) {
+  if (loading && !data) {
     return (
       <Card>
-        <div className="flex min-h-72 items-center justify-center">
-          <Loader2 className="animate-spin text-[#721100]" size={30} />
-        </div>
+        <div className="min-h-72 p-5"><QuietSkeleton label="Preparing conversations" rows={5} /></div>
       </Card>
     );
   }

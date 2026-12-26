@@ -1,3 +1,4 @@
+import { QuietSkeleton } from "../components/PortalEntryFrame";
 import { useEffect, useMemo, useState } from "react";
 import { useSession } from "@clerk/clerk-react";
 import {
@@ -128,7 +129,7 @@ export default function GmailIntegrationCard() {
       </div>
 
       {loading ? (
-        <div className="mt-4 flex items-center gap-2 rounded-2xl bg-slate-50 p-4 text-sm text-slate-500"><Loader2 size={16} className="animate-spin" /> Checking Google Workspace connection…</div>
+        <div className="mt-4 rounded-2xl bg-slate-50 p-4"><QuietSkeleton label="Checking Google Workspace connection" rows={2} /></div>
       ) : (
         <div className="mt-4 space-y-3 rounded-2xl bg-slate-50 p-4 text-xs leading-5 text-slate-600">
           <p><strong>Sender:</strong> {status?.sender || "Not configured"}</p>

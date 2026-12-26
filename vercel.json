@@ -105,6 +105,15 @@
           "value": "noindex, nofollow, noarchive"
         }
       ]
+    },
+    {
+      "source": "/portal-entry(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        }
+      ]
     }
   ],
   "rewrites": [
@@ -119,6 +128,26 @@
     {
       "source": "/api/(.*)",
       "destination": "/api/$1"
+    },
+    {
+      "source": "/portal",
+      "destination": "/portal-entry"
+    },
+    {
+      "source": "/portal/(.*)",
+      "destination": "/portal-entry"
+    },
+    {
+      "source": "/login",
+      "destination": "/portal-entry"
+    },
+    {
+      "source": "/login/(.*)",
+      "destination": "/portal-entry"
+    },
+    {
+      "source": "/admin/interpreters(.*)",
+      "destination": "/portal-entry"
     },
     {
       "source": "/(.*)",

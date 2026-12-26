@@ -1,36 +1,12 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Routes, Route, Link, Navigate, useLocation } from "react-router-dom";
-import Home from "./pages/Home";
-import Services from "./pages/Services";
-import ServiceDetail from "./pages/ServiceDetail";
-import SettingDetail from "./pages/SettingDetail";
-import About from "./pages/About";
-import Blog from "./pages/Blog";
-import BlogPost from "./pages/BlogPost";
-import ResourcesClients from "./pages/ResourcesClients";
-import ResourcesInterpreters from "./pages/ResourcesInterpreters";
-import DeafHardOfHearing from "./pages/DeafHardOfHearing";
-import PoliciesLayout from "./pages/PoliciesLayout";
-import PoliciesClients from "./pages/PoliciesClients";
-import PoliciesConsumers from "./pages/PoliciesConsumers";
-import PoliciesInterpreters from "./pages/PoliciesInterpreters";
-import Contact from "./pages/Contact";
-import PrivacyPolicy from "./pages/PrivacyPolicy";
-import Terms from "./pages/Terms";
-import Accessibility from "./pages/Accessibility";
-import InterpreterCommunity from "./pages/InterpreterCommunity";
-import LocationService, { NationwideVri } from "./pages/LocationService";
-import InterpreterNetworkApplication from "./pages/InterpreterNetworkApplication";
-import Mentorship from "./pages/Mentorship";
-import MentorProfile from "./pages/MentorProfile";
-import MentoringInterestPage from "./pages/MentoringInterestPage";
-import Login from "./pages/Login";
-import InterpreterPortal from "./pages/InterpreterPortal";
-import AdminInterpreters from "./pages/AdminInterpreters";
-import AdminInterpreterProfile from "./pages/AdminInterpreterProfile";
-import PortalSetupNotice from "./components/PortalSetupNotice";
-import RequirePortalAuth from "./components/RequirePortalAuth";
-import { isClerkConfigured } from "./lib/env";
+import {
+  Home, Services, ServiceDetail, SettingDetail, About, Blog, BlogPost, ResourcesClients,
+  ResourcesInterpreters, DeafHardOfHearing, PoliciesLayout, PoliciesClients, PoliciesConsumers,
+  PoliciesInterpreters, Contact, PrivacyPolicy, Terms, Accessibility, InterpreterCommunity,
+  LocationService, NationwideVri, InterpreterNetworkApplication, Mentorship, MentorProfile, MentoringInterestPage
+} from "./publicPages";
+import { QuietSkeleton } from "./components/PortalEntryFrame";
 import logo from "./logo.png";
 import { FaInstagram, FaLinkedinIn, FaFacebookF } from "react-icons/fa";
 import { ArrowRight, ChevronDown, Mail, MapPin, Menu, Moon, Phone, Sun, X } from "lucide-react";
@@ -322,6 +298,7 @@ export default function App() {
 
       <main id="main-content" tabIndex={-1} data-mls-page={pathname}>
         <MotionConfig reducedMotion={reduceMotion ? "always" : "user"}>
+        <React.Suspense fallback={<div className="mx-auto min-h-[55vh] max-w-6xl px-6 py-20"><QuietSkeleton label="Preparing page" rows={4} /></div>}>
         <Routes>
           <Route path="/" element={<Home palette={palette} />} />
           <Route path="/blog" element={<Blog palette={palette} />} />
@@ -339,11 +316,6 @@ export default function App() {
           <Route path="/mentorship/interest-form" element={<MentoringInterestPage />} />
           <Route path="/mentee-interest" element={<Navigate to="/mentorship/interest-form" replace />} />
           <Route path="/mentor-profile" element={<Navigate to="/mentorship/mentor-profile" replace />} />
-          <Route path="/login/*" element={<Login palette={palette} />} />
-          <Route path="/login.html" element={<Navigate to="/login" replace />} />
-          <Route path="/portal" element={isClerkConfigured ? <RequirePortalAuth><InterpreterPortal palette={palette} /></RequirePortalAuth> : <PortalSetupNotice palette={palette} />} />
-          <Route path="/admin/interpreters" element={isClerkConfigured ? <RequirePortalAuth><AdminInterpreters palette={palette} /></RequirePortalAuth> : <PortalSetupNotice palette={palette} />} />
-          <Route path="/admin/interpreters/:interpreterId" element={isClerkConfigured ? <RequirePortalAuth><AdminInterpreterProfile palette={palette} /></RequirePortalAuth> : <PortalSetupNotice palette={palette} />} />
           <Route path="/settings/:settingId" element={<SettingDetail palette={palette} />} />
           <Route path="/services" element={<Services palette={palette} />} />
           <Route path="/services/:serviceId" element={<ServiceDetail palette={palette} />} />
@@ -362,6 +334,7 @@ export default function App() {
           <Route path="/accessibility" element={<Accessibility palette={palette} />} />
           <Route path="/interpreter-community" element={<InterpreterCommunity palette={palette} />} />
         </Routes>
+        </React.Suspense>
         </MotionConfig>
       </main>
 

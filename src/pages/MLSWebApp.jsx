@@ -1,4 +1,5 @@
-import { AlertCircle, Loader2, RefreshCw } from "lucide-react";
+import PortalEntryFrame from "../components/PortalEntryFrame";
+import { AlertCircle, RefreshCw } from "lucide-react";
 import PortalSetupNotice from "../components/PortalSetupNotice";
 import { isSupabaseConfigured } from "../lib/env";
 import AppShell from "../portal/shell";
@@ -56,16 +57,8 @@ function normalizeSection(role, section) {
   return allowedSections[role]?.has(mapped) ? mapped : "home";
 }
 
-function PortalLoading({ title = "Opening the MLS app", text = "Loading your secure workspace." }) {
-  return (
-    <div className="flex min-h-[100dvh] items-center justify-center bg-[#f7f3ef] p-5">
-      <div className="rounded-[2rem] bg-white p-12 text-center shadow-2xl">
-        <Loader2 className="mx-auto animate-spin text-[#721100]" size={34} />
-        <h1 className="mt-5 text-2xl font-black">{title}</h1>
-        <p className="mt-2 text-sm text-slate-500">{text}</p>
-      </div>
-    </div>
-  );
+function PortalLoading({ title = "Preparing your secure workspace" }) {
+  return <PortalEntryFrame label={title} />;
 }
 
 export default function MLSWebApp() {
@@ -82,7 +75,7 @@ export default function MLSWebApp() {
 
   if (!isSupabaseConfigured) return <PortalSetupNotice />;
 
-  if (!isLoaded || loading) return <PortalLoading />;
+  if (!isLoaded || (loading && !workspace)) return <PortalLoading />;
 
   if (!workspace || !app) {
     return (

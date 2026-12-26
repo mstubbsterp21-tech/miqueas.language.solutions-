@@ -1,12 +1,18 @@
-import { lazy, Suspense, useEffect } from "react";
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Suspense, useEffect } from "react";
+import { ClerkProvider } from "@clerk/clerk-react";
+import { preloadable } from "./lib/preloadRoute";
+import PortalEntryFrame from "./components/PortalEntryFrame";
+import Login from "./pages/Login";
+import "./portal/portal-theme.css";
+import "./portal/fluid-card-editor.css";
+import "./portal/premium.css";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import PortalSetupNotice from "./components/PortalSetupNotice";
 import RequirePortalAuth from "./components/RequirePortalAuth";
 import PortalSecurityGate from "./portal/PortalSecurityGate";
-import { isClerkConfigured } from "./lib/env";
+import { clerkPublishableKey, isClerkConfigured } from "./lib/env";
 
-const Login = lazy(() => import("./pages/Login"));
-const MLSWebAppHub = lazy(() => import("./pages/MLSWebAppHub"));
+const MLSWebAppHub = preloadable(() => import("./pages/MLSWebAppHub"));
 
 const appPalette = {
   burgundy: "#721100",
@@ -28,18 +34,13 @@ function ensureMeta(name, content) {
   element.setAttribute("content", content);
 }
 
-function RouteLoader() {
-  return (
-    <div className="flex min-h-[100dvh] items-center justify-center bg-[#f7f3ef] p-6" role="status" aria-live="polite">
-      <div className="rounded-3xl border border-[#d1c6bc] bg-white px-8 py-6 text-center shadow-xl">
-        <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-[#721100]/20 border-t-[#721100]" aria-hidden="true" />
-        <p className="mt-4 font-black text-slate-800">Opening your secure workspace…</p>
-      </div>
-    </div>
-  );
-}
-
-export default function PortalAppRouterHub() {
+function PortalRoutes() {
+  const { pathname } = useLocation();
+  // Fetch workspace code in parallel with Clerk/device checks. The component
+  // itself remains behind both authorization gates.
+  useEffect(() => {
+    if (pathname === "/portal") MLSWebAppHub.preload().catch(() => {});
+  }, [pathname]);
   useEffect(() => {
     let manifest = document.head.querySelector('link[rel="manifest"]');
     if (!manifest) {
@@ -61,11 +62,12 @@ export default function PortalAppRouterHub() {
     }
     canonical.setAttribute("href", `https://miqueaslanguagesolutions.com${window.location.pathname}`);
     document.title = window.location.pathname.startsWith("/login") ? "MLS Secure Login" : "MLS Secure Portal";
-    document.documentElement.style.backgroundColor = "#f7f3ef";
+    document.documentElement.style.backgroundColor = "#24130e";
+    return () => { document.documentElement.style.removeProperty("background-color"); };
   }, []);
 
   return (
-    <Suspense fallback={<RouteLoader />}>
+    <Suspense fallback={<PortalEntryFrame />}>
       <Routes>
         <Route path="/login/*" element={<Login palette={appPalette} />} />
         <Route
@@ -80,4 +82,18 @@ export default function PortalAppRouterHub() {
       </Routes>
     </Suspense>
   );
+}
+
+
+export default function PortalAppRouterHub() {
+  if (!isClerkConfigured) return <PortalRoutes />;
+  const hostname = window.location.hostname;
+  const isVercelPreview = hostname.endsWith(".vercel.app") && hostname !== "miqueas-language-solutions.vercel.app";
+  const props = isVercelPreview ? {
+    publishableKey: clerkPublishableKey, isSatellite: true, domain: hostname,
+    signInUrl: "https://miqueaslanguagesolutions.com/login",
+    signUpUrl: "https://miqueaslanguagesolutions.com/login",
+    afterSignOutUrl: "https://miqueaslanguagesolutions.com/login",
+  } : { publishableKey: clerkPublishableKey };
+  return <ClerkProvider {...props}><PortalRoutes /></ClerkProvider>;
 }

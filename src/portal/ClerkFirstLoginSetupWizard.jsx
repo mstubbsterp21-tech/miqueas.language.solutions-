@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useSession } from "@clerk/clerk-react";
-import { FileCheck2, Loader2 } from "lucide-react";
+import PortalEntryFrame from "../components/PortalEntryFrame";
+import { FileCheck2 } from "lucide-react";
 import FirstLoginSetupWizard, { needsFirstLoginSetup } from "./FirstLoginSetupWizard";
 
 export { needsFirstLoginSetup };
@@ -47,7 +48,7 @@ export default function ClerkFirstLoginSetupWizard(props) {
     return () => { active = false; };
   }, [role, session]);
 
-  if (loading) return <div className="flex min-h-[100dvh] items-center justify-center bg-[#f7f3ef] p-5"><div className="rounded-[2rem] bg-white p-10 text-center shadow-2xl"><Loader2 className="mx-auto animate-spin text-[#721100]" size={32} /><p className="mt-4 font-black text-slate-800">Matching your Interpreter Network submission…</p></div></div>;
+  if (loading) return <PortalEntryFrame label="Preparing your profile" />;
 
   const merged = role === "interpreter" ? mergeAvailable(prefill, profile) : profile;
   const clerkIdentity = {

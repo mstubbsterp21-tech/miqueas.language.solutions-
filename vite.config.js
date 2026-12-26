@@ -16,6 +16,7 @@ export default defineConfig({
           groups: [
             {
               name: 'clerk-vendor',
+              includeDependenciesRecursively: false,
               test: /node_modules[\\/]@clerk/,
               maxSize: 250_000,
               priority: 40,

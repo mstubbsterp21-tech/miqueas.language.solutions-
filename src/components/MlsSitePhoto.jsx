@@ -6,7 +6,9 @@ export default function MlsSitePhoto({ name, alt, className = "", priority = fal
   if (!name || failed) return null;
   return (
     <img
-      src={`/${name}.png`}
+      src={name === "home-hero" ? "/home-hero.webp" : `/${name}.png`}
+      srcSet={name === "home-hero" ? "/home-hero-mobile.webp 800w, /home-hero.webp 1448w" : undefined}
+      sizes={name === "home-hero" ? "(max-width: 850px) 100vw, 64vw" : undefined}
       alt={alt}
       loading={priority ? "eager" : "lazy"}
       decoding="async"

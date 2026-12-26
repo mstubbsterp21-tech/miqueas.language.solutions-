@@ -117,8 +117,9 @@ test("portal authentication displays a non-blank, fail-closed loading state", as
   try {
     const fixture = baseURL.replace("portal-design.html", "portal-auth-loading.html");
     await page.goto(fixture + "?auth=pending");
-    await page.getByRole("heading", { name: "Connecting to MLS Portal" }).waitFor();
+    await page.getByRole("heading", { name: "MLS Portal", exact: true }).waitFor();
     assert.equal(await page.getByTestId("private-content").count(), 0);
+    assert.equal(await page.locator(".animate-spin").count(), 0);
     await page.goto(fixture + "?auth=signed-out");
     await page.getByRole("heading", { name: "Sign in required" }).waitFor();
     assert.equal(await page.getByTestId("private-content").count(), 0);
@@ -153,8 +154,10 @@ test("glass login shows the photo, one sign-in card, and redirect recovery on de
       const bounds = await panel.boundingBox();
       assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= viewport.width + 1);
       await page.goto(fixture + "?auth=pending");
-      await page.getByRole("heading", { name: "Loading secure login" }).waitFor();
+      await page.getByRole("heading", { name: "MLS Portal", exact: true }).waitFor();
       assert.equal(await page.getByTestId("sign-in-fixture").count(), 0);
+      await page.locator(".mls-login-loading .mls-quiet-skeleton").waitFor();
+      assert.equal(await page.locator(".animate-spin").count(), 0);
     } finally { await page.close(); }
   }
 });

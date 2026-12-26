@@ -1,0 +1,24 @@
+.mls-entry-frame {
+  min-height:100dvh; display:grid; place-items:center; padding:clamp(1rem,4vw,2rem);
+  background:radial-gradient(ellipse at 15% 10%,#4f281c 0,transparent 45%),#24130e;
+  color:#24130e; font-family:system-ui,sans-serif;
+}
+.mls-entry-card {
+  width:min(100%,28rem); padding:clamp(1.5rem,5vw,3rem);
+  border-radius:1.6rem; background:#fcf9f6; border:1px solid #eaded5;
+  box-shadow:0 20px 70px #0002; text-align:center;
+}
+.mls-entry-card img { width:clamp(7rem,20vw,10rem);height:auto;object-fit:contain;display:block;margin:0 auto 1rem }
+.mls-entry-card h1 {font-size:clamp(1.4rem,3vw,1.85rem);font-weight:700;letter-spacing:-.035em;margin:0 0 1.5rem}
+.mls-quiet-skeleton { width:100%; min-width:0; padding:1rem 0 }
+.mls-quiet-skeleton-lines { display:grid; gap:.9rem; }
+.mls-quiet-skeleton-lines span { display:block; height:.85rem; background:currentColor; opacity:.075; border-radius:.45rem; }
+.mls-quiet-skeleton-lines span:nth-child(3n+1) { width:68%; }
+.mls-quiet-skeleton-lines span:nth-child(3n+2) { width:100%; }
+.mls-quiet-skeleton-lines span:nth-child(3n+3) { width:85%; }
+.mls-entry-card .mls-quiet-skeleton-lines {max-width:16rem;margin-inline:auto}
+.mls-entry-card .mls-quiet-skeleton-lines span {margin-inline:auto}
+.mls-entry-recovery p {font-size:.9rem;color:#62524a;line-height:1.6;margin:0 0 1rem}
+.mls-entry-recovery button,.mls-entry-recovery a {display:inline-flex;align-items:center;justify-content:center;min-height:2.75rem;padding:.65rem 1.1rem;border-radius:.75rem;font-size:.85rem;font-weight:650;margin:.2rem}
+.mls-entry-recovery button {background:#721100;color:#fff;border:0;cursor:pointer}
+.mls-entry-recovery a {border:1px solid #d1c6bc;color:#721100;text-decoration:none}
