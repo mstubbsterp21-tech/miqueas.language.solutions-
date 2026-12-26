@@ -50,7 +50,7 @@ export const serviceStories = {
     headline: "Distance shouldn't get in the way of understanding.",
     subtitle: "Live ASL–English interpreting by video for appropriate remote meetings, telehealth and virtual appointments.",
     hero: image("vri"),
-    heroAlt: "Two people participate in a consultation with a remote ASL interpreter visible on a laptop.",
+    heroAlt: "Two colleagues participate in a virtual meeting with an ASL interpreter on a laptop.",
     cta: "Request video remote interpreting",
     situation: "A meeting link doesn't automatically create access.",
     story: "Imagine joining a video appointment and losing sight of the interpreter the moment someone shares a screen. Even with a good interpreter, poor framing, audio or connectivity can prevent full participation.",
@@ -180,7 +180,7 @@ const marketingSettings = {
     headline: "Learning means more than being in the room.",
     subtitle: "ASL–English interpreting for educational settings, supporting access to instruction, discussions, family meetings and campus participation.",
     hero: image("educational"),
-    heroAlt: "An ASL interpreter supports communication in an educational setting.",
+    heroAlt: "An ASL interpreter supports a Deaf student in a classroom alongside the teacher.",
     situation: "Access is the opportunity to learn, ask and contribute.",
     story: "Picture a student in a fast-moving classroom or a parent at an IEP meeting. The most important moment may be an unexpected question, a discussion with classmates or a concern a family needs to raise. Access supports participation—not just listening to a presentation.",
     payoff: "Students, families and educators have a way into the conversation.",
@@ -231,6 +231,37 @@ const marketingSettings = {
   },
 };
 
+// Curated published articles. The component resolves these against the live
+// publication gate, so draft or unavailable content is never promoted.
+export const settingInsights = {
+  medical: [
+    "7-mistakes-sign-language-services-healthcare",
+    "vri-vs-in-person-asl-interpreting-healthcare",
+    "mental-health-interpreting-crisis-counseling-behavioral-health",
+  ],
+  educational: [
+    "summer-school-accessibility-professional-asl-support",
+    "team-interpreting-deaf-interpreters-when-two-professionals-are-needed",
+    "no-access-without-sign-language-year-round-commitment",
+  ],
+  business: [
+    "asl-access-workplace-employer-accommodations",
+    "ndeam-2026-communication-access-deaf-employees",
+    "ongoing-interpreting-partner-beyond-one-off-bookings",
+  ],
+  community: [
+    "deaf-fest-2026-community-connection-accessibility",
+    "deaf-awareness-month-florida-community-events-access-wins",
+    "emergency-communication-access-deaf-floridians-storm-planning",
+  ],
+};
+const settingRemotePhoto = {
+  medical: { alt: "A clinician and patient communicate with a remote ASL interpreter on a tablet in a clinical setting.", caption: "A healthcare visit with remote interpreting, when the clinical environment and patient needs support it." },
+  educational: { alt: "A parent and teacher take part in a school meeting with a remote ASL interpreter on screen.", caption: "A virtual family–school meeting with appropriate interpreter visibility." },
+  business: { alt: "Coworkers take part in a hybrid workplace meeting with a remote ASL interpreter on a display.", caption: "Remote interpreting for a workplace meeting or training session." },
+  community: { alt: "A visitor and community resource coordinator consult a remote ASL interpreter on a tablet at a library or resource center.", caption: "Remote communication access at a community resource desk." },
+};
+
 export const settingStories = Object.fromEntries(Object.entries(marketingSettings).map(([id, base]) => {
   const info = settingPages[id];
   return [id, {
@@ -238,9 +269,10 @@ export const settingStories = Object.fromEntries(Object.entries(marketingSetting
     cta: "Request an interpreter",
     moments: info.moments,
     process: info.supports.map((item, i) => ({ ...item, icon: ["clipboard","people","check"][i] })),
-    modality: info.mode,
+    modality: { ...info.mode, photo: image(id + "-remote"), ...settingRemotePhoto[id] },
+    insights: settingInsights[id],
     faqs: [...info.faqs, question("What information should I share when requesting services?", info.prep.map(item => item.title + ": " + item.text).join(" "))],
-    related: [link(info.related.label, info.related.href, "MLS Insights"), ...Object.entries(marketingSettings).filter(([key]) => key !== id).map(([key, entry]) => link(entry.name, "/settings/" + key, "Explore this setting"))],
+    related: [...Object.entries(marketingSettings).filter(([key]) => key !== id).map(([key, entry]) => link(entry.name, "/settings/" + key, "Explore this setting"))],
   }];
 }));
 

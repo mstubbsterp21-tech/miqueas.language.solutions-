@@ -46,8 +46,6 @@
 .mls-story-moments article { display: grid; grid-template-columns: 44px minmax(0,1fr); align-items: start; gap: .8rem; border-top: 1px solid var(--mls-border); padding: 1.45rem 0 1.55rem; }
 .mls-story-moment-icon { color: var(--mls-brand-ink); margin-top: .1rem; }
 .mls-client-service .mls-story-moments p { margin-top: .45rem; }
-.mls-story-compare { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: clamp(1.5rem, 4vw, 3rem); margin-top: 2.25rem; }
-.mls-story-compare-photo { width: 100%; display: block; aspect-ratio: 3/2; object-fit: cover; border-radius: .9rem; background: var(--mls-muted-surface); margin-bottom: 1.2rem; }
 .mls-story-textlink { display: inline-flex; align-items: center; gap: .5rem; margin-top: 1rem; color: var(--mls-brand-ink); font-weight: 700; font-size: .94rem; }
 .mls-story-textlink:hover { text-decoration: underline; text-underline-offset: .2em; }
 .mls-story-textlink svg { flex-shrink: 0; }
@@ -98,7 +96,7 @@
   .mls-story-breadcrumb { margin-bottom: 1.4rem; }
   .mls-story-actions { align-items: flex-start; flex-direction: column; margin-top: 1.4rem; }
   .mls-story-impact, .mls-story-guide, .mls-story-faq { grid-template-columns: 1fr; }
-  .mls-story-moments, .mls-story-compare, .mls-story-process ol, .mls-story-related > div { grid-template-columns: 1fr; }
+  .mls-story-moments, .mls-story-process ol, .mls-story-related > div { grid-template-columns: 1fr; }
   .mls-story-journey li { grid-template-columns: 58px minmax(0, 1fr); gap: .85rem; }
   .mls-story-orb { width: 58px; height: 58px; }
   .mls-story-journey li:not(:last-child)::after { top: calc(50% + 29px); left: 28.5px; height: calc(50% + 1.65rem - 29px); }
@@ -111,4 +109,41 @@
 @media (prefers-reduced-motion: reduce) {
   .mls-story-button, .mls-story-faq summary svg { transition: none; }
   .mls-story-button:hover { transform: none; }
+}
+
+/* Visual comparison uses a setting-specific scene, not a generic medical photo. */
+.mls-story-mode-layout { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); align-items: center; gap: clamp(2rem, 5vw, 4.5rem); margin-top: 2rem; }
+.mls-story-mode-options { display: grid; gap: 0; }
+.mls-story-mode-option { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 1rem; padding: 1.4rem 0; border-top: 1px solid var(--mls-border); }
+.mls-story-mode-option:last-child { border-bottom: 1px solid var(--mls-border); }
+.mls-story-mode-option p { margin-top: .5rem; }
+.mls-story-mode-icon { display: flex; align-items: center; justify-content: center; width: 52px; height: 52px; color: var(--mls-brand-ink); border-radius: 50%; background: var(--mls-muted-surface); border: 1px solid var(--mls-border); }
+.mls-story-mode-photo { margin: 0; min-width: 0; }
+.mls-story-mode-photo img { display: block; width: 100%; height: auto; border-radius: .9rem; }
+.mls-story-mode-photo figcaption { font-size: .88rem; line-height: 1.5; color: var(--mls-muted-text); margin-top: .85rem; }
+.mls-story-insights { border-bottom: 1px solid var(--mls-border); }
+.mls-story-insights-heading { display: flex; justify-content: space-between; align-items: end; gap: 1.5rem; flex-wrap: wrap; }
+.mls-story-insights-heading .mls-story-textlink { margin: 0; }
+.mls-story-insights-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.75rem; margin-top: 2rem; }
+.mls-story-insights-grid article { display: flex; flex-direction: column; align-items: flex-start; padding-top: 1.35rem; border-top: 1px solid var(--mls-border); min-width: 0; }
+.mls-story-insights-icon { color: var(--mls-brand-ink); margin-bottom: .85rem; }
+.mls-story-insights-grid h3 { line-height: 1.4; }
+.mls-story-insight-link { display: flex; flex-direction: column; align-items: flex-start; color: var(--mls-charcoal); height: 100%; }
+.mls-story-insight-link:hover h3 { text-decoration: underline; text-underline-offset: .15em; }
+.mls-story-insights-grid article p { font-size: .94rem; margin-bottom: 1.2rem; line-height: 1.65; }
+.mls-story-insights-grid .mls-story-textlink { margin-top: auto; }
+@media (max-width: 760px) {
+  .mls-story-mode-layout, .mls-story-insights-grid { grid-template-columns: 1fr; gap: 1.5rem; }
+  .mls-story-mode-photo { margin-top: .4rem; }
+  .mls-story-mode-option { grid-template-columns: 48px minmax(0,1fr); gap: .8rem; }
+  .mls-story-mode-icon { width: 44px; height: 44px; }
+}
+
+.mls-story-vri-intro { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: 2rem; align-items: center; }
+.mls-story-vri-checklist { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 3rem; padding: 0; margin: 2rem 0 0; }
+.mls-story-vri-checklist li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: .85rem; align-items: start; border-top: 1px solid var(--mls-border); padding: 1.3rem 0; }
+.mls-story-vri-checklist li svg { color: var(--mls-brand-ink); }
+.mls-story-vri-checklist li p { margin-top: .35rem; font-size: .96rem; }
+@media (max-width: 760px) {
+  .mls-story-vri-intro,.mls-story-vri-checklist { grid-template-columns: 1fr; gap: 0; }
 }

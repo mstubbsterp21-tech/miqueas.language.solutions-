@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { cwd } from "node:process";
+import { settingInsights } from "../src/content/serviceMarketing.js";
 
 // This is the no-JavaScript version of the public marketing site, not a bot-only
 // page. React replaces it with the interactive equivalent when it mounts.
@@ -374,7 +375,14 @@ export async function staticFallbackForRoute(path, meta, published = []) {
     ? '<section><h2>Interpreting by setting</h2>' + links(settingLinks) + "</section>" : "";
   const audiencesSection = (path === "/" || path === "/about" || path === "/services" || path === "/blog")
     ? '<section><h2>Resources and next steps</h2>' + links(audienceLinks) + "</section>" : "";
-  const articlesSection = path === "/blog" ? articleDirectory(published) : path === "/" ? articleDirectory(published, 5) : "";
+  const curatedSlugs = path.startsWith("/settings/") ? settingInsights[path.slice("/settings/".length)] : null;
+  const publishedMap = new Map(published);
+  const curatedLinks = (curatedSlugs || []).map(slug => {
+    const url = "/blog/" + slug;
+    const article = publishedMap.get(url);
+    return article ? [url, article.title.split("|")[0].trim()] : null;
+  }).filter(Boolean);
+  const articlesSection = path === "/blog" ? articleDirectory(published) : path === "/" ? articleDirectory(published, 5) : curatedLinks.length ? '<section><h2>From MLS Insights</h2>' + links(curatedLinks) + '</section>' : "";
   const mentoringSection = (path === "/" || path === "/interpreter-community" || path === "/mentorship" || path === "/mentorship/mentor-profile" || path === "/mentorship/interest-form" || path === "/interpreters")
     ? '<section><h2>Interpreting mentorship</h2>' + links(mentoringLinks) + "</section>" : "";
   const requestSection = path === "/contact"

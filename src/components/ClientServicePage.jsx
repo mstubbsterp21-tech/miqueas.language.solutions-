@@ -2,9 +2,10 @@ import { Link } from "react-router-dom";
 import {
   ArrowLeft, ArrowRight, BookOpen, BriefcaseBusiness, CalendarDays, CheckCircle2,
   ChevronDown, ClipboardList, Eye, FileText, Globe, GraduationCap, HeartHandshake,
-  Landmark, MessageSquareText, Presentation, ShieldCheck, Stethoscope, Users, Video
+  Landmark, MessageSquareText, Mic, Monitor, Presentation, ShieldCheck, Stethoscope, Users, Video, Wifi
 } from "lucide-react";
 import "../pages/ClientServicePage.css";
+import { getPublishedBlogPostBySlug } from "../content/blogPostsLive";
 
 const icons = {
   people: Users, users: Users, eye: Eye, message: MessageSquareText,
@@ -37,28 +38,76 @@ function Modality({ mode }) {
   return (
     <section className="mls-story-section mls-story-wrap" aria-labelledby="mls-story-modality">
       <h2 id="mls-story-modality">The right format depends on the conversation.</h2>
-      <div className="mls-story-compare">
-        <article>
-          <Link to="/services/in-person-interpreting" tabIndex={-1} aria-hidden="true">
-            <img className="mls-story-compare-photo" src="/service-stories/in-person.webp" loading="lazy" width="1500" height="1000" alt="" />
-          </Link>
-          <h3>In-person interpreting</h3>
-          <p>{mode.onSite}</p>
-          <Link className="mls-story-textlink" to="/services/in-person-interpreting">Explore in-person interpreting <ArrowRight size={17} aria-hidden="true" /></Link>
-        </article>
-        <article>
-          <Link to="/services/video-remote-interpreting" tabIndex={-1} aria-hidden="true">
-            <img className="mls-story-compare-photo" src="/service-stories/vri.webp" loading="lazy" width="1500" height="1000" alt="" />
-          </Link>
-          <h3>Video remote interpreting</h3>
-          <p>{mode.vri}</p>
-          <Link className="mls-story-textlink" to="/services/video-remote-interpreting">Explore remote interpreting <ArrowRight size={17} aria-hidden="true" /></Link>
-        </article>
+      <div className="mls-story-mode-layout">
+        <div className="mls-story-mode-options">
+          <article className="mls-story-mode-option">
+            <span className="mls-story-mode-icon"><Users size={29} strokeWidth={1.7} aria-hidden="true" /></span>
+            <div><h3>In-person interpreting</h3><p>{mode.onSite}</p>
+              <Link className="mls-story-textlink" to="/services/in-person-interpreting">Explore in-person interpreting <ArrowRight size={17} aria-hidden="true" /></Link></div>
+          </article>
+          <article className="mls-story-mode-option">
+            <span className="mls-story-mode-icon"><Video size={29} strokeWidth={1.7} aria-hidden="true" /></span>
+            <div><h3>Video remote interpreting</h3><p>{mode.vri}</p>
+              <Link className="mls-story-textlink" to="/services/video-remote-interpreting">Explore remote interpreting <ArrowRight size={17} aria-hidden="true" /></Link></div>
+          </article>
+        </div>
+        <figure className="mls-story-mode-photo">
+          <img src={mode.photo} alt={mode.alt} width="1500" height="1000" loading="lazy" />
+          <figcaption>{mode.caption}</figcaption>
+        </figure>
       </div>
       <p className="mls-story-note"><ShieldCheck size={21} aria-hidden="true" />{mode.caution}</p>
     </section>
   );
 }
+function RelatedInsights({ slugs }) {
+  const posts = (slugs || []).map(getPublishedBlogPostBySlug).filter(Boolean);
+  if (!posts.length) return null;
+  return (
+    <section className="mls-story-section mls-story-wrap mls-story-insights" aria-labelledby="mls-story-insights">
+      <div className="mls-story-insights-heading">
+        <h2 id="mls-story-insights">From MLS Insights</h2>
+        <Link to="/blog" className="mls-story-textlink">Explore all articles <ArrowRight size={17} aria-hidden="true" /></Link>
+      </div>
+      <div className="mls-story-insights-grid">
+        {posts.map(post => (
+          <article key={post.slug}>
+            <Link className="mls-story-insight-link" to={"/blog/" + post.slug}>
+              <span className="mls-story-insights-icon"><BookOpen size={25} strokeWidth={1.7} aria-hidden="true" /></span>
+              <h3>{post.title}</h3>
+              <p>{post.excerpt}</p>
+              <span className="mls-story-textlink">Read article <ArrowRight size={17} aria-hidden="true" /></span>
+            </Link>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+const vriChecklist = [
+  [Wifi, "Reliable internet", "Use a stable, high-speed connection; wired is preferable when available."],
+  [Monitor, "Adequate screen size", "Choose a screen large enough to see the interpreter clearly."],
+  [Mic, "Clear audio", "Check that microphones and speakers allow everyone to be heard."],
+  [Video, "Camera positioned well", "Position the camera at eye level with good lighting and enough space for signing."],
+  [Eye, "Interpreter clearly visible", "Keep the interpreter’s face, upper body and hands visible throughout the call."],
+  [ShieldCheck, "Quiet, private space", "Choose a well-lit, distraction-free location that supports privacy."],
+  [CheckCircle2, "Test before the appointment", "Check the connection, camera, audio and platform in advance."],
+];
+function VriGuide() {
+  return (
+    <section className="mls-story-section mls-story-wrap mls-story-vri-guide" aria-labelledby="mls-story-guide">
+      <div className="mls-story-vri-intro">
+        <h2 id="mls-story-guide">Set up for communication access.</h2>
+        <p>The right technology matters. Before a remote session, check these essentials so the conversation can stay focused on the people—not the platform.</p>
+      </div>
+      <ul className="mls-story-vri-checklist">
+        {vriChecklist.map(([Icon, title, text]) => <li key={title}><Icon size={29} strokeWidth={1.7} aria-hidden="true" /><div><h3>{title}</h3><p>{text}</p></div></li>)}
+      </ul>
+      <p className="mls-story-note"><ShieldCheck size={21} aria-hidden="true" />Discuss another modality if technology, environment or participant needs prevent effective communication.</p>
+    </section>
+  );
+}
+
 export default function ClientServicePage({ story, requestPath }) {
   return (
     <div className="mls-client-service">
@@ -93,10 +142,7 @@ export default function ClientServicePage({ story, requestPath }) {
       </section>
 
       {story.modality && <Modality mode={story.modality} />}
-      {story.guide && <section className="mls-story-section mls-story-wrap mls-story-guide" aria-labelledby="mls-story-guide">
-        <div><h2 id="mls-story-guide">Set up for communication access.</h2><p>Check the viewing environment, connection, audio, camera, screen visibility, and placement before the session. Discuss another modality if the setup cannot support effective participation.</p><a className="mls-story-textlink" href="/client_vri_accessibility_guide.webp" target="_blank" rel="noopener noreferrer">Open the accessibility guide <ArrowRight size={17} aria-hidden="true" /></a></div>
-        <a href="/client_vri_accessibility_guide.webp" target="_blank" rel="noopener noreferrer"><img src="/client_vri_accessibility_guide.webp" alt="MLS client VRI accessibility guide covering camera, screen, internet, audio and environment considerations." loading="lazy" /></a>
-      </section>}
+      {story.guide && <VriGuide />}
 
       <section className="mls-story-section mls-story-wrap mls-story-process" aria-labelledby="mls-story-process">
         <h2 id="mls-story-process">{story.processTitle}</h2>
@@ -110,6 +156,8 @@ export default function ClientServicePage({ story, requestPath }) {
           <div>{story.faqs.map((faq) => <details key={faq.question}><summary>{faq.question}<ChevronDown size={20} aria-hidden="true" /></summary><p>{faq.answer}</p></details>)}</div>
         </div>
       </section>
+
+      {story.insights && <RelatedInsights slugs={story.insights} />}
 
       <section className="mls-story-section mls-story-wrap mls-story-related" aria-labelledby="mls-story-related">
         <h2 id="mls-story-related">Keep exploring.</h2>
