@@ -81,6 +81,7 @@ export function SelectField({ value, onChange, options, placeholder = "Select", 
   return (
     <select value={value} onChange={onChange} className={cx(INPUT, className)}>
       <option value="">{placeholder}</option>
+      {value && !options.some((option) => (typeof option === "string" ? option : option.value) === value) && <option value={value}>{pretty(value)}</option>}
       {options.map((option) => {
         const item = typeof option === "string" ? { value: option, label: pretty(option) } : option;
         return <option key={item.value} value={item.value}>{item.label}</option>;

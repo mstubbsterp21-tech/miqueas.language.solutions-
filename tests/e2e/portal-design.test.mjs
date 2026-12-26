@@ -83,7 +83,7 @@ test("directory table keeps columns stable, supports pagination, text wrapping, 
     assert.equal(await table.locator("tbody tr").count(), 1);
     await table.getByRole("button", { name: /^Open / }).click();
     assert.equal(await page.getByTestId("open-result").textContent(), "interpreter-31");
-    await page.getByRole("button", { name: /Clients.*Organizations and contacts/ }).click();
+    await page.getByRole("button", { name: /^Clients/ }).click();
     const clientTable = page.getByRole("table", { name: "Client directory" });
     await clientTable.waitFor();
     assert.equal(await clientTable.locator("tbody tr").count(), 2);
@@ -157,4 +157,56 @@ test("glass login shows the photo, one sign-in card, and redirect recovery on de
       assert.equal(await page.getByTestId("sign-in-fixture").count(), 0);
     } finally { await page.close(); }
   }
+});
+
+test("notification bell toggles back to the prior section for each role and filters unread", async () => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+  try {
+    for (const [role, previous] of [["admin", "people"], ["client", "requests"], ["interpreter", "schedule"]]) {
+      await page.goto(`${baseURL}?role=${role}&section=${previous}`);
+      await page.getByRole("button", { name: "Open notifications" }).click();
+      await page.getByRole("heading", { name: "Notifications", exact: true }).waitFor();
+      await page.getByRole("button", { name: "Mark notification as read" }).click();
+      await page.getByRole("button", { name: "Unread (0)" }).click();
+      await page.getByRole("heading", { name: "No unread notifications" }).waitFor();
+      await noHorizontalPageOverflow(page);
+      await page.getByRole("button", { name: "Close notifications" }).click();
+      await page.locator(`[data-portal-section="${previous}"]`).waitFor();
+      await page.getByRole("button", { name: "Open notifications" }).waitFor();
+    }
+  } finally { await page.close(); }
+});
+
+test("profile choices preserve existing values, support checklists and radios, and dialogs close with Escape", async () => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+  try {
+    await page.goto(`${baseURL}?role=interpreter&section=profile`);
+    await page.getByRole("checkbox", { name: "Legacy credential", exact: true }).waitFor();
+    assert.equal(await page.getByRole("checkbox", { name: "Legacy credential", exact: true }).isChecked(), true);
+    assert.equal(await page.getByRole("checkbox", { name: "Trilingual (ASL, English, Spanish)", exact: true }).isChecked(), true);
+    await page.getByRole("checkbox", { name: "National Interpreter Certification (NIC)", exact: true }).check();
+    await page.getByRole("radio", { name: "Text", exact: true }).check();
+    await page.getByRole("combobox", { name: "State", exact: true }).selectOption("NY");
+    const monday = page.getByRole("group", { name: "Monday", exact: true }).last();
+    await monday.getByRole("checkbox", { name: "Unavailable", exact: true }).check();
+    assert.equal(await monday.getByRole("checkbox", { name: "Morning (6AM-12PM)" }).isChecked(), false);
+    const saved = JSON.parse(await page.getByTestId("profile-values").textContent());
+    assert.equal(saved.state, "NY");
+    assert.equal(saved.preferred_contact_method, "Text");
+    assert.match(saved.credentials, /Legacy credential.*National Interpreter/);
+    assert.equal(saved.availability_monday, "Unavailable");
+    await noHorizontalPageOverflow(page);
+    await page.getByRole("button", { name: "Edit in dialog" }).click();
+    await page.getByRole("dialog", { name: "Edit profile" }).waitFor();
+    await page.keyboard.press("Escape");
+    await page.getByRole("dialog", { name: "Edit profile" }).waitFor({ state: "hidden" });
+    await page.goto(`${baseURL}?role=client&section=profile`);
+    const industry = page.getByRole("combobox", { name: "Industry", exact: true });
+    assert.equal(await industry.inputValue(), "Legacy industry");
+    await industry.selectOption("Healthcare");
+    await industry.selectOption("__mls_custom__");
+    await page.getByRole("textbox", { name: "Industry (other)" }).fill("Public health cooperative");
+    assert.equal(JSON.parse(await page.getByTestId("profile-values").textContent()).industry, "Public health cooperative");
+    await noHorizontalPageOverflow(page);
+  } finally { await page.close(); }
 });

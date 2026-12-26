@@ -487,6 +487,30 @@ export default function useMLSController() {
     }
   }
 
+  async function markNotificationUnread(notificationId) {
+    if (!notificationId) return;
+    try {
+      await api.app("setNotificationReadState", "POST", { notificationId, isRead: false });
+      await load(true);
+    } catch (notificationError) {
+      fail(notificationError);
+    }
+  }
+
+  async function clearNotifications(ids) {
+    if (Array.isArray(ids) && !ids.length) return;
+    try {
+      if (Array.isArray(ids)) {
+        for (let start = 0; start < ids.length; start += 100) {
+          await api.app("clearNotifications", "POST", { notificationIds: ids.slice(start, start + 100) });
+        }
+      } else await api.app("clearNotifications", "POST", {});
+      await load(true);
+    } catch (notificationError) {
+      fail(notificationError);
+    }
+  }
+
   async function saveTimeZone(timeZone) {
     const previous = workspace?.preferences?.timeZone || getPortalTimeZone();
     setSavingTimeZone(true);
@@ -558,6 +582,9 @@ export default function useMLSController() {
     acceptBid,
     sendMessage,
     markNotificationRead,
+    markNotificationUnread,
+    clearNotifications,
+    dismissNotification: (id) => id ? clearNotifications([id]) : undefined,
     saveTimeZone,
     updateAssignment,
     syncAssignmentAutomation,

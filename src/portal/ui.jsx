@@ -238,12 +238,13 @@ export function Hero({ title, text, actions, children }) {
   );
 }
 
-export function Field({ name, required, children, className = "", help }) {
+export function Field({ name, required, children, className = "", help, group = false }) {
+  if (group) return <fieldset className={cx("mls-field mls-field-group", className)}><legend className="mls-field-label">{name}{required && <span aria-hidden="true"> *</span>}</legend>{children}{help && <p className="mls-field-help">{help}</p>}</fieldset>;
   return (
-    <label className={className}>
-      <span className="mb-2 block text-sm font-bold text-slate-600">{name}{required && <b className="text-[#721100]"> *</b>}</span>
+    <label className={cx("mls-field", className)}>
+      <span className="mls-field-label mb-2 block text-sm font-bold text-slate-600">{name}{required && <b className="text-[#721100]"> *</b>}</span>
       {children}
-      {help && <span className="mt-2 block text-xs leading-5 text-slate-400">{help}</span>}
+      {help && <span className="mls-field-help mt-2 block text-xs leading-5 text-slate-400">{help}</span>}
     </label>
   );
 }
@@ -260,11 +261,35 @@ export function EmptyState({ icon: Icon = FileText, title, text, action }) {
 }
 
 export function Modal({ open, close, title, children, wide = false, subtitle }) {
+  const titleId = useId();
+  const dialogRef = useRef(null);
+  const closeRef = useRef(close);
+  useEffect(() => { closeRef.current = close; }, [close]);
+  useEffect(() => {
+    if (!open) return;
+    const previous = document.activeElement;
+    const dialog = dialogRef.current;
+    const frame = requestAnimationFrame(() => dialog?.querySelector("button")?.focus());
+    const onKey = (event) => {
+      // Only the topmost open dialog handles keys.
+      const dialogs = document.querySelectorAll(".mls-modal-surface[role=dialog]");
+      if (dialogs[dialogs.length - 1] !== dialog) return;
+      if (event.key === "Escape") { event.preventDefault(); closeRef.current(); }
+      if (event.key === "Tab") {
+        const candidates = [...dialog.querySelectorAll('button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex="0"]')].filter((node) => node.getClientRects().length);
+        const first = candidates[0], last = candidates[candidates.length - 1];
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => { cancelAnimationFrame(frame); document.removeEventListener("keydown", onKey); if (previous?.isConnected) previous.focus(); };
+  }, [open]);
   return (
     <AnimatePresence>
       {open && <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[120] flex items-end justify-center bg-[#1c100c]/70 p-0 backdrop-blur-sm sm:items-center sm:p-3 md:p-5" onMouseDown={(event) => event.target === event.currentTarget && close()}>
-        <motion.div initial={{ y: 24, opacity: 0, scale: 0.98 }} animate={{ y: 0, opacity: 1, scale: 1 }} exit={{ y: 18, opacity: 0, scale: 0.99 }} transition={{ type: "spring", stiffness: 260, damping: 24 }} className={cx("mls-modal-surface max-h-[96dvh] min-w-0 w-full max-w-[100vw] overflow-x-hidden overflow-y-auto rounded-t-[1.5rem] bg-[#f8f5f1] pb-[env(safe-area-inset-bottom)] shadow-2xl sm:max-h-[94vh] sm:max-w-[calc(100vw-1.5rem)] sm:rounded-[2rem]", wide ? "sm:w-full sm:max-w-6xl" : "sm:w-full sm:max-w-3xl")}>
-          <div className="mls-modal-header sticky top-0 z-20 flex items-start justify-between gap-3 border-b border-black/5 bg-[#f8f5f1]/95 px-4 py-4 backdrop-blur sm:px-5 sm:py-5 md:px-7"><div className="min-w-0"><h2 className="text-xl font-bold text-slate-950 sm:text-2xl">{title}</h2>{subtitle && <p className="mt-1 text-sm text-slate-500">{subtitle}</p>}</div><button type="button" onClick={close} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-slate-500 shadow"><X size={18} /></button></div>
+        <motion.div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={titleId} initial={{ y: 24, opacity: 0, scale: 0.98 }} animate={{ y: 0, opacity: 1, scale: 1 }} exit={{ y: 18, opacity: 0, scale: 0.99 }} transition={{ type: "spring", stiffness: 260, damping: 24 }} className={cx("mls-modal-surface max-h-[96dvh] min-w-0 w-full max-w-[100vw] overflow-x-hidden overflow-y-auto rounded-t-[1.5rem] bg-[#f8f5f1] pb-[env(safe-area-inset-bottom)] shadow-2xl sm:max-h-[94vh] sm:max-w-[calc(100vw-1.5rem)] sm:rounded-[2rem]", wide ? "sm:w-full sm:max-w-6xl" : "sm:w-full sm:max-w-3xl")}>
+          <div className="mls-modal-header sticky top-0 z-20 flex items-start justify-between gap-3 border-b border-black/5 bg-[#f8f5f1]/95 px-4 py-4 backdrop-blur sm:px-5 sm:py-5 md:px-7"><div className="min-w-0"><h2 id={titleId} className="text-xl font-bold text-slate-950 sm:text-2xl">{title}</h2>{subtitle && <p className="mt-1 text-sm text-slate-500">{subtitle}</p>}</div><button type="button" onClick={close} aria-label="Close dialog" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-slate-500 shadow"><X size={18} /></button></div>
           <div className="p-4 sm:p-5 md:p-8">{children}</div>
         </motion.div>
       </motion.div>}

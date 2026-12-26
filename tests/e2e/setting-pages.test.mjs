@@ -39,8 +39,10 @@ test("homepage cards, services chips, router and metadata all expose each settin
   assert.match(services, /<Link to=\{path\}/);
   for (const id of settingOrder) assert.ok(services.includes(`path: "/settings/${id}"`), `${id} is missing from services navigation`);
   assert.match(router, /path="\/settings\/:settingId"/);
-  assert.match(page, /aria-current=\{active \? "page"/);
-  assert.match(page, /<summary/);
+  assert.match(page, /<ClientServicePage/);
+  const sharedPage = read("src/components/ClientServicePage.jsx");
+  assert.match(sharedPage, /aria-current="page"/);
+  assert.match(sharedPage, /<summary/);
   for (const id of settingOrder) {
     assert.equal(siteMetadata["/settings/" + id].schemaType, "Service");
     assert.ok(siteMetadata["/settings/" + id].description.length > 80);

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  BarChart3, Bell, BookOpen, Building2, CalendarDays, Check, ChevronRight,
+  BarChart3, Bell, BookOpen, Building2, CalendarDays, Check,
   CircleDollarSign, ClipboardCheck, Clock3, FileText, GripVertical, LayoutDashboard, Menu,
   Lightbulb, MessageSquare, RefreshCcw, Settings2, ShieldCheck, UserRound, Users, X,
 } from "lucide-react";
@@ -96,7 +96,7 @@ function NavButton({ item, active, onClick, accent, accentInk, onAccent, onSideb
       <Icon size={18} className="shrink-0" />
       <span className="min-w-0 flex-1 text-left">{label}</span>
       <BadgeCount value={badge} active={active} accent={active ? accentInk : accent} onAccent={onAccent} />
-      {editing ? <GripVertical size={16} className="opacity-70" /> : <ChevronRight size={15} className={cx("transition", active ? "translate-x-0 opacity-100" : "-translate-x-1 opacity-0 group-hover:translate-x-0 group-hover:opacity-100")} />}
+      {editing ? <GripVertical size={16} className="opacity-70" /> : null}
     </button>
   );
 }
@@ -131,6 +131,11 @@ function pageBackground(personalization, theme, dark) {
 
 function AppShellContent({ role, section, setSection, user, personalization, accountName, unread = 0, navBadges = {}, refreshing, refresh, timeZone, onTimeZoneChange, savingTimeZone = false, children, overlays }) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const previousSection = useRef({ role, section: section === "notifications" ? "home" : section });
+  useEffect(() => {
+    if (section !== "notifications") previousSection.current = { role, section };
+    else if (previousSection.current.role !== role) previousSection.current = { role, section: "home" };
+  }, [role, section]);
   const [siteDark, setSiteDark] = useState(() => typeof document !== "undefined" && document.documentElement.dataset.theme === "dark");
   useEffect(() => {
     const root = document.documentElement;
@@ -171,6 +176,8 @@ function AppShellContent({ role, section, setSection, user, personalization, acc
     setSection(value);
     setMobileOpen(false);
   };
+
+  const toggleNotifications = () => navigate(section === "notifications" ? previousSection.current.section : "notifications");
 
   const startNavigationEditing = (openMobile = false) => {
     customization.startNavigationEditing();
@@ -225,8 +232,8 @@ function AppShellContent({ role, section, setSection, user, personalization, acc
         <div className="mls-shell-content min-w-0">
           <header className="mls-portal-header sticky top-0 z-50 border-b px-3 pb-2.5 backdrop-blur-xl sm:px-4 sm:pb-3 lg:px-7">
             <div className="flex items-center gap-2 sm:gap-3">
-              <button type="button" onClick={() => setMobileOpen(true)} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl lg:hidden" style={{ backgroundColor: theme.sidebar, color: theme.onSidebar }} aria-label="Open navigation"><Menu size={20} /></button>
-              <div className="mls-header-location min-w-0 flex-1"><p className="mls-header-role">{pretty(role)} portal</p><p className="mls-header-title truncate">{active?.[1] || "MLS"}</p></div>
+              <button type="button" onClick={() => setMobileOpen(true)} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl lg:hidden" style={{ backgroundColor: theme.sidebar, color: theme.onSidebar }} aria-label="Open navigation" aria-expanded={mobileOpen}><Menu size={20} /></button>
+              <div className="mls-header-location min-w-0 flex-1"><p className="mls-header-title truncate">{active?.[1] || "MLS"}</p></div>
               <div className="mls-header-control ml-auto flex shrink-0 items-center gap-1.5 rounded-xl border bg-white p-1.5 sm:gap-2">
                 <Clock3 size={16} className="ml-1 shrink-0" style={{ color: theme.primaryInk }} />
                 <span className="relative whitespace-nowrap px-1 text-[10px] font-black text-slate-500 sm:hidden">
@@ -236,15 +243,15 @@ function AppShellContent({ role, section, setSection, user, personalization, acc
                 <TimeZoneSelect value={selectedTimeZone} onChange={onTimeZoneChange} disabled={savingTimeZone} className="hidden w-[170px] border-0 p-2 shadow-none sm:block xl:w-[230px]" />
               </div>
               <div className="hidden rounded-xl md:block" style={{ backgroundColor: theme.sidebar }}>{avatar}</div>
-              <button type="button" onClick={() => navigate("notifications")} style={{ color: theme.primaryInk }} className="mls-header-control relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border bg-white" aria-label="Open notifications">
-                <Bell size={19} />
+              <button type="button" onClick={toggleNotifications} aria-pressed={section === "notifications"} style={{ color: theme.primaryInk }} className="mls-header-control relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border bg-white" aria-label={section === "notifications" ? "Close notifications" : "Open notifications"} title={section === "notifications" ? "Close notifications" : "Notifications"}>
+                {section === "notifications" ? <X size={19} /> : <Bell size={19} />}
                 {unread > 0 && <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[9px] font-black" style={{ backgroundColor: accent, color: theme.onAccent }}>{unread > 99 ? "99+" : unread}</span>}
               </button>
             </div>
           </header>
           <main data-card-size={cardSize} data-card-shape={cardShape} className="mls-portal-content relative min-w-0 max-w-full p-3 sm:p-4 md:p-6 lg:p-7">
             <AnimatePresence mode="wait">
-              <motion.div key={`${role}-${section}`} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.2 }}>{children}</motion.div>
+              <motion.div key={`${role}-${section}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.12 }}>{children}</motion.div>
             </AnimatePresence>
           </main>
         </div>
@@ -263,7 +270,7 @@ function AppShellContent({ role, section, setSection, user, personalization, acc
 
       <nav className={cx("mls-mobile-nav fixed inset-x-3 z-50 grid grid-flow-col auto-cols-fr rounded-[1.2rem] border bg-white/95 p-1.5 shadow-lg backdrop-blur-xl transition lg:hidden", customization.navigationEditing && "pointer-events-none opacity-35")} style={{ bottom: "max(.75rem, env(safe-area-inset-bottom))" }} aria-label="Primary navigation">
         {mobileNavigation.map((item) => <MobileNavButton key={item[0]} item={item} active={section === item[0]} badge={navBadges[item[0]] || 0} primary={primary} accent={accent} onPrimary={theme.onPrimary} onAccent={theme.onAccent} onClick={navigate} onLongPress={() => startNavigationEditing(true)} />)}
-        <button type="button" aria-label="More navigation" aria-expanded={mobileOpen} onClick={() => setMobileOpen(true)} className={cx("mls-mobile-more relative flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5", !mobileNavigation.some((item) => item[0] === section) && "mls-mobile-more-active")}><Menu size={20} /><span className="w-full truncate text-center text-[10px] font-bold leading-tight">More</span></button>
+        <button type="button" aria-label="More navigation" aria-expanded={mobileOpen} onClick={() => setMobileOpen(true)} className={cx("mls-mobile-more relative flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5", section !== "notifications" && !mobileNavigation.some((item) => item[0] === section) && "mls-mobile-more-active")}><Menu size={20} /><span className="w-full truncate text-center text-[10px] font-bold leading-tight">More</span></button>
       </nav>
 
       {overlays}

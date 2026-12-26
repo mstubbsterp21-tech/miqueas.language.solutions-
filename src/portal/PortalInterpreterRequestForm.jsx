@@ -164,5 +164,5 @@ export default function PortalInterpreterRequestForm({
 
   return existingClient
     ? <ExistingClientInterpreterRequestForm {...props} />
-    : <InterpreterRequestFormShared {...props} />;
+    : <InterpreterRequestFormShared {...props} portalUx />;
 }

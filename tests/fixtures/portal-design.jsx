@@ -8,7 +8,10 @@ import "../../src/portal/premium.css";
 import AppShell from "../../src/portal/shell";
 import AdminPeopleLean from "../../src/portal/v2/adminPeopleLean";
 import PortalHomeSnapshot from "../../src/portal/PortalHomeSnapshot";
-import { Card, Hero } from "../../src/portal/ui";
+import IOSNotificationCenter from "../../src/portal/IOSNotificationCenter";
+import SecureInterpreterProfileForm from "../../src/portal/SecureInterpreterProfileForm";
+import { ClientProfileForm, EMPTY_CLIENT, EMPTY_INTERPRETER } from "../../src/portal/forms";
+import { Card, Hero, Modal } from "../../src/portal/ui";
 
 const parameters = new URLSearchParams(window.location.search);
 const role = ["admin", "interpreter", "client"].includes(parameters.get("role")) ? parameters.get("role") : "admin";
@@ -39,9 +42,13 @@ const clientData = { quotes: [{ status: "sent", quote_number: "EX-1001", total_a
 function Fixture() {
   const [section, setSection] = useState(parameters.get("section") || "home");
   const [opened, setOpened] = useState("");
+  const [profileDraft, setProfileDraft] = useState({ ...EMPTY_INTERPRETER, first_name: "Alex", last_name: "Example", credentials: "Legacy credential", modalities: "Trilingual (ASL, English, Spanish)", state: "FL", availability_monday: "Morning (6AM-12PM)" });
+  const [clientDraft, setClientDraft] = useState({ ...EMPTY_CLIENT, organization_name: "Example organization", industry: "Legacy industry" });
+  const [notifications, setNotifications] = useState([{ id: "n1", title: "Assignment updated", category: "assignment", created_at: new Date().toISOString(), body: "New details are available.", is_read: false }]);
+  const [modal, setModal] = useState(false);
   const actions = { go: setSection, openInvite: () => setOpened("invite"), openInterpreter: (row) => setOpened(row.id), openClient: (row) => setOpened(row.id), openRequest: () => setOpened("request") };
-  return <MemoryRouter><AppShell role={role} section={section} setSection={setSection} user={workspace.user} accountName={role === "client" ? "Example organization" : "Alex Example"} layout={layout} timeZone="America/New_York" onTimeZoneChange={() => {}} refresh={() => {}} unread={3} navBadges={{ communications: 2 }}>
-    {section === "home" ? <PortalHomeSnapshot role={role} workspace={workspace} operations={operations} app={app} v2={role === "admin" ? adminData : role === "client" ? clientData : {}} actions={actions} layout={layout} /> : section === "people" && role === "admin" ? <AdminPeopleLean workspace={workspace} v2={adminData} actions={actions} /> : <><Hero title={section.replace(/_/g, " ")} /><Card>Sample workspace content.</Card></>}
+  return <MemoryRouter><AppShell role={role} section={section} setSection={setSection} user={workspace.user} accountName={role === "client" ? "Example organization" : "Alex Example"} layout={layout} timeZone="America/New_York" onTimeZoneChange={() => {}} refresh={() => {}} overlays={<Modal open={modal} close={() => setModal(false)} title="Edit profile"><SecureInterpreterProfileForm draft={profileDraft} setDraft={setProfileDraft} submit={(event) => { event.preventDefault(); setModal(false); }} /></Modal>} unread={notifications.filter((item) => !item.is_read).length} navBadges={{ communications: 2 }}>
+    {section === "home" ? <PortalHomeSnapshot role={role} workspace={workspace} operations={operations} app={app} v2={role === "admin" ? adminData : role === "client" ? clientData : {}} actions={actions} layout={layout} /> : section === "people" && role === "admin" ? <AdminPeopleLean workspace={workspace} v2={adminData} actions={actions} /> : section === "notifications" ? <IOSNotificationCenter app={{ notifications }} actions={{ markNotificationRead: (id) => setNotifications((current) => current.map((item) => (!id || item.id === id) ? { ...item, is_read: true } : item)), markNotificationUnread: (id) => setNotifications((current) => current.map((item) => item.id === id ? { ...item, is_read: false } : item)), openNotification: () => setSection("home"), clearNotifications: () => setNotifications([]), dismissNotification: () => setNotifications([]) }} /> : section === "profile" ? <><Hero title="Profile" /><Card>{role === "client" ? <ClientProfileForm draft={clientDraft} setDraft={setClientDraft} submit={(event) => event.preventDefault()} /> : <><button type="button" onClick={() => setModal(true)}>Edit in dialog</button><SecureInterpreterProfileForm draft={profileDraft} setDraft={setProfileDraft} submit={(event) => event.preventDefault()} /></>}</Card><pre hidden data-testid="profile-values">{JSON.stringify(role === "client" ? clientDraft : profileDraft)}</pre></> : <><Hero title={section.replace(/_/g, " ")} /><Card>Sample workspace content.</Card></>}
     {opened && <p data-testid="open-result" aria-live="polite">{opened}</p>}
   </AppShell></MemoryRouter>;
 }

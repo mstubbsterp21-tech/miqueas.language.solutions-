@@ -19,7 +19,7 @@ import {
   SETTING_OPTIONS,
 } from "../forms";
 import { INTERPRETER_REQUEST_SERVICE_OPTIONS, INTERPRETER_REQUEST_SETTING_OPTIONS } from "../../requestFormConfig";
-import { Badge, Card, EmptyState, Hero, INPUT, SectionHeader, cx, parseRate, pretty } from "../ui";
+import { Badge, Card, EmptyState, Hero, INPUT, cx, parseRate, pretty } from "../ui";
 import { ActionButton } from "./shared";
 import { DataTable } from "../DataTable";
 
@@ -244,11 +244,11 @@ function DirectoryTabs({ active, setActive, clients, interpreters }) {
   return (
     <div className="grid gap-3 sm:grid-cols-2">
       <button type="button" aria-pressed={active === "clients"} onClick={() => setActive("clients")} className={cx("mls-directory-tab flex min-w-0 items-center justify-between gap-3 rounded-[1.4rem] border p-4 text-left transition", active === "clients" ? "border-[#dd7d00] bg-[#fff8ec] shadow-lg" : "border-slate-200 bg-white hover:border-[#dd7d00]/40")}>
-        <span className="flex min-w-0 items-center gap-3"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#721100]/10 text-[#721100]"><Building2 size={18} /></span><span className="min-w-0"><span className="block font-black text-slate-950">Clients</span><span className="block break-words text-xs text-slate-500">Organizations and contacts</span></span></span>
+        <span className="flex min-w-0 items-center gap-3"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#721100]/10 text-[#721100]"><Building2 size={18} /></span><span className="min-w-0"><span className="block font-black text-slate-950">Clients</span></span></span>
         <span className="text-2xl font-black text-[#721100]">{clients}</span>
       </button>
       <button type="button" aria-pressed={active === "interpreters"} onClick={() => setActive("interpreters")} className={cx("mls-directory-tab flex min-w-0 items-center justify-between gap-3 rounded-[1.4rem] border p-4 text-left transition", active === "interpreters" ? "border-[#dd7d00] bg-[#fff8ec] shadow-lg" : "border-slate-200 bg-white hover:border-[#dd7d00]/40")}>
-        <span className="flex min-w-0 items-center gap-3"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#721100]/10 text-[#721100]"><Users size={18} /></span><span className="min-w-0"><span className="block font-black text-slate-950">Interpreters</span><span className="block break-words text-xs text-slate-500">Roster and onboarding</span></span></span>
+        <span className="flex min-w-0 items-center gap-3"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#721100]/10 text-[#721100]"><Users size={18} /></span><span className="min-w-0"><span className="block font-black text-slate-950">Interpreters</span></span></span>
         <span className="text-2xl font-black text-[#721100]">{interpreters}</span>
       </button>
     </div>
@@ -467,8 +467,7 @@ export default function AdminPeopleLean({ workspace, v2, actions }) {
       {directory === "clients" ? (
         <>
           <Card>
-            <SectionHeader title="Clients" />
-            <div className="mls-directory-toolbar mt-4 flex flex-col gap-3 lg:flex-row lg:items-center">
+            <div className="mls-directory-toolbar flex flex-col gap-3 lg:flex-row lg:items-center">
               <SearchBar value={clientQuery} setValue={setClientQuery} placeholder="Search clients" />
               <div className="mls-directory-tools"><FilterToggle expanded={clientFiltersOpen} onClick={() => setClientFiltersOpen((value) => !value)} count={filterCount(clientFilters, EMPTY_CLIENT_FILTERS)} panelId="client-filters" /><ViewToggle mode={clientView} setMode={setClientView} /></div>
             </div>
@@ -492,8 +491,7 @@ export default function AdminPeopleLean({ workspace, v2, actions }) {
       ) : (
         <>
           <Card>
-            <SectionHeader title="Interpreters" />
-            <div className="mls-directory-toolbar mt-4 flex flex-col gap-3 lg:flex-row lg:items-center">
+            <div className="mls-directory-toolbar flex flex-col gap-3 lg:flex-row lg:items-center">
               <SearchBar value={interpreterQuery} setValue={setInterpreterQuery} placeholder="Search interpreters" />
               <div className="mls-directory-tools"><FilterToggle expanded={interpreterFiltersOpen} onClick={() => setInterpreterFiltersOpen((value) => !value)} count={filterCount(interpreterFilters, EMPTY_INTERPRETER_FILTERS)} panelId="interpreter-filters" /><ViewToggle mode={interpreterView} setMode={setInterpreterView} /></div>
             </div>

@@ -93,7 +93,7 @@ before(async () => {
   }
 
   await waitForUrl(externalBaseURL ? '/portal' : '/');
-  browser = await chromium.launch({ headless: true });
+  browser = await chromium.launch({ headless: true, ...(process.env.MLS_TEST_CHROMIUM_PATH ? { executablePath: process.env.MLS_TEST_CHROMIUM_PATH } : {}) });
 });
 
 after(async () => {

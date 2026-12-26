@@ -1,3 +1,4 @@
+import { ChoiceChecklist, ChoiceSelect, ChoiceRadio, INDUSTRY_OPTIONS, LANGUAGE_OPTIONS, STATE_OPTIONS, TRAVEL_OPTIONS } from "./ChoiceControls";
 import { Loader2, Save, Send } from "lucide-react";
 import {
   applyRequestDefaultsToClient,
@@ -178,32 +179,32 @@ export function ClientProfileForm({ draft, setDraft, submit, saving, admin = fal
     if (field === "additionalConsiderations" && option === "Other" && !values.includes("Other")) next.additionalConsiderationsOther = "";
     return applyRequestDefaultsToClient(current, next);
   });
-  const pills = (options, values, onToggle) => <div className="flex flex-wrap gap-2">{options.map((option) => { const active = values.includes(option); return <button key={option} type="button" onClick={() => onToggle(option)} className={cx("rounded-full border px-3 py-2 text-xs font-black transition", active ? "border-[#dd7d00] bg-[#fff4df] text-[#721100]" : "border-slate-200 bg-white text-slate-600 hover:border-[#dd7d00]/50")}>{active ? "✓ " : ""}{option}</button>; })}</div>;
+  const pills = (options, values, onToggle) => <div className="flex flex-wrap gap-2">{options.map((option) => { const active = values.includes(option); return <button key={option} type="button" aria-pressed={active} onClick={() => onToggle(option)} className={cx("rounded-full border px-3 py-2 text-xs font-black transition", active ? "border-[#dd7d00] bg-[#fff4df] text-[#721100]" : "border-slate-200 bg-white text-slate-600 hover:border-[#dd7d00]/50")}>{active ? "✓ " : ""}{option}</button>; })}</div>;
   return (
     <form onSubmit={submit} className="space-y-7">
       <div className="grid gap-4 md:grid-cols-2">
         <Field name="Organization" required><input className={INPUT} required value={draft.organization_name || ""} onChange={set("organization_name")} /></Field>
         <Field name="Primary contact" required><input className={INPUT} required value={draft.primary_contact_name || ""} onChange={set("primary_contact_name")} /></Field>
         <Field name="Phone" required><input className={INPUT} required value={draft.phone || ""} onChange={set("phone")} /></Field>
-        <Field name="Preferred contact"><select className={INPUT} value={draft.preferred_contact_method || "Email"} onChange={set("preferred_contact_method")}><option>Email</option><option>Phone</option><option>Text</option></select></Field>
+        <Field name="Preferred contact" group><ChoiceRadio label="Preferred contact" options={["Email", "Phone", "Text"]} value={draft.preferred_contact_method || "Email"} onChange={(value) => setDraft((current) => ({ ...current, preferred_contact_method: value }))} /></Field>
         <Field name="Billing email" required><input className={INPUT} type="email" required value={draft.billing_email || ""} onChange={set("billing_email")} /></Field>
         <Field name="Billing phone"><input className={INPUT} value={draft.billing_phone || ""} onChange={set("billing_phone")} /></Field>
-        <Field name="Industry"><input className={INPUT} value={draft.industry || ""} onChange={set("industry")} /></Field>
+        <Field name="Industry" group><ChoiceSelect label="Industry" value={draft.industry || ""} options={INDUSTRY_OPTIONS} onChange={(value) => setDraft((current) => ({ ...current, industry: value }))} /></Field>
         <Field name="Account status"><select disabled={!admin} className={INPUT} value={draft.account_status || "active"} onChange={set("account_status")}><option value="active">Active</option><option value="on_hold">On hold</option><option value="inactive">Inactive</option></select></Field>
         <Field name="Address" className="md:col-span-2"><input className={INPUT} value={draft.address_line_1 || ""} onChange={set("address_line_1")} /></Field>
         <Field name="Address line 2" className="md:col-span-2"><input className={INPUT} value={draft.address_line_2 || ""} onChange={set("address_line_2")} /></Field>
         <Field name="City"><input className={INPUT} value={draft.city || ""} onChange={set("city")} /></Field>
-        <Field name="State"><input className={INPUT} value={draft.state || ""} onChange={set("state")} /></Field>
+        <Field name="State" group><ChoiceSelect label="State" value={draft.state || ""} options={STATE_OPTIONS} onChange={(value) => setDraft((current) => ({ ...current, state: value }))} /></Field>
         <Field name="Postal code"><input className={INPUT} value={draft.postal_code || ""} onChange={set("postal_code")} /></Field>
-        <Field name="Country"><input className={INPUT} value={draft.country || ""} onChange={set("country")} /></Field>
+        <Field name="Country" group><ChoiceSelect label="Country" value={draft.country || ""} options={["United States", "Canada", "Mexico", "Dominican Republic", "United Kingdom"]} onChange={(value) => setDraft((current) => ({ ...current, country: value }))} /></Field>
         <Field name="Default service" required help="Matches Service Needed on the Interpreter Request Form."><select className={INPUT} required value={defaults.serviceNeeded} onChange={(event) => setDefault("serviceNeeded", event.target.value)}><option value="">Choose</option>{INTERPRETER_REQUEST_SERVICE_OPTIONS.map((option) => <option key={option}>{option}</option>)}</select></Field>
         <Field name="Default Settings" required><select className={INPUT} required value={defaults.setting} onChange={(event) => setDefault("setting", event.target.value)}><option value="">Choose</option>{INTERPRETER_REQUEST_SETTING_OPTIONS.map((option) => <option key={option}>{option}</option>)}</select></Field>
         {defaults.setting === "Other" && <Field name="Describe the other default setting" required className="md:col-span-2"><input className={INPUT} required value={defaults.settingOther} onChange={(event) => setDefault("settingOther", event.target.value)} /></Field>}
-        <Field name="Default communication style(s)" className="md:col-span-2" help="These choices prefill new requests and can be changed per assignment.">{pills(INTERPRETER_REQUEST_COMMUNICATION_STYLE_OPTIONS, defaults.communicationStyles, (option) => toggleDefault("communicationStyles", option))}</Field>
+        <Field group name="Default communication style(s)" className="md:col-span-2" help="These choices prefill new requests and can be changed per assignment.">{pills(INTERPRETER_REQUEST_COMMUNICATION_STYLE_OPTIONS, defaults.communicationStyles, (option) => toggleDefault("communicationStyles", option))}</Field>
         {defaults.communicationStyles.includes("Other") && <Field name="Other communication style" required className="md:col-span-2"><input className={INPUT} required value={defaults.communicationStyleOther} onChange={(event) => setDefault("communicationStyleOther", event.target.value)} /></Field>}
-        <Field name="Hearing participants’ primary language(s)"><input className={INPUT} value={defaults.hearingParticipantsLanguages} onChange={(event) => setDefault("hearingParticipantsLanguages", event.target.value)} placeholder="English, Spanish..." /></Field>
+        <Field name="Hearing participants’ languages" group className="md:col-span-2"><ChoiceChecklist label="Hearing participants’ languages" options={LANGUAGE_OPTIONS} value={defaults.hearingParticipantsLanguages} onChange={(value) => setDefault("hearingParticipantsLanguages", value)} /></Field>
         <Field name="CDI or additional support"><select className={INPUT} value={defaults.cdiOrAdditionalSupportNeeded} onChange={(event) => setDefault("cdiOrAdditionalSupportNeeded", event.target.value)}><option value="">Choose</option>{["Yes", "No", "Not sure"].map((option) => <option key={option}>{option}</option>)}</select></Field>
-        <Field name="Default additional considerations" className="md:col-span-2">{pills(INTERPRETER_REQUEST_ADDITIONAL_CONSIDERATION_OPTIONS, defaults.additionalConsiderations, (option) => toggleDefault("additionalConsiderations", option))}</Field>
+        <Field group name="Default additional considerations" className="md:col-span-2">{pills(INTERPRETER_REQUEST_ADDITIONAL_CONSIDERATION_OPTIONS, defaults.additionalConsiderations, (option) => toggleDefault("additionalConsiderations", option))}</Field>
         {defaults.additionalConsiderations.includes("Other") && <Field name="Other additional consideration" required className="md:col-span-2"><input className={INPUT} required value={defaults.additionalConsiderationsOther} onChange={(event) => setDefault("additionalConsiderationsOther", event.target.value)} /></Field>}
         <Field name="Reusable communication & access notes" className="md:col-span-2" help="Add stable organization-level preferences. Keep consumer-specific and confidential details in each request."><textarea className={cx(INPUT, "min-h-24")} value={defaults.communicationNotes} onChange={(event) => setDefault("communicationNotes", event.target.value)} /></Field>
         <Field name="Billing notes" className="md:col-span-2"><textarea className={cx(INPUT, "min-h-24")} value={draft.billing_notes || ""} onChange={set("billing_notes")} /></Field>
@@ -223,18 +224,18 @@ export function InterpreterProfileForm({ draft, setDraft, submit, saving, admin 
         <Field name="Email"><input className={INPUT} type="email" disabled={!admin} value={draft.email || ""} onChange={set("email")} /></Field>
         <Field name="Phone"><input className={INPUT} value={draft.phone || ""} onChange={set("phone")} /></Field>
         <Field name="City"><input className={INPUT} value={draft.city || ""} onChange={set("city")} /></Field>
-        <Field name="State"><input className={INPUT} value={draft.state || ""} onChange={set("state")} /></Field>
+        <Field name="State" group><ChoiceSelect label="State" value={draft.state || ""} options={STATE_OPTIONS} onChange={(value) => setDraft((current) => ({ ...current, state: value }))} /></Field>
         <Field name="Current location" className="md:col-span-2"><input className={INPUT} value={draft.current_location || ""} onChange={set("current_location")} /></Field>
-        <Field name="Preferred contact"><select className={INPUT} value={draft.preferred_contact_method || "Email"} onChange={set("preferred_contact_method")}><option>Email</option><option>Phone</option><option>Text</option></select></Field>
+        <Field name="Preferred contact" group><ChoiceRadio label="Preferred contact" options={["Email", "Phone", "Text"]} value={draft.preferred_contact_method || "Email"} onChange={(value) => setDraft((current) => ({ ...current, preferred_contact_method: value }))} /></Field>
         <Field name="Years of experience"><select className={INPUT} value={draft.years_experience || ""} onChange={set("years_experience")}><option value="">Choose</option>{EXPERIENCE_OPTIONS.map((option) => <option key={option}>{option}</option>)}</select></Field>
-        <Field name="Credentials" className="md:col-span-2"><textarea className={cx(INPUT, "min-h-24")} value={draft.credentials || ""} onChange={set("credentials")} /></Field>
-        <Field name="Modalities" className="md:col-span-2"><textarea className={cx(INPUT, "min-h-24")} value={draft.modalities || ""} onChange={set("modalities")} /></Field>
-        <Field name="Settings / experience" className="md:col-span-2"><textarea className={cx(INPUT, "min-h-24")} value={draft.areas_of_experience || ""} onChange={set("areas_of_experience")} /></Field>
-        <Field name="State license"><input className={INPUT} value={draft.state_license || ""} onChange={set("state_license")} /></Field>
+        <Field name="Credentials" className="md:col-span-2" group><ChoiceChecklist label="Credentials" options={CREDENTIAL_OPTIONS} value={draft.credentials} onChange={(value) => setDraft((current) => ({ ...current, credentials: value }))} /></Field>
+        <Field name="Modalities" className="md:col-span-2" group><ChoiceChecklist label="Modalities" options={MODALITY_OPTIONS} value={draft.modalities} onChange={(value) => setDraft((current) => ({ ...current, modalities: value }))} /></Field>
+        <Field name="Settings / experience" className="md:col-span-2" group><ChoiceChecklist label="Settings / experience" options={SETTING_OPTIONS} value={draft.areas_of_experience} onChange={(value) => setDraft((current) => ({ ...current, areas_of_experience: value }))} /></Field>
+        <Field name="State license" group><ChoiceSelect label="State license" value={draft.state_license || ""} options={["Yes", "No", "In progress", "Not applicable"]} onChange={(value) => setDraft((current) => ({ ...current, state_license: value }))} /></Field>
         <Field name="License details"><input className={INPUT} value={draft.state_license_details || ""} onChange={set("state_license_details")} /></Field>
         <Field name="Assignment preference"><select className={INPUT} value={draft.assignment_type_preference || ""} onChange={set("assignment_type_preference")}><option value="">Choose</option><option>On-site</option><option>VRI</option><option>Both</option></select></Field>
         <Field name="Willing to travel"><select className={INPUT} value={draft.willing_to_travel || ""} onChange={set("willing_to_travel")}><option value="">Choose</option><option>Yes</option><option>No</option><option>Limited</option></select></Field>
-        <Field name="Travel radius"><input className={INPUT} value={draft.travel_radius || ""} onChange={set("travel_radius")} placeholder="Example: 50 miles" /></Field>
+        <Field name="Travel radius" group><ChoiceSelect label="Travel radius" value={draft.travel_radius || ""} options={TRAVEL_OPTIONS} onChange={(value) => setDraft((current) => ({ ...current, travel_radius: value }))} /></Field>
         <Field name="VRI readiness"><select className={INPUT} value={draft.technical_readiness_confirmed || ""} onChange={set("technical_readiness_confirmed")}><option value="">Choose</option><option>Confirmed</option><option>Needs review</option><option>Not available</option></select></Field>
         <Field name="Professional liability insurance"><select className={INPUT} value={draft.professional_liability_insurance || ""} onChange={set("professional_liability_insurance")}><option value="">Choose</option><option>Current</option><option>Pending</option><option>Not currently held</option></select></Field>
         <Field name="On-site rate"><input className={INPUT} value={draft.onsite_rate || ""} onChange={set("onsite_rate")} placeholder="$75/hr" /></Field>
@@ -290,7 +291,7 @@ export function CourseForm({ draft, setDraft, submit, saving }) {
   return (
     <form onSubmit={submit} className="space-y-4">
       <Field name="Course title" required><input className={INPUT} required value={draft.title || ""} onChange={(event) => setDraft({ ...draft, title: event.target.value })} /></Field>
-      <Field name="Category"><input className={INPUT} value={draft.category || ""} onChange={(event) => setDraft({ ...draft, category: event.target.value })} /></Field>
+      <Field name="Category" group><ChoiceSelect label="Category" options={["Ethics", "Professional development", "Interpreting skills", "Medical", "Education", "Technology", "Business", "MLS orientation"]} value={draft.category} onChange={(value) => setDraft((current) => ({ ...current, category: value }))} /></Field>
       <Field name="Description"><textarea className={cx(INPUT, "min-h-28")} value={draft.description || ""} onChange={(event) => setDraft({ ...draft, description: event.target.value })} /></Field>
       <Field name="Content URL"><input className={INPUT} type="url" value={draft.contentUrl || ""} onChange={(event) => setDraft({ ...draft, contentUrl: event.target.value })} /></Field>
       <div className="grid gap-4 md:grid-cols-2">

@@ -1,3 +1,4 @@
+import { ChoiceSelect, INDUSTRY_OPTIONS, STATE_OPTIONS, TRAVEL_OPTIONS, splitChoices } from "./ChoiceControls";
 import { useEffect, useMemo, useState } from "react";
 import { useSession } from "@clerk/clerk-react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -84,10 +85,7 @@ function validEmail(value) {
 }
 
 function splitValues(value) {
-  return String(value || "")
-    .split(",")
-    .map((item) => item.trim())
-    .filter(Boolean);
+  return splitChoices(value);
 }
 
 function joinValues(values) {
@@ -208,7 +206,8 @@ export function needsFirstLoginSetup(role, workspace) {
   return !profile?.setup_completed_at;
 }
 
-function Field({ label, required = false, help, children, className = "" }) {
+function Field({ label, required = false, help, children, className = "", group = false }) {
+  if (group) return <fieldset className={cx("mls-field mls-field-group", className)}><legend className="mls-field-label">{label}{required && " *"}</legend>{children}{help && <p className="mls-field-help">{help}</p>}</fieldset>;
   return (
     <label className={cx("block text-sm font-black text-slate-800", className)}>
       <span>{label}{required && <span className="ml-1 text-[#dd7d00]">*</span>}</span>
@@ -235,7 +234,7 @@ function Pills({ options, value, onToggle }) {
       {options.map((option) => {
         const active = optionSelected(value, option);
         return (
-          <button key={option} type="button" onClick={() => onToggle(option)} className={cx("rounded-full border px-3 py-2 text-xs font-black transition", active ? "border-[#dd7d00] bg-[#fff4df] text-[#721100] shadow-sm" : "border-slate-200 bg-white text-slate-600 hover:border-[#dd7d00]/50 hover:text-[#721100]")}>
+          <button key={option} type="button" aria-pressed={active} onClick={() => onToggle(option)} className={cx("rounded-full border px-3 py-2 text-xs font-black transition", active ? "border-[#dd7d00] bg-[#fff4df] text-[#721100] shadow-sm" : "border-slate-200 bg-white text-slate-600 hover:border-[#dd7d00]/50 hover:text-[#721100]")}>
             {active && <Check size={13} className="mr-1 inline" />}{option}
           </button>
         );
@@ -249,7 +248,7 @@ function RequestPills({ options, values = [], onToggle }) {
     <div className="flex flex-wrap gap-2">
       {options.map((option) => {
         const active = values.includes(option);
-        return <button key={option} type="button" onClick={() => onToggle(option)} className={cx("rounded-full border px-3 py-2 text-xs font-black transition", active ? "border-[#dd7d00] bg-[#fff4df] text-[#721100] shadow-sm" : "border-slate-200 bg-white text-slate-600 hover:border-[#dd7d00]/50 hover:text-[#721100]")}>{active && <Check size={13} className="mr-1 inline" />}{option}</button>;
+        return <button key={option} type="button" aria-pressed={active} onClick={() => onToggle(option)} className={cx("rounded-full border px-3 py-2 text-xs font-black transition", active ? "border-[#dd7d00] bg-[#fff4df] text-[#721100] shadow-sm" : "border-slate-200 bg-white text-slate-600 hover:border-[#dd7d00]/50 hover:text-[#721100]")}>{active && <Check size={13} className="mr-1 inline" />}{option}</button>;
       })}
     </div>
   );
@@ -297,7 +296,7 @@ function ClientSteps({ step, draft, setDraft }) {
         <Field label="Email"><input className={INPUT} value={draft.email || ""} disabled /></Field>
         <Field label="Phone" required><input className={INPUT} value={draft.phone || ""} onChange={set("phone")} /></Field>
         <Field label="Preferred contact method" required><Select value={draft.preferred_contact_method} onChange={set("preferred_contact_method")} options={["Email", "Phone", "Text"]} /></Field>
-        <Field label="Industry"><input className={INPUT} value={draft.industry || ""} onChange={set("industry")} placeholder="Healthcare, education, legal, nonprofit..." /></Field>
+        <Field label="Industry" group><ChoiceSelect label="Industry" value={draft.industry || ""} options={INDUSTRY_OPTIONS} onChange={(value) => setDraft((current) => ({ ...current, industry: value }))} /></Field>
       </div>
     );
   }
@@ -309,9 +308,9 @@ function ClientSteps({ step, draft, setDraft }) {
         <Field label="Address" className="md:col-span-2"><input className={INPUT} value={draft.address_line_1 || ""} onChange={set("address_line_1")} /></Field>
         <Field label="Address line 2" className="md:col-span-2"><input className={INPUT} value={draft.address_line_2 || ""} onChange={set("address_line_2")} /></Field>
         <Field label="City"><input className={INPUT} value={draft.city || ""} onChange={set("city")} /></Field>
-        <Field label="State / province"><input className={INPUT} value={draft.state || ""} onChange={set("state")} /></Field>
+        <Field label="State / province" group><ChoiceSelect label="State / province" value={draft.state || ""} options={STATE_OPTIONS} onChange={(value) => setDraft((current) => ({ ...current, state: value }))} /></Field>
         <Field label="Postal code"><input className={INPUT} value={draft.postal_code || ""} onChange={set("postal_code")} /></Field>
-        <Field label="Country"><input className={INPUT} value={draft.country || ""} onChange={set("country")} /></Field>
+        <Field label="Country" group><ChoiceSelect label="Country" value={draft.country || ""} options={["United States", "Canada", "Mexico", "Dominican Republic", "United Kingdom"]} onChange={(value) => setDraft((current) => ({ ...current, country: value }))} /></Field>
       </div>
     );
   }
@@ -320,11 +319,11 @@ function ClientSteps({ step, draft, setDraft }) {
       <Field label="Default service" required help="Matches Service Needed on the Interpreter Request Form."><Select value={defaults.serviceNeeded} onChange={(event) => setDefault("serviceNeeded", event.target.value)} options={INTERPRETER_REQUEST_SERVICE_OPTIONS} /></Field>
       <Field label="Default Settings" required help="Choose the setting your organization requests most often."><Select value={defaults.setting} onChange={(event) => setDefault("setting", event.target.value)} options={INTERPRETER_REQUEST_SETTING_OPTIONS} /></Field>
       {defaults.setting === "Other" && <Field label="Describe the other default setting" required className="md:col-span-2"><input className={INPUT} value={defaults.settingOther} onChange={(event) => setDefault("settingOther", event.target.value)} placeholder="Describe the community, event, or environment" /></Field>}
-      <Field label="Default communication style(s)" className="md:col-span-2" help="Choose any communication styles that are commonly requested. You can change these on every request."><RequestPills options={INTERPRETER_REQUEST_COMMUNICATION_STYLE_OPTIONS} values={defaults.communicationStyles} onToggle={(option) => toggleDefault("communicationStyles", option)} /></Field>
+      <Field group label="Default communication style(s)" className="md:col-span-2" help="Choose any communication styles that are commonly requested. You can change these on every request."><RequestPills options={INTERPRETER_REQUEST_COMMUNICATION_STYLE_OPTIONS} values={defaults.communicationStyles} onToggle={(option) => toggleDefault("communicationStyles", option)} /></Field>
       {defaults.communicationStyles.includes("Other") && <Field label="Other communication style" required className="md:col-span-2"><input className={INPUT} value={defaults.communicationStyleOther} onChange={(event) => setDefault("communicationStyleOther", event.target.value)} /></Field>}
       <Field label="Hearing participants’ primary language(s)" help="Add a reusable default only if it is normally consistent."><input className={INPUT} value={defaults.hearingParticipantsLanguages} onChange={(event) => setDefault("hearingParticipantsLanguages", event.target.value)} placeholder="English, Spanish..." /></Field>
       <Field label="CDI or additional support" help="Select the answer your organization uses most often."><Select value={defaults.cdiOrAdditionalSupportNeeded} onChange={(event) => setDefault("cdiOrAdditionalSupportNeeded", event.target.value)} options={["Yes", "No", "Not sure"]} /></Field>
-      <Field label="Default additional considerations" className="md:col-span-2" help="Select recurring access considerations. Do not add consumer-specific details here."><RequestPills options={INTERPRETER_REQUEST_ADDITIONAL_CONSIDERATION_OPTIONS} values={defaults.additionalConsiderations} onToggle={(option) => toggleDefault("additionalConsiderations", option)} /></Field>
+      <Field group label="Default additional considerations" className="md:col-span-2" help="Select recurring access considerations. Do not add consumer-specific details here."><RequestPills options={INTERPRETER_REQUEST_ADDITIONAL_CONSIDERATION_OPTIONS} values={defaults.additionalConsiderations} onToggle={(option) => toggleDefault("additionalConsiderations", option)} /></Field>
       {defaults.additionalConsiderations.includes("Other") && <Field label="Other additional consideration" required className="md:col-span-2"><input className={INPUT} value={defaults.additionalConsiderationsOther} onChange={(event) => setDefault("additionalConsiderationsOther", event.target.value)} /></Field>}
       <Field label="Reusable communication & access notes" className="md:col-span-2" help="Share stable organization-level preferences, contact procedures, or access guidance."><textarea className={cx(INPUT, "min-h-28 resize-y")} value={defaults.communicationNotes} onChange={(event) => setDefault("communicationNotes", event.target.value)} /></Field>
       <div className="md:col-span-2 rounded-2xl border border-[#dd7d00]/25 bg-[#fff8ec] p-4 text-sm leading-6 text-slate-600">
@@ -356,8 +355,8 @@ function InterpreterSteps({ step, draft, setDraft }) {
         <Field label="Address line 1" required className="md:col-span-2"><input className={INPUT} value={draft.address_line_1 || ""} onChange={set("address_line_1")} placeholder="Street address" autoComplete="address-line1" /></Field>
         <Field label="Address line 2" className="md:col-span-2"><input className={INPUT} value={draft.address_line_2 || ""} onChange={set("address_line_2")} placeholder="Apartment, suite, unit, building, floor, etc." autoComplete="address-line2" /></Field>
         <Field label="City" required><input className={INPUT} value={draft.city || ""} onChange={set("city")} autoComplete="address-level2" /></Field>
-        <Field label="State" required><input className={INPUT} value={draft.state || ""} onChange={set("state")} autoComplete="address-level1" /></Field>
-        <Field label="Country" required><input className={INPUT} value={draft.country || "United States"} onChange={set("country")} autoComplete="country-name" /></Field>
+        <Field label="State" required group><ChoiceSelect label="State" value={draft.state || ""} options={STATE_OPTIONS} required onChange={(value) => setDraft((current) => ({ ...current, state: value }))} /></Field>
+        <Field label="Country" required group><ChoiceSelect label="Country" value={draft.country || "United States"} options={["United States", "Canada", "Mexico", "Dominican Republic", "United Kingdom"]} required onChange={(value) => setDraft((current) => ({ ...current, country: value }))} /></Field>
         <Field label="ZIP" required><input className={INPUT} value={draft.postal_code || ""} onChange={set("postal_code")} autoComplete="postal-code" /></Field>
       </div>
     );
@@ -366,7 +365,7 @@ function InterpreterSteps({ step, draft, setDraft }) {
     const otherSelected = optionSelected(draft.credentials, "Other");
     return (
       <div className="space-y-7">
-        <Field label="Credentials" required help="Select everything that currently applies."><Pills options={CREDENTIAL_OPTIONS} value={draft.credentials} onToggle={(option) => toggle("credentials", option)} /></Field>
+        <Field group label="Credentials" required help="Select everything that currently applies."><Pills options={CREDENTIAL_OPTIONS} value={draft.credentials} onToggle={(option) => toggle("credentials", option)} /></Field>
         {otherSelected && (
           <Field label="Other credential" required help="Enter the credential, certification, qualification, or relevant status not listed above.">
             <input className={INPUT} value={draft.other_credential || ""} onChange={set("other_credential")} placeholder="Enter other credential" autoFocus />
@@ -383,12 +382,12 @@ function InterpreterSteps({ step, draft, setDraft }) {
   if (step === 2) {
     return (
       <div className="space-y-7">
-        <Field label="Modalities" required><Pills options={MODALITY_OPTIONS} value={draft.modalities} onToggle={(option) => toggle("modalities", option)} /></Field>
-        <Field label="Settings / areas of experience" required><Pills options={SETTING_OPTIONS} value={draft.areas_of_experience} onToggle={(option) => toggle("areas_of_experience", option)} /></Field>
+        <Field group label="Modalities" required><Pills options={MODALITY_OPTIONS} value={draft.modalities} onToggle={(option) => toggle("modalities", option)} /></Field>
+        <Field group label="Settings / areas of experience" required><Pills options={SETTING_OPTIONS} value={draft.areas_of_experience} onToggle={(option) => toggle("areas_of_experience", option)} /></Field>
         <div className="grid gap-4 md:grid-cols-2">
           <Field label="Assignment preference" required><Select value={draft.assignment_type_preference} onChange={set("assignment_type_preference")} options={["On-site only", "VRI only", "Both", "Depends on setting"]} /></Field>
           <Field label="Willing to travel" required><Select value={draft.willing_to_travel} onChange={set("willing_to_travel")} options={["Yes", "No", "Depends on assignment"]} /></Field>
-          <Field label="Travel radius"><input className={INPUT} value={draft.travel_radius || ""} onChange={set("travel_radius")} placeholder="30 miles, statewide, negotiable..." /></Field>
+          <Field label="Travel radius" group><ChoiceSelect label="Travel radius" value={draft.travel_radius || ""} options={TRAVEL_OPTIONS} onChange={(value) => setDraft((current) => ({ ...current, travel_radius: value }))} /></Field>
           <Field label="VRI readiness" required><Select value={draft.technical_readiness_confirmed} onChange={set("technical_readiness_confirmed")} options={["Confirmed", "Needs review", "Not available"]} /></Field>
           <Field label="Professional liability insurance" required><Select value={draft.professional_liability_insurance} onChange={set("professional_liability_insurance")} options={["Current", "Pending", "Not currently held"]} /></Field>
         </div>
@@ -417,7 +416,7 @@ function InterpreterSteps({ step, draft, setDraft }) {
                 <div className="grid gap-2">
                   {AVAILABILITY_BLOCKS.map((block) => {
                     const active = splitValues(draft[field]).includes(block);
-                    return <button key={block} type="button" onClick={() => toggle(field, block)} className={cx("rounded-xl border px-3 py-2 text-left text-xs font-black transition", active ? "border-[#dd7d00] bg-[#fff4df] text-[#721100]" : "border-slate-200 bg-white text-slate-600 hover:border-[#dd7d00]/50")}>{active && <Check size={13} className="mr-1 inline" />}{block}{block !== "Unavailable" && <span className="ml-1 text-[10px] opacity-65">· {timeZoneAbbreviation(draft.availability_timezone)}</span>}</button>;
+                    return <button key={block} type="button" aria-pressed={active} onClick={() => toggle(field, block)} className={cx("rounded-xl border px-3 py-2 text-left text-xs font-black transition", active ? "border-[#dd7d00] bg-[#fff4df] text-[#721100]" : "border-slate-200 bg-white text-slate-600 hover:border-[#dd7d00]/50")}>{active && <Check size={13} className="mr-1 inline" />}{block}{block !== "Unavailable" && <span className="ml-1 text-[10px] opacity-65">· {timeZoneAbbreviation(draft.availability_timezone)}</span>}</button>;
                   })}
                 </div>
               </div>

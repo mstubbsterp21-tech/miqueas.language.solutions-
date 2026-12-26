@@ -1,3 +1,4 @@
+import { ChoiceChecklist, ChoiceRadio, LANGUAGE_OPTIONS } from "../portal/ChoiceControls";
 import { useEffect, useMemo, useRef, useState } from "react";
 import TimeZoneSelect from "../portal/TimeZoneSelect";
 import { getPortalTimeZone, timeZoneAbbreviation, timeZoneLabel } from "../portal/timezones";
@@ -113,9 +114,9 @@ function ErrorText({ errors, name }) {
 
 function SectionCard({ title, subtitle, step, children, palette }) {
   return (
-    <div className="rounded-[2rem] border bg-white p-6 shadow-sm md:p-8" style={{ borderColor: palette.border }}>
+    <div className="mls-request-panel rounded-[2rem] border bg-white p-6 shadow-sm md:p-8" style={{ borderColor: palette.border }}>
       <div className="mb-6">
-        <div className="inline-flex rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em]" style={{ backgroundColor: palette.softGray, color: palette.goldText }}>
+        <div className="mls-request-step-label inline-flex rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em]" style={{ backgroundColor: palette.softGray, color: palette.goldText }}>
           Section {step} of 7
         </div>
         <h2 className="mt-4 text-2xl font-bold" style={{ color: palette.charcoal }}>{title}</h2>
@@ -144,6 +145,7 @@ export default function InterpreterRequestFormShared({
   resetLabel = "Submit Another Request",
   submitLabel = "Submit Request",
   publicUx = false,
+  portalUx = false,
 }) {
   const p = { ...defaultPalette, ...palette };
   const initial = useMemo(() => normalizedInitialValues(initialValues), [initialValues]);
@@ -312,7 +314,7 @@ export default function InterpreterRequestFormShared({
     </div>
   );
 
-  const renderYesNo = (name, label, extra = []) => renderSelect(name, label, ["Yes", "No", ...extra]);
+  const renderYesNo = (name, label, extra = []) => portalUx ? (<div><p className={labelClass}>{label}</p><ChoiceRadio label={label} options={["Yes", "No", ...extra]} value={formData[name]} onChange={(value) => setField(name, value)} /><ErrorText errors={errors} name={name} /></div>) : renderSelect(name, label, ["Yes", "No", ...extra]);
 
   const renderCheckboxGroup = (name, label, options, otherName) => (
     <div>
@@ -366,7 +368,7 @@ export default function InterpreterRequestFormShared({
       </SectionCard>}
 
       {step === 4 && <SectionCard step={4} title="Communication Needs" subtitle="Share enough detail to support communication access while keeping consumer information need-to-know." palette={p}>
-        <div className="grid gap-5 md:grid-cols-2">{renderInput("participantCount", "Estimated Participant Count")}{renderInput("consumerNames", "Deaf Participant Name(s), if appropriate / available")}{renderInput("hearingParticipantsLanguages", "Hearing Participants’ Primary Language(s)")}{renderYesNo("workedWithInterpreterBefore", "Has the consumer/client worked with an interpreter before?", ["Not sure"])}{renderYesNo("cdiOrAdditionalSupportNeeded", "Is a CDI or additional support needed?", ["Not sure"])}</div>
+        <div className="grid gap-5 md:grid-cols-2">{renderInput("participantCount", "Estimated Participant Count")}{renderInput("consumerNames", "Deaf Participant Name(s), if appropriate / available")}{portalUx ? <div><p className={labelClass}>Hearing participants’ languages</p><ChoiceChecklist label="Hearing participants’ languages" options={LANGUAGE_OPTIONS} value={formData.hearingParticipantsLanguages} onChange={(value) => setField("hearingParticipantsLanguages", value)} /><ErrorText errors={errors} name="hearingParticipantsLanguages" /></div> : renderInput("hearingParticipantsLanguages", "Hearing Participants’ Primary Language(s)")}{renderYesNo("workedWithInterpreterBefore", "Has the consumer/client worked with an interpreter before?", ["Not sure"])}{renderYesNo("cdiOrAdditionalSupportNeeded", "Is a CDI or additional support needed?", ["Not sure"])}</div>
         <div className="mt-5 space-y-5">{renderCheckboxGroup("communicationStyles", "Communication Style(s)", communicationStyleOptions, "communicationStyleOther")}{renderCheckboxGroup("additionalConsiderations", "Additional Considerations", additionalConsiderationOptions, "additionalConsiderationsOther")}{renderTextarea("communicationNotes", "Additional Communication Notes", "Language preferences, accessibility needs, context, or other relevant details", 4)}</div>
       </SectionCard>}
 

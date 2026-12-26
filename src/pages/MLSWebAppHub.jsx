@@ -8,6 +8,7 @@ import BidModal from "../portal/BidModal";
 import CommunicationsCenter from "../portal/CommunicationsCenter";
 import FirstLoginSetupWizard, { needsFirstLoginSetup } from "../portal/ClerkFirstLoginSetupWizard";
 import { normalizeWorkspaceDocumentRecords } from "../portal/documentRecords";
+import IOSNotificationCenter from "../portal/IOSNotificationCenter";
 import PortalHomeSnapshot from "../portal/PortalHomeSnapshot";
 import PortalFeedback from "../portal/PortalFeedback";
 import PortalRealtimeBridge from "../portal/PortalRealtimeBridge";
@@ -21,7 +22,7 @@ import useMLSController from "../portal/useMLSController";
 import useOperationsV2 from "../portal/useOperationsV2";
 import usePortalRoleSelection from "../portal/usePortalRoleSelection";
 import { EmptyState, Toast } from "../portal/ui";
-import { AdminWorkspace, ClientWorkspace, InterpreterWorkspace } from "../portal/views";
+import { ClientWorkspace, InterpreterWorkspace } from "../portal/views";
 import AdminV2Workspace from "../portal/v2/admin";
 import ClientV2Workspace from "../portal/v2/client";
 import InterpreterV2Workspace from "../portal/v2/interpreter";
@@ -114,7 +115,6 @@ export default function MLSWebAppHub() {
   const combinedActions = { ...actions, ...v2.actions, refreshPortal: refreshAll };
   const personalization = role === "admin" ? v2.data?.personalProfileCustomization : v2.data?.profileCustomization;
   const signedInName = portalDisplayName({ role, workspace, personalization });
-  const legacyClientSection = activeSection === "notifications" ? "notifications" : activeSection;
   const legacyInterpreterSection = activeSection === "learning" ? "training" : activeSection;
 
   return <>
@@ -130,16 +130,19 @@ export default function MLSWebAppHub() {
       {activeSection === "settings" && <PortalSettings role={role} layout={app.layout} saveLayout={actions.savePortalLayout} timeZone={workspace.preferences?.timeZone} onTimeZoneChange={actions.saveTimeZone} savingTimeZone={savingTimeZone} v2={v2.data} onNavigate={setSection} />}
 
       {role === "admin" && !["home", "feedback", "settings", "notifications"].includes(activeSection) && <AdminV2Workspace section={activeSection} workspace={workspace} operations={operations} app={app} v2={v2.data} loading={v2.loading} saving={v2.saving} actions={combinedActions} />}
-      {role === "admin" && activeSection === "notifications" && <AdminWorkspace section="notifications" workspace={workspace} operations={operations} app={app} actions={combinedActions} />}
+      {activeSection === "notifications" && <IOSNotificationCenter app={app} actions={{ ...combinedActions, openNotification: (notification) => {
+        if (!notification.is_read) void actions.markNotificationRead(notification.id);
+        setSection(notificationSection(role, notification));
+      } }} />}
 
       {role === "client" && ["requests", "assignments", "communications", "billing"].includes(activeSection) && <ClientV2Workspace section={activeSection} workspace={workspace} operations={operations} app={app} v2={v2.data} loading={v2.loading} saving={v2.saving} actions={combinedActions} />}
       {role === "client" && activeSection === "profile" && <div className="space-y-6"><ProfileMessageShortcut profileType="client" profile={workspace.client?.profile || {}} selfService onNavigate={setSection} /><ProfileStudio profileType="client" profile={workspace.client?.profile || {}} customization={v2.data?.profileCustomization} actions={combinedActions} ownerId={workspace.client?.profile?.id} /></div>}
-      {role === "client" && ["documents", "notifications"].includes(activeSection) && <ClientWorkspace section={legacyClientSection} workspace={workspace} operations={operations} app={app} actions={combinedActions} busyDoc={busyDoc} />}
+      {role === "client" && activeSection === "documents" && <ClientWorkspace section={activeSection} workspace={workspace} operations={operations} app={app} actions={combinedActions} busyDoc={busyDoc} />}
 
       {role === "interpreter" && ["work", "payments", "schedule"].includes(activeSection) && <InterpreterV2Workspace section={activeSection} workspace={workspace} operations={operations} app={app} v2={v2.data} loading={v2.loading} saving={v2.saving} actions={combinedActions} />}
       {role === "interpreter" && activeSection === "communications" && <CommunicationsCenter workspace={workspace} onRefresh={refreshAll} />}
       {role === "interpreter" && activeSection === "profile" && <div className="space-y-6"><ProfileMessageShortcut profileType="interpreter" profile={workspace.interpreter?.profile || {}} selfService onNavigate={setSection} /><ProfileStudio profileType="interpreter" profile={workspace.interpreter?.profile || {}} customization={v2.data?.profileCustomization} actions={combinedActions} ownerId={workspace.interpreter?.profile?.id} /></div>}
-      {role === "interpreter" && ["documents", "learning", "notifications"].includes(activeSection) && <InterpreterWorkspace section={legacyInterpreterSection} workspace={workspace} operations={operations} app={app} actions={combinedActions} busyDoc={busyDoc} />}
+      {role === "interpreter" && ["documents", "learning"].includes(activeSection) && <InterpreterWorkspace section={legacyInterpreterSection} workspace={workspace} operations={operations} app={app} actions={combinedActions} busyDoc={busyDoc} />}
     </AppShell>
 
   </>;
