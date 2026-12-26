@@ -36,6 +36,9 @@ test("all portal role dashboards render the branded shell and responsive metric 
       const boxes = await page.locator(".mls-metric-card").evaluateAll((cards) => cards.map((card) => ({ x: card.offsetLeft, y: card.offsetTop, width: card.offsetWidth })));
       assert.equal(new Set(boxes.map((box) => box.y)).size, 1, `${role}: desktop metrics should occupy one row`);
       assert.ok(boxes.every((box) => box.width >= 180), role);
+      for (const panel of await page.locator(".mls-dashboard > [data-layout-section] > .mls-card").all()) {
+        assert.ok(await panel.evaluate((element) => element.offsetWidth >= element.parentElement.clientWidth - 2), "Dashboard cards should fill their section");
+      }
       await noHorizontalPageOverflow(page);
       await page.evaluate(() => { document.documentElement.dataset.theme = "dark"; });
       await page.locator(".mls-portal-premium.mls-dark-theme").waitFor();
@@ -52,6 +55,7 @@ test("directory table keeps columns stable, supports pagination, text wrapping, 
     const table = page.getByRole("table", { name: "Interpreter directory" });
     await table.waitFor();
     assert.equal(await table.locator("tbody tr").count(), 25);
+    assert.ok(await page.locator(".mls-directory > .mls-card").first().evaluate((element) => element.offsetWidth >= element.parentElement.clientWidth - 2), "Directory toolbar should fill available width");
     const text = table.locator("tbody .mls-table-value").first();
     assert.equal(await text.evaluate((element) => getComputedStyle(element).whiteSpace), "nowrap");
     const scroll = page.locator(".mls-table-scroll");
@@ -83,6 +87,9 @@ test("directory table keeps columns stable, supports pagination, text wrapping, 
     await clientTable.waitFor();
     assert.equal(await clientTable.locator("tbody tr").count(), 2);
     await noHorizontalPageOverflow(page);
+    await page.evaluate(() => { document.documentElement.dataset.theme = "dark"; });
+    await page.locator(".mls-portal-premium.mls-dark-theme").waitFor();
+    assert.equal(await page.locator(".mls-directory-tab[aria-pressed=true]").evaluate((element) => getComputedStyle(element).backgroundColor), "rgb(54, 37, 28)");
   } finally { await page.close(); }
 });
 

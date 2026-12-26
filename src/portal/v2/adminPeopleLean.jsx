@@ -243,11 +243,11 @@ function OptionGroup({ label, options, values, onToggle, format = (value) => val
 function DirectoryTabs({ active, setActive, clients, interpreters }) {
   return (
     <div className="grid gap-3 sm:grid-cols-2">
-      <button type="button" onClick={() => setActive("clients")} className={cx("flex min-w-0 items-center justify-between gap-3 rounded-[1.4rem] border p-4 text-left transition", active === "clients" ? "border-[#dd7d00] bg-[#fff8ec] shadow-lg" : "border-slate-200 bg-white hover:border-[#dd7d00]/40")}>
+      <button type="button" aria-pressed={active === "clients"} onClick={() => setActive("clients")} className={cx("mls-directory-tab flex min-w-0 items-center justify-between gap-3 rounded-[1.4rem] border p-4 text-left transition", active === "clients" ? "border-[#dd7d00] bg-[#fff8ec] shadow-lg" : "border-slate-200 bg-white hover:border-[#dd7d00]/40")}>
         <span className="flex min-w-0 items-center gap-3"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#721100]/10 text-[#721100]"><Building2 size={18} /></span><span className="min-w-0"><span className="block font-black text-slate-950">Clients</span><span className="block break-words text-xs text-slate-500">Organizations and contacts</span></span></span>
         <span className="text-2xl font-black text-[#721100]">{clients}</span>
       </button>
-      <button type="button" onClick={() => setActive("interpreters")} className={cx("flex min-w-0 items-center justify-between gap-3 rounded-[1.4rem] border p-4 text-left transition", active === "interpreters" ? "border-[#dd7d00] bg-[#fff8ec] shadow-lg" : "border-slate-200 bg-white hover:border-[#dd7d00]/40")}>
+      <button type="button" aria-pressed={active === "interpreters"} onClick={() => setActive("interpreters")} className={cx("mls-directory-tab flex min-w-0 items-center justify-between gap-3 rounded-[1.4rem] border p-4 text-left transition", active === "interpreters" ? "border-[#dd7d00] bg-[#fff8ec] shadow-lg" : "border-slate-200 bg-white hover:border-[#dd7d00]/40")}>
         <span className="flex min-w-0 items-center gap-3"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#721100]/10 text-[#721100]"><Users size={18} /></span><span className="min-w-0"><span className="block font-black text-slate-950">Interpreters</span><span className="block break-words text-xs text-slate-500">Roster and onboarding</span></span></span>
         <span className="text-2xl font-black text-[#721100]">{interpreters}</span>
       </button>
@@ -469,7 +469,7 @@ export default function AdminPeopleLean({ workspace, v2, actions }) {
           <Card>
             <SectionHeader title="Clients" />
             <div className="mls-directory-toolbar mt-4 flex flex-col gap-3 lg:flex-row lg:items-center">
-              <SearchBar value={clientQuery} setValue={setClientQuery} placeholder="Search organization, contact, email, phone, or location" />
+              <SearchBar value={clientQuery} setValue={setClientQuery} placeholder="Search clients" />
               <div className="mls-directory-tools"><FilterToggle expanded={clientFiltersOpen} onClick={() => setClientFiltersOpen((value) => !value)} count={filterCount(clientFilters, EMPTY_CLIENT_FILTERS)} panelId="client-filters" /><ViewToggle mode={clientView} setMode={setClientView} /></div>
             </div>
             {clientFiltersOpen && <div id="client-filters" className="mls-filter-panel mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -493,8 +493,8 @@ export default function AdminPeopleLean({ workspace, v2, actions }) {
         <>
           <Card>
             <SectionHeader title="Interpreters" />
-            <div className="mt-6 flex flex-col gap-3 xl:flex-row xl:items-center">
-              <SearchBar value={interpreterQuery} setValue={setInterpreterQuery} placeholder="Search name, email, phone, location, credentials, or experience" />
+            <div className="mls-directory-toolbar mt-4 flex flex-col gap-3 lg:flex-row lg:items-center">
+              <SearchBar value={interpreterQuery} setValue={setInterpreterQuery} placeholder="Search interpreters" />
               <div className="mls-directory-tools"><FilterToggle expanded={interpreterFiltersOpen} onClick={() => setInterpreterFiltersOpen((value) => !value)} count={filterCount(interpreterFilters, EMPTY_INTERPRETER_FILTERS)} panelId="interpreter-filters" /><ViewToggle mode={interpreterView} setMode={setInterpreterView} /></div>
             </div>
             {interpreterFiltersOpen && <div id="interpreter-filters" className="mls-filter-panel mt-4 space-y-3"><div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -514,7 +514,7 @@ export default function AdminPeopleLean({ workspace, v2, actions }) {
               <label className="text-xs font-black uppercase tracking-[.1em] text-slate-500">Minimum rate<input type="number" min="0" className={cx(INPUT, "mt-2 normal-case tracking-normal")} value={interpreterFilters.minRate} onChange={(event) => setInterpreterFilters({ ...interpreterFilters, minRate: event.target.value })} /></label>
               <label className="text-xs font-black uppercase tracking-[.1em] text-slate-500">Maximum rate<input type="number" min="0" className={cx(INPUT, "mt-2 normal-case tracking-normal")} value={interpreterFilters.maxRate} onChange={(event) => setInterpreterFilters({ ...interpreterFilters, maxRate: event.target.value })} /></label>
             </div></div>}
-            <div className="mt-5 flex flex-col gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="mls-directory-results mt-4 flex flex-col gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:items-center sm:justify-between">
               <p className="flex items-center gap-2 text-sm font-bold text-slate-500"><SlidersHorizontal size={16} /> Showing {filteredInterpreters.length} of {interpreters.length} interpreters</p>
               <div className="mls-directory-tools"><SortControl value={interpreterSort} direction={interpreterDirection} options={INTERPRETER_SORT_OPTIONS} setValue={setInterpreterSort} setDirection={setInterpreterDirection} />{(interpreterQuery || filterCount(interpreterFilters, EMPTY_INTERPRETER_FILTERS) || interpreterSort !== "last_name" || interpreterDirection !== "asc") ? <ActionButton tone="soft" icon={X} onClick={clearInterpreters}>Clear</ActionButton> : null}</div>
             </div>

@@ -83,7 +83,17 @@ function Announcements({ items = [], actions }) {
 
 function DashboardSections({ role, layout, sections }) {
   const hidden = new Set(layout?.hidden_home_sections || []);
-  return <div className="mls-dashboard space-y-5">{orderedLayoutKeys(role, "home", layout?.home_order).filter((key) => sections[key] && !hidden.has(key)).map((key) => <div key={key} data-layout-section={key}>{sections[key]}</div>)}</div>;
+  const keys = orderedLayoutKeys(role, "home", layout?.home_order).filter((key) => sections[key] && !hidden.has(key));
+  const compact = new Set(["decision_queue", "staffed_schedule", "announcements", "action_queue", "upcoming_services", "recommended", "readiness", "schedule"]);
+  const pairs = {};
+  for (let index = 0; index < keys.length - 1; index += 1) {
+    if (compact.has(keys[index]) && compact.has(keys[index + 1])) {
+      pairs[keys[index]] = "first";
+      pairs[keys[index + 1]] = "second";
+      index += 1;
+    }
+  }
+  return <div className="mls-dashboard">{keys.map((key) => <div key={key} data-layout-section={key} data-pair={pairs[key]}>{sections[key]}</div>)}</div>;
 }
 
 function AdminHome({ workspace, app, v2, actions, layout }) {
