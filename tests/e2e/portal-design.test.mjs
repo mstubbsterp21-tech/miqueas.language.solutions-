@@ -89,7 +89,7 @@ test("directory table keeps columns stable, supports pagination, text wrapping, 
     await noHorizontalPageOverflow(page);
     await page.evaluate(() => { document.documentElement.dataset.theme = "dark"; });
     await page.locator(".mls-portal-premium.mls-dark-theme").waitFor();
-    assert.equal(await page.locator(".mls-directory-tab[aria-pressed=true]").evaluate((element) => getComputedStyle(element).backgroundColor), "rgb(54, 37, 28)");
+    await page.waitForFunction(() => getComputedStyle(document.querySelector(".mls-directory-tab[aria-pressed=true]")).backgroundColor === "rgb(54, 37, 28)");
   } finally { await page.close(); }
 });
 
