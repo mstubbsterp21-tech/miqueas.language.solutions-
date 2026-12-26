@@ -1,22 +1,27 @@
-/* The authentication card is deliberately quiet. The real logo and live
-   Clerk form stay sharp over the softly defocused MLS photograph. */
+/* A warm smoked-glass surface keeps the authentic MLS photograph visible
+   without allowing its detail to compete with the secure Clerk controls. */
 .mls-login-page {
+  --login-cream: #fff8ed;
+  --login-muted: #e9dbcf;
+  --login-gold: #f3c49c;
   position: relative;
   isolation: isolate;
   min-height: 100vh;
   min-height: 100svh;
+  min-height: 100dvh;
   display: grid;
   align-items: center;
   background: #25150e;
   overflow: hidden;
-  color: #fff7ed;
+  color: var(--login-cream);
 }
 .mls-login-background {
   position: absolute;
   z-index: -2;
-  inset: -5px;
+  inset: -8px;
   background: #25150e url("../assets/mls-portal-login.webp") 42% center / cover no-repeat;
-  filter: blur(2px);
+  filter: blur(3px);
+  transform: scale(1.015);
 }
 .mls-login-page::after {
   position: absolute;
@@ -24,84 +29,95 @@
   inset: 0;
   content: "";
   background:
-    linear-gradient(90deg, rgba(26,13,8,.06), rgba(26,13,8,.03) 52%, rgba(26,13,8,.38)),
-    linear-gradient(0deg, rgba(26,13,8,.91) 0%, rgba(26,13,8,.54) 15%, transparent 50%, rgba(26,13,8,.10) 76%, rgba(26,13,8,.30) 100%);
+    linear-gradient(90deg, rgba(25,12,8,.06), rgba(25,12,8,.18) 46%, rgba(25,12,8,.23)),
+    linear-gradient(0deg, rgba(17,8,5,.82), rgba(17,8,5,.16) 47%, rgba(17,8,5,.20));
   pointer-events: none;
 }
 .mls-login-layout {
   margin: 0 auto;
   width: 100%;
-  max-width: 1640px;
-  padding: clamp(1.6rem, 4.4vw, 4.5rem);
+  max-width: 1512px;
+  padding: clamp(1.4rem, 4.5vw, 4.5rem);
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(340px, 455px);
-  gap: clamp(2rem, 7vw, 8rem);
+  gap: clamp(2.5rem, 7vw, 8rem);
   align-items: center;
 }
 .mls-login-brand {
   display: flex;
   min-width: 0;
-  min-height: min(710px, calc(100svh - 2 * clamp(1.6rem, 4.4vw, 4.5rem)));
+  min-height: min(680px, calc(100svh - 2 * clamp(1.4rem, 4.5vw, 4.5rem)));
   flex-direction: column;
   align-items: flex-start;
   justify-content: space-between;
   gap: 2rem;
 }
-.mls-login-brand-header { display: flex; align-items: center; flex-wrap: wrap; gap: 1.15rem; }
+.mls-login-brand-header { display: flex; align-items: center; flex-wrap: wrap; gap: 1.25rem; }
 .mls-login-logo {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 136px;
-  padding: .6rem .8rem;
-  border: 1px solid rgba(255,247,233,.5);
-  border-radius: .9rem;
-  background: #fffbf5;
-  box-shadow: 0 6px 24px rgba(16,8,5,.18);
+  width: 126px;
+  padding: .55rem .65rem;
+  border: 1px solid rgba(255,247,233,.65);
+  border-radius: .85rem;
+  background: rgba(255,251,245,.94);
+  box-shadow: 0 5px 20px rgba(16,8,5,.14);
 }
 .mls-login-logo img { display: block; width: 100%; height: auto; object-fit: contain; }
 .mls-login-return {
   display: inline-flex;
   align-items: center;
-  gap: .4rem;
-  color: #fff7ed;
-  font-size: .87rem;
-  font-weight: 650;
-  padding: .6rem .75rem;
-  border-radius: .65rem;
-  background: rgba(30,16,11,.67);
+  gap: .45rem;
+  color: var(--login-cream);
+  font-size: .85rem;
+  font-weight: 600;
+  padding: .65rem .75rem;
+  border-radius: .6rem;
+  background: rgba(31,18,12,.38);
   border: 1px solid rgba(255,248,236,.25);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
 }
-.mls-login-return:hover { background: rgba(30,16,11,.86); }
+.mls-login-return:hover { background: rgba(31,18,12,.72); border-color: rgba(255,248,236,.55); }
 .mls-login-intro { max-width: 700px; padding-bottom: .5rem; }
 .mls-login-intro h1 {
-  font-size: clamp(2.4rem, 4.8vw, 5.2rem);
-  line-height: 1.05;
-  letter-spacing: -.045em;
-  font-weight: 740;
+  margin: 0;
+  font-size: clamp(3rem, 5vw, 5.2rem);
+  line-height: 1.06;
+  letter-spacing: -.055em;
+  font-weight: 700;
   text-wrap: balance;
-  color: #fff7ed;
-  text-shadow: 0 3px 18px rgba(13,6,3,.3);
+  color: var(--login-cream);
+  text-shadow: 0 2px 24px rgba(13,6,3,.35);
 }
 .mls-login-intro p {
-  margin-top: .9rem;
-  max-width: 36rem;
-  color: #f1e6db;
-  font-size: clamp(.95rem, 1.55vw, 1.17rem);
+  margin-top: .8rem;
+  max-width: 32rem;
+  color: var(--login-muted);
+  font-size: clamp(.95rem, 1.55vw, 1.12rem);
   font-weight: 450;
-  line-height: 1.6;
+  line-height: 1.55;
 }
 .mls-login-panel {
   width: 100%;
   min-width: 0;
   max-width: 455px;
   justify-self: center;
-  padding: clamp(1.1rem, 2.5vw, 2rem);
-  border: 1px solid #eee2d7;
-  border-radius: 1.6rem;
-  background: #fffdfa;
-  color: #30231e;
-  box-shadow: 0 24px 85px rgba(13,6,3,.35);
+  padding: clamp(1.25rem, 2.6vw, 2.15rem);
+  border: 1px solid rgba(255,241,226,.30);
+  border-radius: 1.65rem;
+  background: #34241e;
+  color: var(--login-cream);
+  box-shadow: 0 28px 80px rgba(10,5,3,.33), inset 0 1px 0 rgba(255,255,255,.09);
+  color-scheme: dark;
+}
+@supports ((backdrop-filter: blur(24px)) or (-webkit-backdrop-filter: blur(24px))) {
+  .mls-login-panel {
+    background: linear-gradient(155deg, rgba(69,46,35,.63), rgba(26,15,11,.76));
+    -webkit-backdrop-filter: blur(24px) saturate(125%);
+    backdrop-filter: blur(24px) saturate(125%);
+  }
 }
 .mls-login-panel .mls-login-clerk { width: 100%; min-width: 0; max-width: 100%; display: flex; justify-content: center; }
 .mls-login-panel .mls-login-clerk [class*="cl-cardBox"],
@@ -110,55 +126,107 @@
   background: transparent !important;
   box-shadow: none !important;
 }
-.mls-login-panel .mls-login-clerk .cl-footer { background: transparent !important; box-shadow: none !important; }
-.mls-login-panel .mls-login-clerk .cl-card { padding: 1rem .25rem !important; }
-.mls-login-panel .mls-login-clerk .cl-headerTitle { letter-spacing: -.025em; line-height: 1.22; font-weight: 700; }
-.mls-login-panel .mls-login-clerk .cl-formFieldInput { min-height: 44px; }
-.mls-login-panel .mls-login-clerk .cl-formButtonPrimary { min-height: 46px; }
-.mls-login-panel .mls-login-clerk .cl-footerAction { padding-inline: .25rem; }
+.mls-login-panel .mls-login-clerk .cl-footer {
+  background: transparent !important;
+  box-shadow: none !important;
+  border-color: rgba(255,241,226,.17) !important;
+}
+.mls-login-panel .mls-login-clerk .cl-card { padding: .65rem .15rem 1rem !important; }
+.mls-login-panel .mls-login-clerk .cl-headerTitle {
+  color: var(--login-cream) !important;
+  letter-spacing: -.035em;
+  line-height: 1.25;
+  font-size: clamp(1.28rem, 3vw, 1.52rem);
+  font-weight: 700;
+  text-wrap: balance;
+}
+.mls-login-panel .mls-login-clerk :is(.cl-headerSubtitle, .cl-footerActionText, .cl-dividerText, .cl-formFieldHintText) {
+  color: var(--login-muted) !important;
+}
+.mls-login-panel .mls-login-clerk .cl-formFieldLabel { color: var(--login-cream) !important; }
+.mls-login-panel .mls-login-clerk .cl-formFieldInput {
+  min-height: 48px;
+  background: rgba(255,248,239,.10) !important;
+  border: 1px solid rgba(255,240,225,.40) !important;
+  color: var(--login-cream) !important;
+  box-shadow: none !important;
+  font-size: 1rem;
+}
+.mls-login-panel .mls-login-clerk .cl-formFieldInput::placeholder { color: rgba(255,248,237,.70) !important; }
+.mls-login-panel .mls-login-clerk .cl-formFieldInput:focus {
+  border-color: var(--login-gold) !important;
+  outline: 2px solid rgba(243,196,156,.38);
+  outline-offset: 1px;
+}
+.mls-login-panel .mls-login-clerk .cl-formButtonPrimary {
+  min-height: 48px;
+  border: 1px solid rgba(255,210,172,.25) !important;
+  border-radius: .85rem;
+  background: linear-gradient(180deg, #a33722, #791b0d) !important;
+  color: #fffaf3 !important;
+  box-shadow: 0 7px 20px rgba(21,6,3,.23) !important;
+  font-weight: 650;
+}
+.mls-login-panel .mls-login-clerk .cl-formButtonPrimary:hover { background: #a33722 !important; }
+.mls-login-panel .mls-login-clerk :is(.cl-footerActionLink, .cl-formResendCodeLink, .cl-identityPreviewEditButton, .cl-formFieldAction, .cl-alternativeMethodsBlockButton) {
+  color: var(--login-gold) !important;
+}
+.mls-login-panel .mls-login-clerk .cl-footerAction { padding-inline: .15rem; }
+.mls-login-panel .mls-login-clerk :is(.cl-dividerLine, .cl-footerPages) { border-color: rgba(255,241,226,.17) !important; }
 .mls-login-fallback {
   display: flex;
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
-  gap: .3rem .45rem;
-  padding: .9rem 0;
-  border-top: 1px solid #e8ded5;
-  font-size: .81rem;
-  color: #706059;
+  gap: .25rem .4rem;
+  padding: .95rem 0 .75rem;
+  border-top: 1px solid rgba(255,241,226,.17);
+  font-size: .8rem;
+  color: var(--login-muted);
   line-height: 1.5;
 }
-.mls-login-fallback button, .mls-login-loading button { color: #721100; text-decoration: underline; text-underline-offset: 3px; font-weight: 650; cursor: pointer; }
+.mls-login-fallback button, .mls-login-loading button {
+  color: var(--login-gold);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 600;
+  cursor: pointer;
+}
 .mls-login-help {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   align-items: center;
-  gap: .35rem .65rem;
-  margin-top: .2rem;
-  color: #706059;
+  gap: .25rem .65rem;
+  margin-top: .3rem;
+  color: var(--login-muted);
   font-size: .8rem;
   line-height: 1.5;
 }
-.mls-login-help a { color: #721100; font-weight: 650; text-underline-offset: 3px; }
+.mls-login-help a { color: var(--login-gold); font-weight: 600; text-underline-offset: 3px; }
 .mls-login-help a:hover { text-decoration: underline; }
 .mls-login-loading { min-height: 300px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 1.5rem .7rem; }
-.mls-login-loading svg { color: #721100; }
-.mls-login-loading h2 { margin-top: 1.1rem; font-size: 1.12rem; font-weight: 720; }
-.mls-login-loading p { margin-top: .6rem; color: #706059; font-size: .86rem; line-height: 1.6; max-width: 18rem; }
-.mls-login-page :is(a,button,input):focus-visible { outline: 2px solid #b77436; outline-offset: 3px; }
+.mls-login-loading svg { color: var(--login-gold); }
+.mls-login-loading h2 { margin-top: 1.1rem; font-size: 1.12rem; font-weight: 700; }
+.mls-login-loading p { margin-top: .6rem; color: var(--login-muted); font-size: .86rem; line-height: 1.6; max-width: 18rem; }
+.mls-login-page :is(a,button,input):focus-visible { outline: 2px solid var(--login-gold); outline-offset: 3px; }
 @media (max-width: 850px) {
-  .mls-login-layout { grid-template-columns: minmax(0, 1fr); gap: 1.4rem; max-width: 560px; padding: 1.25rem clamp(1rem, 5vw, 2.1rem) 1.75rem; }
-  .mls-login-brand { min-height: 0; gap: 1.3rem; justify-content: flex-start; }
+  .mls-login-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(1.1rem, 3.8vw, 1.6rem);
+    max-width: 500px;
+    padding: max(1.25rem, env(safe-area-inset-top)) clamp(1rem, 5vw, 2rem) max(1.5rem, env(safe-area-inset-bottom));
+  }
+  .mls-login-brand { min-height: 0; gap: 1.5rem; justify-content: flex-start; align-items: center; }
   .mls-login-brand-header { width: 100%; gap: .7rem; justify-content: space-between; }
-  .mls-login-logo { width: 108px; padding: .45rem .55rem; border-radius: .7rem; }
-  .mls-login-return { padding: .55rem .65rem; font-size: .76rem; }
-  .mls-login-intro { padding-bottom: 0; }
-  .mls-login-intro h1 { font-size: clamp(1.95rem, 5.8vw, 2.7rem); }
-  .mls-login-intro p { margin-top: .45rem; font-size: .92rem; line-height: 1.45; }
-  .mls-login-background { background-position: 35% top; }
-  .mls-login-page::after { background: linear-gradient(180deg, rgba(26,13,8,.46), rgba(26,13,8,.64) 24%, rgba(26,13,8,.75)); }
-  .mls-login-panel { max-width: none; padding: 1.15rem; border-radius: 1.2rem; }
+  .mls-login-logo { width: 104px; padding: .4rem .5rem; border-radius: .7rem; }
+  .mls-login-return { padding: .55rem .6rem; font-size: .78rem; }
+  .mls-login-intro { width: 100%; text-align: center; padding-bottom: 0; }
+  .mls-login-intro h1 { font-size: clamp(2rem, 7vw, 2.8rem); }
+  .mls-login-intro p { margin: .45rem auto 0; font-size: .9rem; line-height: 1.5; text-wrap: balance; }
+  .mls-login-background { background-position: 38% center; }
+  .mls-login-page::after { background: linear-gradient(180deg, rgba(22,11,7,.44), rgba(22,11,7,.49) 35%, rgba(22,11,7,.69)); }
+  .mls-login-panel { max-width: none; padding: 1.15rem; border-radius: 1.4rem; }
 }
 @media (max-width: 370px) {
   .mls-login-layout { padding-inline: .8rem; }

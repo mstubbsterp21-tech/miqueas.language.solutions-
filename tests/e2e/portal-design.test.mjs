@@ -127,21 +127,22 @@ test("portal authentication displays a non-blank, fail-closed loading state", as
   } finally { await page.close(); }
 });
 
-test("branded login shows the photo, one sign-in card, and redirect recovery on desktop and mobile", async () => {
+test("glass login shows the photo, one sign-in card, and redirect recovery on desktop and mobile", async () => {
   for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }, { width: 320, height: 700 }]) {
     const page = await browser.newPage({ viewport, reducedMotion: "reduce" });
     try {
       const fixture = baseURL.replace("portal-design.html", "portal-login-design.html");
       await page.goto(fixture + "?auth=signed-out");
-      await page.getByRole("heading", { name: "Welcome to MLS Portal." }).waitFor();
+      await page.getByRole("heading", { name: "MLS Portal", exact: true }).waitFor();
       const panel = page.locator(".mls-login-panel");
       assert.equal(await panel.count(), 1);
+      assert.ok(await panel.evaluate((element) => !CSS.supports("backdrop-filter", "blur(24px)") || getComputedStyle(element).backdropFilter.includes("blur(24px)")), "Glass should blur the background on supported browsers");
       assert.equal(await page.getByTestId("sign-in-fixture").getAttribute("data-destination"), "/portal");
       assert.equal(await page.getByTestId("redirect-login").getAttribute("data-mode"), "redirect");
       await page.getByRole("button", { name: "Use secure redirect" }).waitFor();
       assert.equal(await page.getByRole("link", { name: "Need access help?" }).getAttribute("href"), "/contact");
       assert.equal(await page.getByRole("link", { name: "Apply as an interpreter" }).getAttribute("href"), "/join-our-team");
-      assert.equal(await page.locator(".mls-login-background").evaluate((element) => getComputedStyle(element).filter), "blur(2px)");
+      assert.equal(await page.locator(".mls-login-background").evaluate((element) => getComputedStyle(element).filter), "blur(3px)");
       assert.ok(await page.locator(".mls-login-background").evaluate(async (element) => {
         const url = getComputedStyle(element).backgroundImage.match(/url\(["']?(.*?)["']?\)/)?.[1];
         if (!url) return false;

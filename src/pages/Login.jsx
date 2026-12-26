@@ -8,12 +8,12 @@ import "./Login.css";
 
 const appearance = {
   variables: {
-    colorPrimary: "#721100",
-    colorBackground: "#fffdfa",
-    colorInputBackground: "#ffffff",
-    colorInputText: "#30231e",
-    colorText: "#30231e",
-    colorTextSecondary: "#706059",
+    colorPrimary: "#f3c49c",
+    colorBackground: "transparent",
+    colorInputBackground: "rgba(255,248,239,.10)",
+    colorInputText: "#fff8ed",
+    colorText: "#fff8ed",
+    colorTextSecondary: "#e9dbcf",
     borderRadius: ".8rem",
   },
   elements: {
@@ -52,8 +52,8 @@ export default function Login({ palette }) {
               <Link to="/" className="mls-login-return"><ArrowLeft size={16} aria-hidden="true" /> Back to website</Link>
             </div>
             <div className="mls-login-intro">
-              <h1>Welcome to MLS Portal.</h1>
-              <p>Secure access for clients, interpreters and MLS staff.</p>
+              <h1>MLS Portal</h1>
+              <p>Secure access for clients, interpreters and staff.</p>
             </div>
           </div>
 
