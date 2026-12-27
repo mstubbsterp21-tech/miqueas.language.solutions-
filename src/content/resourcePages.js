@@ -151,17 +151,17 @@ export const resourcePages = {
       section("What you can expect after the service.", "", "steps", [
         item("check", "Review the quote", "Confirm the scope, applicable minimums, staffing, approved additions and any prepayment requirement."),
         item("clock", "Verify time", "MLS uses approved time records. Waiting, late starts, technical failures and participant unavailability may remain billable under our policies."),
-        item("file", "Receive your invoice", "Your written quote and service terms specify when payment is due. Raise any invoice questions in writing within the policy's stated dispute period."),
+        item("file", "Receive your invoice", "Invoices are due within 15 calendar days (Net 15) unless otherwise specified in writing. Submit invoice disputes in writing within 10 calendar days of issuance."),
       ]),
     ],
     faqs: [
-      q("Is the minimum charged per assignment or per interpreter?", "The minimum applies per assigned interpreter. Plan for two hours; a one-hour remote booking may be available when confirmed by MLS. Your written quote specifies the applicable minimum."),
+      q("Is the minimum charged per assignment or per interpreter?", "The standard minimum per interpreter is two hours in person or one hour for VRI. The estimator plans for two hours unless you choose the one-hour remote option; MLS confirms the reserved duration and applicable minimum in writing."),
       q("How are multiple short appointments handled?", "Share the complete schedule and locations. MLS will review whether the appointments can be staffed as one arrangement or require separate bookings."),
       q("Will I be charged if a participant arrives late?", "Waiting time and late starts remain billable under MLS client policies. Notify MLS early if a delay affects the requested coverage."),
       q("Do travel charges automatically apply to all in-person requests?", "No. MLS makes reasonable efforts to arrange local coverage. Any required non-local travel expenses are reviewed and approved in writing before confirmation."),
       q("How are video translation projects different from hourly interpreting?", "Translation projects are quoted after reviewing the source, complexity, production, delivery format and revision scope. Ask for a project-specific quote."),
     ],
-    sources: [resources.rid], related: [link("Client Policies", policy, "Full terms, including booking, cancellations and invoices."), link("Ongoing Partnerships", C + "/ongoing-partnerships", "Discuss recurring service needs.")],
+    sources: [resources.rid], related: [link("Client Policies", policy, "Public booking summary, including cancellations and invoices."), link("Ongoing Partnerships", C + "/ongoing-partnerships", "Discuss recurring service needs.")],
   },
   [C + "/ongoing-partnerships"]: {
     title: "Ongoing Partnerships", headline: "Build communication access into the way you work.", intro: "Make recurring communication access easier to coordinate with a service arrangement shaped around your organization.",

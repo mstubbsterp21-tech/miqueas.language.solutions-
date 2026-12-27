@@ -168,7 +168,7 @@ export const siteMetadata = {
     dateModified: "2026-11-19",
     priority: "0.9",
   },
-  "/policies/clients": { title: "Client Policies | Miqueas Language Solutions", description: "Review MLS client policies for scheduling, preparation, cancellation, billing, and communication access expectations.", dateModified: "2026-11-19", priority: "0.4" },
+  "/policies/clients": { title: "Client Policies | Miqueas Language Solutions", description: "Review MLS booking, reserved-time billing, Net 15 payment, cancellation, preparation and communication access expectations.", dateModified: "2026-12-27", priority: "0.4" },
   "/policies/consumers": { title: "Consumer Access Policies | Miqueas Language Solutions", description: "Review communication access policies for Deaf, DeafBlind, hard-of-hearing, and hearing consumers using MLS services.", dateModified: "2026-11-19", priority: "0.4" },
   "/policies/interpreters": { title: "Interpreter Policies | Miqueas Language Solutions", description: "Review MLS interpreter policies for credentials, screenings, professionalism, assignment expectations, and ethical practice.", dateModified: "2026-11-19", priority: "0.4" },
   "/privacy": { title: "Privacy Policy | Miqueas Language Solutions", description: "Learn how MLS handles website form submissions, communications, and personal information in its privacy policy.", dateModified: "2026-11-19", priority: "0.2" },
