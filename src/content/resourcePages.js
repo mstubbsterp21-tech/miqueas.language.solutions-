@@ -7,9 +7,8 @@ const request = "/contact#request-form";
 const meeting = "/contact#info-session";
 const policy = "/policies/clients";
 const consumerPolicy = "/policies/consumers";
-const service = "/service-stories/";
-const photo = (name, alt) => ({ src: service + name + ".webp", alt });
-const newPhoto = (name, alt) => ({ src: "/resource-stories/" + name + ".webp", alt });
+const widePhotos = new Set(["partnership-space", "directory-learning", "interpreter-workstation", "feedback-note"]);
+const newPhoto = (name, alt) => ({ src: "/resource-stories/" + name + ".webp", alt, width: widePhotos.has(name) ? 850 : 762, height: widePhotos.has(name) ? 422 : 506 });
 const action = (label, to) => ({ label, to });
 const item = (icon, title, text, href) => ({ icon, title, text, href });
 const section = (title, intro, type, items, image) => ({ title, intro, type, items, image });
@@ -57,8 +56,8 @@ const communityLinks = [
 
 export const resourcePages = {
   [C]: {
-    title: "Client Resources", headline: "Make access part of the plan.", intro: "Coordinating interpreting should feel straightforward. Find the tools you need to plan an assignment, work with interpreters and build a more accessible organization.",
-    hero: newPhoto("client-planning", "An accessibility coordinator and interpreter review a meeting agenda in a modern office."),
+    title: "Client Resources", headline: "Make access part of the plan.", intro: "Plan assignments, work confidently with interpreters and build communication access into your organization.",
+    hero: newPhoto("client-venue", "An airy event space with seating, a welcome desk and clear sightlines to the front."),
     primary: action("Plan your next assignment", C + "/booking-guide"), secondary: action("Request services", request),
     hub: true, navigation: clientLinks,
     sections: [
@@ -66,7 +65,7 @@ export const resourcePages = {
         item("users", "Ask about preferences", "Find out how the participant communicates, which format works and whether specialist support is needed."),
         item("calendar", "Plan the real interaction", "Include questions, transitions, informal conversations and preparation time—not just the formal agenda."),
         item("check", "Confirm before the day", "Clear staffing, rates, logistics and responsibilities help avoid last-minute confusion."),
-      ], photo("business", "An interpreter supports a discussion with an office team.")),
+      ]),
       section("Learn from trusted guidance.", "Professional standards and public access resources help teams make informed choices.", "cards", [
         item("book", "ADA effective communication", "Official guidance on access for different communication needs.", resources.ada.href),
         item("shield", "RID practice standards", "Learn more about the professional role and expectations.", resources.rid.href),
@@ -83,8 +82,8 @@ export const resourcePages = {
     related: [link("Explore our services", "/services", "Find the right service type."), link("MLS Insights", "/blog", "Practical perspectives on communication access.")],
   },
   [C + "/booking-guide"]: {
-    title: "Booking & Preparation Guide", headline: "A better assignment starts before the appointment.", intro: "Plan the interaction, not just the date. A little preparation helps MLS match the interpreter to the people, language, setting and actual demands of the assignment.",
-    hero: photo("in-person", "An in-person interpreter facilitates a professional appointment."),
+    title: "Booking & Preparation Guide", headline: "A better assignment starts before the appointment.", intro: "Plan the interaction, not just the date. Help MLS match the interpreter to the people, language and setting.",
+    hero: newPhoto("booking-planner", "A paper calendar, meeting materials and laptop on a sunlit desk."),
     primary: action("Use the planning checklist", "#resource-tool"), secondary: action("Request an interpreter", request), tool: "booking",
     sections: [
       section("From request to confirmation.", "Submitting a request starts the conversation. It is not a confirmed booking.", "steps", [
@@ -96,7 +95,7 @@ export const resourcePages = {
         item("file", "Materials before arrival", "Share relevant agendas, slides, terminology and approved materials 24–48 hours beforehand whenever possible."),
         item("eye", "Space and visibility", "Plan seating, lighting, sound and sightlines; if remote, test the actual device and meeting layout."),
         item("users", "More than one interpreter?", "A long, dense, specialized or multi-speaker assignment may need team or Deaf interpreter support."),
-      ], photo("educational", "A teacher, student and interpreter work in an educational setting.")),
+      ]),
     ],
     faqs: [
       q("Should I include arrival and setup time in the request?", "Yes, when the interpreter needs access to a rehearsal, technology check or venue briefing. Tell MLS so the time can be included in the planned schedule and quote."),
@@ -108,8 +107,8 @@ export const resourcePages = {
     sources: professionalSources, related: [link("Pricing & Billing", C + "/pricing-billing", "Plan for costs and schedule changes."), link("Working with Interpreters", C + "/working-with-interpreters", "Prepare the environment.")],
   },
   [C + "/working-with-interpreters"]: {
-    title: "Working with Interpreters", headline: "Good communication is a shared effort.", intro: "The interpreter supports the conversation. The people in it make the decisions, ask the questions and build the relationship.",
-    hero: photo("business", "An ASL interpreter facilitates a workplace discussion."),
+    title: "Working with Interpreters", headline: "Good communication is a shared effort.", intro: "The interpreter supports the conversation. The people in it make the decisions.",
+    hero: newPhoto("interpreter-room", "A professional interpreter positioned beside a presentation area in a conference room."),
     primary: action("See the preparation guide", C + "/booking-guide"), secondary: action("Explore our services", "/services"),
     sections: [
       section("Make room for direct communication.", "Small adjustments create smoother, more natural interactions.", "cards", [
@@ -121,7 +120,7 @@ export const resourcePages = {
         item("shield", "Confidentiality and discretion", "Share relevant information securely. Do not ask an interpreter to recap private interactions to someone who was not part of them."),
         item("users", "Teams support quality", "A second interpreter may monitor the message, provide terminology support or take over as needed. Both are contributing even when one is not signing."),
         item("check", "Keep responsibilities clear", "The interpreter facilitates communication; clinicians, teachers, decision-makers and participants retain their own responsibilities."),
-      ], photo("medical", "An interpreter supports direct dialogue between a patient and healthcare provider.")),
+      ]),
       section("When the communication is not working.", "", "steps", [
         item("message", "Pause", "Do not move on while a participant cannot follow the exchange."),
         item("settings", "Adjust", "Ask the participant what would help: a different position, a break, improved lighting or another approach."),
@@ -138,8 +137,8 @@ export const resourcePages = {
     sources: professionalSources, related: [link("Client Policies", policy, "Review professional and service expectations."), link("Communication Options", D + "/communication-options", "Understand different access approaches.")],
   },
   [C + "/pricing-billing"]: {
-    title: "Pricing & Billing", headline: "Clear expectations. No unnecessary guesswork.", intro: "MLS prepares assignment-specific quotes. Understand what contributes to the cost, what is included in the confirmed service terms and how schedule changes can affect billing.",
-    hero: photo("asl-english", "A professional reviews project materials and deliverables at a workstation."),
+    title: "Pricing & Billing", headline: "Clear expectations. No unnecessary guesswork.", intro: "Know what shapes your quote, what is included and how schedule changes can affect billing.",
+    hero: newPhoto("billing-desk", "A calculator, organized paperwork and folder on a desk."),
     primary: action("Request a customized quote", request), secondary: action("Review client policies", policy),
     pricing: true,
     sections: [
@@ -165,15 +164,15 @@ export const resourcePages = {
     sources: [resources.rid], related: [link("Client Policies", policy, "Full terms, including booking, cancellations and invoices."), link("Ongoing Partnerships", C + "/ongoing-partnerships", "Discuss recurring service needs.")],
   },
   [C + "/ongoing-partnerships"]: {
-    title: "Ongoing Partnerships", headline: "Build communication access into the way you work.", intro: "For organizations that need more than one interpreting assignment, an ongoing relationship can make planning and coordination more consistent. Let's build a service arrangement around your actual needs.",
-    hero: newPhoto("client-planning", "An accessibility coordinator reviews planning materials with an interpreting professional."),
+    title: "Ongoing Partnerships", headline: "Build communication access into the way you work.", intro: "Make recurring communication access easier to coordinate with a service arrangement shaped around your organization.",
+    hero: newPhoto("partnership-space", "A contemporary office lounge opening into a meeting room."),
     primary: action("Discuss a partnership", meeting), secondary: action("Request services", request),
     sections: [
       section("Access shouldn't start from scratch each time.", "", "split", [
         item("calendar", "Recurring schedules", "Plan regular classes, appointments, training, staff meetings and recurring events together rather than treating each as a surprise."),
         item("users", "Continuity and preferences", "Share participant communication preferences and interpreter continuity needs. MLS considers qualification and availability for each assignment."),
         item("file", "Clear operations", "Discuss authorized requesters, facility onboarding, billing contacts, communication and agreed cancellation terms."),
-      ], photo("business-remote", "Coworkers participate in a hybrid meeting with a remote interpreter.")),
+      ]),
       section("Start with a service conversation.", "", "steps", [
         item("message", "Tell us about your organization", "Describe your locations, typical requests, communication needs and frequency."),
         item("settings", "Design the arrangement", "MLS reviews modality, availability, staffing, scheduling and administration; agree on scope and expectations."),
@@ -196,8 +195,8 @@ export const resourcePages = {
     sources: [resources.rid, resources.ada], related: [link("Booking & Preparation Guide", C + "/booking-guide", "Plan your day-to-day requests."), link("Client Policies", policy, "Understand the service relationship.")],
   },
   [D]: {
-    title: "Community Resources", headline: "Your communication. Your choices.", intro: "For Deaf, DeafBlind, DeafDisabled, hard-of-hearing and late-deafened people. Explore practical access tools, learn about communication choices and find resources to support your own decisions.",
-    hero: newPhoto("community-access", "Adults with diverse communication needs connect in a welcoming community space."),
+    title: "Community Resources", headline: "Your communication. Your choices.", intro: "Practical access tools and trusted resources for Deaf, DeafBlind, DeafDisabled, hard-of-hearing and late-deafened people.",
+    hero: newPhoto("community-path", "A person with a mobility cane walking independently along an outdoor path."),
     primary: action("Create an access request", D + "/request-access"), secondary: action("Explore resources", D + "/resources"),
     hub: true, navigation: communityLinks,
     sections: [
@@ -205,7 +204,7 @@ export const resourcePages = {
         item("message", "Choose how you communicate", "ASL, tactile or close-vision signing, captions, spoken communication or another method may work differently for each person."),
         item("users", "Share your preferences", "Tell MLS what works for you, whether you are booking services or someone else is arranging them."),
         item("heart", "Speak up when access breaks down", "You can ask to pause, request a change or share concerns directly with MLS."),
-      ], photo("community", "A visitor communicates through an interpreter with a community resource coordinator.")),
+      ]),
       section("More than MLS.", "", "cards", [
         item("shield", "Know your rights", "Start with the ADA and NAD's advocacy resources.", D + "/know-your-rights"),
         item("book", "Find your community", "Explore DeafBlind, hard-of-hearing and Florida organizations.", D + "/resources"),
@@ -222,8 +221,8 @@ export const resourcePages = {
     related: [link("Consumer Access Guide", consumerPolicy, "MLS policies on preferences, feedback and confidentiality."), link("MLS Insights", "/blog", "Stories and practical access guidance.")],
   },
   [D + "/know-your-rights"]: {
-    title: "Know Your Rights", headline: "Being present is not the same as having access.", intro: "Communication access looks different in different places. Learn where to find trusted information and how to start a conversation about what you need. This general resource is not legal advice.",
-    hero: photo("community", "A Deaf visitor communicates with a community service professional through an interpreter."),
+    title: "Know Your Rights", headline: "Being present is not the same as having access.", intro: "Find trusted, setting-specific information about communication access. This general resource is not legal advice.",
+    hero: newPhoto("rights-entrance", "A welcoming public building entrance with an accessible approach."),
     primary: action("Create an access request", D + "/request-access"), secondary: action("Explore advocacy resources", D + "/resources"),
     sections: [
       section("Find information for your situation.", "The organization, setting and type of interaction matter. Start with the guidance that fits your situation.", "cards", [
@@ -248,8 +247,8 @@ export const resourcePages = {
     sources: [...rightsSources, resources.adaComplaint, resources.adaHelp], related: [link("Requesting Communication Access", D + "/request-access", "Make your needs clear in writing or another preferred format."), link("Resource Directory", D + "/resources", "Find additional organizations.")],
   },
   [D + "/request-access"]: {
-    title: "Requesting Communication Access", headline: "Ask for the access that works for you.", intro: "Your needs are your own. Use a customizable message to explain how you communicate and what would help you participate. Send it to the organization arranging the appointment, meeting or event.",
-    hero: photo("medical-remote", "A patient and clinician use a video interpreter during a healthcare visit."),
+    title: "Requesting Communication Access", headline: "Ask for the access that works for you.", intro: "Create a message that explains your communication preferences. Send it to the organization arranging your appointment or event.",
+    hero: newPhoto("access-message", "A laptop and smartphone ready for an accommodation request."),
     primary: action("Build your request", "#resource-tool"), secondary: action("Explore communication options", D + "/communication-options"), tool: "access",
     sections: [
       section("Make your request specific.", "", "steps", [
@@ -261,7 +260,7 @@ export const resourcePages = {
         item("users", "Interpreter preferences", "You may request a specific interpreter, continuity, a Deaf interpreter or an alternative to someone assigned."),
         item("eye", "Visual or tactile access", "Describe close-vision, tactile, positioning, lighting or other access needs that make communication effective."),
         item("video", "Remote or in-person", "Explain why an in-person or remote format works—or doesn't work—for your situation."),
-      ], photo("community-remote", "A person communicates with a remote interpreter at a community resource center.")),
+      ]),
     ],
     faqs: [
       q("Does the template send my information to MLS?", "No. It creates a message in your browser. Copy it and send it to the organization you choose. Nothing is submitted from the template."),
@@ -273,8 +272,8 @@ export const resourcePages = {
     sources: [resources.ada, resources.nad, resources.hlaaPlan], related: [link("Know Your Rights", D + "/know-your-rights", "Find setting-specific guidance."), link("Share Feedback", D + "/feedback", "Tell MLS about an access issue.")],
   },
   [D + "/communication-options"]: {
-    title: "Communication Options", headline: "Access has more than one form.", intro: "Whether you sign, use speech, read captions or communicate through touch, the right approach is the one that supports your participation. These are options to discuss, not a list of services all offered by MLS.",
-    hero: photo("vri", "Participants communicate through a remote ASL interpreter during a video meeting."),
+    title: "Communication Options", headline: "Access has more than one form.", intro: "Explore signing, speech, captions and tactile communication. These are options to discuss, not a list of services all offered by MLS.",
+    hero: newPhoto("communication-tech", "A selection of communication technologies on a neutral surface."),
     primary: action("Build an access request", D + "/request-access"), secondary: action("Find community resources", D + "/resources"),
     sections: [
       section("Explore interpreting approaches.", "MLS coordinates ASL–English interpretation and translation; specialist language or tactile support is reviewed individually for availability and fit.", "cards", [
@@ -293,7 +292,7 @@ export const resourcePages = {
         item("hands", "Ask about preferences", "Do not assume sight, hearing or tactile access needs from the identity alone."),
         item("users", "Plan the environment", "Lighting, seating, movement, tactile access and a co-navigator or support service provider may be important."),
         item("check", "Confirm specialist fit", "Ask about the actual communication approach and interpreter experience. Remote coverage may not meet tactile or other access needs."),
-      ], newPhoto("community-access", "Adults connect in a welcoming community space.")),
+      ]),
     ],
     faqs: [
       q("Does every Deaf person use American Sign Language?", "No. People use different languages and communication approaches. Ask the person rather than assuming based on hearing status."),
@@ -305,8 +304,8 @@ export const resourcePages = {
     sources: [resources.ada, resources.di, resources.rid, resources.hlaa, resources.flDeafBlind], related: [link("Working with Your Interpreter", D + "/working-with-interpreters", "Make your preferences known."), link("Resource Directory", D + "/resources", "Explore organizations beyond MLS.")],
   },
   [D + "/working-with-interpreters"]: {
-    title: "Working with Your Interpreter", headline: "You're the person in the conversation.", intro: "You know what helps you communicate. An interpreter can support access without replacing your ideas, questions, choices or preferences.",
-    hero: photo("educational-remote", "Participants in an education meeting communicate with a remote ASL interpreter."),
+    title: "Working with Your Interpreter", headline: "You're the person in the conversation.", intro: "You know what helps you communicate. Your interpreter supports access; your ideas and decisions remain yours.",
+    hero: newPhoto("interpreter-workstation", "An interpreter at a professional remote interpreting workstation."),
     primary: action("Share a preference or concern", D + "/feedback"), secondary: action("Explore communication options", D + "/communication-options"),
     sections: [
       section("Before the assignment.", "", "cards", [
@@ -318,7 +317,7 @@ export const resourcePages = {
         item("message", "Take your turn", "Speak or sign to the person you are addressing. Ask your questions and make your own decisions."),
         item("clock", "Pause when needed", "Ask the speaker or interpreter to pause if the message is unclear or the pace makes it difficult to participate."),
         item("check", "Say what is not working", "If access is still ineffective after an adjustment, contact MLS. Your concern matters even when someone else booked the service."),
-      ], photo("in-person", "An in-person interpreter supports a two-way consultation.")),
+      ]),
       section("After the assignment.", "", "cards", [
         item("heart", "Share what helped", "Positive feedback can help MLS learn which approaches support you."),
         item("message", "Raise a concern", "You can report a concern about language, visibility, interpreter fit or professional boundaries.", D + "/feedback"),
@@ -335,8 +334,8 @@ export const resourcePages = {
     sources: [resources.rid, resources.ethics, resources.di], related: [link("Consumer Access Guide", consumerPolicy, "MLS preferences and access policies."), link("Share Feedback", D + "/feedback", "Contact MLS directly.")],
   },
   [D + "/resources"]: {
-    title: "Community Resource Directory", headline: "Find support beyond the next appointment.", intro: "Explore trusted organizations, practical tools and official information for Deaf, DeafBlind and hard-of-hearing people, families and the professionals who support access.",
-    hero: newPhoto("community-access", "People of varied ages and communication preferences connect in a community setting."),
+    title: "Community Resource Directory", headline: "Find support beyond the next appointment.", intro: "Find trusted organizations, public guidance and practical tools for Deaf, DeafBlind and hard-of-hearing people and their support networks.",
+    hero: newPhoto("directory-learning", "An open learning resource and a magnifier on a desk."),
     primary: action("Explore the directory", "#resource-tool"), secondary: action("Know your rights", D + "/know-your-rights"), tool: "directory",
     sections: [
       section("Not sure where to start?", "", "cards", [
@@ -355,8 +354,8 @@ export const resourcePages = {
     related: [link("Communication Options", D + "/communication-options", "Explore access approaches."), link("Requesting Communication Access", D + "/request-access", "Put your preferences into a message.")],
   },
   [D + "/feedback"]: {
-    title: "Share Feedback", headline: "Your experience helps us improve.", intro: "Tell MLS what worked well, what could be better or what needs attention. Your feedback matters whether or not you were the person who booked the service.",
-    hero: photo("community-remote", "A community resource consultation takes place with remote ASL interpreting."),
+    title: "Share Feedback", headline: "Your experience helps us improve.", intro: "Tell MLS what worked, what could be better or what needs attention, even if someone else booked the service.",
+    hero: newPhoto("feedback-note", "A notebook, feedback card, envelope and smartphone."),
     primary: action("Prepare feedback", "#resource-tool"), secondary: action("Read our consumer policies", consumerPolicy), tool: "feedback",
     sections: [
       section("Choose the way that works for you.", "", "cards", [
@@ -368,7 +367,7 @@ export const resourcePages = {
         item("clock", "Pause the interaction", "If communication is ineffective, let participants know and ask for time to address the barrier."),
         item("phone", "Contact MLS directly", "Email or call MLS about the active assignment and explain what needs to change. Do not rely on a feedback draft alone for a time-sensitive issue."),
         item("shield", "Share only what is needed", "MLS treats feedback confidentially and prohibits retaliation for good-faith concerns. Avoid sending unnecessary sensitive records or publicly sharing videos."),
-      ], photo("medical-remote", "An appointment relies on a visible video interpretation setup.")),
+      ]),
     ],
     faqs: [
       q("Can I share feedback if another organization paid for the interpreter?", "Yes. MLS values the experience of the people using interpreting services, regardless of who made the booking."),

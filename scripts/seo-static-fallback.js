@@ -361,7 +361,7 @@ function resourceFallback(page) {
   const e = escapeHtml;
   const a = (href, name) => '<a href="' + e(href) + '">' + e(name) + '</a>';
   const lists = list => '<ul>' + list.map(({title, href, copy, description}) => '<li>' + a(href,title) + '<p>' + e(copy || description || "") + '</p></li>').join("") + '</ul>';
-  const photo = image => '<img src="' + e(image.src) + '" alt="' + e(image.alt) + '" width="1440" height="960" style="width:100%;max-width:650px;height:auto;border-radius:12px" loading="lazy">';
+  const photo = image => '<img src="' + e(image.src) + '" alt="' + e(image.alt) + '" width="' + e(image.width || 1440) + '" height="' + e(image.height || 960) + '" style="width:100%;max-width:650px;height:auto;border-radius:12px" loading="lazy">';
   const actions = '<p>' + a(page.primary.to,page.primary.label) + ' · ' + a(page.secondary.to,page.secondary.label) + '</p>';
   const tools = {
     booking: '<h2>Assignment preparation checklist</h2><ul><li>Date, time, time zone and location or platform</li><li>Communication preferences, setting and participants</li><li>Preparation materials, team needs, technology and contact</li><li>Quote, cancellation terms and written confirmation</li></ul>' + a("/contact#request-form","Request services"),

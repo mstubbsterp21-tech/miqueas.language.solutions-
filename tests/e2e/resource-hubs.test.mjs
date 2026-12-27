@@ -8,6 +8,7 @@ import { siteMetadata } from "../../src/seo/siteMetadata.js";
 test("all twelve new resource routes have five unique FAQs, static HTML, valid images and navigation", async () => {
   assert.equal(Object.keys(resourcePages).length, 12);
   const questions = new Set();
+  const images = new Set();
   for (const [path, page] of Object.entries(resourcePages)) {
     assert.equal(page.faqs.length, 5);
     assert.equal(siteMetadata[path].faq, page.faqs);
@@ -16,7 +17,12 @@ test("all twelve new resource routes have five unique FAQs, static HTML, valid i
       assert.ok(!questions.has(question), question);
       questions.add(question);
     }
-    for (const image of [page.hero, ...page.sections.map(s => s.image).filter(Boolean)]) await access("public" + image.src);
+    for (const image of [page.hero, ...page.sections.map(s => s.image).filter(Boolean)]) {
+      await access("public" + image.src);
+      assert.ok(image.src.startsWith("/resource-stories/"), path);
+      assert.ok(!images.has(image.src), "Repeated resource image: " + image.src);
+      images.add(image.src);
+    }
     const html = await readFile("dist" + path + ".html", "utf8");
     assert.ok(html.includes('class="mls-static-faq"'));
     assert.equal((html.match(/<details>/g) || []).length, 5);
@@ -27,6 +33,7 @@ test("all twelve new resource routes have five unique FAQs, static HTML, valid i
     }
   }
   assert.equal(questions.size, 60);
+  assert.equal(images.size, 12);
   assert.deepEqual([...clientResourceNav, ...communityResourceNav].filter(x => x.path !== "/policies/clients").map(x => x.path).sort(), Object.keys(resourcePages).sort());
   assert.equal(directoryResources.length, 17);
   for (const domain of ["ada.gov", "nad.org", "rid.org", "naiedu.org"]) assert.ok(directoryResources.some(r => new URL(r.href).hostname.endsWith(domain)),domain);
@@ -43,6 +50,7 @@ test("resource hubs work in the browser, all FAQs open, and interactive tools wo
     const context = await browser.newContext({viewport:{width:390,height:844},reducedMotion:"reduce",serviceWorkers:"block",permissions:["clipboard-read","clipboard-write"]});
     const page = await context.newPage();
     const errors = [];
+    const designs = new Set();
     page.on("pageerror", error => errors.push(error.message));
     await page.route("**/*", route=>route.request().url().startsWith(url)?route.continue():route.abort());
     const root = page.locator(".mls-resource-page");
@@ -50,6 +58,11 @@ test("resource hubs work in the browser, all FAQs open, and interactive tools wo
       await page.goto(url + path,{waitUntil:"domcontentloaded"});
       await root.getByRole("heading",{name:data.headline,exact:true}).waitFor({timeout:12000});
       assert.equal(await root.locator(".rh-faq details").count(),5,path);
+      const design = await root.getAttribute("data-resource-design");
+      assert.ok(design && !designs.has(design), path);
+      designs.add(design);
+      const graphic = { "client-hub":".rh-mosaic-grid", booking:".rh-progress-ring", "client-work":".rh-sightline", pricing:".rh-pricing-dashboard", partnership:".rh-loop-track", "community-hub":".rh-community-mosaic", rights:".rh-rights-grid", access:".rh-builder-grid", options:".rh-modes", "consumer-work":".rh-consumer-timeline", directory:".rh-directory-categories", feedback:".rh-feedback-channels" }[design];
+      assert.equal(await root.locator(graphic).count(),1,path);
       const last = root.locator(".rh-faq details").last();
       await last.locator("summary").click();
       assert.equal(await last.locator("p").isVisible(),true,path);
@@ -82,6 +95,10 @@ test("resource hubs work in the browser, all FAQs open, and interactive tools wo
         await root.getByText("No matching resources.",{exact:false}).waitFor();
         await root.getByRole("button",{name:"Clear filters"}).click();
         assert.equal(await root.locator(".rh-tool .rh-directory-link").count(),17);
+        await root.getByRole("button",{name:/Florida resources/}).click();
+        assert.equal(await root.locator(".rh-tool .rh-directory-link").count(),3);
+        await root.getByRole("button",{name:/Florida resources/}).click();
+        assert.equal(await root.locator(".rh-tool .rh-directory-link").count(),17);
       }
       if (data.tool === "feedback") {
         await root.getByLabel("ASL video",{exact:true}).check();
@@ -91,6 +108,7 @@ test("resource hubs work in the browser, all FAQs open, and interactive tools wo
       }
     }
     assert.deepEqual(errors,[]);
+    assert.equal(designs.size,12);
     await page.setViewportSize({width:1440,height:900});
     await page.goto(url+"/clients",{waitUntil:"domcontentloaded"});
     await root.getByRole("heading",{name:"Make access part of the plan."}).waitFor();
