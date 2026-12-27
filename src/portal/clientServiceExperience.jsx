@@ -114,7 +114,7 @@ export function ClientAssignmentCard({ assignment, onOpen, onRepeat, onMessage }
   const date = assignment.start_at ? new Date(assignment.start_at) : null;
   const teamCount = (assignment.assignment_interpreters || []).filter((item) => item.status !== "declined").length;
   const meta = clientStatusMeta(assignment);
-  return <Card className="shadow-sm">
+  return <Card className="mls-client-service-card shadow-sm">
     <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
       <div className="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-2xl bg-[#721100] text-white"><span className="text-[10px] font-black uppercase tracking-[.12em] text-[#f6b34c]">{date ? formatDate(date, { month: "short", day: undefined, year: undefined, hour: undefined, minute: undefined, timeZoneName: undefined }) : "TBD"}</span><span className="text-2xl font-black leading-none">{date ? formatDate(date, { day: "numeric", month: undefined, year: undefined, hour: undefined, minute: undefined, timeZoneName: undefined }) : "—"}</span></div>
       <div className="min-w-0 flex-1">

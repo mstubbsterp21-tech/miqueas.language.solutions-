@@ -1,4 +1,4 @@
-const CACHE_NAME = "mls-static-v5";
+const CACHE_NAME = "mls-static-v6";
 const APP_SHELL = ["/manifest.webmanifest", "/mls-app-icon.svg"];
 const STATIC_ASSET = /^\/assets\/.*\.(?:js|css|png|jpe?g|webp|svg|woff2?)$/i;
 
@@ -27,7 +27,7 @@ self.addEventListener("fetch", (event) => {
 
   if (request.mode === "navigate") {
     event.respondWith(
-      fetch(request).catch(() => new Response(
+      fetch(request, { cache: "no-store" }).catch(() => new Response(
         '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MLS offline</title><main style="font-family:system-ui;max-width:35rem;margin:10vh auto;padding:2rem"><h1>Connection unavailable</h1><p>Reconnect to the internet and reload MLS Portal to securely access your account.</p><button type="button" onclick="location.reload()">Try again</button></main></html>',
         { status: 503, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } }
       ))

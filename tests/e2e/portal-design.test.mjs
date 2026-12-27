@@ -33,6 +33,8 @@ test("all portal role dashboards render the branded shell and responsive metric 
       await page.goto(`${baseURL}?role=${role}`);
       await page.locator(".mls-portal-hero h1").waitFor();
       assert.equal(await page.locator(".mls-metric-card").count(), 4, role);
+      assert.equal(await page.locator(".mls-portal-premium").getAttribute("data-portal-design"), "2026-12-27");
+      assert.ok(await page.locator(".mls-header-role").isVisible());
       await page.locator(".mls-side-link").first().waitFor();
       const boxes = await page.locator(".mls-metric-card").evaluateAll((cards) => cards.map((card) => ({ x: card.offsetLeft, y: card.offsetTop, width: card.offsetWidth })));
       assert.equal(new Set(boxes.map((box) => box.y)).size, 1, `${role}: desktop metrics should occupy one row`);

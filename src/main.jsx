@@ -149,7 +149,7 @@ if (!portal && !navigator.connection?.saveData && !/(^|-)2g$|3g/.test(navigator.
 
 if ('serviceWorker' in navigator && import.meta.env.PROD && !isDesignReview(window.location.pathname)) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch((error) => {
+    navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).catch((error) => {
       console.warn('MLS app service worker registration failed', error);
     });
   });

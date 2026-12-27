@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import "./portalStyles";
+import usePortalRelease from "./usePortalRelease";
 import { AnimatePresence, motion, MotionConfig } from "framer-motion";
 import {
   BarChart3, Bell, BookOpen, Building2, CalendarDays, Check,
@@ -131,6 +133,7 @@ function pageBackground(personalization, theme, dark) {
 
 function AppShellContent({ role, section, setSection, user, personalization, accountName, unread = 0, navBadges = {}, refreshing, refresh, timeZone, onTimeZoneChange, savingTimeZone = false, children, overlays, reviewOnly = false }) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const updateAvailable = usePortalRelease(!reviewOnly);
   const drawerRef = useRef(null);
   const drawerTriggerRef = useRef(null);
   useEffect(() => {
@@ -238,6 +241,7 @@ function AppShellContent({ role, section, setSection, user, personalization, acc
     <MotionConfig reducedMotion={reducedMotion ? "always" : "user"}>
     <div
       className={cx("mls-portal-theme mls-portal-premium min-h-[100dvh] overflow-x-hidden text-slate-900", dark && "mls-dark-theme")}
+      data-portal-design="2026-12-27"
       data-portal-role={role}
       data-portal-section={section}
       data-card-style={cardStyle}
@@ -254,7 +258,7 @@ function AppShellContent({ role, section, setSection, user, personalization, acc
           <header className="mls-portal-header sticky top-0 z-50 border-b px-3 pb-2.5 backdrop-blur-xl sm:px-4 sm:pb-3 lg:px-7">
             <div className="flex items-center gap-2 sm:gap-3">
               <button type="button" onClick={(event) => { drawerTriggerRef.current = event.currentTarget; setMobileOpen(true); }} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl lg:hidden" style={{ backgroundColor: theme.sidebar, color: theme.onSidebar }} aria-label="Open navigation" aria-expanded={mobileOpen}><Menu size={20} /></button>
-              <div className="mls-header-location min-w-0 flex-1"><p className="mls-header-role lg:hidden">{pretty(role)} portal</p><p className="mls-header-title truncate">{active?.[1] || "MLS"}</p></div>
+              <div className="mls-header-location min-w-0 flex-1"><p className="mls-header-role">{pretty(role)} portal</p><p className="mls-header-title truncate">{active?.[1] || "MLS"}</p></div>
               <div className="mls-header-control ml-auto flex shrink-0 items-center gap-1.5 rounded-xl border bg-white p-1.5 sm:gap-2">
                 <Clock3 size={16} className="ml-1 shrink-0" style={{ color: theme.primaryInk }} />
                 <span className="relative whitespace-nowrap px-1 text-[10px] font-black text-slate-500 sm:hidden">
@@ -270,6 +274,7 @@ function AppShellContent({ role, section, setSection, user, personalization, acc
               </button>
             </div>
           </header>
+          {updateAvailable && <div className="mls-release-notice" role="status"><span>A new MLS Portal version is available. Save any unfinished work before reloading.</span><button type="button" onClick={() => window.location.reload()}>Reload portal</button></div>}
           <main id="mls-workspace-content" tabIndex={-1} data-card-size={cardSize} data-card-shape={cardShape} className="mls-portal-content relative min-w-0 max-w-full p-3 sm:p-4 md:p-6 lg:p-7">
             <AnimatePresence mode="wait">
               <motion.div key={`${role}-${section}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.12 }}>{children}</motion.div>

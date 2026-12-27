@@ -5,7 +5,7 @@ import AppShell from "../portal/shell";
 import PortalHomeSnapshot from "../portal/PortalHomeSnapshot";
 import { DataTable } from "../portal/DataTable";
 import { Badge, Card, SectionHeader, formatDate, pretty } from "../portal/ui";
-import "../portal/premium.css";
+import "../portal/portalStyles";
 
 const roles = ["client", "admin", "interpreter"];
 const names = { client: "Jordan Lee", admin: "Alex Rivera", interpreter: "Taylor Brooks" };

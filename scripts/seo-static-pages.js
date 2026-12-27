@@ -46,6 +46,7 @@ export default function seoStaticPages() {
         .replace(/<script>\s*\(function \(\) \{[\s\S]*?<\/script>/, "")
         .replace('<div id="root"></div>', '<div id="root"><main class="mls-entry-frame" data-mls-entry="true"><section class="mls-entry-card"><img src="/logo.png" alt="Miqueas Language Solutions" width="160" height="116"><h1>MLS Portal</h1><div class="mls-quiet-skeleton" role="status" aria-label="Preparing your secure workspace" aria-busy="true"><div class="mls-quiet-skeleton-lines" aria-hidden="true"><span></span><span></span><span></span></div></div><noscript><p>Enable JavaScript to securely sign in to MLS Portal.</p><a href="/contact">Contact MLS</a></noscript></section></main></div>');
       await writeFile(join(dist, "portal-entry.html"), portalEntry);
+      await writeFile(join(dist, "portal-release.json"), JSON.stringify({ release: process.env.VERCEL_GIT_COMMIT_SHA || "" }));
 
 
       for (const [path, meta] of published) {
