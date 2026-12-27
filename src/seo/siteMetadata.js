@@ -122,6 +122,7 @@ export const siteMetadata = {
     dateModified: "2026-11-19",
     priority: "0.8",
   },
+  "/resources": {title:"Resources | Miqueas Language Solutions",description:"Explore MLS guidance for clients, Deaf, DeafBlind and hard-of-hearing communities, and interpreters.",priority:"0.7"},
   "/clients": {
     title: "Request ASL Interpreting Services | MLS Client Information",
     description: "Information for organizations requesting ASL-English interpreting, VRI, and ASL translation services through Miqueas Language Solutions.",

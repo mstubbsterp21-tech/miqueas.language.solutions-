@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import logo from '../logo.png';
 import { contactOptions, credentialOptions, modalityOptions, experienceOptions, availabilityBlocks, yearsOptions, yesNoOptions, assignmentOptions, contractorOptions, insuranceOptions, rateOptions } from '../lib/interpreterNetworkOptions.js';
 import { interpreterPhoneError } from '../lib/interpreterNetworkContact.js';
 import { evaluatorResponses, evaluatorStatusOptions, evaluationServicesOptions } from '../lib/interpreterNetworkEvaluator.js';
@@ -57,6 +56,15 @@ const initialFormData = {
   comfortableWithStandardIndustryRates: '',
   certificationAgreement: false,
 };
+
+const networkDraftKey = "mls-network-contact-v1";
+const networkDraftKeys = ["fullName","organizationName","emailAddress","phoneNumber","currentLocation"];
+function loadNetworkDraft() {
+  try {
+    const stored = JSON.parse(sessionStorage.getItem(networkDraftKey) || "null");
+    return stored && typeof stored === "object" ? Object.fromEntries(networkDraftKeys.filter(k=>typeof stored[k]==="string").map(k=>[k,stored[k]])) : null;
+  } catch { return null; }
+}
 
 const dayConfigs = [
   ['Sunday', 'sundayAvailability'],
@@ -195,12 +203,21 @@ export default function InterpreterNetworkFormOptional({ palette = defaultPalett
     const firstError = panel?.querySelector('[role="alert"]');
     if (panel && firstError) {
       panel.scrollTop += firstError.getBoundingClientRect().top - panel.getBoundingClientRect().top - 80;
+      const control = document.getElementById(firstError.id.replace(/-error$/, "")) || firstError.parentElement?.querySelector("input,select,textarea");
+      control?.focus({preventScroll:true});
     }
   }, [errors]);
   const [submitted, setSubmitted] = useState(false);
   const [submitError, setSubmitError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [formData, setFormData] = useState(initialFormData);
+  const [formData, setFormData] = useState(()=>({...initialFormData,...loadNetworkDraft()}));
+  const [rememberContact, setRememberContact] = useState(()=>Boolean(loadNetworkDraft()));
+  useEffect(()=>{
+    try {
+      if(rememberContact&&!submitted)sessionStorage.setItem(networkDraftKey,JSON.stringify(Object.fromEntries(networkDraftKeys.map(k=>[k,formData[k]]))));
+      else sessionStorage.removeItem(networkDraftKey);
+    } catch { /* private browser storage may be unavailable */ }
+  },[formData,rememberContact,submitted]);
 
   const inputClass = 'w-full rounded-xl border bg-white px-4 py-3 text-sm outline-none transition focus:border-transparent focus:ring-2 form-input';
   const textareaClass = 'w-full rounded-xl border bg-white px-4 py-3 text-sm outline-none transition focus:border-transparent focus:ring-2 form-input';
@@ -445,15 +462,15 @@ export default function InterpreterNetworkFormOptional({ palette = defaultPalett
   return (
     <section className="mls-premium-application mx-auto max-w-4xl px-5 py-10 md:px-8 md:py-14">
       <header className="mb-7 mls-network-application-intro">
-        <p className="mls-premium-kicker">For interpreters & translators</p>
+
         <h1 className="mt-3" style={{ color: p.charcoal }}>Join Our Interpreter Network</h1>
-        <p className="mls-premium-copy mt-4">Apply to provide subcontracted interpreting or translation services with MLS. We review qualifications, professional standards and assignment fit.</p>
-        <p className="mt-3 text-sm leading-6" style={{ color: p.charcoal }}>You may share secure links to your résumé, credentials and sample work if available. Only qualified applicants will be contacted for next steps.</p>
+        <p className="mls-premium-copy mt-4">Apply to provide subcontracted interpreting or translation services with MLS. Have your credentials and availability handy.</p>
+        <p className="mt-3 text-sm leading-6" style={{ color: p.charcoal }}>Résumé, credential and sample links are optional. Only qualified applicants will be contacted for next steps.</p>
       </header>
       <form onSubmit={handleSubmit} className="space-y-5 mls-network-application-form" aria-busy={isSubmitting}>
         <div ref={stepRef} tabIndex={-1} className="mls-application-card mls-network-form-progress scroll-mt-6 border p-4" style={{ borderColor: p.border, color: p.charcoal }}>
           <div className="mb-2 flex items-center justify-between gap-3 text-sm font-bold"><span>Application progress</span><span>Step {step} of {totalSteps}</span></div>
-          <progress aria-label="Application progress" className="mls-application-progress" value={step - 1} max={totalSteps} />
+          <progress aria-label="Application progress" className="mls-application-progress" value={step} max={totalSteps} />
           <p className="mt-3 text-xs font-medium form-note">* Indicates required information</p>
         </div>
 
@@ -463,28 +480,28 @@ export default function InterpreterNetworkFormOptional({ palette = defaultPalett
             <div className="grid gap-5 md:grid-cols-2">
               <div className="md:col-span-2">
                 <label htmlFor="fullName" className={labelClass}>Full Name *</label>
-                <input id="fullName" type="text" value={formData.fullName} onChange={(e) => setField('fullName', e.target.value)} className={inputClass} />
+                <input id="fullName" aria-invalid={Boolean(errors.fullName)} aria-describedby={errors.fullName ? "fullName-error" : undefined} autoComplete="name" type="text" value={formData.fullName} onChange={(e) => setField('fullName', e.target.value)} className={inputClass} />
                 <ErrorText errors={errors} name="fullName" />
               </div>
               <div className="md:col-span-2">
                 <label htmlFor="organizationName" className={labelClass}>Organization / Company Name</label>
-                <input id="organizationName" type="text" value={formData.organizationName} onChange={(e) => setField('organizationName', e.target.value)} className={inputClass} />
+                <input id="organizationName" aria-invalid={Boolean(errors.organizationName)} aria-describedby={errors.organizationName ? "organizationName-error" : undefined} autoComplete="organization" type="text" value={formData.organizationName} onChange={(e) => setField('organizationName', e.target.value)} className={inputClass} />
               </div>
               <div>
                 <label htmlFor="emailAddress" className={labelClass}>Email Address *</label>
-                <input id="emailAddress" type="email" value={formData.emailAddress} onChange={(e) => setField('emailAddress', e.target.value)} className={inputClass} />
+                <input id="emailAddress" aria-invalid={Boolean(errors.emailAddress)} aria-describedby={errors.emailAddress ? "emailAddress-error" : undefined} autoComplete="email" type="email" value={formData.emailAddress} onChange={(e) => setField('emailAddress', e.target.value)} className={inputClass} />
                 <ErrorText errors={errors} name="emailAddress" />
               </div>
               <div>
                 <label htmlFor="phoneNumber" className={labelClass}>Phone Number *</label>
-                <input id="phoneNumber" name="phoneNumber" type="tel" autoComplete="tel" required
+                <input id="phoneNumber" aria-invalid={Boolean(errors.phoneNumber)} aria-describedby={errors.phoneNumber ? "phoneNumber-error" : undefined} name="phoneNumber" type="tel" autoComplete="tel" required
                   aria-invalid={Boolean(errors.phoneNumber)} aria-describedby={errors.phoneNumber ? 'phoneNumber-error' : undefined}
                   value={formData.phoneNumber} onChange={(e) => setField('phoneNumber', e.target.value)} className={inputClass} />
                 <ErrorText errors={errors} name="phoneNumber" />
               </div>
               <div className="md:col-span-2">
                 <label htmlFor="currentLocation" className={labelClass}>Current Location *</label>
-                <input id="currentLocation" type="text" value={formData.currentLocation} onChange={(e) => setField('currentLocation', e.target.value)} className={inputClass} placeholder="City, State, USA" />
+                <input id="currentLocation" aria-invalid={Boolean(errors.currentLocation)} aria-describedby={errors.currentLocation ? "currentLocation-error" : undefined} autoComplete="address-level2" type="text" value={formData.currentLocation} onChange={(e) => setField('currentLocation', e.target.value)} className={inputClass} placeholder="City, State, USA" />
                 <ErrorText errors={errors} name="currentLocation" />
               </div>
               <div className="md:col-span-2">
@@ -499,6 +516,10 @@ export default function InterpreterNetworkFormOptional({ palette = defaultPalett
                 </div>
                 <ErrorText errors={errors} name="preferredMethodOfContact" />
               </div>
+            </div>
+            <div className="mls-public-draft mt-4 border-t pt-3">
+              <label><input type="checkbox" checked={rememberContact} onChange={e=>setRememberContact(e.target.checked)}/> Remember contact details in this tab</label>
+              <p>Optional. Credentials, availability and document links are not stored. Uncheck to remove saved contact details.</p>
             </div>
           </SectionCard>
         )}
@@ -618,13 +639,13 @@ export default function InterpreterNetworkFormOptional({ palette = defaultPalett
             <div className="space-y-6">
               <div>
                 <label className={labelClass}>Availability *</label>
-                <div className="space-y-5 rounded-2xl border p-5" style={{ borderColor: p.border }}>
+                <div className="mls-network-availability grid gap-3 rounded-2xl border p-3 sm:p-5" style={{ borderColor: p.border }}>
                   {dayConfigs.map(([label, key]) => (
-                    <div key={key} className="border-b pb-4 last:border-b-0 last:pb-0" style={{ borderColor: p.border }}>
+                    <div key={key} className="rounded-xl border p-3" style={{ borderColor: p.border }}>
                       <p className="mb-3 text-sm font-semibold" style={{ color: p.charcoal }}>{label}</p>
-                      <div className="grid gap-3 md:grid-cols-2">
+                      <div className="grid gap-1 grid-cols-2">
                         {availabilityBlocks.map((option) => (
-                          <label key={option} className="flex items-start gap-3 text-sm" style={{ color: p.charcoal }}>
+                          <label key={option} className="flex min-h-11 items-center gap-2 text-sm" style={{ color: p.charcoal }}>
                             <input type="checkbox" checked={formData[key].includes(option)} onChange={() => toggleMultiSelect(key, option)} className="mt-1 h-4 w-4 rounded form-checkbox" style={{ accentColor: p.burgundy }} />
                             <span>{option}</span>
                           </label>

@@ -7,6 +7,7 @@ export const SettingDetail = preloadable(() => import("./pages/SettingDetail"));
 export const About = preloadable(() => import("./pages/About"));
 export const Blog = preloadable(() => import("./pages/Blog"));
 export const BlogPost = preloadable(() => import("./pages/BlogPost"));
+export const Resources = preloadable(() => import("./pages/Resources"));
 export const ResourceHub = preloadable(() => import("./pages/ResourceHub"));
 export const ResourcesInterpreters = preloadable(() => import("./pages/ResourcesInterpreters"));
 export const PoliciesLayout = preloadable(() => import("./pages/PoliciesLayout"));
@@ -27,7 +28,7 @@ export const MentoringInterestPage = preloadable(() => import("./pages/Mentoring
 
 const exact = {
   "/": [Home], "/services": [Services], "/about": [About],
-  "/blog": [Blog], "/clients": [ResourceHub], "/resources": [ResourceHub],
+  "/blog": [Blog], "/clients": [ResourceHub], "/resources": [Resources],
   "/resources/clients": [ResourceHub], "/interpreters": [ResourcesInterpreters],
   "/interpreters/practice-guide": [ResourcesInterpreters], "/resources/interpreters": [ResourcesInterpreters], "/deaf-and-hard-of-hearing": [ResourceHub], "/consumers": [ResourceHub],
   "/policies": [PoliciesLayout, PoliciesClients], "/policies/clients": [PoliciesLayout, PoliciesClients],

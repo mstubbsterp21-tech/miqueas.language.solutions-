@@ -1,3 +1,4 @@
+import { US_TIME_ZONES } from "../portal/timezones";
 import { useState } from "react";
 import { ArrowRight, CircleCheck } from "lucide-react";
 
@@ -10,6 +11,8 @@ const credentials = ["NIC (RID)", "CDI (RID)", "BEI", "EIPA", "None", "Other"];
 const discoveryUrl = "https://calendar.app.google/ED3oRBrh6dwBoKMj6";
 
 export default function StructuredMentoringInterest({ program, setProgram, tier, setTier, payment, setPayment }) {
+  const [days, setDays] = useState([]);
+  const [times, setTimes] = useState([]);
   const [selectedAreas, setSelectedAreas] = useState([]);
   const [selectedCredentials, setSelectedCredentials] = useState([]);
   const [state, setState] = useState("idle");
@@ -21,7 +24,11 @@ export default function StructuredMentoringInterest({ program, setProgram, tier,
     if (state === "sending" || state === "success") return;
     if (!selectedAreas.length) { setError("Choose at least one development area."); return; }
     if (!selectedCredentials.length) { setError("Select your credentials, or select None."); return; }
+    if (!days.length || !times.length) { setError("Choose at least one available day and time."); return; }
     const payload = Object.fromEntries(new FormData(event.currentTarget));
+    payload.locationTimeZone = [payload.location, payload.timeZone].filter(Boolean).join(", ");
+    delete payload.location; delete payload.timeZone;
+    payload.schedulingNotes = ["Days: "+days.join(", "), "Times: "+times.join(", "), payload.schedulingNotes].filter(Boolean).join("; ");
     setState("sending"); setError("");
     try {
       const response = await fetch("/api/operations-v2?action=submitMenteeInterest", {
@@ -53,7 +60,7 @@ export default function StructuredMentoringInterest({ program, setProgram, tier,
             <label>Full name <span aria-hidden="true">*</span><input name="fullName" autoComplete="name" required maxLength={160} /></label>
             <label>Email <span aria-hidden="true">*</span><input name="emailAddress" type="email" autoComplete="email" required maxLength={254} /></label>
             <label>Phone number (optional)<input name="phoneNumber" type="tel" autoComplete="tel" maxLength={60} /></label>
-            <label>Location and time zone <span aria-hidden="true">*</span><input name="locationTimeZone" placeholder="e.g. Miami, Eastern Time" required maxLength={160} /></label>
+            <label>City and state / country <span aria-hidden="true">*</span><input name="location" placeholder="e.g. Miami, FL" autoComplete="address-level2" required maxLength={160} /></label><label>Time zone <span aria-hidden="true">*</span><select name="timeZone" required defaultValue=""><option value="">Select time zone</option>{US_TIME_ZONES.map(t=><option key={t.value}>{t.label}</option>)}<option>Outside US time zones</option></select></label>
             <label className="mlsm-form-span">Where are you in your interpreting journey? <span aria-hidden="true">*</span><select required name="interpreterStatus" defaultValue=""><option value="">Select your current stage</option>{statuses.map(s => <option key={s}>{s}</option>)}</select></label>
             <label className="mlsm-form-span">Tell us about your training and experience <span aria-hidden="true">*</span><textarea required name="educationExperience" rows={3} maxLength={3000} /></label>
           </div>
@@ -64,7 +71,9 @@ export default function StructuredMentoringInterest({ program, setProgram, tier,
           <div className="mlsm-form-choice"><p className="mlsm-form-label" id="mlsm-development-label">Development areas <span aria-hidden="true">*</span> <small>(select up to three)</small></p><div className="mlsm-form-options" role="group" aria-labelledby="mlsm-development-label">{areas.map(a => <label key={a}><input type="checkbox" checked={selectedAreas.includes(a)} disabled={state === "sending" || (!selectedAreas.includes(a) && selectedAreas.length >= 3)} onChange={() => toggleArea(a)} />{a}</label>)}</div>{selectedAreas.includes("Other") && <label>Other development area <input name="otherDevelopmentArea" required maxLength={350} /></label>}</div>
           <div className="mlsm-form-grid">
             <label className="mlsm-form-span">What would you like to accomplish through mentoring? <span aria-hidden="true">*</span><textarea name="mentorshipGoals" required rows={4} maxLength={3000} /></label>
-            <label className="mlsm-form-span">Typical days and times you're available <span aria-hidden="true">*</span><textarea name="schedulingNotes" required rows={3} maxLength={600} placeholder="Include your preferred days, times and any scheduling constraints." /></label>
+            <fieldset className="mlsm-form-span mls-public-choices"><legend>Typical available days *</legend><div className="mls-public-choice-grid">{["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday","Flexible"].map(day=><label key={day}><input type="checkbox" checked={days.includes(day)} onChange={()=>setDays(d=>d.includes(day)?d.filter(x=>x!==day):day==="Flexible"?[day]:[...d.filter(x=>x!=="Flexible"),day])}/><span>{day}</span></label>)}</div></fieldset>
+            <fieldset className="mlsm-form-span mls-public-choices"><legend>Typical available times *</legend><div className="mls-public-choice-grid">{["Morning","Afternoon","Evening","Flexible"].map(time=><label key={time}><input type="checkbox" checked={times.includes(time)} onChange={()=>setTimes(t=>t.includes(time)?t.filter(x=>x!==time):time==="Flexible"?[time]:[...t.filter(x=>x!=="Flexible"),time])}/><span>{time}</span></label>)}</div></fieldset>
+            <label className="mlsm-form-span">Scheduling details (optional)<textarea name="schedulingNotes" rows={2} maxLength={400} placeholder="Share any specific hours or constraints." /></label>
             <label className="mlsm-form-span">Accessibility or communication preferences (optional)<textarea name="accessibilityNotes" rows={2} maxLength={450} /></label>
             <label className="mlsm-form-span">Were you referred by someone? (optional)<input name="referral" placeholder="Name of the person who referred you" maxLength={160} /></label>
           </div>

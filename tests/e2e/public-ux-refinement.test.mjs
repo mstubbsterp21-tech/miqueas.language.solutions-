@@ -1,0 +1,58 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { chromium } from "playwright";
+import { preview } from "vite";
+
+test("mobile navigation, article filters, and an isolated request submission work", {timeout:60000}, async()=>{
+ const server=await preview({preview:{host:"127.0.0.1",port:0,strictPort:true}});const origin="http://127.0.0.1:"+server.httpServer.address().port;
+ const browser=await chromium.launch({headless:true,...(process.env.MLS_TEST_CHROMIUM_PATH?{executablePath:process.env.MLS_TEST_CHROMIUM_PATH}:{})});
+ try{
+ const page=await browser.newPage({viewport:{width:390,height:844},serviceWorkers:"block",reducedMotion:"reduce"});
+ let payload;const errors=[];
+ page.on("pageerror", e=>errors.push(e.message));
+ await page.route("**/*",r=>{const req=r.request(); if(req.url().startsWith(origin))return r.continue();if(req.method()==="POST"&&req.url().includes("script.google.com")){payload=new URLSearchParams(req.postData());return r.fulfill({contentType:"application/json",body:'{"status":"success"}',headers:{"access-control-allow-origin":"*"}});}return r.abort();});
+ await page.goto(origin);await page.locator("main[data-mls-page='/']").waitFor();
+ assert.ok(await page.locator(".mls-mobile-book").isVisible());
+ await page.getByRole("button",{name:"Menu",exact:true}).click();
+ await page.locator("#mls-mobile-navigation summary").filter({hasText:"Resources"}).click();
+ await page.locator("#mls-mobile-navigation").getByRole("link",{name:"Pricing & Billing",exact:true}).click();
+ await page.locator("#rate-estimator").waitFor();
+ assert.equal(new URL(page.url()).pathname,"/clients/pricing-billing");
+ await page.goto(origin+"/resources");assert.equal(await page.locator("main[data-mls-page] h1").textContent(),"Resources");
+ await page.goto(origin+"/blog");const load=page.getByRole("button",{name:"Load more articles"});await load.waitFor();
+ const before=await page.locator("main article").count();await load.click();assert.ok(await page.locator("main article").count()>before);
+ await page.getByRole("searchbox").fill("front desk");
+ assert.ok(await page.locator("main article").count()>0);
+ await page.goto(origin+"/contact#request-form");const request=page.locator(".mls-public-request");await request.waitFor();
+ await request.getByRole("textbox",{name:"Full name"}).fill("UI test");
+ await request.getByRole("textbox",{name:"Email"}).fill("audit@example.invalid");
+ await request.getByRole("textbox",{name:"Phone number"}).fill("3215550100");
+ await request.getByRole("checkbox",{name:/Remember my contact/}).check();
+ await page.reload();await request.waitFor();assert.equal(await request.getByRole("textbox",{name:"Email"}).inputValue(),"audit@example.invalid");
+ await request.getByRole("button",{name:"Continue"}).click();
+ await request.getByLabel("Service *",{exact:true}).selectOption("In-Person Interpreting");
+ await request.getByLabel("Setting *",{exact:true}).selectOption("Business");
+ await request.getByLabel("Assignment date *",{exact:true}).fill("2027-01-20");
+ await request.getByLabel("Start time *",{exact:true}).fill("10:00");
+ await request.getByLabel("End time *",{exact:true}).fill("12:00");
+ await request.getByLabel("Location or virtual platform *",{exact:true}).fill("Test venue");
+ await request.getByRole("button",{name:"Continue"}).click();
+ await request.getByLabel("Brief description *",{exact:true}).fill("Mocked browser test");
+ await request.getByRole("checkbox",{name:"ASL (American Sign Language)"}).check();
+ await request.getByRole("button",{name:"Continue"}).click();
+ await request.getByRole("heading",{name:"Review & submit"}).waitFor();
+ await request.getByRole("button",{name:"Edit Contact",exact:true}).click();
+ assert.equal(await request.getByRole("textbox",{name:"Email"}).inputValue(),"audit@example.invalid");
+ await request.getByRole("button",{name:"Continue"}).click();
+ await request.getByRole("button",{name:"Continue"}).click();
+ await request.getByRole("button",{name:"Continue"}).click();
+ const sessionData=await page.evaluate(()=>sessionStorage.getItem("mls-public-request-contact-v1"));
+ assert.ok(!sessionData.includes("Test venue")&&!sessionData.includes("Mocked browser test"));
+ await request.getByRole("button",{name:"Submit request"}).click();
+ await page.getByRole("heading",{name:"Request submitted"}).waitFor();
+ assert.equal(payload.get("emailCapture"),payload.get("contactEmail"));
+ assert.equal(payload.get("physicalAddress"),"");assert.equal(payload.get("serviceNeeded"),"In-Person Interpreting");
+ assert.equal(await page.evaluate(()=>sessionStorage.getItem("mls-public-request-contact-v1")),null);
+ assert.deepEqual(errors,[]);
+ }finally{await browser.close();await new Promise(r=>server.httpServer.close(r));}
+});

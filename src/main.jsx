@@ -130,6 +130,20 @@ for (const event of ['pointerover', 'pointerdown', 'focusin']) {
   document.addEventListener(event, prefetch, { passive: true });
 }
 
+// Pre-warm the most useful next pages during idle time on adequate connections.
+// Never initialize the signed-in portal or preload routes on data-saving connections.
+if (!portal && !navigator.connection?.saveData && !/(^|-)2g$|3g/.test(navigator.connection?.effectiveType || "")) {
+  initial.then(() => {
+    const warm = () => {
+      if (document.visibilityState !== "visible") return;
+      const targets = location.pathname === "/" ? ["/services", "/contact"] : location.pathname === "/services" ? ["/contact", "/clients/pricing-billing"] : [];
+      targets.forEach(path => preloadPublicRoute(path).catch(() => {}));
+    };
+    if ("requestIdleCallback" in window) window.requestIdleCallback(warm, {timeout:2500});
+    else window.setTimeout(warm, 1800);
+  }).catch(() => {});
+}
+
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('/sw.js').catch((error) => {

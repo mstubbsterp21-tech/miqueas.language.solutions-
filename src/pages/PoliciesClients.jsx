@@ -48,10 +48,7 @@ export default function PoliciesClients({ palette }) {
             <h3 data-mls-motion-heading className="text-2xl font-bold tracking-tight" style={{ color: palette.charcoal }}>{section.title}</h3>
             <div className="space-y-4 text-sm leading-7 md:text-base" style={{ color: palette.body }}>
               {section.id === "changes" && <dl aria-label="Standard cancellation fees" className="space-y-4 rounded-2xl border p-4 md:p-5" style={{ borderColor: palette.border, background: palette.softGray }}>
-                {cancellationTerms.map(term => <div key={term.notice}>
-                  <div className="flex items-baseline justify-between gap-3"><dt>{term.notice}</dt><dd className="text-xl font-bold" style={{ color: palette.brandText }}>{term.fee}%</dd></div>
-                  <div aria-hidden="true" className="mt-2 h-2 overflow-hidden rounded-full" style={{ background: palette.border }}><div data-mls-motion-meter className="h-full rounded-full" style={{ width: term.fee + "%", background: palette.burgundy }} /></div>
-                </div>)}
+                {cancellationTerms.map(term => <div key={term.notice} className="relative pb-4"><dt className="pr-16">{term.notice}</dt><dd className="absolute right-0 top-0 text-xl font-bold" style={{ color: palette.brandText }}>{term.fee}%</dd><dd aria-hidden="true" className="absolute inset-x-0 bottom-0 h-2 overflow-hidden rounded-full" style={{ background: palette.border }}><div data-mls-motion-meter className="h-full rounded-full" style={{ width: term.fee + "%", background: palette.burgundy }} /></dd></div>)}
               </dl>}
               {section.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
               {section.id === "payment" && <Link to="/clients/pricing-billing" className={textLink} style={{ color: palette.brandText }}>View pricing & billing <ArrowRight size={16} aria-hidden="true" /></Link>}

@@ -1,18 +1,6 @@
-import InterpreterRequestFormShared from "./InterpreterRequestFormShared";
+import PublicInterpreterRequestForm from "./PublicInterpreterRequestForm";
 
-const defaultPalette = {
-  burgundy: "#721100",
-  gold: "#dd7d00",
-  actionGold: "#a65300",
-  brandText: "var(--mls-brand-ink)",
-  goldText: "var(--mls-accent-ink)",
-  charcoal: "#464747",
-  white: "#ffffff",
-  softGray: "#f5f5f5",
-  border: "#e5e5e5",
-};
-
-export default function InterpreterRequestForm({ palette = defaultPalette, initialValues = {} }) {
+export default function InterpreterRequestForm({ initialValues = {} }) {
   const scriptUrl =
     import.meta.env.VITE_GOOGLE_SCRIPT_URL ||
     "https://script.google.com/macros/s/AKfycbwVCk2VeLlWlMFDY5r_SIR3nSgv4vQ7mOVZ2jmF5vacH3AP50BixZh-IdVqryu0LJ0/exec";
@@ -33,13 +21,9 @@ export default function InterpreterRequestForm({ palette = defaultPalette, initi
   }
 
   return (
-    <InterpreterRequestFormShared
-      publicUx
-      palette={{ ...defaultPalette, ...palette }}
+    <PublicInterpreterRequestForm
       initialValues={initialValues}
       onSubmitRequest={submitToWebsiteRequestSheet}
-      successTitle="Request Submitted Successfully"
-      successMessage="Your interpreter request was submitted successfully. MLS will review the details and follow up with you about availability and next steps. Submitting a request does not confirm interpreter coverage."
     />
   );
 }

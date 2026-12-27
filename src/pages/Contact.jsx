@@ -1,3 +1,4 @@
+import { useState } from "react";
 import InterpreterRequestForm from "../components/InterpreterRequestForm";
 import { Link, useSearchParams } from "react-router-dom";
 import { INTERPRETER_REQUEST_SERVICE_OPTIONS, INTERPRETER_REQUEST_SETTING_OPTIONS } from "../requestFormConfig";
@@ -20,6 +21,7 @@ function Reveal({ children, className = "" }) {
 }
 
 export default function Contact({ palette }) {
+  const [showScheduler, setShowScheduler] = useState(false);
   const [searchParams] = useSearchParams();
   const requestedService = searchParams.get("service") || "";
   const requestedSetting = searchParams.get("setting") || "";
@@ -104,12 +106,12 @@ export default function Contact({ palette }) {
             <a href={schedulerUrl} target="_blank" rel="noopener noreferrer" className="mls-premium-secondary mt-5">Open scheduler in a new tab <ArrowRight size={15} aria-hidden="true" /></a>
           </div>
           <div className="mls-contact-scheduler">
-            <iframe
+            {showScheduler ? <iframe
               src={schedulerUrl}
               style={{ border: 0, display: "block" }}
               width="100%" height="720" loading="lazy"
               title="Google Calendar Appointment Scheduling"
-            />
+            /> : <div className="flex flex-col items-center justify-center gap-4 p-8 text-center"><CalendarDays size={44} aria-hidden="true"/><button type="button" className="mls-v2-primary" onClick={()=>setShowScheduler(true)}>Check availability <ArrowRight size={16} aria-hidden="true"/></button></div>}
           </div>
         </Reveal>
       </section>

@@ -1,14 +1,14 @@
 export function PolicyHero({ palette, eyebrow, title, description }) {
   return (
     <section
-      className="rounded-[2rem] border p-6 shadow-sm md:p-8"
+      className="border-b pb-5 md:pb-7"
       style={{
         borderColor: palette.border,
         background: `linear-gradient(135deg, ${palette.white} 0%, ${palette.softGray} 100%)`,
       }}
     >
       <div
-        className="mb-4 inline-flex rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em]"
+        className="sr-only"
         style={{ backgroundColor: `${palette.gold}14`, color: palette.goldText }}
       >
         {eyebrow}
@@ -23,18 +23,10 @@ export function PolicyHero({ palette, eyebrow, title, description }) {
   );
 }
 
-export function PolicySection({ palette, number, title, children }) {
+export function PolicySection({ palette, title, children }) {
   return (
-    <section className="rounded-[1.75rem] border bg-white p-5 shadow-sm md:p-7" style={{ borderColor: palette.border }}>
+    <section className="border-b pb-6 md:pb-8" style={{ borderColor: palette.border }}>
       <div className="mb-4 flex items-start gap-3">
-        {number && (
-          <div
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-bold text-white"
-            style={{ backgroundColor: palette.burgundy }}
-          >
-            {number}
-          </div>
-        )}
         <h3 data-mls-motion-heading className="pt-1 text-2xl font-bold tracking-tight" style={{ color: palette.charcoal }}>
           {title}
         </h3>

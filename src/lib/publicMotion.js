@@ -18,6 +18,7 @@ const pageProfiles = {
   "/": "cinematic",
   "/about": "narrative",
   "/services": "editorial",
+  "/resources": "connection",
   "/services/in-person-interpreting": "connection",
   "/services/video-remote-interpreting": "studio",
   "/services/video-remote-interpreting-nationwide": "studio",

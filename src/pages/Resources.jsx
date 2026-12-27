@@ -1,80 +1,10 @@
-import ResourcesClients from "./ResourcesClients";
-import ResourcesInterpreters from "./ResourcesInterpreters";
-import { useState } from "react";
-
-export default function Resources({ palette }) {
-  const [activeTab, setActiveTab] = useState("clients");
-
-  return (
-    <div className="mx-auto max-w-6xl px-5 py-16 md:px-8 md:py-20">
-      <div
-        className="overflow-hidden rounded-[2rem] border shadow-sm"
-        style={{
-          borderColor: palette.border,
-          background: `linear-gradient(180deg, ${palette.softGray} 0%, ${palette.white} 100%)`,
-        }}
-      >
-        <div className="border-b px-6 py-10 md:px-10 md:py-12" style={{ borderColor: palette.border }}>
-          <div
-            className="mb-4 inline-flex rounded-full px-4 py-1 text-xs font-semibold uppercase tracking-[0.2em]"
-            style={{
-              backgroundColor: `${palette.gold}14`,
-              color: palette.goldText,
-            }}
-          >
-            Resources & Guidance
-          </div>
-
-          <h1
-            className="max-w-3xl text-3xl font-bold tracking-tight md:text-5xl"
-            style={{ color: palette.charcoal }}
-          >
-            Practical guidance for clearer, more effective communication
-          </h1>
-
-          <p
-            className="mt-4 max-w-2xl text-base leading-7 md:text-lg"
-            style={{ color: palette.body }}
-          >
-            Whether you are booking services or providing them, understanding language access
-            helps create smoother, more effective interactions for everyone involved.
-          </p>
-
-          <div className="mt-8 inline-flex rounded-2xl border p-1.5 shadow-sm" style={{ borderColor: palette.border, backgroundColor: palette.white }}>
-            <button
-              type="button"
-              onClick={() => setActiveTab("clients")}
-              className="rounded-xl px-5 py-2.5 text-sm font-semibold transition"
-              style={{
-                backgroundColor: activeTab === "clients" ? palette.burgundy : "transparent",
-                color: activeTab === "clients" ? "#ffffff" : palette.charcoal,
-              }}
-            >
-              Clients
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab("interpreters")}
-              className="rounded-xl px-5 py-2.5 text-sm font-semibold transition"
-              style={{
-                backgroundColor: activeTab === "interpreters" ? palette.burgundy : "transparent",
-                color: activeTab === "interpreters" ? "#ffffff" : palette.charcoal,
-              }}
-            >
-              Interpreters
-            </button>
-          </div>
-        </div>
-
-        <div className="px-6 py-8 md:px-10 md:py-10">
-          {activeTab === "clients" ? (
-            <ResourcesClients palette={palette} />
-          ) : (
-            <ResourcesInterpreters palette={palette} />
-          )}
-        </div>
-      </div>
-    </div>
-  );
+import { Link } from "react-router-dom";
+import { ArrowRight } from "lucide-react";
+const audiences = [
+ {to:"/clients", title:"Clients", copy:"Plan services, estimate costs and prepare for your assignment.", image:"/resource-stories/client-venue.webp"},
+ {to:"/deaf-and-hard-of-hearing", title:"Deaf, DeafBlind & Hard of Hearing", copy:"Explore communication options, access guidance and community resources.", image:"/resource-stories/community-path.webp"},
+ {to:"/interpreters", title:"Interpreters", copy:"Find practice resources, mentorship and network opportunities.", image:"/interpreter-resources-hero.webp"},
+];
+export default function Resources() {
+ return <div className="mls-public-site"><section className="mls-resources-overview-hero"><div className="mx-auto max-w-6xl px-5 py-16 md:px-8 md:py-24"><h1 className="text-4xl font-bold tracking-tight md:text-6xl">Resources</h1><p className="mt-4 max-w-xl text-lg leading-8">Practical guidance for your communication access journey.</p></div></section><section className="mx-auto max-w-6xl px-5 py-10 md:px-8 md:py-14"><div className="grid gap-5 md:grid-cols-3">{audiences.map(a=><Link key={a.to} to={a.to} className="group overflow-hidden rounded-2xl border" style={{borderColor:"var(--mls-border)",background:"var(--mls-card)"}}><img src={a.image} alt="" className="aspect-[16/10] w-full object-cover" loading="lazy" decoding="async"/><div className="p-6"><h2 className="text-2xl font-bold">{a.title}</h2><p className="mt-3 leading-7" style={{color:"var(--mls-body)"}}>{a.copy}</p><span className="mt-5 inline-flex items-center gap-2 font-semibold" style={{color:"var(--mls-brand-ink)"}}>Explore <ArrowRight size={17} aria-hidden="true"/></span></div></Link>)}</div><p className="mt-8 flex flex-wrap gap-5"><Link to="/clients/pricing-billing" className="mls-v2-secondary">Rates & billing <ArrowRight size={16} aria-hidden="true"/></Link><Link to="/contact#request-form" className="mls-v2-primary">Request services <ArrowRight size={16} aria-hidden="true"/></Link></p></section></div>
 }

@@ -78,4 +78,4 @@ function Surcharges() {
     <div className="mls-rate-confirm"><CheckCircle2 size={21} aria-hidden="true"/><span>Your final quote itemizes applicable charges before confirmation.</span></div>
   </section>;
 }
-export default function ClientRateGuide() {return <><RateTable/><Estimator/><Surcharges/></>;}
+export default function ClientRateGuide() {return <><Estimator/><RateTable/><Surcharges/></>;}

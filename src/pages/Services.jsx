@@ -111,10 +111,10 @@ export default function Services() {
               Professional ASL services designed around the people, places, and conversations that matter.
             </p>
             <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3 md:mt-8">
-              <Link to="/contact" className="mls-premium-button">
+              <Link to="/contact#request-form" className="mls-premium-button">
                 Request Services <ArrowRight size={17} aria-hidden="true" />
               </Link>
-              <a href="#core-services" className="mls-premium-secondary">Explore services</a>
+              <Link to="/services#service-finder" className="mls-premium-secondary">Find my service</Link>
             </div>
           </div>
         </div>
@@ -133,6 +133,7 @@ export default function Services() {
         </div>
       </section>
 
+      <section aria-label="Find a service" className="px-5 pb-10 sm:px-8 md:pb-14"><div className={frame}><ServiceFinder /><Link className={textLink+" mt-4"} style={brandInk} to="/clients/pricing-billing">Rates & billing <ArrowRight size={16} aria-hidden="true"/></Link></div></section>
       <section aria-label="Specialized and ongoing services" className="px-5 pb-12 sm:px-8 md:pb-16">
         <div className={frame + " grid gap-4 md:grid-cols-2"}>
           {[{title:"Specialized interpreting",detail:"Deaf interpreter, team and DeafBlind access coordination",to:"/contact#request-form"},{title:"Ongoing partnerships",detail:"Explore recurring services and long-term arrangements",to:"/clients/ongoing-partnerships"}].map(item=>
@@ -163,7 +164,7 @@ export default function Services() {
         </div>
       </section>
 
-      <section aria-label="Find a service" className="px-5 pb-14 sm:px-8 md:pb-20"><div className={frame}><ServiceFinder /></div></section>
+
 
     </div>
   );

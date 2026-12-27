@@ -1,7 +1,7 @@
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { ArrowLeft, CalendarDays, Clock } from "lucide-react";
-import { formatBlogDate, getPublishedBlogPostBySlug } from "../content/blogPostsLive";
+import { formatBlogDate, getPublishedBlogPostBySlug, getPublishedBlogPosts } from "../content/blogPostsLive";
 import { schemaForRoute, siteMetadata } from "../seo/siteMetadata.js";
 
 function setMetaAttribute(attribute, key, content) {
@@ -66,6 +66,14 @@ export default function BlogPost({ palette }) {
   const { slug } = useParams();
   const post = getPublishedBlogPostBySlug(slug);
 
+  const article = useMemo(() => {
+    if (!post?.html) return {html:null, headings:[]};
+    const doc=new DOMParser().parseFromString(post.html,"text/html");
+    const headings=[...doc.querySelectorAll("h2")].map((h,i)=>{const id="article-section-"+(i+1);h.id=id;return {id,title:h.textContent};});
+    doc.querySelectorAll("img").forEach((img,i)=>{img.setAttribute("decoding","async");if(i)img.setAttribute("loading","lazy");});
+    return {html:doc.body.innerHTML,headings};
+  },[post]);
+  const related = useMemo(() => post ? getPublishedBlogPosts().filter(p=>p.slug!==post.slug).sort((a,b)=>Number(b.category===post.category)-Number(a.category===post.category)).slice(0,3):[],[post]);
   useEffect(() => {
     if (!post) return;
 
@@ -135,16 +143,16 @@ export default function BlogPost({ palette }) {
         .blog-html th { color: var(--mls-charcoal); font-weight: 800; }
         .blog-html thead { background: #f7f3ef; }
       `}</style>
-      <section className="relative px-5 py-14 md:px-8 md:py-20">
+      <section className="relative px-5 pt-8 pb-5 md:px-8 md:pt-14 md:pb-8">
         <div className="absolute inset-0 -z-10" style={{ background: "radial-gradient(circle at 15% 15%, rgba(221,125,0,0.18), transparent 28%), radial-gradient(circle at 85% 10%, rgba(114,17,0,0.12), transparent 32%), linear-gradient(180deg, var(--mls-page) 0%, var(--mls-muted-surface) 100%)" }} />
         <div className="mx-auto max-w-4xl">
-          <Link to="/blog" className="mb-8 inline-flex items-center gap-2 text-sm font-bold transition hover:opacity-75" style={{ color: palette.brandText }}>
+          <Link to="/blog" className="mb-5 inline-flex items-center gap-2 text-sm font-bold transition hover:opacity-75" style={{ color: palette.brandText }}>
             <ArrowLeft size={17} />
-            Back to Blog
+            Back to MLS Insights
           </Link>
           <p className="text-xs font-bold uppercase tracking-[0.2em]" style={{ color: palette.goldText }}>{post.category}</p>
-          <h1 className="mt-4 text-4xl font-black leading-[1.05] tracking-tight md:text-6xl" style={{ color: palette.charcoal }}>{post.title}</h1>
-          <p className="mt-6 max-w-3xl text-lg leading-8 text-[#555] md:text-xl">{post.excerpt}</p>
+          <h1 className="mt-4 text-3xl font-bold leading-[1.12] tracking-tight md:text-5xl" style={{ color: palette.charcoal }}>{post.title}</h1>
+          <p className="mt-4 max-w-3xl text-base leading-7 md:text-lg" style={{color:palette.body}}>{post.excerpt}</p>
           <div className="mt-7 flex flex-wrap gap-4 text-sm font-semibold text-[#666]">
             <span className="inline-flex items-center gap-2"><CalendarDays size={16} style={{ color: palette.goldText }} />{formatBlogDate(post.publishDate)}</span>
             <span className="inline-flex items-center gap-2"><Clock size={16} style={{ color: palette.goldText }} />{post.readTime}</span>
@@ -152,15 +160,17 @@ export default function BlogPost({ palette }) {
         </div>
       </section>
 
-      <section className="px-5 py-12 md:px-8 md:py-16">
-        <div className="mx-auto max-w-3xl rounded-[2rem] border bg-white p-6 shadow-sm md:p-9" style={{ borderColor: palette.border, "--mls-border": palette.border, "--mls-burgundy": palette.burgundy, "--mls-charcoal": palette.charcoal, "--mls-gold": palette.gold }}>
+      <section className="px-5 pt-3 pb-10 md:px-8 md:pt-5 md:pb-14">
+        <div className="mx-auto max-w-[74ch] mls-insights-reading" style={{ borderColor: palette.border, "--mls-border": palette.border, "--mls-burgundy": palette.burgundy, "--mls-charcoal": palette.charcoal, "--mls-gold": palette.gold }}>
+          {article.headings.length>2&&<details className="mb-7 rounded-xl border p-4" style={{borderColor:palette.border}}><summary className="cursor-pointer font-semibold">In this article</summary><nav aria-label="Article contents" className="mt-3 grid gap-2">{article.headings.map(h=><a key={h.id} href={"#"+h.id} className="min-h-8 text-sm underline underline-offset-4" style={{color:palette.brandText}}>{h.title}</a>)}</nav></details>}
           {post.html ? (
-            <div className="blog-html" dangerouslySetInnerHTML={{ __html: post.html }} />
+            <div className="blog-html" dangerouslySetInnerHTML={{ __html: article.html }} />
           ) : (
             post.content.map((block, index) => renderBlock(block, index, palette))
           )}
         </div>
       </section>
+      <section className="mx-auto max-w-4xl border-t px-5 py-10 md:px-8" style={{borderColor:palette.border}}><h2 className="text-2xl font-bold">Keep reading</h2><ul className="mt-4 divide-y" style={{borderColor:palette.border}}>{related.map(p=><li key={p.slug}><Link className="block py-4 font-semibold" to={"/blog/"+p.slug}>{p.title}</Link></li>)}</ul><Link to="/blog" className="mls-v2-secondary mt-5">Explore all articles</Link></section>
     </article>
   );
 }

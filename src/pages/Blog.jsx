@@ -57,6 +57,8 @@ function groupPostsByMonth(posts) {
   return Array.from(groups.values());
 }
 
+const topicFor = category => ({"Accessibility Planning":"Access Planning","Emergency Access":"Emergency Preparedness"}[category] || category);
+
 function getSearchableText(post) {
   const bodyText = (post.html || "")
     .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, " ")
@@ -102,13 +104,15 @@ function FeaturedArticle({ post, palette, accentText }) {
         to={`/blog/${post.slug}`}
         className="grid focus:outline-none focus:ring-4 lg:grid-cols-[1.05fr_0.95fr]"
         style={{ "--tw-ring-color": "rgba(221, 125, 0, 0.28)" }}
-        aria-label={`Read featured article: ${post.title}`}
+
       >
         <div className="h-64 overflow-hidden lg:h-full lg:min-h-[360px]" style={{ backgroundColor: palette.softGray }}>
           {postImage ? (
             <img
               src={postImage.src}
               alt={postImage.alt}
+              decoding="async"
+              onError={event=>{event.currentTarget.style.visibility="hidden";}}
               className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
             />
           ) : (
@@ -170,13 +174,15 @@ function CardArticle({ post, palette, accentText }) {
         to={`/blog/${post.slug}`}
         className="flex h-full flex-col focus:outline-none focus:ring-4"
         style={{ "--tw-ring-color": "rgba(221, 125, 0, 0.28)" }}
-        aria-label={`Read ${post.title}`}
+
       >
         <div className="h-52 overflow-hidden" style={{ backgroundColor: palette.softGray }}>
           {postImage ? (
             <img
               src={postImage.src}
               alt={postImage.alt}
+              decoding="async"
+              onError={event=>{event.currentTarget.style.visibility="hidden";}}
               loading="lazy"
               className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
             />
@@ -234,15 +240,17 @@ function ListArticle({ post, palette, accentText }) {
     >
       <Link
         to={`/blog/${post.slug}`}
-        className="grid focus:outline-none focus:ring-4 md:grid-cols-[220px_1fr]"
+        className="mls-blog-list-link grid focus:outline-none focus:ring-4 md:grid-cols-[220px_1fr]"
         style={{ "--tw-ring-color": "rgba(221, 125, 0, 0.28)" }}
-        aria-label={`Read ${post.title}`}
+
       >
-        <div className="h-48 overflow-hidden md:h-full md:min-h-[210px]" style={{ backgroundColor: palette.softGray }}>
+        <div className="mls-blog-list-thumb h-48 overflow-hidden md:h-full md:min-h-[210px]" style={{ backgroundColor: palette.softGray }}>
           {postImage ? (
             <img
               src={postImage.src}
               alt={postImage.alt}
+              decoding="async"
+              onError={event=>{event.currentTarget.style.visibility="hidden";}}
               loading="lazy"
               className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
             />
@@ -259,7 +267,7 @@ function ListArticle({ post, palette, accentText }) {
           )}
         </div>
 
-        <div className="flex min-w-0 items-center gap-5 p-6 md:p-7">
+        <div className="mls-blog-list-copy flex min-w-0 items-center gap-5 p-6 md:p-7">
           <div className="min-w-0 flex-1">
             <p className="text-xs font-bold uppercase tracking-[0.14em]" style={{ color: accentText }}>
               {post.category}
@@ -293,26 +301,28 @@ export default function Blog({ palette }) {
   const featuredPost = posts.find((post) => post.featured) || posts[0];
   const [searchTerm, setSearchTerm] = useState("");
   const [topic, setTopic] = useState("");
-  const topics = useMemo(() => [...new Set(posts.map(post => post.category).filter(Boolean))].sort(), [posts]);
+  const [month, setMonth] = useState("");
+  const [limit, setLimit] = useState(8);
+  const topics = useMemo(() => [...new Set(posts.map(post => topicFor(post.category)).filter(Boolean))].sort(), [posts]);
   const [viewMode, setViewMode] = useState(() => {
     if (typeof window === "undefined") return "card";
-    return window.localStorage.getItem("mls-blog-view") === "list" ? "list" : "card";
+    const saved = window.localStorage.getItem("mls-blog-view"); return saved === "list" || saved === "card" ? saved : window.innerWidth < 768 ? "list" : "card";
   });
   const accentText = palette.goldText;
   const hasSearch = searchTerm.trim().length > 0;
-  const hasFilter = hasSearch || Boolean(topic);
+  const hasFilter = hasSearch || Boolean(topic) || Boolean(month);
 
   const filteredPosts = useMemo(() => {
     const query = searchTerm.trim().toLowerCase();
-    return posts.filter((post) => (!topic || post.category === topic) && (!query || getSearchableText(post).includes(query)));
-  }, [posts, searchTerm, topic]);
+    return posts.filter((post) => (!topic || topicFor(post.category) === topic) && (!month || post.publishDate.startsWith(month)) && (!query || getSearchableText(post).includes(query)));
+  }, [posts, searchTerm, topic, month]);
 
   const archivePosts = useMemo(() => {
     if (hasFilter || !featuredPost) return filteredPosts;
     return filteredPosts.filter((post) => post.slug !== featuredPost.slug);
   }, [featuredPost, filteredPosts, hasFilter]);
 
-  const monthGroups = useMemo(() => groupPostsByMonth(archivePosts), [archivePosts]);
+  const monthGroups = useMemo(() => groupPostsByMonth(archivePosts.slice(0, limit)), [archivePosts, limit]);
 
   const changeViewMode = (mode) => {
     setViewMode(mode);
@@ -379,7 +389,7 @@ export default function Blog({ palette }) {
                 id="blog-search"
                 type="search"
                 value={searchTerm}
-                onChange={(event) => setSearchTerm(event.target.value)}
+                onChange={(event) => { setSearchTerm(event.target.value); setLimit(8); }}
                 placeholder="Search articles"
                 className="w-full rounded-xl border py-3.5 pl-12 pr-11 text-base outline-none transition focus:ring-4"
                 style={{
@@ -404,7 +414,7 @@ export default function Blog({ palette }) {
 
             <div className="min-w-0 sm:w-56">
               <label htmlFor="blog-topic" className="sr-only">Filter articles by topic</label>
-              <select id="blog-topic" value={topic} onChange={(event) => setTopic(event.target.value)} className="w-full rounded-xl border px-4 py-3.5 text-sm font-semibold" style={{ borderColor: palette.border }}>
+              <select id="blog-topic" value={topic} onChange={(event) => { setTopic(event.target.value); setLimit(8); }} className="w-full rounded-xl border px-4 py-3.5 text-sm font-semibold" style={{ borderColor: palette.border }}>
                 <option value="">All topics</option>
                 {topics.map((category) => <option key={category} value={category}>{category}</option>)}
               </select>
@@ -448,23 +458,7 @@ export default function Blog({ palette }) {
           </div>
 
           {hasFilter && <p className="mt-4 text-sm" role="status" aria-live="polite" style={{ color: palette.body }}>{filteredPosts.length} {filteredPosts.length === 1 ? "article" : "articles"} found</p>}
-          {!hasFilter && monthGroups.length > 1 && (
-            <nav
-              aria-label="Browse blog posts by month"
-              className="mt-4 flex gap-6 overflow-x-auto pb-1 text-sm font-bold"
-            >
-              {monthGroups.map((group) => (
-                <a
-                  key={group.key}
-                  href={`#month-${group.key}`}
-                  className="shrink-0 border-b-2 border-transparent py-1 transition hover:border-current"
-                  style={{ color: accentText }}
-                >
-                  {group.label}
-                </a>
-              ))}
-            </nav>
-          )}
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-3"><label className="flex items-center gap-2 text-sm">Month <select aria-label="Filter by month" value={month} onChange={e=>{setMonth(e.target.value);setLimit(8);}} className="rounded-lg border p-2" style={{borderColor:palette.border}}><option value="">All months</option>{groupPostsByMonth(posts).map(g=><option key={g.key} value={g.key}>{g.label}</option>)}</select></label>{hasFilter&&<button type="button" className="text-sm font-semibold underline" onClick={()=>{setSearchTerm("");setTopic("");setMonth("");setLimit(8);}}>Clear filters</button>}</div>
         </div>
       </section>
 
@@ -542,7 +536,7 @@ export default function Blog({ palette }) {
               </p>
               <button
                 type="button"
-                onClick={() => { setSearchTerm(""); setTopic(""); }}
+                onClick={() => { setSearchTerm(""); setTopic(""); setMonth(""); setLimit(8); }}
                 className="mt-6 rounded-xl border px-5 py-2.5 text-sm font-bold transition hover:shadow-sm"
                 style={{ borderColor: palette.border, color: accentText, backgroundColor: palette.white }}
               >
@@ -550,6 +544,7 @@ export default function Blog({ palette }) {
               </button>
             </div>
           ) : null}
+          {archivePosts.length>limit&&<div className="mt-8 text-center"><p className="mb-3 text-sm" style={{color:palette.body}}>Showing {Math.min(limit,archivePosts.length)} of {archivePosts.length} articles</p><button className="mls-v2-primary" type="button" onClick={()=>setLimit(n=>n+8)}>Load more articles</button></div>}
         </div>
       </section>
     </div>

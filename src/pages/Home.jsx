@@ -131,8 +131,9 @@ export default function Home() {
             <h1 id="mls-home-heading">Communication <em>that connects us.</em></h1>
             <p className="mls-v2-hero-intro">Professional interpreting and translation that put Deaf and hard-of-hearing people, organizations and communities at the center.</p>
             <div className="mls-v2-hero-buttons">
-              <Link to="/contact#request-form" className="mls-v2-primary">Request an Interpreter <ArrowRight size={19} aria-hidden="true" /></Link>
+              <Link to="/contact#request-form" className="mls-v2-primary">Request Services <ArrowRight size={19} aria-hidden="true" /></Link>
               <Link to="/services" className="mls-v2-secondary">Explore Services <ArrowRight size={17} aria-hidden="true" /></Link>
+              <Link to="/clients/pricing-billing" className="mls-v2-secondary">Rates & billing</Link>
             </div>
             <div className="mls-v2-coverage" aria-label="Service coverage">
               <span><MapPin size={17} aria-hidden="true" /> In-person in Florida</span>

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Routes, Route, Link, Navigate, useLocation } from "react-router-dom";
 import {
-  Home, Services, ServiceDetail, SettingDetail, About, Blog, BlogPost, ResourceHub,
+  Home, Services, ServiceDetail, SettingDetail, About, Blog, BlogPost, ResourceHub, Resources,
   ResourcesInterpreters, PoliciesLayout, PoliciesClients, PoliciesConsumers,
   PoliciesInterpreters, Contact, PrivacyPolicy, Terms, Accessibility, InterpreterCommunity,
   LocationService, NationwideVri, InterpreterNetworkApplication, Mentorship, MentorProfile, MentoringInterestPage
@@ -69,7 +69,9 @@ const primaryNav = [
   },
   {
     label: "Resources",
+    path: "/resources",
     children: [
+      { path: "/resources", label: "All Resources", exact: true },
       { label: "Clients", children: clientResourceNav },
       { label: "Deaf, DeafBlind & Hard of Hearing", children: communityResourceNav },
       {
@@ -239,6 +241,14 @@ export default function App() {
     return () => observer.disconnect();
   }, []);
 
+  useEffect(() => {
+    const query = window.matchMedia("(min-width: 640px)");
+    const setDisclosures = () => document.querySelectorAll(".mls-footer-disclosure").forEach(el => { el.open = query.matches; });
+    setDisclosures();
+    query.addEventListener("change", setDisclosures);
+    return () => query.removeEventListener("change", setDisclosures);
+  }, []);
+
   const toggleTheme = () => {
     setTheme((currentTheme) => (currentTheme === "dark" ? "light" : "dark"));
   };
@@ -247,6 +257,7 @@ export default function App() {
     <div className={`mls-public-shell ${isPublic ? "mls-quiet-public overflow-x-clip" : "overflow-x-hidden"} theme-${theme} min-h-screen bg-white pb-24 text-slate-900 transition-colors duration-300 md:pb-0`}>
       <header className={`mls-v2-header sticky top-0 z-50 ${mobileOpen ? "mls-v2-header-open" : ""}`}>
         <div className="mls-v2-header-inner">
+          <Link to="/contact#request-form" className="mls-mobile-book" onClick={() => setMobileOpen(false)}>Request<br />services</Link>
           <Link to="/" aria-label="Miqueas Language Solutions home" className="mls-v2-brand" onClick={() => setMobileOpen(false)}>
             <BrandLockup header />
           </Link>
@@ -276,7 +287,7 @@ export default function App() {
               {theme === "dark" ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
             </button>
             <button type="button" className="mls-v2-mobile-toggle" onClick={() => setMobileOpen((open) => !open)}
-              aria-label={mobileOpen ? "Close navigation" : "Open navigation"} aria-expanded={mobileOpen} aria-controls="mls-mobile-navigation">
+              aria-label={mobileOpen ? "Close menu" : "Menu"} aria-expanded={mobileOpen} aria-controls="mls-mobile-navigation">
               {mobileOpen ? <X size={24} aria-hidden="true" /> : <Menu size={24} aria-hidden="true" />}
               <span>{mobileOpen ? "Close" : "Menu"}</span>
             </button>
@@ -290,7 +301,7 @@ export default function App() {
                 <details key={item.label}>
                   <summary className="mls-v2-mobile-link" data-active={navItemActive(pathname, item)}>{item.label}<ChevronDown size={17} aria-hidden="true" /></summary>
                   <div className="mls-v2-mobile-subnav">
-                    <NavigationItems items={item.children} pathname={pathname} onNavigate={() => setMobileOpen(false)} />
+                    <NavigationItems items={item.label === "Resources" ? [{path:"/resources",label:"All Resources"},{path:"/clients",label:"Clients"},{path:"/deaf-and-hard-of-hearing",label:"Deaf, DeafBlind & Hard of Hearing"},{path:"/interpreters",label:"Interpreters"},{path:"/clients/pricing-billing",label:"Pricing & Billing"}] : item.children} pathname={pathname} onNavigate={() => setMobileOpen(false)} />
                   </div>
                 </details>
               ) : (
@@ -314,7 +325,7 @@ export default function App() {
           <Route path="/interpreters/practice-guide" element={<ResourcesInterpreters palette={palette} />} />
           <Route path="/deaf-and-hard-of-hearing/*" element={<ResourceHub />} />
           <Route path="/consumers" element={<Navigate to="/deaf-and-hard-of-hearing" replace />} />
-          <Route path="/resources" element={<Navigate to="/clients" replace />} />
+          <Route path="/resources" element={<Resources palette={palette} />} />
           <Route path="/resources/clients" element={<Navigate to="/clients" replace />} />
           <Route path="/resources/interpreters" element={<Navigate to="/interpreters" replace />} />
           <Route path="/join-our-team" element={<InterpreterNetworkApplication palette={palette} />} />
@@ -357,12 +368,12 @@ export default function App() {
                 ))}
               </div>
             </div>
-            <div>
-              <h2>Services</h2>
+            <details className="mls-footer-disclosure">
+              <summary>Services <ChevronDown size={16} aria-hidden="true" /></summary>
               <ul>{footerServiceItems.map((item) => <li key={item.path}><Link to={item.path}>{item.label}</Link></li>)}</ul>
-            </div>
-            <div>
-              <h2>Explore MLS</h2>
+            </details>
+            <details className="mls-footer-disclosure">
+              <summary>Explore MLS <ChevronDown size={16} aria-hidden="true" /></summary>
               <ul>
                 <li><Link to="/about">About MLS</Link></li>
                 <li><Link to="/clients">Client Resources</Link></li>
@@ -373,7 +384,7 @@ export default function App() {
                 <li><Link to="/join-our-team">Join Our Network</Link></li>
                 <li><Link to="/login">Login</Link></li>
               </ul>
-            </div>
+            </details>
             <div className="mls-v2-footer-contact">
               <h2>Get in Touch</h2>
               <a href="tel:+13213798010" className="mls-v2-contact-link"><Phone size={16} aria-hidden="true" /> (321) 379-8010</a>
@@ -394,9 +405,7 @@ export default function App() {
             <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
               <div>
                 <h2 className="text-xs font-bold uppercase tracking-[0.22em] text-[#dd7d00]">Professional Affiliations</h2>
-                <p className="mx-auto mt-2 max-w-2xl text-sm leading-6 text-white/70 md:mx-0">
-                  Professional memberships and affiliations.
-                </p>
+
               </div>
               <div className="flex flex-wrap items-center justify-center gap-4 md:justify-end">
                 <a href={ridCredlyBadgeLink} target="_blank" rel="noreferrer" aria-label="RID Associate membership badge on Credly" className="flex h-16 w-16 items-center justify-center rounded-lg bg-white p-2 transition">
