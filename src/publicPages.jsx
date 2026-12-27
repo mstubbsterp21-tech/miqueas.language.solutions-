@@ -7,9 +7,8 @@ export const SettingDetail = preloadable(() => import("./pages/SettingDetail"));
 export const About = preloadable(() => import("./pages/About"));
 export const Blog = preloadable(() => import("./pages/Blog"));
 export const BlogPost = preloadable(() => import("./pages/BlogPost"));
-export const ResourcesClients = preloadable(() => import("./pages/ResourcesClients"));
+export const ResourceHub = preloadable(() => import("./pages/ResourceHub"));
 export const ResourcesInterpreters = preloadable(() => import("./pages/ResourcesInterpreters"));
-export const DeafHardOfHearing = preloadable(() => import("./pages/DeafHardOfHearing"));
 export const PoliciesLayout = preloadable(() => import("./pages/PoliciesLayout"));
 export const PoliciesClients = preloadable(() => import("./pages/PoliciesClients"));
 export const PoliciesConsumers = preloadable(() => import("./pages/PoliciesConsumers"));
@@ -28,9 +27,9 @@ export const MentoringInterestPage = preloadable(() => import("./pages/Mentoring
 
 const exact = {
   "/": [Home], "/services": [Services], "/about": [About],
-  "/blog": [Blog], "/clients": [ResourcesClients], "/resources": [ResourcesClients],
-  "/resources/clients": [ResourcesClients], "/interpreters": [ResourcesInterpreters],
-  "/resources/interpreters": [ResourcesInterpreters], "/deaf-and-hard-of-hearing": [DeafHardOfHearing], "/consumers": [DeafHardOfHearing],
+  "/blog": [Blog], "/clients": [ResourceHub], "/resources": [ResourceHub],
+  "/resources/clients": [ResourceHub], "/interpreters": [ResourcesInterpreters],
+  "/resources/interpreters": [ResourcesInterpreters], "/deaf-and-hard-of-hearing": [ResourceHub], "/consumers": [ResourceHub],
   "/policies": [PoliciesLayout, PoliciesClients], "/policies/clients": [PoliciesLayout, PoliciesClients],
   "/policies/consumers": [PoliciesLayout, PoliciesConsumers], "/policies/interpreters": [PoliciesLayout, PoliciesInterpreters],
   "/contact": [Contact], "/privacy": [PrivacyPolicy], "/terms": [Terms], "/accessibility": [Accessibility],
@@ -42,7 +41,8 @@ const exact = {
 
 export function preloadPublicRoute(pathname) {
   const path = pathname.replace(/\/$/, "") || "/";
-  const pages = exact[path] || (path.startsWith("/blog/") ? [BlogPost]
+  const pages = exact[path] || (path.startsWith("/clients/") || path.startsWith("/deaf-and-hard-of-hearing/") ? [ResourceHub]
+    : path.startsWith("/blog/") ? [BlogPost]
     : path.startsWith("/services/") ? [ServiceDetail]
     : path.startsWith("/settings/") ? [SettingDetail]
     : path.startsWith("/locations/") ? [LocationService] : []);

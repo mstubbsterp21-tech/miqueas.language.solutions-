@@ -1,3 +1,4 @@
+import { resourcePages } from "../content/resourcePages.js";
 import { blogFaqs } from "./blogFaqs.js";
 
 export const SITE_URL = "https://miqueaslanguagesolutions.com";
@@ -206,6 +207,10 @@ for (const [slug, title, description, publishDate] of blogArticles) {
   siteMetadata[`/blog/${slug}`] = {
     title: `${title} | MLS`, description, publishDate, schemaType: "BlogPosting", priority: "0.8", faq: blogFaqs[slug],
   };
+}
+
+for (const [path, page] of Object.entries(resourcePages)) {
+  siteMetadata[path] = { title: page.title + " | MLS", description: page.intro, dateModified: "2026-12-26", priority: page.hub ? "0.8" : "0.7", faq: page.faqs };
 }
 
 export const organizationSchema = {

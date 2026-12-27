@@ -1,11 +1,12 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Routes, Route, Link, Navigate, useLocation } from "react-router-dom";
 import {
-  Home, Services, ServiceDetail, SettingDetail, About, Blog, BlogPost, ResourcesClients,
-  ResourcesInterpreters, DeafHardOfHearing, PoliciesLayout, PoliciesClients, PoliciesConsumers,
+  Home, Services, ServiceDetail, SettingDetail, About, Blog, BlogPost, ResourceHub,
+  ResourcesInterpreters, PoliciesLayout, PoliciesClients, PoliciesConsumers,
   PoliciesInterpreters, Contact, PrivacyPolicy, Terms, Accessibility, InterpreterCommunity,
   LocationService, NationwideVri, InterpreterNetworkApplication, Mentorship, MentorProfile, MentoringInterestPage
 } from "./publicPages";
+import { clientResourceNav, communityResourceNav } from "./content/resourceNavigation";
 import { QuietSkeleton } from "./components/PortalEntryFrame";
 import logo from "./logo.png";
 import { FaInstagram, FaLinkedinIn, FaFacebookF } from "react-icons/fa";
@@ -67,8 +68,8 @@ const primaryNav = [
   {
     label: "Resources",
     children: [
-      { path: "/clients", label: "Clients" },
-      { path: "/deaf-and-hard-of-hearing", label: "Deaf & Hard of Hearing" },
+      { label: "Clients", children: clientResourceNav },
+      { label: "Deaf, DeafBlind & Hard of Hearing", children: communityResourceNav },
       {
         label: "Interpreters",
         children: [
@@ -303,9 +304,9 @@ export default function App() {
           <Route path="/" element={<Home palette={palette} />} />
           <Route path="/blog" element={<Blog palette={palette} />} />
           <Route path="/blog/:slug" element={<BlogPost palette={palette} />} />
-          <Route path="/clients" element={<ResourcesClients palette={palette} />} />
+          <Route path="/clients/*" element={<ResourceHub />} />
           <Route path="/interpreters" element={<ResourcesInterpreters palette={palette} />} />
-          <Route path="/deaf-and-hard-of-hearing" element={<DeafHardOfHearing palette={palette} />} />
+          <Route path="/deaf-and-hard-of-hearing/*" element={<ResourceHub />} />
           <Route path="/consumers" element={<Navigate to="/deaf-and-hard-of-hearing" replace />} />
           <Route path="/resources" element={<Navigate to="/clients" replace />} />
           <Route path="/resources/clients" element={<Navigate to="/clients" replace />} />
@@ -359,7 +360,7 @@ export default function App() {
               <ul>
                 <li><Link to="/about">About MLS</Link></li>
                 <li><Link to="/clients">Client Resources</Link></li>
-                <li><Link to="/deaf-and-hard-of-hearing">Deaf & Hard of Hearing</Link></li>
+                <li><Link to="/deaf-and-hard-of-hearing">Deaf, DeafBlind & Hard of Hearing</Link></li>
                 <li><Link to="/blog">Blog & Insights</Link></li>
                 <li><Link to="/interpreters">Interpreter Resources</Link></li>
                 <li><Link to="/mentorship">MLS Mentorship</Link></li>

@@ -918,7 +918,7 @@ html[data-a11y-reduce-motion="true"] .mls-service-workflow-line { transform:none
 .mls-v2-header-login:hover { background: rgba(255,248,239,.12); border-color: #f6e5d3; }
 .mls-v2-header-login[aria-current="page"] { text-decoration: underline; }
 .mls-v2-dropdown { position: absolute; z-index: 60; top: 100%; left: -.7rem; min-width: 15.75rem; padding-top: 1rem; }
-.mls-v2-dropdown-inner { color: var(--mls-body); background: var(--mls-card); border: 1px solid var(--mls-border); padding: .5rem; border-radius: .55rem; box-shadow: 0 16px 36px #21141028; }
+.mls-v2-dropdown-inner { max-height: min(70vh, 36rem); overflow-y: auto; width: min(19rem, calc(100vw - 2rem)); color: var(--mls-body); background: var(--mls-card); border: 1px solid var(--mls-border); padding: .5rem; border-radius: .55rem; box-shadow: 0 16px 36px #21141028; }
 .mls-v2-dropdown-inner a, .mls-v2-mobile-subnav a, .mls-v2-subnav-summary {
   display: flex; align-items: center; min-height: 44px; padding: .65rem .75rem;
   color: var(--mls-charcoal) !important; text-decoration: none; font-size: .9rem; line-height: 1.4; font-weight: 550;

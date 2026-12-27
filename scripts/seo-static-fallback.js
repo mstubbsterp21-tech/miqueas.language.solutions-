@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { cwd } from "node:process";
 import { settingInsights } from "../src/content/serviceMarketing.js";
+import { resourcePages, directoryResources } from "../src/content/resourcePages.js";
 import { serviceFaqs } from "../src/content/serviceFaqs.js";
 
 // This is the no-JavaScript version of the public marketing site, not a bot-only
@@ -21,7 +22,7 @@ const areaLinks = [
 ];
 const globalLinks = [
   ["/", "Home"], ["/services", "Services"], ["/about", "About MLS"],
-  ["/blog", "Communication access blog"], ["/contact", "Request services"],
+  ["/clients", "Client resources"], ["/deaf-and-hard-of-hearing", "Community resources"], ["/blog", "Communication access blog"], ["/contact", "Request services"],
   ["/mentorship", "Mentorship Program"], ["/mentorship/mentor-profile", "ASL interpreter mentor profile"],
 ];
 
@@ -356,6 +357,28 @@ function articleDirectory(published, limit = 100) {
   return '<section><h2>' + (limit < 100 ? "Latest communication access articles" : "Published articles") + '</h2><ul>' + entries + '</ul></section>';
 }
 
+function resourceFallback(page) {
+  const e = escapeHtml;
+  const a = (href, name) => '<a href="' + e(href) + '">' + e(name) + '</a>';
+  const lists = list => '<ul>' + list.map(({title, href, copy, description}) => '<li>' + a(href,title) + '<p>' + e(copy || description || "") + '</p></li>').join("") + '</ul>';
+  const photo = image => '<img src="' + e(image.src) + '" alt="' + e(image.alt) + '" width="1440" height="960" style="width:100%;max-width:650px;height:auto;border-radius:12px" loading="lazy">';
+  const actions = '<p>' + a(page.primary.to,page.primary.label) + ' · ' + a(page.secondary.to,page.secondary.label) + '</p>';
+  const tools = {
+    booking: '<h2>Assignment preparation checklist</h2><ul><li>Date, time, time zone and location or platform</li><li>Communication preferences, setting and participants</li><li>Preparation materials, team needs, technology and contact</li><li>Quote, cancellation terms and written confirmation</li></ul>' + a("/contact#request-form","Request services"),
+    access: '<h2>Create your accommodation request</h2><p>Share your situation, date, preferred communication support and accessible contact method with the organization arranging the service. Ask them to confirm arrangements before the appointment or event.</p><p>Suggested message: Hello, I am requesting communication access for my upcoming [appointment or event]. My preferred communication support is [your preference]. Please confirm the arrangements or contact me directly in an accessible format to discuss alternatives. Thank you.</p>',
+    feedback: '<h2>Prepare your feedback</h2><p>Contact MLS to share feedback in written English or arrange a secure way to share ASL video or another accessible format. Include only necessary assignment details.</p>' + a("mailto:m.stubbs@miqueaslanguagesolutions.com","Email MLS") + " · " + a("tel:+13213798010","Call MLS"),
+    directory: '<h2>Explore the resource directory</h2>' + lists(directoryResources),
+  };
+  return '<article><h1>' + e(page.headline) + '</h1><p>' + e(page.intro) + '</p>' + actions + photo(page.hero) + '</article>'
+    + (page.navigation ? '<section><h2>Explore resources</h2>' + lists(page.navigation) + '</section>' : "")
+    + (page.tool ? '<section id="resource-tool">' + tools[page.tool] + '</section>' : "")
+    + (page.pricing ? '<section><h2>Minimum booking periods</h2><p>In-person: 2 hours. Video remote: 1 hour. Per interpreter unless otherwise agreed.</p><h2>When plans change</h2><p>More than 72 hours: 0%; 24–72 hours: 50%; less than 24 hours or no-show: 100%. Review confirmed terms and client policies.</p></section>' : "")
+    + page.sections.map(section => '<section><h2>' + e(section.title) + '</h2><p>' + e(section.intro) + '</p>' + (section.image ? photo(section.image) : "") + '<ul>' + section.items.map(item => '<li><h3>' + (item.href ? a(item.href,item.title) : e(item.title)) + '</h3><p>' + e(item.text) + '</p></li>').join("") + '</ul></section>').join("")
+    + (page.sources?.length ? '<section><h2>Trusted resources</h2>' + lists(page.sources) + '</section>' : "")
+    + (page.related?.length ? '<section><h2>Keep exploring.</h2>' + lists(page.related) + '</section>' : "")
+    + '<p>Illustrative photography; not actual MLS clients or staff.</p>';
+}
+
 export async function staticFallbackForRoute(path, meta, published = []) {
   const title = meta.title.split("|")[0].trim();
   const description = meta.description || "";
@@ -364,7 +387,8 @@ export async function staticFallbackForRoute(path, meta, published = []) {
   const more = extraContent(path);
   const headingTag = path === "/" ? "h2" : "h1";
   const homeHero = path === "/" ? '<section class="mls-v2-home mls-v2-hero"><div class="mls-v2-hero-media"><div class="mls-v2-hero-photo-motion"><img src="/home-hero.webp" srcset="/home-hero-mobile.webp 800w, /home-hero.webp 1448w" sizes="(max-width: 850px) 100vw, 64vw" alt="Participants communicating during a professional meeting with ASL interpreting" fetchpriority="high" class="mls-v2-hero-image"></div></div><div class="mls-v2-hero-scrim" aria-hidden="true"></div><div class="mls-v2-frame mls-v2-hero-grid"><div class="mls-v2-hero-copy"><p class="mls-v2-kicker">ASL / English interpreting &amp; translation</p><h1>Communication <em>that connects us.</em></h1><p class="mls-v2-hero-intro">Professional interpreting and translation that put Deaf and hard-of-hearing people, organizations and communities at the center.</p><div class="mls-v2-hero-buttons"><a href="/contact#request-form" class="mls-v2-primary">Request an Interpreter</a><a href="/services" class="mls-v2-secondary">Explore Services</a></div><div class="mls-v2-coverage"><span>In-person in Florida</span><span>Remote nationwide</span></div></div></div></section>' : "";
-  const sections = isArticle
+  const resourcePage = resourcePages[path];
+  const sections = resourcePage ? resourceFallback(resourcePage) : isArticle
     ? '<article><h1>' + escapeHtml(title) + '</h1><p>' + escapeHtml(description) + '</p>' + article + '</article>'
     : '<article><' + headingTag + '>' + escapeHtml(title) + '</' + headingTag + '>' + '<p>' + escapeHtml(description) + '</p>' + more + '</article>';
 
@@ -388,9 +412,9 @@ export async function staticFallbackForRoute(path, meta, published = []) {
   const articlesSection = path === "/blog" ? articleDirectory(published) : path === "/" ? articleDirectory(published, 5) : curatedLinks.length ? '<section><h2>From MLS Insights</h2>' + links(curatedLinks) + '</section>' : "";
   const mentoringSection = (path === "/" || path === "/interpreter-community" || path === "/mentorship" || path === "/mentorship/mentor-profile" || path === "/mentorship/interest-form" || path === "/interpreters")
     ? '<section><h2>Interpreting mentorship</h2>' + links(mentoringLinks) + "</section>" : "";
-  const faqs = Object.hasOwn(serviceFaqs, path) ? serviceFaqs[path] : [];
+  const faqs = resourcePage?.faqs || (Object.hasOwn(serviceFaqs, path) ? serviceFaqs[path] : []);
   const faqSection = faqs.length ? '<section class="mls-static-faq" aria-labelledby="mls-story-faq"><h2 id="mls-story-faq">Good to know.</h2>' + faqs.map(({question, answer}) => '<details><summary>' + escapeHtml(question) + '</summary><p>' + escapeHtml(answer) + '</p></details>').join("") + '</section>' : "";
-  const requestSection = path === "/contact"
+  const requestSection = resourcePage ? "" : path === "/contact"
     ? '<p>To request services, email <a href="mailto:m.stubbs@miqueaslanguagesolutions.com">m.stubbs@miqueaslanguagesolutions.com</a> or call <a href="tel:+13213798010">(321) 379-8010</a>.</p>'
     : '<p><a href="/contact">Request an interpreter or discuss a translation project</a></p>';
 
