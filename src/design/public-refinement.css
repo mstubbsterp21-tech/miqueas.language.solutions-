@@ -1,0 +1,61 @@
+/* MLS design standard: image-led links, editorial hierarchy, accessible controls.
+   Existing brand tokens, routes, conversion actions and content remain the source of truth. */
+.mls-quiet-public {
+  --mls-editorial-radius: .7rem;
+  --mls-editorial-width: 76rem;
+}
+.mls-quiet-public main { isolation: isolate; }
+.mls-quiet-public :is(h1,h2,h3,h4) { text-wrap: balance; }
+.mls-quiet-public :is(a,button,summary):focus-visible { outline: 3px solid var(--mls-focus, #a44626); outline-offset: 4px; }
+.mls-visual-intro { max-width: 52ch; margin-top: .7rem; color: var(--mls-body); line-height: 1.65; }
+.mls-home-editorial-grid, .mls-service-family-grid, .mls-home-settings-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(1rem,2.8vw,2.2rem); list-style:none; padding:0; margin:0; }
+.mls-home-editorial-grid > li, .mls-home-settings-grid > li { min-width:0; }
+.mls-editorial-tile { min-width:0; height:100%; display:flex; flex-direction:column; color:var(--mls-charcoal); text-decoration:none; border-block-end:1px solid var(--mls-border); padding-block-end:1.1rem; }
+.mls-editorial-tile-image { aspect-ratio:3/2; overflow:hidden; background:var(--mls-muted-surface); border-radius:var(--mls-editorial-radius); }
+.mls-editorial-tile-image img, .mls-resource-tile-photo { display:block; width:100%; height:100%; object-fit:cover; object-position:center; border-radius:var(--mls-editorial-radius); transition:transform 350ms cubic-bezier(.22,1,.36,1); }
+.mls-resource-tile-photo { aspect-ratio:3/2; height:auto; }
+.mls-editorial-tile-body { padding:.95rem 0 .15rem; display:flex; flex-direction:column; flex:1; }
+.mls-editorial-tile h3,.mls-editorial-tile h4 { font-size:clamp(1.12rem,1.55vw,1.4rem); font-weight:720; line-height:1.25; margin:0; }
+.mls-editorial-tile p { margin:.55rem 0 0; font-size:.94rem; color:var(--mls-body); line-height:1.65; flex:1; }
+.mls-editorial-tile-link { display:inline-flex; align-items:center; gap:.5rem; color:var(--mls-brand-ink); font-size:.85rem; font-weight:700; margin-top:.8rem; min-height:40px; }
+.mls-editorial-tile:hover h3,.mls-editorial-tile:hover h4 { color:var(--mls-brand-ink); text-decoration:underline; text-underline-offset:.22rem; }
+.mls-editorial-tile:hover .mls-editorial-tile-image img { transform:scale(1.025); }
+.mls-home-settings-grid { margin-top:2rem; position:relative; }
+.mls-setting-editorial { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.55rem .65rem; padding:0 0 .9rem; border-bottom:1px solid var(--mls-border); text-decoration:none; color:var(--mls-charcoal); }
+.mls-setting-editorial-photo { aspect-ratio:3/2; grid-column:1/-1; overflow:hidden; border-radius:var(--mls-editorial-radius); background:var(--mls-muted-surface); }
+.mls-setting-editorial-photo img { display:block; width:100%; height:100%; object-fit:cover; object-position:center; }
+.mls-setting-editorial-copy { min-width:0; padding-top:.25rem; }
+.mls-setting-editorial-copy h3 { font-size:clamp(1.15rem,1.8vw,1.5rem); }
+.mls-setting-editorial-copy p { color:var(--mls-body); line-height:1.55; margin-top:.35rem; font-size:.9rem; }
+.mls-setting-editorial > svg { margin-top:.4rem; color:var(--mls-brand-ink); transition:transform 180ms ease; }
+.mls-setting-editorial:hover h3 { color:var(--mls-brand-ink); text-decoration:underline; text-underline-offset:.2em; }
+.mls-setting-editorial:hover > svg { transform:translateX(3px); }
+.mls-v2-home .mls-v2-bridge { opacity:.18; }
+.mls-service-families { display:grid; grid-template-columns:minmax(0,1fr); gap:clamp(2.5rem,5vw,4.5rem); }
+.mls-service-family { min-width:0; }
+.mls-service-family-header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:.25rem 1rem; margin-bottom:1rem; }
+.mls-service-family-header h3 { font-size:clamp(1.45rem,2.3vw,2rem); font-weight:700; letter-spacing:-.025em; }
+.mls-service-family-header p { color:var(--mls-body); line-height:1.5; }
+.mls-resource-landing-hero { position:relative; isolation:isolate; background:#35221b; color:#fff8ef; overflow:hidden; min-height:clamp(20rem,30vw,28rem); display:grid; align-items:center; }
+.mls-resource-landing-hero > img { position:absolute; inset:0; height:100%; width:100%; object-fit:cover; object-position:center; z-index:-2; }
+.mls-resource-landing-hero::before { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(90deg,rgba(32,18,14,.96),rgba(32,18,14,.8) 45%,rgba(32,18,14,.25)); }
+.mls-resource-landing-hero > div { width:100%; }
+.mls-resource-landing-hero :is(h1,p) { color:#fff8ef !important; }
+.mls-resource-landing-hero h1 { font-size:clamp(2.6rem,5.8vw,4.7rem); line-height:1.04; }
+.mls-v2-home .mls-v2-finder { align-items:center; margin-top:1.6rem; }
+.mls-v2-home .mls-v2-quote-box { border-radius:0 .65rem .65rem 0; }
+.mls-quiet-public .mls-v2-header { box-shadow:0 2px 12px rgba(37,18,12,.08); }
+.mls-quiet-public .mls-v2-footer { border-top:1px solid rgba(255,225,197,.12); }
+@media (min-width:1050px) { .mls-home-editorial-grid,.mls-home-settings-grid { grid-template-columns:repeat(4,minmax(0,1fr)); } .mls-service-family-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:600px) {
+  .mls-home-editorial-grid,.mls-home-settings-grid,.mls-service-family-grid { grid-template-columns:minmax(0,1fr); gap:1.6rem; }
+  .mls-setting-editorial-photo { aspect-ratio:3/2; }
+  .mls-editorial-tile-body { padding:.9rem 0 .1rem; }
+  .mls-resource-landing-hero::before { background:linear-gradient(0deg,rgba(32,18,14,.97),rgba(32,18,14,.85) 48%,rgba(32,18,14,.32)); }
+  .mls-resource-landing-hero > div { padding-top:12rem; padding-bottom:2.3rem; }
+}
+html:is([data-a11y-high-contrast="true"],[data-a11y-solid-backgrounds="true"]) .mls-resource-landing-hero > img { display:none; }
+html:is([data-a11y-high-contrast="true"],[data-a11y-solid-backgrounds="true"]) .mls-resource-landing-hero { min-height:0; }
+html:is([data-a11y-high-contrast="true"],[data-a11y-solid-backgrounds="true"]) .mls-resource-landing-hero > div { padding-block:3rem; }
+@media(prefers-reduced-motion:reduce), (hover:none) { .mls-editorial-tile:hover .mls-editorial-tile-image img,.mls-setting-editorial:hover > svg { transform:none; } }
+html[data-a11y-reduce-motion="true"] :is(.mls-editorial-tile-image img,.mls-setting-editorial > svg) { transform:none !important; transition:none !important; }

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, MotionConfig } from "framer-motion";
 import {
   BarChart3, Bell, BookOpen, Building2, CalendarDays, Check,
   CircleDollarSign, ClipboardCheck, Clock3, FileText, GripVertical, LayoutDashboard, Menu,
@@ -129,8 +129,17 @@ function pageBackground(personalization, theme, dark) {
   return "linear-gradient(155deg, #fbf8f4 0%, #f5f0eb 100%)";
 }
 
-function AppShellContent({ role, section, setSection, user, personalization, accountName, unread = 0, navBadges = {}, refreshing, refresh, timeZone, onTimeZoneChange, savingTimeZone = false, children, overlays }) {
+function AppShellContent({ role, section, setSection, user, personalization, accountName, unread = 0, navBadges = {}, refreshing, refresh, timeZone, onTimeZoneChange, savingTimeZone = false, children, overlays, reviewOnly = false }) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const drawerRef = useRef(null);
+  const drawerTriggerRef = useRef(null);
+  useEffect(() => {
+    const media = window.matchMedia("(min-width: 1024px)");
+    const closeDesktop = () => { if (media.matches) setMobileOpen(false); };
+    media.addEventListener("change", closeDesktop);
+    return () => media.removeEventListener("change", closeDesktop);
+  }, []);
+  const [reducedMotion, setReducedMotion] = useState(() => document.documentElement.dataset.a11yReduceMotion === "true");
   const previousSection = useRef({ role, section: section === "notifications" ? "home" : section });
   useEffect(() => {
     if (section !== "notifications") previousSection.current = { role, section };
@@ -139,17 +148,27 @@ function AppShellContent({ role, section, setSection, user, personalization, acc
   const [siteDark, setSiteDark] = useState(() => typeof document !== "undefined" && document.documentElement.dataset.theme === "dark");
   useEffect(() => {
     const root = document.documentElement;
-    const update = () => setSiteDark(root.dataset.theme === "dark");
+    const update = () => { setSiteDark(root.dataset.theme === "dark"); setReducedMotion(root.dataset.a11yReduceMotion === "true"); };
     const observer = new MutationObserver(update);
-    observer.observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+    observer.observe(root, { attributes: true, attributeFilter: ["data-theme", "data-a11y-reduce-motion"] });
     update();
     return () => observer.disconnect();
   }, []);
   useEffect(() => {
     if (!mobileOpen) return;
-    const closeOnEscape = (event) => { if (event.key === "Escape") setMobileOpen(false); };
-    document.addEventListener("keydown", closeOnEscape);
-    return () => document.removeEventListener("keydown", closeOnEscape);
+    const previous = drawerTriggerRef.current || document.activeElement;
+    const frame = requestAnimationFrame(() => drawerRef.current?.querySelector("button")?.focus());
+    const onKey = (event) => {
+      if (event.key === "Escape") { event.preventDefault(); setMobileOpen(false); }
+      if (event.key === "Tab") {
+        const items = [...(drawerRef.current?.querySelectorAll('button:not([disabled]), a[href], select:not([disabled]), [tabindex="0"]') || [])].filter(node => node.getClientRects().length);
+        const first = items[0], last = items[items.length - 1];
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => { cancelAnimationFrame(frame); document.removeEventListener("keydown", onKey); if (previous?.isConnected) previous.focus(); };
   }, [mobileOpen]);
   const customization = useCardCustomization();
   const defaultNavigation = roleNavigation[role] || roleNavigation.interpreter;
@@ -210,12 +229,13 @@ function AppShellContent({ role, section, setSection, user, personalization, acc
         <button type="button" onClick={refresh} disabled={refreshing || customization.navigationEditing} style={{ color: theme.onSidebar }} className="mb-2 flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl border border-white/20 bg-white/10 px-4 py-3 text-sm font-black opacity-85 transition hover:bg-white/15 hover:opacity-100 disabled:opacity-50">
           <RefreshCcw size={16} className={refreshing ? "animate-spin" : ""} />Sync now
         </button>
-        <div className="mt-2"><PortalSignOutButton /></div>
+        {!reviewOnly && <div className="mt-2"><PortalSignOutButton /></div>}
       </div>
     </>
   );
 
   return (
+    <MotionConfig reducedMotion={reducedMotion ? "always" : "user"}>
     <div
       className={cx("mls-portal-theme mls-portal-premium min-h-[100dvh] overflow-x-hidden text-slate-900", dark && "mls-dark-theme")}
       data-portal-role={role}
@@ -226,14 +246,15 @@ function AppShellContent({ role, section, setSection, user, personalization, acc
       data-nav-editing={customization.navigationEditing ? "true" : "false"}
       style={{ ...portalThemeVariables(theme), background: pageBackground(personalization, theme, dark) }}
     >
+      <a className="mls-portal-skip" href="#mls-workspace-content">Skip to workspace content</a>
       <div className="mls-portal-ambient pointer-events-none fixed inset-0" aria-hidden="true" />
-      <div className="mls-portal-frame relative grid min-h-[100dvh] lg:grid-cols-[248px_minmax(0,1fr)]">
+      <div className="mls-portal-frame relative grid min-h-[100dvh] lg:grid-cols-[248px_minmax(0,1fr)]" inert={mobileOpen || undefined}>
         <aside className="mls-portal-sidebar sticky top-0 hidden h-[100dvh] flex-col overflow-hidden lg:flex" style={{ backgroundColor: theme.sidebar, color: theme.onSidebar }}>{sidebar}</aside>
         <div className="mls-shell-content min-w-0">
           <header className="mls-portal-header sticky top-0 z-50 border-b px-3 pb-2.5 backdrop-blur-xl sm:px-4 sm:pb-3 lg:px-7">
             <div className="flex items-center gap-2 sm:gap-3">
-              <button type="button" onClick={() => setMobileOpen(true)} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl lg:hidden" style={{ backgroundColor: theme.sidebar, color: theme.onSidebar }} aria-label="Open navigation" aria-expanded={mobileOpen}><Menu size={20} /></button>
-              <div className="mls-header-location min-w-0 flex-1"><p className="mls-header-title truncate">{active?.[1] || "MLS"}</p></div>
+              <button type="button" onClick={(event) => { drawerTriggerRef.current = event.currentTarget; setMobileOpen(true); }} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl lg:hidden" style={{ backgroundColor: theme.sidebar, color: theme.onSidebar }} aria-label="Open navigation" aria-expanded={mobileOpen}><Menu size={20} /></button>
+              <div className="mls-header-location min-w-0 flex-1"><p className="mls-header-role lg:hidden">{pretty(role)} portal</p><p className="mls-header-title truncate">{active?.[1] || "MLS"}</p></div>
               <div className="mls-header-control ml-auto flex shrink-0 items-center gap-1.5 rounded-xl border bg-white p-1.5 sm:gap-2">
                 <Clock3 size={16} className="ml-1 shrink-0" style={{ color: theme.primaryInk }} />
                 <span className="relative whitespace-nowrap px-1 text-[10px] font-black text-slate-500 sm:hidden">
@@ -249,7 +270,7 @@ function AppShellContent({ role, section, setSection, user, personalization, acc
               </button>
             </div>
           </header>
-          <main data-card-size={cardSize} data-card-shape={cardShape} className="mls-portal-content relative min-w-0 max-w-full p-3 sm:p-4 md:p-6 lg:p-7">
+          <main id="mls-workspace-content" tabIndex={-1} data-card-size={cardSize} data-card-shape={cardShape} className="mls-portal-content relative min-w-0 max-w-full p-3 sm:p-4 md:p-6 lg:p-7">
             <AnimatePresence mode="wait">
               <motion.div key={`${role}-${section}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.12 }}>{children}</motion.div>
             </AnimatePresence>
@@ -260,7 +281,7 @@ function AppShellContent({ role, section, setSection, user, personalization, acc
       <AnimatePresence>
         {mobileOpen && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[110] bg-[#1c100c]/70 backdrop-blur-sm lg:hidden" onMouseDown={(event) => event.target === event.currentTarget && setMobileOpen(false)}>
-            <motion.aside initial={{ x: -320 }} animate={{ x: 0 }} exit={{ x: -320 }} transition={{ type: "spring", stiffness: 260, damping: 28 }} style={{ backgroundColor: theme.sidebar, color: theme.onSidebar }} role="dialog" aria-modal="true" aria-label="Workspace navigation" className="mls-mobile-drawer flex h-[100dvh] w-[88%] max-w-[330px] flex-col overflow-hidden pt-[env(safe-area-inset-top)] shadow-2xl">
+            <motion.aside ref={drawerRef} initial={{ x: -320 }} animate={{ x: 0 }} exit={{ x: -320 }} transition={{ type: "spring", stiffness: 260, damping: 28 }} style={{ backgroundColor: theme.sidebar, color: theme.onSidebar }} role="dialog" aria-modal="true" aria-label="Workspace navigation" className="mls-mobile-drawer flex h-[100dvh] w-[88%] max-w-[330px] flex-col overflow-hidden pt-[env(safe-area-inset-top)] shadow-2xl">
               <button type="button" onClick={() => setMobileOpen(false)} className="absolute right-4 z-20 flex h-10 w-10 items-center justify-center rounded-full bg-black/20" style={{ top: "max(1rem, env(safe-area-inset-top))", color: theme.onSidebar }} aria-label="Close navigation"><X size={18} /></button>
               {sidebar}
             </motion.aside>
@@ -268,18 +289,19 @@ function AppShellContent({ role, section, setSection, user, personalization, acc
         )}
       </AnimatePresence>
 
-      <nav className={cx("mls-mobile-nav fixed inset-x-3 z-50 grid grid-flow-col auto-cols-fr rounded-[1.2rem] border bg-white/95 p-1.5 shadow-lg backdrop-blur-xl transition lg:hidden", customization.navigationEditing && "pointer-events-none opacity-35")} style={{ bottom: "max(.75rem, env(safe-area-inset-bottom))" }} aria-label="Primary navigation">
+      <nav className={cx("mls-mobile-nav fixed inset-x-3 z-50 grid grid-flow-col auto-cols-fr rounded-[1.2rem] border bg-white/95 p-1.5 shadow-lg backdrop-blur-xl transition lg:hidden", customization.navigationEditing && "pointer-events-none opacity-35")} style={{ bottom: "max(.75rem, env(safe-area-inset-bottom))" }} inert={mobileOpen || undefined} aria-label="Primary navigation">
         {mobileNavigation.map((item) => <MobileNavButton key={item[0]} item={item} active={section === item[0]} badge={navBadges[item[0]] || 0} primary={primary} accent={accent} onPrimary={theme.onPrimary} onAccent={theme.onAccent} onClick={navigate} onLongPress={() => startNavigationEditing(true)} />)}
-        <button type="button" aria-label="More navigation" aria-expanded={mobileOpen} onClick={() => setMobileOpen(true)} className={cx("mls-mobile-more relative flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5", section !== "notifications" && !mobileNavigation.some((item) => item[0] === section) && "mls-mobile-more-active")}><Menu size={20} /><span className="w-full truncate text-center text-[10px] font-bold leading-tight">More</span></button>
+        <button type="button" aria-label="More navigation" aria-expanded={mobileOpen} onClick={(event) => { drawerTriggerRef.current = event.currentTarget; setMobileOpen(true); }} className={cx("mls-mobile-more relative flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5", section !== "notifications" && !mobileNavigation.some((item) => item[0] === section) && "mls-mobile-more-active")}><Menu size={20} /><span className="w-full truncate text-center text-[10px] font-bold leading-tight">More</span></button>
       </nav>
 
       {overlays}
 
       {customization.cardEditing && <div className="mls-card-edit-toolbar fixed inset-x-3 z-[100] mx-auto flex max-w-xl items-center justify-between gap-3 rounded-2xl border border-black/10 bg-white/95 p-3 text-slate-800 shadow-2xl backdrop-blur-xl" style={{ bottom: "calc(5.8rem + env(safe-area-inset-bottom))" }}><div className="min-w-0"><p className="truncate text-sm font-black">Editing page cards</p><p className="truncate text-[10px] text-slate-500">Drag the grip. Tap S, M, or L to resize.</p>{customization.saveError && <p className="mt-1 truncate text-[10px] font-bold text-rose-700">{customization.saveError}</p>}</div><button type="button" onClick={customization.stopCardEditing} className="inline-flex min-h-10 shrink-0 items-center gap-1 rounded-xl bg-[#721100] px-4 text-xs font-black text-white"><Check size={14} />{customization.saving ? "Saving…" : "Done"}</button></div>}
     </div>
+    </MotionConfig>
   );
 }
 
 export default function AppShell(props) {
-  return <CardCustomizationProvider role={props.role} section={props.section} layout={props.layout}><AppShellContent {...props} /></CardCustomizationProvider>;
+  return <CardCustomizationProvider role={props.role} section={props.section} layout={props.layout} reviewOnly={props.reviewOnly}><AppShellContent {...props} /></CardCustomizationProvider>;
 }

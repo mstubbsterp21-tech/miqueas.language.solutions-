@@ -11,6 +11,8 @@ import PortalEntryFrame, { QuietSkeleton } from './components/PortalEntryFrame';
 
 const App = preloadable(() => import('./App'));
 const PortalAppRouterHub = preloadable(() => import('./PortalAppRouterHub'));
+const PortalDesignReview = preloadable(() => import('./design/PortalDesignReview'));
+const isDesignReview = path => (import.meta.env.DEV || import.meta.env.VITE_MLS_DESIGN_REVIEW === 'true') && /^\/design-review\/?$/.test(path);
 
 function RoutePlaceholder() {
   const { pathname } = useLocation();
@@ -64,6 +66,7 @@ class AppRenderBoundary extends React.Component {
 function RootRouter() {
   const { pathname } = useLocation();
   const portal = isPortalPath(pathname);
+  if (isDesignReview(pathname)) return <AppRenderBoundary key="design-review"><PortalDesignReview /></AppRenderBoundary>;
 
   return (
     <AppRenderBoundary key={portal ? "portal" : "website"}>
@@ -95,7 +98,7 @@ const root = document.getElementById('root');
 
 // Load only the requested site and page before replacing the server-rendered
 // content. Public visits never initialize Clerk, private data, or portal CSS.
-const initial = portal
+const initial = isDesignReview(window.location.pathname) ? PortalDesignReview.preload() : portal
   ? PortalAppRouterHub.preload()
   : Promise.all([App.preload(), preloadPublicRoute(window.location.pathname)]);
 
@@ -144,7 +147,7 @@ if (!portal && !navigator.connection?.saveData && !/(^|-)2g$|3g/.test(navigator.
   }).catch(() => {});
 }
 
-if ('serviceWorker' in navigator && import.meta.env.PROD) {
+if ('serviceWorker' in navigator && import.meta.env.PROD && !isDesignReview(window.location.pathname)) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('/sw.js').catch((error) => {
       console.warn('MLS app service worker registration failed', error);

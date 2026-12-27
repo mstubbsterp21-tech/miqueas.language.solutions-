@@ -408,8 +408,16 @@ function FluidCardEditorRuntime({ editing, setSelectedCardId, setDraggingCardId,
   return null;
 }
 
-export function CardCustomizationProvider({ role, section, layout, children }) {
+// The isolated design viewer has no Clerk context or persistence. The ordinary
+// portal always uses the authenticated wrapper and the existing save endpoint.
+export function CardCustomizationProvider({ reviewOnly = false, ...props }) {
+  return reviewOnly ? <CardCustomizationState {...props} session={null} /> : <AuthenticatedCardCustomization {...props} />;
+}
+function AuthenticatedCardCustomization(props) {
   const { session } = useSession();
+  return <CardCustomizationState {...props} session={session} />;
+}
+function CardCustomizationState({ role, section, layout, children, session }) {
   const [tabPreferences, setTabPreferences] = useState(() => normalizePreferences(layout?.tab_card_preferences));
   const [navOrder, setNavOrder] = useState(() => Array.isArray(layout?.nav_order) ? layout.nav_order : []);
   const [cardEditing, setCardEditing] = useState(false);

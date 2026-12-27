@@ -147,3 +147,12 @@
 @media (max-width: 760px) {
   .mls-story-vri-intro,.mls-story-vri-checklist { grid-template-columns: 1fr; gap: 0; }
 }
+
+/* Shared editorial refinements retain full signing space and setting-specific photos. */
+.mls-story-hero { grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr); }
+.mls-story-hero-copy { padding:clamp(1.8rem,4vw,3.6rem); }
+.mls-story-photo { padding:clamp(.85rem,1.9vw,1.5rem) clamp(.85rem,1.9vw,1.5rem) clamp(.85rem,1.9vw,1.5rem) 0; }
+.mls-story-hero .mls-story-photo img { width:100%; height:auto; object-fit:contain; }
+.mls-story-button { border-radius:.65rem; box-shadow:none; }
+.mls-story-hero-more,.mls-story-textlink { min-height:44px; }
+@media(max-width:1100px){ .mls-story-hero { grid-template-columns:1fr; } .mls-story-hero .mls-story-photo { padding:0; } }

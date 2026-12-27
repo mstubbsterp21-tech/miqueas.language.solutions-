@@ -42,7 +42,7 @@ function QueueItem({ icon: Icon = ClipboardCheck, title, text, badge, onClick, t
     violet: "bg-violet-50 text-violet-700",
     green: "bg-emerald-50 text-emerald-700",
   };
-  return <button type="button" onClick={onClick} className="group grid w-full grid-cols-[auto_minmax(0,1fr)] items-start gap-3 rounded-2xl border border-slate-200 bg-white p-4 text-left transition hover:border-[#dd7d00]/45 hover:shadow-md sm:grid-cols-[auto_minmax(0,1fr)_auto]">
+  return <button type="button" onClick={onClick} className="mls-home-queue-item group grid w-full grid-cols-[auto_minmax(0,1fr)] items-start gap-3 rounded-2xl border border-slate-200 bg-white p-4 text-left transition hover:border-[#dd7d00]/45 hover:shadow-md sm:grid-cols-[auto_minmax(0,1fr)_auto]">
     <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${colors[tone] || colors.gold}`}><Icon size={17} /></span>
     <span className="min-w-0 flex-1">
       <span className="block break-words font-black text-slate-900">{title}</span>
@@ -56,7 +56,7 @@ function ScheduleItem({ assignment, onClick, note }) {
   const date = assignment.start_at ? new Date(assignment.start_at) : null;
   const month = date ? formatInPortalTimeZone(date, { year: undefined, day: undefined, hour: undefined, minute: undefined, timeZoneName: undefined }) : "TBD";
   const day = date ? formatInPortalTimeZone(date, { year: undefined, month: undefined, hour: undefined, minute: undefined, timeZoneName: undefined }) : "—";
-  return <button type="button" onClick={onClick} className="group flex w-full items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-3 text-left transition hover:border-[#dd7d00]/45 hover:bg-white hover:shadow sm:gap-4">
+  return <button type="button" onClick={onClick} className="mls-home-schedule-item group flex w-full items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-3 text-left transition hover:border-[#dd7d00]/45 hover:bg-white hover:shadow sm:gap-4">
     <span className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-2xl bg-[#721100] text-white sm:h-14 sm:w-14"><span className="text-[9px] font-black uppercase tracking-[.1em] text-[#f6b34c] sm:text-[10px]">{month}</span><span className="text-lg font-black leading-none sm:text-xl">{day}</span></span>
     <span className="min-w-0 flex-1"><span className="block text-sm font-black text-slate-900">{assignment.service_type || "Interpreter service"}</span><span className="mt-1 line-clamp-2 block text-xs leading-5 text-slate-500">{note || `${formatDate(assignment.start_at)} · ${assignment.delivery_mode || "Details in portal"}`}</span></span>
     <ArrowRight size={15} className="shrink-0 text-slate-300 transition group-hover:translate-x-1 group-hover:text-[#721100]" />
@@ -64,13 +64,13 @@ function ScheduleItem({ assignment, onClick, note }) {
 }
 
 function CompactEmpty({ icon: Icon, title, text }) {
-  return <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-5 py-8 text-center"><span className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-[#721100]/10 text-[#721100]"><Icon size={20} /></span><p className="mt-3 font-black text-slate-900">{title}</p><p className="mx-auto mt-1 max-w-md text-xs leading-5 text-slate-500">{text}</p></div>;
+  return <div className="mls-home-empty rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-5 py-8 text-center"><span className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-[#721100]/10 text-[#721100]"><Icon size={20} /></span><p className="mt-3 font-black text-slate-900">{title}</p><p className="mx-auto mt-1 max-w-md text-xs leading-5 text-slate-500">{text}</p></div>;
 }
 
 function Announcements({ items = [], actions }) {
   return <Card>
     <SectionHeader title="Announcements" action={<ViewAll onClick={() => actions.go("communications")}>Open all</ViewAll>} />
-    <div className="mt-5 space-y-3">
+    <div className="mls-home-list mt-5 space-y-3">
       {items.slice(0, 3).map((item) => <button key={item.id} type="button" onClick={() => actions.go("communications")} className="flex w-full gap-3 rounded-2xl bg-slate-50 p-4 text-left transition hover:bg-[#fff8f2]">
         <span className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${item.read_at ? "bg-slate-300" : "bg-[#dd7d00]"}`} />
         <span className="min-w-0 flex-1"><span className="block break-words text-sm font-black text-slate-900">{item.title}</span><span className="mt-1 line-clamp-3 block break-words text-xs leading-5 text-slate-500">{item.body}</span></span>
@@ -118,8 +118,8 @@ function AdminHome({ workspace, app, v2, actions, layout }) {
   const statusText = queue.length ? `${queue.length} priority item${queue.length === 1 ? "" : "s"} need a decision.` : "All operational queues are clear.";
 
   const sections = {
-    hero: <Hero title="MLS command center" text={statusText} actions={<><Action tone="gold" onClick={() => actions.go("assignments")}>Operations</Action><Action onClick={() => actions.go("communications")}>Communications</Action></>} />,
-    metrics: <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    hero: <Hero title="Operations overview" text={statusText} actions={<><Action tone="gold" onClick={() => actions.go("assignments")}>View operations</Action><Action onClick={() => actions.go("communications")}>Communications</Action></>} />,
+    metrics: <div className="mls-home-metrics grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <Metric icon={Users} name="Need staffing" value={unstaffed.length} note="Assignments without a team" color="#be123c" onClick={() => actions.go("assignments")} />
       <Metric icon={CircleDollarSign} name="Financial reviews" value={financeReviews} note="Time and expenses submitted" color="#1d4ed8" onClick={() => actions.go("finance")} />
       <Metric icon={ShieldCheck} name="Onboarding" value={pendingOnboarding.length} note="Interpreter records in progress" color="#6d28d9" onClick={() => actions.go("compliance")} />
@@ -127,13 +127,13 @@ function AdminHome({ workspace, app, v2, actions, layout }) {
     </div>,
     widgets: layout?.enabled_widgets?.length ? <PortalWidgets layout={layout} /> : null,
     decision_queue: <Card>
-        <SectionHeader title="Decision queue" action={<ViewAll onClick={() => actions.go("assignments")}>Assignments</ViewAll>} />
-        <div className="mt-5 space-y-3">{queue.slice(0, 8).map((item, index) => <QueueItem key={`${item.title}-${index}`} {...item} />)}{!queue.length && <CompactEmpty icon={ShieldCheck} title="Queue cleared" />}</div>
+        <SectionHeader title="Needs your attention" action={<ViewAll onClick={() => actions.go("assignments")}>Assignments</ViewAll>} />
+        <div className="mls-home-list mt-5 space-y-3">{queue.slice(0, 8).map((item, index) => <QueueItem key={`${item.title}-${index}`} {...item} />)}{!queue.length && <CompactEmpty icon={ShieldCheck} title="Queue cleared" />}</div>
       </Card>,
     priority_services: operationalActions.length ? <section><SectionHeader title="Priority services" action={<ViewAll onClick={() => actions.go("assignments")}>Open operations</ViewAll>} /><div className="mt-4 space-y-4">{operationalActions.slice(0, 2).map(({ assignment, records }) => <AdminOperationsCard key={assignment.id} assignment={assignment} records={records} onOpen={actions.openAssignment} />)}</div></section> : null,
     staffed_schedule: <Card>
           <SectionHeader title="Staffed schedule" action={<ViewAll onClick={() => actions.go("assignments")} />} />
-          <div className="mt-5 space-y-3">{staffed.slice(0, 4).map((item) => <ScheduleItem key={item.id} assignment={item} onClick={() => actions.openAssignment(item)} note={`${formatDate(item.start_at)} · ${(item.assignment_interpreters || []).length} assigned`} />)}{!staffed.length && <CompactEmpty icon={CalendarDays} title="No staffed assignments" />}</div>
+          <div className="mls-home-list mt-5 space-y-3">{staffed.slice(0, 4).map((item) => <ScheduleItem key={item.id} assignment={item} onClick={() => actions.openAssignment(item)} note={`${formatDate(item.start_at)} · ${(item.assignment_interpreters || []).length} assigned`} />)}{!staffed.length && <CompactEmpty icon={CalendarDays} title="No staffed assignments" />}</div>
         </Card>,
     announcements: <Announcements items={v2?.announcements} actions={actions} />,
   };
@@ -157,7 +157,7 @@ function ClientHome({ workspace, app, v2, actions, layout }) {
 
   const sections = {
     hero: <Hero title={workspace.user?.firstName ? `Welcome back, ${workspace.user.firstName}` : "Your services"} text={queue.length ? `${queue.length} item${queue.length === 1 ? " needs" : "s need"} your attention.` : "You’re caught up."} actions={<><Action tone="gold" onClick={actions.openRequest}>Request an interpreter</Action><Action onClick={() => actions.go("communications")}>Message MLS</Action></>} />,
-    metrics: <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    metrics: <div className="mls-home-metrics grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <Metric icon={ClipboardCheck} name="Needs action" value={queue.length} note="Approvals, files, or billing" color="#be123c" onClick={() => actions.go("requests")} />
       <Metric icon={CalendarDays} name="Upcoming services" value={upcoming.length} note="Confirmed and in progress" onClick={() => actions.go("assignments")} />
       <Metric icon={FileWarning} name="Requested files" value={docs.length} note="Secure document requests" color="#6d28d9" onClick={() => actions.go("documents")} />
@@ -165,13 +165,13 @@ function ClientHome({ workspace, app, v2, actions, layout }) {
     </div>,
     widgets: layout?.enabled_widgets?.length ? <PortalWidgets layout={layout} /> : null,
     action_queue: <Card>
-        <SectionHeader title="Your action queue" action={<ViewAll onClick={() => actions.go("requests")}>Open requests</ViewAll>} />
-        <div className="mt-5 space-y-3">{queue.slice(0, 8).map((item, index) => <QueueItem key={`${item.title}-${index}`} {...item} />)}{!queue.length && <CompactEmpty icon={ShieldCheck} title="You’re caught up" text="No quotes, agreements, documents, or payments are waiting." />}</div>
+        <SectionHeader title="Needs your attention" action={<ViewAll onClick={() => actions.go("requests")}>Open requests</ViewAll>} />
+        <div className="mls-home-list mt-5 space-y-3">{queue.slice(0, 8).map((item, index) => <QueueItem key={`${item.title}-${index}`} {...item} />)}{!queue.length && <CompactEmpty icon={ShieldCheck} title="You’re caught up" text="No quotes, agreements, documents, or payments are waiting." />}</div>
       </Card>,
-    next_service: upcoming[0] ? <section><SectionHeader title="Your next service" /><div className="mt-4"><ClientAssignmentCard assignment={upcoming[0]} onOpen={actions.openAssignment} onRepeat={actions.openRepeatRequest} onMessage={() => actions.go("communications")} /></div></section> : null,
+    next_service: upcoming[0] ? <section><SectionHeader title="Next service" /><div className="mt-4"><ClientAssignmentCard assignment={upcoming[0]} onOpen={actions.openAssignment} onRepeat={actions.openRepeatRequest} onMessage={() => actions.go("communications")} /></div></section> : null,
     upcoming_services: <Card>
           <SectionHeader title="Upcoming services" action={<ViewAll onClick={() => actions.go("assignments")} />} />
-          <div className="mt-5 space-y-3">{upcoming.slice(1, 5).map((item) => <ScheduleItem key={item.id} assignment={item} onClick={() => actions.openAssignment(item)} />)}{upcoming.length <= 1 && <CompactEmpty icon={CalendarDays} title={upcoming.length ? "No other services scheduled" : "Nothing scheduled"} />}</div>
+          <div className="mls-home-list mt-5 space-y-3">{upcoming.slice(1, 5).map((item) => <ScheduleItem key={item.id} assignment={item} onClick={() => actions.openAssignment(item)} />)}{upcoming.length <= 1 && <CompactEmpty icon={CalendarDays} title={upcoming.length ? "No other services scheduled" : "Nothing scheduled"} />}</div>
         </Card>,
     announcements: <Announcements items={v2?.announcements} actions={actions} />,
   };
@@ -205,26 +205,26 @@ function InterpreterHome({ workspace, operations, app, v2, actions, identityName
   const nextAssignment = upcoming[0];
 
   const sections = {
-    hero: <Hero title={`Welcome back${firstName ? `, ${firstName}` : ""}`} text={tasks.length ? <button type="button" onClick={tasks[0].onClick} className="rounded-md text-left font-bold text-white underline decoration-white/40 underline-offset-4 transition hover:decoration-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70">{tasks.length} readiness task{tasks.length === 1 ? " needs" : "s need"} attention.</button> : "You’re assignment-ready."} actions={<><Action tone="gold" onClick={() => actions.go("work")}>Work</Action><Action onClick={() => actions.go("schedule")}>Availability</Action></>} />,
-    metrics: <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    hero: <Hero title={`Welcome back${firstName ? `, ${firstName}` : ""}`} text={tasks.length ? <button type="button" onClick={tasks[0].onClick} className="rounded-md text-left font-bold text-white underline decoration-white/40 underline-offset-4 transition hover:decoration-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70">{tasks.length} readiness task{tasks.length === 1 ? " needs" : "s need"} attention.</button> : "You’re assignment-ready."} actions={<><Action tone="gold" onClick={() => actions.go("work")}>Browse work</Action><Action onClick={() => actions.go("schedule")}>Update availability</Action></>} />,
+    metrics: <div className="mls-home-metrics grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <Metric icon={CalendarDays} name="Assigned work" value={upcoming.length} note={nextAssignment ? `Next: ${formatDate(nextAssignment.start_at, { month: "short", day: "numeric" })}` : "No upcoming assignments"} onClick={() => actions.go("work")} />
       <Metric icon={Sparkles} name="Recommended" value={opportunities.length} note="Open assignments matched to you" color="#4338ca" onClick={() => actions.go("work")} />
       <Metric icon={ClipboardCheck} name="Readiness tasks" value={tasks.length} note={tasks.length ? "Open the next item needing attention" : "You’re assignment-ready"} color={tasks.length ? "#be123c" : "#15803d"} onClick={tasks.length ? tasks[0].onClick : undefined} />
       <Metric icon={CircleDollarSign} name="Payment activity" value={payments.length} note="Ready or processing" color="#15803d" onClick={() => actions.go("payments")} />
     </div>,
     widgets: layout?.enabled_widgets?.length ? <PortalWidgets layout={layout} /> : null,
-    next_work: nextAssignment ? <section><SectionHeader title="Your next service" /><div className="mt-4"><InterpreterWorkCard assignment={nextAssignment} records={recordsForAssignment(v2, nextAssignment.id)} onOpen={actions.openAssignment} onTimePay={() => actions.go("payments")} /></div></section> : null,
+    next_work: nextAssignment ? <section><SectionHeader title="Next service" /><div className="mt-4"><InterpreterWorkCard assignment={nextAssignment} records={recordsForAssignment(v2, nextAssignment.id)} onOpen={actions.openAssignment} onTimePay={() => actions.go("payments")} /></div></section> : null,
     recommended: <Card>
           <SectionHeader title="Recommended for you" action={<ViewAll onClick={() => actions.go("work")}>Browse work</ViewAll>} />
-          <div className="mt-5 space-y-3">{opportunities.slice(0, 5).map((item) => { const assignment = item.assignments || {}; return <QueueItem key={item.id} icon={Sparkles} title={assignment.service_type || "Interpreter opportunity"} text={`${formatDate(assignment.start_at)}${assignment.delivery_mode ? ` · ${assignment.delivery_mode}` : ""}${assignment.city || assignment.state ? ` · ${[assignment.city, assignment.state].filter(Boolean).join(", ")}` : ""}`} badge={item.status || "open"} onClick={() => actions.submitBid(item)} tone="green" />; })}{!opportunities.length && <CompactEmpty icon={Sparkles} title="No matches" />}</div>
+          <div className="mls-home-list mt-5 space-y-3">{opportunities.slice(0, 5).map((item) => { const assignment = item.assignments || {}; return <QueueItem key={item.id} icon={Sparkles} title={assignment.service_type || "Interpreter opportunity"} text={`${formatDate(assignment.start_at)}${assignment.delivery_mode ? ` · ${assignment.delivery_mode}` : ""}${assignment.city || assignment.state ? ` · ${[assignment.city, assignment.state].filter(Boolean).join(", ")}` : ""}`} badge={item.status || "open"} onClick={() => actions.submitBid(item)} tone="green" />; })}{!opportunities.length && <CompactEmpty icon={Sparkles} title="No matches" />}</div>
         </Card>,
     readiness: tasks.length > 0 ? <Card>
           <SectionHeader title="Readiness tasks" />
-          <div className="mt-5 space-y-3">{tasks.map((item, index) => <QueueItem key={`${item.title}-${index}`} {...item} />)}</div>
+          <div className="mls-home-list mt-5 space-y-3">{tasks.map((item, index) => <QueueItem key={`${item.title}-${index}`} {...item} />)}</div>
         </Card> : null,
     schedule: <Card>
           <SectionHeader title="Your schedule" action={<ViewAll onClick={() => actions.go("work")} />} />
-          <div className="mt-5 space-y-3">{upcoming.slice(0, 4).map((item) => <ScheduleItem key={item.id} assignment={item} onClick={() => actions.openAssignment(item)} />)}{!upcoming.length && <CompactEmpty icon={CalendarDays} title="No assigned work" />}</div>
+          <div className="mls-home-list mt-5 space-y-3">{upcoming.slice(0, 4).map((item) => <ScheduleItem key={item.id} assignment={item} onClick={() => actions.openAssignment(item)} />)}{!upcoming.length && <CompactEmpty icon={CalendarDays} title="No assigned work" />}</div>
         </Card>,
     announcements: <Announcements items={v2?.announcements} actions={actions} />,
   };

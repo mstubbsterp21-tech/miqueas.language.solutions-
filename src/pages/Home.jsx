@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, useInView, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import {
-  ArrowRight, BriefcaseBusiness, Building2, CalendarCheck2, ChevronLeft,
+  ArrowRight, CalendarCheck2, ChevronLeft,
   ChevronRight, ClipboardList, FileText, FileVideo, Globe, MapPin, Pause, Play, Send,
-  MessageCircle, Stethoscope, TrendingUp, Users, Video,
+  MessageCircle, TrendingUp,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { formatBlogDate, getBlogPostImage, getFeaturedBlogPost } from "../content/blogPostsLive";
@@ -11,17 +11,17 @@ import MlsSitePhoto from "../components/MlsSitePhoto";
 import mentoringMeeting from "../assets/mentoring-virtual-meeting.webp";
 
 const services = [
-  { icon: Users, title: "In-Person Interpreting", path: "/services/in-person-interpreting", copy: "On-site ASL interpreting for appointments, meetings and events." },
-  { icon: Video, title: "Video Remote Interpreting", path: "/services/video-remote-interpreting", copy: "Real-time access for virtual conversations across the U.S." },
-  { icon: FileVideo, title: "English to ASL Translation", path: "/services/english-asl-translation", copy: "Recorded ASL videos that make English content accessible." },
-  { icon: FileText, title: "ASL to English Translation", path: "/services/asl-english-translation", copy: "English translations, transcripts and captions from ASL video." },
+  { title: "In-Person Interpreting", path: "/services/in-person-interpreting", image: "in-person", copy: "Give everyone direct access to the conversation at appointments, meetings and events." },
+  { title: "Video Remote Interpreting", path: "/services/video-remote-interpreting", image: "vri", copy: "Connect with an interpreter when remote access fits the conversation." },
+  { title: "English to ASL Translation", path: "/services/english-asl-translation", image: "english-asl", copy: "Make your recorded English content accessible in American Sign Language." },
+  { title: "ASL to English Translation", path: "/services/asl-english-translation", image: "asl-english", copy: "Make ASL video content available through English translation, transcripts and captions." },
 ];
 
 const sectors = [
-  { id: "medical", icon: Stethoscope, label: "Healthcare", description: "Appointments, consultations and care." },
-  { id: "educational", icon: Building2, label: "Education", description: "Classrooms, meetings and trainings." },
-  { id: "business", icon: BriefcaseBusiness, label: "Workplace", description: "Meetings, interviews and events." },
-  { id: "community", icon: Users, label: "Community", description: "Public programs and everyday access." },
+  { id: "medical", label: "Healthcare", description: "Make medical conversations accessible, from check-in to follow-up." },
+  { id: "educational", label: "Education", description: "Support students' full participation in learning." },
+  { id: "business", label: "Workplace", description: "Include everyone in interviews, meetings and training." },
+  { id: "community", label: "Community", description: "Make everyday programs, events and services accessible." },
 ];
 
 const testimonials = [
@@ -57,7 +57,7 @@ export default function Home() {
   });
   const heroScale = useTransform(heroProgress, [0, 1], [1.045, 1.14]);
   const heroY = useTransform(heroProgress, [0, 1], ["0%", "6%"]);
-  const heroBlur = useTransform(heroProgress, [0, 1], ["blur(0px)", "blur(5px)"]);
+  
   const [activeTestimonial, setActiveTestimonial] = useState(0);
   const [testimonialDirection, setTestimonialDirection] = useState("forward");
   const [rotationEnabled, setRotationEnabled] = useState(true);
@@ -107,7 +107,7 @@ export default function Home() {
     setTestimonialDirection("forward");
     setActiveTestimonial((index) => (index + 1) % testimonials.length);
   };
-  const heroMotion = reduceMotion ? undefined : { initial: { y: 8 }, animate: { y: 0 }, transition: { duration: 0.45, ease: [0.2, 0.7, 0.3, 1] } };
+  const heroMotion = motionDisabled ? undefined : { initial: { y: 8 }, animate: { y: 0 }, transition: { duration: 0.45, ease: [0.2, 0.7, 0.3, 1] } };
 
   return (
     <div className="mls-v2-home">
@@ -116,9 +116,9 @@ export default function Home() {
           <motion.div
             className="mls-v2-hero-photo-motion"
             style={{
-              scale: reduceMotion ? 1.045 : heroScale,
-              y: reduceMotion ? "0%" : heroY,
-              filter: reduceMotion ? "none" : heroBlur,
+              scale: motionDisabled ? 1 : heroScale,
+              y: motionDisabled ? "0%" : heroY,
+              filter: "none",
             }}
           >
             <MlsSitePhoto name="home-hero" alt="Participants communicating during a professional meeting with ASL interpreting" priority className="mls-v2-hero-image" />
@@ -133,7 +133,7 @@ export default function Home() {
             <div className="mls-v2-hero-buttons">
               <Link to="/contact#request-form" className="mls-v2-primary">Request Services <ArrowRight size={19} aria-hidden="true" /></Link>
               <Link to="/services" className="mls-v2-secondary">Explore Services <ArrowRight size={17} aria-hidden="true" /></Link>
-              <Link to="/clients/pricing-billing" className="mls-v2-secondary">Rates & billing</Link>
+              
             </div>
             <div className="mls-v2-coverage" aria-label="Service coverage">
               <span><MapPin size={17} aria-hidden="true" /> In-person in Florida</span>
@@ -146,16 +146,15 @@ export default function Home() {
       <section className="mls-v2-section" aria-labelledby="mls-services-heading">
         <div className="mls-v2-frame">
           <div className="mls-v2-section-head">
-            <h2 id="mls-services-heading">Interpreting & translation services.</h2>
+            <div><h2 id="mls-services-heading">Access for every conversation.</h2><p className="mls-visual-intro">Choose the service that fits how your audience communicates.</p></div>
             <Link to="/services" className="mls-v2-secondary">View all services <ArrowRight size={17} aria-hidden="true" /></Link>
           </div>
-          <ul className="mls-v2-services-list">
-            {services.map(({ icon: Icon, title, path, copy }) => (
-              <li key={title}><Link to={path} className="mls-v2-service">
-                <Icon size={30} strokeWidth={1.6} aria-hidden="true" />
-                <h3>{title}</h3>
-                <p>{copy}</p>
-                <span className="mls-v2-service-link">Learn more <ArrowRight size={16} aria-hidden="true" /></span>
+          <ul className="mls-home-editorial-grid">
+            {services.map(({ title, path, image, copy }) => (
+              <li key={title}><Link to={path} className="mls-editorial-tile">
+                <div className="mls-editorial-tile-image"><img src={`/service-stories/${image}.webp`} alt="" width="1500" height="1000" loading="lazy" decoding="async" /></div>
+                <div className="mls-editorial-tile-body"><h3>{title}</h3><p>{copy}</p>
+                <span className="mls-editorial-tile-link">Explore service <ArrowRight size={17} aria-hidden="true" /></span></div>
               </Link></li>
             ))}
           </ul>
@@ -170,16 +169,15 @@ export default function Home() {
         <div aria-hidden="true" className="mls-v2-bridge"><img src="/bridge.png" alt="" loading="lazy" decoding="async" /></div>
         <div className="mls-v2-frame mls-v2-settings-content">
           <div className="mls-v2-settings-heading">
-            <p className="mls-v2-kicker">Who we support</p>
+            
             <h2 id="mls-sectors-heading">Access in every setting.</h2>
             <p>We match interpreting services to the people and the situation, not just the assignment.</p>
           </div>
-          <ul className="mls-v2-settings-list">
-            {sectors.map(({ id, icon: Icon, label, description }) => (
-              <li key={id}><Link to={"/settings/" + id} className="mls-v2-setting">
-                <Icon size={23} strokeWidth={1.7} aria-hidden="true" />
-                <div><h3>{label}</h3><p>{description}</p></div>
-                <ArrowRight size={17} aria-hidden="true" />
+          <ul className="mls-home-settings-grid">
+            {sectors.map(({ id, label, description }) => (
+              <li key={id}><Link to={"/settings/" + id} className="mls-setting-editorial">
+                <div className="mls-setting-editorial-photo"><img src={`/service-stories/${id}.webp`} alt="" width="1500" height="1000" loading="lazy" decoding="async" /></div>
+                <div className="mls-setting-editorial-copy"><h3>{label}</h3><p>{description}</p></div><ArrowRight size={20} aria-hidden="true" />
               </Link></li>
             ))}
           </ul>
@@ -208,7 +206,7 @@ export default function Home() {
       <section className="mls-v2-testimonials mls-v2-section" aria-labelledby="mls-reference-heading">
         <div className="mls-v2-frame mls-v2-quote-grid">
           <div className="mls-v2-quote-intro">
-            <p className="mls-v2-kicker">Trust & experience</p>
+            
             <h2 id="mls-reference-heading">People are at the heart of our work.</h2>
             <p>Feedback on the interpreting work of MLS founder Micah Stubbs.</p>
             <Link to="/about" className="mls-v2-secondary">Get to know MLS <ArrowRight size={17} aria-hidden="true" /></Link>
@@ -275,7 +273,7 @@ export default function Home() {
           <div className="mls-v2-frame">
             <div className="mls-v2-section-head">
               <h2 id="mls-article-heading">Insights from MLS</h2>
-              <Link to="/blog" className="mls-v2-secondary">Browse the blog <ArrowRight size={17} aria-hidden="true" /></Link>
+              <Link to="/blog" className="mls-v2-secondary">Explore MLS Insights <ArrowRight size={17} aria-hidden="true" /></Link>
             </div>
             <article className="mls-v2-article">
               <Link to={`/blog/${featuredArticle.slug}`} aria-label={`Read ${featuredArticle.title}`} className="mls-v2-article-media">

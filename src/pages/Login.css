@@ -234,3 +234,9 @@
   .mls-login-panel { padding: .9rem; }
 }
 @media (prefers-reduced-motion: reduce) { .mls-login-page .animate-spin { animation: none; } }
+
+/* Refined smoked glass; leave Clerk's interactive and security elements intact. */
+.mls-login-panel { border-radius:1.1rem; }
+.mls-login-page .mls-login-return { min-height:44px; }
+.mls-login-help a,.mls-login-fallback button { display:inline-flex; align-items:center; min-height:40px; }
+@media(max-width:720px){ .mls-login-help { column-gap:.8rem; } .mls-login-help a { min-height:44px; }}

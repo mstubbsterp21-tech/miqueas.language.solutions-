@@ -8,6 +8,7 @@ import seoStaticPages from './scripts/seo-static-pages.js'
 
 // Vite configuration with React, Tailwind CSS, and MLS portal enhancements.
 export default defineConfig({
+  define: { "import.meta.env.VITE_MLS_DESIGN_REVIEW": JSON.stringify(process.env.VERCEL_ENV === "preview" && process.env.VERCEL_GIT_COMMIT_REF === "preview/mls-design-standard-20261227" ? "true" : "false") },
   plugins: [portalDocumentControls(), adminDocumentUpload(), notificationCenterEnhancements(), react(), tailwindcss(), seoStaticPages()],
   build: {
     rolldownOptions: {

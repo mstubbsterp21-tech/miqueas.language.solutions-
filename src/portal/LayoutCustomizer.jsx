@@ -13,15 +13,15 @@ export const PORTAL_WIDGETS = [
 export const LAYOUT_DEFAULTS = {
   admin: {
     nav: [["home", "Home"], ["assignments", "Operations"], ["communications", "Communications"], ["people", "People"], ["finance", "Billing & Pay"], ["compliance", "Compliance"], ["reports", "Reports"], ["feedback", "Feedback"], ["profile", "My Profile"], ["settings", "Settings"]],
-    home: [["hero", "Command center"], ["metrics", "Key metrics"], ["widgets", "Widgets"], ["decision_queue", "Decision queue"], ["priority_services", "Priority services"], ["staffed_schedule", "Staffed schedule"], ["announcements", "Announcements"]],
+    home: [["hero", "Command center"], ["metrics", "Key metrics"], ["decision_queue", "Decision queue"], ["staffed_schedule", "Staffed schedule"], ["priority_services", "Priority services"], ["announcements", "Announcements"], ["widgets", "Widgets"]],
   },
   client: {
     nav: [["home", "Home"], ["requests", "Requests"], ["assignments", "Services"], ["communications", "Communications"], ["billing", "Billing"], ["documents", "Documents"], ["feedback", "Feedback"], ["profile", "Profile"], ["settings", "Settings"]],
-    home: [["hero", "Service hub"], ["metrics", "Key metrics"], ["widgets", "Widgets"], ["action_queue", "Action queue"], ["next_service", "Next service"], ["upcoming_services", "Upcoming services"], ["announcements", "Announcements"]],
+    home: [["hero", "Service hub"], ["metrics", "Key metrics"], ["next_service", "Next service"], ["action_queue", "Action queue"], ["upcoming_services", "Upcoming services"], ["announcements", "Announcements"], ["widgets", "Widgets"]],
   },
   interpreter: {
     nav: [["home", "Home"], ["work", "Work"], ["payments", "Time & Pay"], ["communications", "Communications"], ["schedule", "Availability"], ["documents", "Documents"], ["learning", "Learning"], ["feedback", "Feedback"], ["profile", "My Profile"], ["settings", "Settings"]],
-    home: [["hero", "Welcome"], ["metrics", "Key metrics"], ["widgets", "Widgets"], ["next_work", "Next service"], ["recommended", "Recommended opportunities"], ["readiness", "Readiness tasks"], ["schedule", "Assigned schedule"], ["announcements", "Announcements"]],
+    home: [["hero", "Welcome"], ["metrics", "Key metrics"], ["next_work", "Next service"], ["readiness", "Readiness tasks"], ["recommended", "Recommended opportunities"], ["schedule", "Assigned schedule"], ["announcements", "Announcements"], ["widgets", "Widgets"]],
   },
 };
 
