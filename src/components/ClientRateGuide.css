@@ -1,0 +1,98 @@
+/* MLS client-facing rate guide and planning tool. */
+.mls-rate-guide,.mls-estimator,.mls-rate-surcharges { scroll-margin-top:8rem; }
+.mls-rate-heading { display:flex;justify-content:space-between;gap:1rem;align-items:flex-end;margin-bottom:1.4rem; }
+.mls-rate-heading p { margin-top:.45rem; }
+.mls-rate-heading>span { font-size:.86rem;font-weight:650;color:var(--mls-muted-text);text-align:right; }
+.mls-rate-table-wrap { border:1px solid var(--mls-border);border-radius:.7rem;overflow:hidden; }
+.mls-rate-table { border-collapse:collapse;table-layout:fixed;width:100%;font-size:.98rem; }
+.mls-rate-table th,.mls-rate-table td { padding:1rem 1.3rem;text-align:left;border-bottom:1px solid var(--mls-border);overflow-wrap:normal; }
+.mls-rate-table thead { background:#542018;color:#fff5e8; }
+.mls-rate-table thead th { font-weight:650; }
+.mls-rate-table th:first-child { width:48%; }
+.mls-rate-table thead th svg { display:inline-block;vertical-align:middle;margin-right:.35rem; }
+.mls-rate-table tbody th { font-weight:600;color:var(--mls-charcoal); }
+.mls-rate-table tbody td { font-weight:750;font-variant-numeric:tabular-nums;color:var(--mls-brand-ink); }
+.mls-rate-table tbody tr:nth-child(even) { background:var(--mls-muted-surface); }
+.mls-rate-table tr:last-child :is(th,td) { border-bottom:0; }
+.mls-rate-detail { color:var(--mls-muted-text);font-size:.88rem;margin-top:1rem!important;line-height:1.55; }
+.mls-rate-custom { display:grid;grid-template-columns:1fr 1.2fr;align-items:center;gap:.7rem 1.5rem;border:1px solid var(--mls-border);border-radius:.65rem;background:var(--mls-muted-surface);padding:1.3rem;margin-top:1.6rem; }
+.mls-rate-custom>div { display:flex;align-items:center;gap:.7rem; }
+.mls-rate-custom svg { flex-shrink:0;color:var(--mls-brand-ink); }
+.mls-rate-custom ul { list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:.5rem .8rem;font-size:.9rem; }
+.mls-rate-custom li { border-left:2px solid var(--mls-border);padding-left:.6rem; }
+.mls-rate-inline { display:inline-flex;align-items:center;gap:.5rem;font-size:.88rem;font-weight:650;color:var(--mls-brand-ink);text-decoration:underline;text-underline-offset:3px; }
+.mls-estimator { background:var(--mls-muted-surface);border:1px solid var(--mls-border);border-radius:.85rem;padding:clamp(1.3rem,4vw,2.5rem); }
+.mls-estimator-header { display:flex;align-items:flex-start;gap:.8rem;margin-bottom:1.5rem; }
+.mls-estimator-header>svg { flex:0 0 auto;color:var(--mls-brand-ink);margin-top:.3rem; }
+.mls-estimator-header p { margin-top:.5rem; }
+.mls-estimator-grid { display:grid;grid-template-columns:1.1fr .9fr;gap:1.5rem;align-items:start; }
+.mls-estimator-fields { display:grid;gap:1rem; }
+.mls-estimator-row { display:grid;grid-template-columns:1fr 1fr;gap:.8rem;align-items:start; }
+.mls-estimator-method { border:0;margin:0;padding:0; }
+.mls-estimator-method legend { color:var(--mls-charcoal);font-size:.91rem;font-weight:650;margin-bottom:.5rem; }
+.mls-estimator-method>div { display:grid;grid-template-columns:1fr 1fr;gap:.6rem; }
+.mls-estimator-method label { display:flex;align-items:center;gap:.55rem;cursor:pointer;background:var(--mls-card);border:1px solid var(--mls-form-border);border-radius:.45rem;padding:.75rem;color:var(--mls-charcoal);font-size:.9rem;font-weight:650; }
+.mls-estimator-method label svg { color:var(--mls-brand-ink);flex-shrink:0; }
+.mls-estimator-method label.is-selected { border:2px solid var(--mls-brand-ink);padding:calc(.75rem - 1px); }
+.mls-estimator-method input,.mls-estimator-check input { accent-color:#721100;flex-shrink:0;width:18px;height:18px; }
+.mls-estimator-check { display:flex;align-items:flex-start;gap:.7rem;font-size:.9rem;font-weight:650;color:var(--mls-charcoal); }
+.mls-estimator-check input { margin-top:.22rem; }
+.mls-estimator-check small { display:block;font-weight:400;color:var(--mls-muted-text);font-size:.82rem;margin-top:.12rem; }
+.mls-estimator-helper { display:flex;align-items:flex-start;gap:.45rem;font-size:.82rem;color:var(--mls-muted-text);line-height:1.55; }
+.mls-estimator-helper svg { flex-shrink:0;margin-top:.2rem; }
+.mls-estimate-result { background:var(--mls-card);border:1px solid var(--mls-border);border-radius:.65rem;overflow:hidden; }
+.mls-estimate-top { background:#321b16;color:#fff5e8;padding:1.45rem;display:grid;gap:.42rem; }
+.mls-estimate-top>span { color:#f0d7c0;font-size:.9rem; }
+.mls-estimate-top>strong { font-size:clamp(1.9rem,3.4vw,3rem);font-variant-numeric:tabular-nums;line-height:1.14;letter-spacing:-.045em;overflow-wrap:anywhere; }
+.mls-estimate-top p { font-size:.93rem; }
+.mls-estimate-figures { display:grid;grid-template-columns:1fr 1fr;gap:.7rem;padding:1rem 1.3rem .75rem; }
+.mls-estimate-figures>div { display:grid;grid-template-columns:auto 1fr;align-items:center;gap:.25rem .5rem; }
+.mls-estimate-figures svg { color:var(--mls-brand-ink); }
+.mls-estimate-figures strong { font-size:1.4rem;color:var(--mls-charcoal);line-height:1.2; }
+.mls-estimate-figures span { grid-column:1/-1;font-size:.81rem;color:var(--mls-muted-text); }
+.mls-estimate-breakdown { display:grid;gap:.5rem;padding:.85rem 1.3rem;margin:0;border-top:1px solid var(--mls-border); }
+.mls-estimate-breakdown>div { display:flex;justify-content:space-between;align-items:flex-start;gap:.6rem;font-size:.92rem; }
+.mls-estimate-breakdown dd { margin:0;text-align:right;color:var(--mls-charcoal);font-weight:650;white-space:normal;font-variant-numeric:tabular-nums; }
+.mls-estimate-note { padding:0 1.3rem;margin:.55rem 0!important;color:var(--mls-muted-text);font-size:.81rem;line-height:1.45; }
+.mls-estimate-result>.rh-button { margin:1rem 1.3rem 1.3rem;width:calc(100% - 2.6rem); }
+.mls-rate-surcharge-grid { display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-top:1.3rem; }
+.mls-rate-surcharge-grid h3 { margin-bottom:.9rem; }
+.mls-rate-times>div,.mls-rate-rush>div { display:grid;gap:.75rem; }
+.mls-rate-times article { display:flex;align-items:center;gap:.75rem;border-bottom:1px solid var(--mls-border);padding:0 0 .72rem; }
+.mls-rate-times article svg { color:var(--mls-brand-ink);flex-shrink:0; }
+.mls-rate-times article>div { flex:1;display:flex;flex-direction:column;line-height:1.4; }
+.mls-rate-times article span { color:var(--mls-muted-text);font-size:.83rem; }
+.mls-rate-times article b { font-size:1.12rem;color:var(--mls-brand-ink);white-space:nowrap; }
+.mls-rate-rush article { display:grid;gap:.4rem;padding-bottom:.45rem; }
+.mls-rate-rush article>div:first-child { display:flex;justify-content:space-between;gap:.6rem;align-items:flex-end; }
+.mls-rate-rush article strong { color:var(--mls-brand-ink);white-space:nowrap;font-size:1.08rem; }
+.mls-rate-rush-bar { display:flex;height:.75rem;background:var(--mls-muted-surface);border:1px solid var(--mls-border);border-radius:1rem;overflow:hidden; }
+.mls-rate-rush-bar i { display:block;height:100%;background:var(--mls-brand-ink); }
+.mls-rate-rush-bar i.mls-rate-rush-range { background:repeating-linear-gradient(135deg,var(--mls-brand-ink) 0 2px,transparent 2px 5px); }
+.mls-rate-confirm { display:flex;align-items:center;gap:.65rem;margin-top:1.2rem;background:var(--mls-muted-surface);border-radius:.45rem;padding:.85rem 1rem;font-weight:650;color:var(--mls-brand-ink);font-size:.92rem; }
+.mls-rate-confirm svg { flex-shrink:0; }
+@media(max-width:850px) {
+ .mls-estimator-grid,.mls-rate-surcharge-grid { grid-template-columns:1fr; }
+ .mls-rate-heading { align-items:flex-start;flex-direction:column;gap:.5rem; }
+ .mls-rate-heading>span { text-align:left; }
+ .mls-rate-table th,.mls-rate-table td { padding:.8rem .7rem; }
+ .mls-rate-custom { grid-template-columns:1fr; }
+ .mls-estimate-top>strong { font-size:2.6rem; }
+}
+@media(max-width:480px) {
+ .mls-rate-table { font-size:.83rem; }
+ .mls-rate-table th:first-child { width:45%; }
+ .mls-rate-table th,.mls-rate-table td { padding:.7rem .42rem;vertical-align:top; }
+ .mls-rate-table thead th svg { display:none; }
+ .mls-rate-table tbody td { font-size:.82rem; }
+ .mls-rate-custom ul { grid-template-columns:1fr; }
+ .mls-estimator { padding:1rem; }
+ .mls-estimator-row { grid-template-columns:1fr; }
+ .mls-estimate-top>strong { font-size:2.25rem; }
+ .mls-estimate-top,.mls-estimate-figures,.mls-estimate-breakdown { padding:1rem; }
+ .mls-estimate-note { padding:0 1rem; }
+ .mls-estimate-result>.rh-button { margin:1rem;width:calc(100% - 2rem); }
+ .mls-estimator-method label { gap:.4rem;padding:.6rem; }
+ .mls-estimator-method label.is-selected { padding:calc(.6rem - 1px); }
+ .mls-estimator-method label svg { width:17px; }
+}

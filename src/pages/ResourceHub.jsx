@@ -3,6 +3,7 @@ import { Link, Navigate, useLocation } from "react-router-dom";
 import { ArrowRight, ArrowLeftRight, ArrowUpRight, BookOpen, Briefcase, CalendarDays, CheckCircle2, ChevronDown, ChevronRight, Clock, Ear, Eye, FileText, GraduationCap, Hand, Heart, Lock, MapPin, MessageCircle, Phone, Search, Settings, ShieldCheck, Users, Video, UserRound, CircleDollarSign, RotateCcw } from "lucide-react";
 import { resourcePages } from "../content/resourcePages";
 import { PricingOverview, ResourceTool } from "../components/ResourceTools";
+import ClientRateGuide from "../components/ClientRateGuide";
 import "./ResourceHub.css";
 
 const icons = { users: Users, calendar: CalendarDays, check: CheckCircle2, book: BookOpen, shield: ShieldCheck, graduation: GraduationCap, file: FileText, eye: Eye, message: MessageCircle, clock: Clock, settings: Settings, phone: Phone, map: MapPin, heart: Heart, briefcase: Briefcase, arrow: ArrowRight, video: Video, hands: Hand, ear: Ear, lock: Lock };
@@ -89,7 +90,7 @@ function PageBody({ design, page }) {
     case "client-hub": return <><NavigationMosaic links={page.navigation}/><Takeaways section={a} style="feature"/><Takeaways section={b} style="compact"/></>;
     case "booking": return <><Process section={a}/><ResourceTool type="booking"/><Takeaways section={b} style="checklist"/></>;
     case "client-work": return <><Sightline section={a}/><Takeaways section={b} style="feature"/><Process section={c} mode="notice"/></>;
-    case "pricing": return <><PricingOverview/><QuoteAnatomy section={a}/><Process section={b} mode="vertical"/></>;
+    case "pricing": return <><ClientRateGuide/><PricingOverview/><QuoteAnatomy section={a}/><Process section={b} mode="vertical"/></>;
     case "partnership": return <><Takeaways section={a} style="feature"/><PartnershipLoop section={b}/><Takeaways section={c} style="sectors"/></>;
     case "community-hub": return <><NavigationMosaic links={page.navigation} community/><Takeaways section={a} style="feature"/><Takeaways section={b} style="compact"/></>;
     case "rights": return <><RightsFinder section={a}/><Process section={b} mode="vertical"/></>;

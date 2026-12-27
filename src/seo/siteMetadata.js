@@ -210,7 +210,7 @@ for (const [slug, title, description, publishDate] of blogArticles) {
 }
 
 for (const [path, page] of Object.entries(resourcePages)) {
-  siteMetadata[path] = { title: page.title + " | MLS", description: page.intro, dateModified: "2026-12-26", priority: page.hub ? "0.8" : "0.7", faq: page.faqs };
+  siteMetadata[path] = { title: page.title + " | MLS", description: page.intro, dateModified: path === "/clients/pricing-billing" ? "2026-12-27" : "2026-12-26", priority: page.hub ? "0.8" : "0.7", faq: page.faqs };
 }
 
 export const organizationSchema = {

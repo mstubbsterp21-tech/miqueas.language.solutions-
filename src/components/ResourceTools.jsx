@@ -98,10 +98,10 @@ export function ResourceTool({ type }) {
   return Tool ? <section id="resource-tool" className="rh-tool"><Tool /></section> : null;
 }
 export function PricingOverview() {
-  const minimums=[["In-person","2",Briefcase],["Video remote","1",Video]];
+  const minimums=[["In-person","2",Briefcase],["Remote option","1",Video]];
   const cancellations=[["More than 72 hours","0%","0"],["24–72 hours","50%","50"],["Less than 24 hours or no-show","100%","100"]];
   return <section className="rh-pricing rh-pricing-dashboard" aria-label="MLS booking and cancellation charges">
-    <div className="rh-minimum-panel"><h2>Minimum booking periods</h2><div className="rh-minimums">{minimums.map(([name,hours,Icon]) => <div key={name}><Icon size={24} strokeWidth={1.65} aria-hidden="true"/><span>{name}</span><strong>{hours}<small> {hours === "1" ? "hour" : "hours"}</small></strong><div className="rh-minimum-bar" aria-hidden="true"><span style={{width: Number(hours)/2*100+"%"}}/></div></div>)}</div><p className="rh-note">Per interpreter, unless otherwise agreed.</p></div>
+    <div className="rh-minimum-panel"><h2>Minimum booking periods</h2><div className="rh-minimums">{minimums.map(([name,hours,Icon]) => <div key={name}><Icon size={24} strokeWidth={1.65} aria-hidden="true"/><span>{name}</span><strong>{hours}<small> {hours === "1" ? "hour" : "hours"}</small></strong><div className="rh-minimum-bar" aria-hidden="true"><span style={{width: Number(hours)/2*100+"%"}}/></div></div>)}</div><p className="rh-note">Per interpreter. A one-hour remote booking is available only when confirmed by MLS.</p></div>
     <div className="rh-cancellation-panel"><h2>When plans change.</h2><p>Standard cancellation charges by notice before the scheduled start time.</p><div className="rh-cancel">{cancellations.map(([label,amount,fill]) => <div key={label}><div className="rh-cancel-label"><span>{label}</span><strong>{amount}</strong></div><div className="rh-meter" aria-hidden="true"><span style={{width: fill+"%"}} /></div></div>)}</div></div>
     <p className="rh-note rh-pricing-terms"><Check size={16} aria-hidden="true" /> Review the confirmed terms and <Link to="/policies/clients">client policies</Link> for exceptions and additional charges.</p>
   </section>;
