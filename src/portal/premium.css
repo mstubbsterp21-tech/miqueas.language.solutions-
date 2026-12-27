@@ -469,3 +469,24 @@ html[data-a11y-reduce-motion="true"] .mls-portal-premium :is(.mls-home-queue-ite
 .mls-review-filter input{width:min(100%,330px);padding:12px 14px;border:1px solid #bca99e;border-radius:10px;background:transparent;font-size:14px}
 .mls-review-record{font-weight:700;text-align:left;color:var(--mls-primary-ink,#721100);text-decoration:underline;text-underline-offset:3px}
 .mls-review-modal-backdrop{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:#27160db3;padding:20px}.mls-review-modal{position:relative;width:min(100%,480px);border-radius:18px;padding:32px;background:#fffaf5;color:#39221b;box-shadow:0 24px 80px #14080066;display:grid;justify-items:start;gap:14px}.mls-review-modal h2{font-size:24px;font-weight:700;padding-right:22px}.mls-review-modal-close{position:absolute;right:14px;top:14px;display:grid;place-items:center;width:40px;height:40px;border-radius:10px;border:1px solid #e7d9d0}
+
+/* The compact home strip uses the same twelve-column grid as the
+   customization span system. Keep custom large and small settings intact. */
+.mls-portal-premium.mls-portal-theme main .mls-home-metrics {
+  grid-template-columns:repeat(12,minmax(0,1fr)) !important;
+  grid-auto-flow:row;
+}
+.mls-portal-premium.mls-portal-theme main .mls-home-metrics > .mls-metric-card { min-width:0; width:100%; }
+.mls-portal-premium.mls-portal-theme main .mls-home-metrics > .mls-metric-card[data-custom-size="large"] { grid-column:span 12 !important; }
+.mls-portal-premium.mls-portal-theme main .mls-home-metrics > .mls-metric-card[data-custom-size="small"],
+.mls-portal-premium.mls-portal-theme main .mls-home-metrics > .mls-metric-card[data-custom-size="medium"] { grid-column:span 12 !important; }
+@container (min-width:340px) {
+  .mls-portal-premium.mls-portal-theme main .mls-home-metrics > .mls-metric-card[data-custom-size="small"],
+  .mls-portal-premium.mls-portal-theme main .mls-home-metrics > .mls-metric-card[data-custom-size="medium"] { grid-column:span 6 !important; }
+}
+@container (min-width:820px) {
+  .mls-portal-premium.mls-portal-theme main .mls-home-metrics > .mls-metric-card[data-custom-size="small"],
+  .mls-portal-premium.mls-portal-theme main .mls-home-metrics > .mls-metric-card[data-custom-size="medium"] { grid-column:span 3 !important; }
+}
+.mls-portal-premium main .mls-home-metrics > .mls-metric-card[data-custom-size="medium"] { padding:.8rem .95rem !important; }
+.mls-portal-premium main .mls-home-metrics .mls-metric-value { overflow-wrap:break-word; }
