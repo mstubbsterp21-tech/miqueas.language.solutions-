@@ -1,4 +1,6 @@
 import { resourcePages } from "../content/resourcePages.js";
+import { audienceFAQPages } from "../content/sectionHubs.js";
+import { interpreterHub } from "../content/interpreterResources.js";
 import { blogFaqs } from "./blogFaqs.js";
 
 export const SITE_URL = "https://miqueaslanguagesolutions.com";
@@ -210,8 +212,13 @@ for (const [slug, title, description, publishDate] of blogArticles) {
 }
 
 for (const [path, page] of Object.entries(resourcePages)) {
-  siteMetadata[path] = { title: page.title + " | MLS", description: page.intro, dateModified: path === "/clients/pricing-billing" ? "2026-12-27" : "2026-12-26", priority: page.hub ? "0.8" : "0.7", faq: page.faqs };
+  siteMetadata[path] = { title: page.title + " | MLS", description: page.intro, dateModified: page.hub || path === "/clients/pricing-billing" ? "2026-12-27" : "2026-12-26", priority: page.hub ? "0.8" : "0.7", ...(page.hub ? {} : { faq: page.faqs }) };
 }
+
+for (const [path, page] of Object.entries(audienceFAQPages)) {
+  siteMetadata[path] = { title:page.title + " | MLS", description:page.intro, dateModified:"2026-12-27", priority:"0.6", faq:page.faqs };
+}
+siteMetadata["/interpreters/practice-guide"] = {title:"Interpreter Practice Guide | MLS", description:"Assignment readiness, VRI preparation, professional practice resources and common interpreter questions.", dateModified:"2026-12-27", priority:"0.7", faq:interpreterHub.faqs};
 
 export const organizationSchema = {
   "@context": "https://schema.org",

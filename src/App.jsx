@@ -75,7 +75,8 @@ const primaryNav = [
       {
         label: "Interpreters",
         children: [
-          { path: "/interpreters", label: "Interpreter Resources" },
+          { path: "/interpreters", label: "Interpreter Resources", exact: true },
+          { path: "/interpreters/practice-guide", label: "Interpreter Practice Guide" },
           { path: "/join-our-team", label: "Join Our Network" },
           { path: "/mentorship", label: "MLS Mentorship" },
         ],
@@ -310,6 +311,7 @@ export default function App() {
           <Route path="/blog/:slug" element={<BlogPost palette={palette} />} />
           <Route path="/clients/*" element={<ResourceHub />} />
           <Route path="/interpreters" element={<ResourcesInterpreters palette={palette} />} />
+          <Route path="/interpreters/practice-guide" element={<ResourcesInterpreters palette={palette} />} />
           <Route path="/deaf-and-hard-of-hearing/*" element={<ResourceHub />} />
           <Route path="/consumers" element={<Navigate to="/deaf-and-hard-of-hearing" replace />} />
           <Route path="/resources" element={<Navigate to="/clients" replace />} />

@@ -24,7 +24,8 @@ export const clientResourceNav = [
   {
     "path": "/policies/clients",
     "label": "Client Policies"
-  }
+  },
+  { "path": "/clients/faqs", "label": "Client FAQs" }
 ];
 export const communityResourceNav = [
   {
@@ -55,5 +56,6 @@ export const communityResourceNav = [
   {
     "path": "/deaf-and-hard-of-hearing/feedback",
     "label": "Share Feedback"
-  }
+  },
+  { "path": "/deaf-and-hard-of-hearing/faqs", "label": "Communication Access FAQs" }
 ];

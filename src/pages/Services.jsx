@@ -43,7 +43,6 @@ const brandInk = { color: "var(--mls-brand-ink)" };
 const border = { borderColor: "var(--mls-border)" };
 const frame = "mx-auto w-full max-w-[76rem]";
 const label = "text-xs font-semibold uppercase tracking-[.15em]";
-const primary = "mls-cta-motion inline-flex min-h-12 items-center justify-center gap-3 rounded-full px-6 py-3.5 text-sm font-semibold";
 const textLink = "inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline-offset-4 hover:underline";
 
 function ServiceSplitImage({ services }) {
@@ -94,7 +93,7 @@ function ServiceGroup({ group }) {
   );
 }
 
-export default function Services({ palette }) {
+export default function Services() {
   return (
     <div className="mls-public-site" style={{ backgroundColor: "var(--mls-page)" }}>
       {/* Full-width services hero with its own editorial background. */}
@@ -131,43 +130,15 @@ export default function Services({ palette }) {
             {serviceGroups.map((group) => <ServiceGroup key={group.title} group={group} />)}
           </div>
 
-          <ServiceFinder />
         </div>
       </section>
 
-      {/* Single restrained brand feature rather than multiple competing panels. */}
-      <section aria-labelledby="specialized-heading" className="px-5 pb-14 sm:px-8 md:pb-20">
-        <div
-          className={`${frame} overflow-hidden rounded-2xl px-6 py-10 sm:px-10 sm:py-12 md:px-12 lg:px-14 lg:py-14`}
-          style={{ background: "linear-gradient(125deg, #48150d 0%, #721100 100%)", color: "#fff8f0", "--mls-focus": "#ffce83" }}
-        >
-          <div className="grid gap-9 lg:grid-cols-[.95fr_1.05fr] lg:gap-14 lg:items-center">
-            <div>
-              <h2 id="specialized-heading" className="max-w-lg text-3xl font-bold leading-tight tracking-tight sm:text-4xl md:text-[2.75rem] [text-wrap:balance]" style={{ color: "#fffaf5" }}>
-                Specialized &amp; ongoing access.
-              </h2>
-              <p className="mt-4 max-w-md text-base leading-7" style={{ color: "#f3ddd2" }}>
-                Thoughtful coordination for complex assignments and organizations with recurring access needs.
-              </p>
-              <Link to="/contact" className={primary + " mt-6"} style={{ backgroundColor: "#fff8ef", color: "#721100" }}>Discuss Your Needs <ArrowRight size={17} aria-hidden="true" /></Link>
-            </div>
-            <div className="grid gap-7 lg:border-l lg:pl-12" style={{ borderColor: "rgba(255,255,255,.24)" }}>
-              <div>
-                <h3 className="text-lg font-bold" style={{ color: "#fffaf5" }}>Specialized Interpreting</h3>
-                <p className="mt-2 text-sm leading-7 sm:text-base" style={{ color: "#f3ddd2" }}>Deaf interpreter and team coordination, DeafBlind access, conferences, and technical assignments.</p>
-              </div>
-              <div className="border-t pt-7" style={{ borderColor: "rgba(255,255,255,.24)" }}>
-                <h3 className="text-lg font-bold" style={{ color: "#fffaf5" }}>Ongoing Partnerships</h3>
-                <p className="mt-2 text-sm leading-7 sm:text-base" style={{ color: "#f3ddd2" }}>Recurring services, semester-long assignments, and long-term service agreements.</p>
-                <Link to="/clients" className="mt-3 inline-flex items-center gap-2 text-sm font-semibold underline underline-offset-4" style={{ color: "#fff8ef" }}>Client Planning Guide <ArrowRight size={15} aria-hidden="true" /></Link>
-              </div>
-              <p className="text-xs leading-5" style={{ color: "#f3ddd2" }}>Services are coordinated based on assignment fit and interpreter availability.</p>
-            </div>
-          </div>
+      <section aria-label="Specialized and ongoing services" className="px-5 pb-12 sm:px-8 md:pb-16">
+        <div className={frame + " grid gap-4 md:grid-cols-2"}>
+          {[{title:"Specialized interpreting",detail:"Deaf interpreter, team and DeafBlind access coordination",to:"/contact#request-form"},{title:"Ongoing partnerships",detail:"Explore recurring services and long-term arrangements",to:"/clients/ongoing-partnerships"}].map(item=>
+            <Link key={item.to} to={item.to} className="group flex items-center justify-between gap-4 rounded-xl border p-5 md:p-7" style={{...border,background:"var(--mls-muted-surface)"}}><div><h2 className="text-xl font-bold" style={ink}>{item.title}</h2><p className="mt-1 text-sm" style={muted}>{item.detail}</p></div><ArrowRight size={22} className="shrink-0" style={brandInk} aria-hidden="true"/></Link>)}
         </div>
       </section>
-
-      {/* Compact setting and service-area information, with existing URLs retained. */}
       <section aria-labelledby="settings-heading" className="px-5 pb-14 sm:px-8 md:pb-20">
         <div className={`${frame} grid gap-10 lg:grid-cols-[1.15fr_.85fr] lg:gap-16`}>
           <div>
@@ -192,15 +163,8 @@ export default function Services({ palette }) {
         </div>
       </section>
 
-      <section aria-labelledby="request-heading" className="px-5 pb-14 sm:px-8 md:pb-20">
-        <div className={`${frame} flex flex-col items-start justify-between gap-5 border-t pt-9 sm:flex-row sm:items-center md:pt-11`} style={border}>
-          <div>
-            <h2 id="request-heading" className="text-2xl font-bold tracking-tight md:text-3xl" style={ink}>Let's make access happen.</h2>
-            <p className="mt-2 text-sm leading-6" style={muted}>Submit your request, receive a customized quote, and confirm your services.</p>
-          </div>
-          <Link to="/contact" className={primary + " shrink-0"} style={{ backgroundColor: palette.burgundy, color: "#fff" }}>Request a Quote <ArrowRight size={17} aria-hidden="true" /></Link>
-        </div>
-      </section>
+      <section aria-label="Find a service" className="px-5 pb-14 sm:px-8 md:pb-20"><div className={frame}><ServiceFinder /></div></section>
+
     </div>
   );
 }

@@ -1,12 +1,14 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
-import { ArrowRight, ArrowUpRight, BadgeCheck, BookOpen, CalendarCheck, CheckCircle2, ClipboardCheck, FileCheck2, Handshake, Lightbulb, Lock, Monitor, ScanLine, ShieldCheck, Wifi, Headphones, ChevronDown, RotateCcw } from "lucide-react";
+import { Link, useLocation } from "react-router-dom";
+import { ArrowRight, ArrowUpRight, BadgeCheck, BookOpen, CalendarCheck, CheckCircle2, ClipboardCheck, FileCheck2, Handshake, Lightbulb, Lock, Monitor, ScanLine, ShieldCheck, Users, Wifi, Headphones, ChevronDown, RotateCcw } from "lucide-react";
 import { interpreterHub as hub } from "../content/interpreterResources.js";
 import "./InterpreterResources.css";
+import SectionHero from "../components/SectionHero";
+import { interpreterLanding } from "../content/sectionHubs";
 
 const stepIcons = [ClipboardCheck, BadgeCheck, CalendarCheck];
 const standardIcons = [ShieldCheck, BookOpen, Handshake, CheckCircle2];
-const pathIcons = { policies: ShieldCheck, mentor: Lightbulb, community: Handshake };
+const pathIcons = { network: Users, practice: ClipboardCheck, policies: ShieldCheck, mentor: Lightbulb, community: Handshake };
 const remoteIcons = [ScanLine, Wifi, Headphones, Lock];
 
 function ReadinessChecklist() {
@@ -31,29 +33,25 @@ function ReadinessChecklist() {
 }
 
 export default function ResourcesInterpreters() {
-  return (
-    <div className="mls-interpreter-resources" data-testid="interpreter-resources">
-      <section className="ir-hero">
-        <div className="ir-frame ir-hero-grid">
-          <div className="ir-hero-copy">
-            <p className="ir-kicker">Interpreter Resources</p>
-            <h1>{hub.headline}</h1>
-            <p>{hub.intro}</p>
-            <div className="ir-actions">
-              <Link className="ir-button ir-primary" to="/join-our-team">Join Our Network <ArrowRight size={18} aria-hidden="true"/></Link>
-              <Link className="ir-button ir-secondary" to="/login">Interpreter Login <ArrowRight size={17} aria-hidden="true"/></Link>
-            </div>
-            <p className="ir-invite-note">Portal access is for invited and returning interpreters.</p>
-          </div>
-          <figure className="ir-hero-photo"><img src="/interpreter-resources-hero.webp" width="1440" height="960" alt="An independent interpreter reviewing preparation materials at a home workspace with professional video equipment." fetchPriority="high" decoding="async"/><figcaption>Illustrative photography</figcaption></figure>
-        </div>
+  const isGuide = useLocation().pathname.replace(/\/$/, "") === "/interpreters/practice-guide";
+  if (!isGuide) return <div className="mls-interpreter-resources" data-testid="interpreter-resources">
+    <SectionHero page={interpreterLanding} variant="interpreter"/>
+    <div className="ir-frame ir-main ir-landing-main">
+      <section aria-label="Explore interpreter resources">
+        <h2>Find your next step.</h2>
+        <div className="ir-landing-grid">{interpreterLanding.links.map(path=>{const Icon=pathIcons[path.icon];return <Link key={path.to} to={path.to} className="ir-hub-link"><Icon size={32} strokeWidth={1.6} className="ir-standard-icon" aria-hidden="true"/><div><h3>{path.title}</h3><p>{path.text}</p></div><ArrowRight size={20} aria-hidden="true"/></Link>})}</div>
       </section>
+    </div>
+  </div>;
 
+  return (
+    <div className="mls-interpreter-resources" data-testid="interpreter-practice-guide">
+      <section className="ir-guide-header"><div className="ir-frame">
+        <Link className="ir-text-link" to="/interpreters">← Interpreter Resources</Link>
+        <h1>Interpreter Practice Guide</h1>
+        <p>Prepare for assignments, assess your readiness, set up for VRI and explore trusted professional guidance.</p>
+      </div></section>
       <div className="ir-frame ir-main">
-        <section className="ir-hub" aria-label="Explore interpreter resources">
-          {hub.pathways.map(path=>{const Icon=pathIcons[path.icon];return <Link key={path.to} to={path.to} className="ir-hub-link"><Icon size={28} strokeWidth={1.65} className="ir-standard-icon" aria-hidden="true"/><div><h2>{path.title}</h2><p>{path.text}</p></div><ArrowRight size={20} aria-hidden="true"/></Link>})}
-        </section>
-
         <section className="ir-network" id="network">
           <header><h2>From application to assignment.</h2><p>MLS reviews your professional fit, not just availability.</p></header>
           <ol className="ir-steps">{hub.steps.map((step,i)=>{const Icon=stepIcons[i];return <li key={step.title}><div className="ir-step-icon"><Icon size={31} strokeWidth={1.55} aria-hidden="true"/></div><h3>{step.title}</h3><p>{step.text}</p></li>})}</ol>

@@ -40,6 +40,7 @@ const pageProfiles = {
   "/deaf-and-hard-of-hearing/resources": "reading",
   "/deaf-and-hard-of-hearing/feedback": "practical",
   "/interpreters": "journey",
+  "/interpreters/practice-guide": "practical",
   "/interpreter-community": "connection",
   "/join-our-team": "practical",
   "/mentorship": "narrative",

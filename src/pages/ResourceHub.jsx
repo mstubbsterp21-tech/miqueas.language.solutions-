@@ -2,6 +2,8 @@ import React from "react";
 import { Link, Navigate, useLocation } from "react-router-dom";
 import { ArrowRight, ArrowLeftRight, ArrowUpRight, BookOpen, Briefcase, CalendarDays, CheckCircle2, ChevronDown, ChevronRight, Clock, Ear, Eye, FileText, GraduationCap, Hand, Heart, Lock, MapPin, MessageCircle, Phone, Search, Settings, ShieldCheck, Users, Video, UserRound, CircleDollarSign, RotateCcw } from "lucide-react";
 import { resourcePages } from "../content/resourcePages";
+import { audienceFAQPages, audienceHubLinks } from "../content/sectionHubs";
+import SectionHero from "../components/SectionHero";
 import { PricingOverview, ResourceTool } from "../components/ResourceTools";
 import ClientRateGuide from "../components/ClientRateGuide";
 import "./ResourceHub.css";
@@ -40,7 +42,7 @@ function Takeaways({ section, style = "line" }) {
 function Process({ section, mode = "horizontal" }) {
   return <section className={"rh-section rh-process rh-process--" + mode}><Heading section={section} /><ol className="rh-process-track">{section.items.map((item,index) => { const Icon = icons[item.icon] || CheckCircle2; return <li key={item.title}><div className="rh-process-node"><Icon size={23} aria-hidden="true" strokeWidth={1.7} /><span aria-hidden="true">{index+1}</span></div><div><h3><ItemLink item={item} /></h3><p>{item.text}</p></div></li>; })}</ol></section>;
 }
-const navIcons = { "booking-guide": CalendarDays, "working-with-interpreters": Users, "pricing-billing": CircleDollarSign, "ongoing-partnerships": Briefcase, "clients": FileText, "know-your-rights": ShieldCheck, "request-access": MessageCircle, "communication-options": Ear, "resources": BookOpen, "feedback": Heart };
+const navIcons = { "booking-guide": CalendarDays, "working-with-interpreters": Users, "pricing-billing": CircleDollarSign, "ongoing-partnerships": Briefcase, "clients": FileText, "know-your-rights": ShieldCheck, "request-access": MessageCircle, "communication-options": Ear, "resources": BookOpen, "feedback": Heart, "faqs": BookOpen, "consumers": ShieldCheck };
 function NavigationMosaic({ links, community = false }) {
   return <section className={"rh-navigation rh-mosaic " + (community ? "rh-community-mosaic" : "rh-client-mosaic")} aria-label="Explore resources"><h2>{community ? "What would you like to do?" : "What are you planning?"}</h2><div className="rh-mosaic-grid">{links.map(({title,href,copy}) => {
     const Icon = navIcons[href.split("/").at(-1)] || ArrowRight;
@@ -87,12 +89,12 @@ function PageBody({ design, page }) {
   // Each route uses a composition designed around its task, rather than the
   // previous image-and-card sequence. All factual sections stay available.
   switch(design) {
-    case "client-hub": return <><NavigationMosaic links={page.navigation}/><Takeaways section={a} style="feature"/><Takeaways section={b} style="compact"/></>;
+    case "client-hub": return <NavigationMosaic links={audienceHubLinks(C)}/>;
     case "booking": return <><Process section={a}/><ResourceTool type="booking"/><Takeaways section={b} style="checklist"/></>;
     case "client-work": return <><Sightline section={a}/><Takeaways section={b} style="feature"/><Process section={c} mode="notice"/></>;
     case "pricing": return <><ClientRateGuide/><PricingOverview/><QuoteAnatomy section={a}/><Process section={b} mode="vertical"/></>;
     case "partnership": return <><Takeaways section={a} style="feature"/><PartnershipLoop section={b}/><Takeaways section={c} style="sectors"/></>;
-    case "community-hub": return <><NavigationMosaic links={page.navigation} community/><Takeaways section={a} style="feature"/><Takeaways section={b} style="compact"/></>;
+    case "community-hub": return <NavigationMosaic links={audienceHubLinks(D)} community/>;
     case "rights": return <><RightsFinder section={a}/><Process section={b} mode="vertical"/></>;
     case "access": return <><ResourceTool type="access"/><Process section={a}/><Takeaways section={b} style="checklist"/></>;
     case "options": return <><CommunicationMatrix sections={[a,b]}/><Takeaways section={c} style="feature"/></>;
@@ -106,17 +108,25 @@ export default function ResourceHub() {
   const path = useLocation().pathname.replace(/\/$/, "");
   const page = resourcePages[path];
   const parent = path.startsWith(C) ? C : D;
+  const faqPage = audienceFAQPages[path];
+  if (faqPage) return <div className="mls-resource-page rh-faq-page" key={path}>
+    <header className="rh-faq-page-header"><div className="rh-frame">
+      <Link to={parent} className="rh-back">← {resourcePages[parent].title}</Link>
+      <h1>{faqPage.headline}</h1><p>{faqPage.intro}</p>
+    </div></header>
+    <div className="rh-frame rh-content"><FAQ page={faqPage}/><QuickLinks title="Explore resources" links={resourcePages[parent].navigation}/></div>
+  </div>;
   if (!page) return <Navigate to={parent} replace />;
   const design=designs[path];
   return <div className={"mls-resource-page rh-design-" + design} data-resource-design={design} key={path}>
-    <Hero page={page} parent={parent} design={design}/>
+    {page.hub ? <SectionHero page={page} variant={path === C ? "client" : "community"}/> : <Hero page={page} parent={parent} design={design}/>}
     <div className="rh-frame rh-content">
       <PageBody design={design} page={page}/>
-      {page.faqs?.length > 0 && <FAQ page={page}/>}
-      {page.sources?.length > 0 && <QuickLinks title="Trusted resources" links={page.sources}/>}
-      {page.related?.length > 0 && <QuickLinks title="Keep exploring." links={page.related}/>}
+      {!page.hub && page.faqs?.length > 0 && <FAQ page={page}/>}
+      {!page.hub && page.sources?.length > 0 && <QuickLinks title="Trusted resources" links={page.sources}/>}
+      {page.related?.length > 0 && <QuickLinks title="Keep exploring." links={page.hub ? page.related.filter(link=>!audienceHubLinks(path).some(nav=>nav.href===link.href)) : page.related}/>}
       {!page.hub && <Link className="rh-back" to={parent}>← Back to {resourcePages[parent].title.toLowerCase()}</Link>}
-      <p className="rh-photo-note">Illustrative photography; not actual MLS clients or staff.</p>
+      {!page.hub && <p className="rh-photo-note">Illustrative photography; not actual MLS clients or staff.</p>}
     </div>
   </div>;
 }

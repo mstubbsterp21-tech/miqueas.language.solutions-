@@ -29,7 +29,7 @@ const exact = {
   "/": [Home], "/services": [Services], "/about": [About],
   "/blog": [Blog], "/clients": [ResourceHub], "/resources": [ResourceHub],
   "/resources/clients": [ResourceHub], "/interpreters": [ResourcesInterpreters],
-  "/resources/interpreters": [ResourcesInterpreters], "/deaf-and-hard-of-hearing": [ResourceHub], "/consumers": [ResourceHub],
+  "/interpreters/practice-guide": [ResourcesInterpreters], "/resources/interpreters": [ResourcesInterpreters], "/deaf-and-hard-of-hearing": [ResourceHub], "/consumers": [ResourceHub],
   "/policies": [PoliciesLayout, PoliciesClients], "/policies/clients": [PoliciesLayout, PoliciesClients],
   "/policies/consumers": [PoliciesLayout, PoliciesConsumers], "/policies/interpreters": [PoliciesLayout, PoliciesInterpreters],
   "/contact": [Contact], "/privacy": [PrivacyPolicy], "/terms": [Terms], "/accessibility": [Accessibility],

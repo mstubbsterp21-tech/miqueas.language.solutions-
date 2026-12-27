@@ -2121,3 +2121,20 @@ html:is([data-a11y-high-contrast="true"],[data-a11y-solid-backgrounds="true"]) .
   .mls-network-background .mls-network-application-intro { padding-block: .75rem 1rem; margin-bottom: 1.2rem; }
   .mls-network-background .mls-network-application-form { height: clamp(23rem, calc(100vh - 30rem), 45rem); height: clamp(23rem, calc(100dvh - 30rem), 45rem); }
 }
+
+/* MLS Insights uses its editorial photo as the hero's background, not a side panel. */
+.mls-insights-hero { position:relative; isolation:isolate; overflow:hidden; }
+.mls-insights-hero .mls-insights-hero-inner { display:flex; align-items:center; max-width:76rem; min-height:clamp(27rem,36vw,34rem); }
+.mls-insights-hero .mls-insights-hero-copy { position:relative; z-index:1; padding:clamp(3rem,6vw,5rem) clamp(1.5rem,4vw,3rem); max-width:39rem; }
+.mls-insights-hero .mls-insights-hero-media { position:absolute; inset:0; z-index:-1; height:100%; min-height:0; }
+.mls-insights-hero .mls-insights-hero-media img { object-position:center 45%; }
+.mls-insights-hero .mls-insights-hero-media::after { position:absolute; inset:0; content:""; background:linear-gradient(90deg,rgba(45,22,15,.97) 0%,rgba(45,22,15,.92) 28%,rgba(45,22,15,.72) 46%,rgba(45,22,15,.27) 70%,rgba(45,22,15,.06) 100%); }
+@media(max-width:767px) {
+  .mls-insights-hero .mls-insights-hero-inner { min-height:0; }
+  .mls-insights-hero .mls-insights-hero-copy { padding:clamp(11rem,44vw,16rem) 1.2rem 2.1rem; }
+  .mls-insights-hero .mls-insights-hero-media img { object-position:54% top; }
+  .mls-insights-hero .mls-insights-hero-media::after { background:linear-gradient(180deg,rgba(45,22,15,.05),rgba(45,22,15,.28) 25%,rgba(45,22,15,.93) 58%,rgba(45,22,15,.98) 100%); }
+}
+html:is([data-a11y-high-contrast="true"],[data-a11y-solid-backgrounds="true"]) .mls-insights-hero .mls-insights-hero-inner { min-height:0; }
+html:is([data-a11y-high-contrast="true"],[data-a11y-solid-backgrounds="true"]) .mls-insights-hero .mls-insights-hero-copy { padding-block:3rem; }
+html[data-a11y-text-scale]:not([data-a11y-text-scale="0"]) .mls-insights-hero .mls-insights-hero-media::after { background:rgba(45,22,15,.89); }

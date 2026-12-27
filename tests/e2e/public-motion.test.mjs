@@ -14,8 +14,12 @@ test("public pages have varied motion profiles and a complete interpreter resour
   assert.notEqual(publicMotionProfile("/clients/booking-guide"), publicMotionProfile("/clients/pricing-billing"));
   assert.notEqual(publicMotionProfile("/settings/medical"), publicMotionProfile("/settings/educational"));
   assert.equal(interpreterHub.faqs.length, 5);
-  const html = await readFile("dist/interpreters.html", "utf8");
-  for (const term of ["Before you say yes.","Join Our Network","Interpreter Login","MLS Mentorship","interpreter-resources-hero.webp","Good to know."]) assert.ok(html.includes(term),term);
+  const hubHTML = await readFile("dist/interpreters.html", "utf8");
+  assert.ok(hubHTML.includes("/interpreters/practice-guide"));
+  assert.ok(hubHTML.includes("mls-section-hero-media"));
+  assert.ok(!hubHTML.includes("Before you say yes."));
+  const html = await readFile("dist/interpreters/practice-guide.html", "utf8");
+  for (const term of ["Before you say yes.","Good to know.","Set up for effective VRI"]) assert.ok(html.includes(term),term);
   for (const faq of interpreterHub.faqs) assert.ok(html.includes(faq.question), faq.question);
   assert.ok((await stat("dist/interpreter-resources-hero.webp")).size < 160000);
 });
@@ -78,8 +82,12 @@ test("larger resource images, interpreter checklist, FAQ links and reduced motio
       await page.setViewportSize({width:390,height:844});
     }
     await page.goto(origin+"/interpreters",{waitUntil:"domcontentloaded"});
-    const root=page.getByTestId("interpreter-resources");await root.waitFor();
-    await page.waitForFunction(()=>document.querySelector(".ir-hero-photo img")?.naturalWidth>0);
+    const landing=page.getByTestId("interpreter-resources");await landing.waitFor();
+    await page.waitForFunction(()=>document.querySelector(".mls-section-hero-media img")?.naturalWidth>0);
+    assert.equal(await landing.locator(".ir-faq details").count(),0);
+    assert.equal(await landing.getByRole("link",{name:"Interpreter Login"}).first().getAttribute("href"),"/login");
+    await landing.getByRole("link",{name:/Interpreter Practice Guide/}).click();
+    const root=page.getByTestId("interpreter-practice-guide");await root.waitFor();
     assert.equal(await root.locator(".ir-faq details").count(),5);
     assert.equal(await root.locator(".ir-source-list a").count(),6);
     assert.equal(await root.getByRole("link",{name:"Interpreter Login"}).first().getAttribute("href"),"/login");
@@ -93,7 +101,7 @@ test("larger resource images, interpreter checklist, FAQ links and reduced motio
     await page.waitForTimeout(700);
     await page.screenshot({path:"/tmp/mls-interpreters-motion-mobile.png",fullPage:true});
     await page.setViewportSize({width:1440,height:1000});
-    await page.goto(origin+"/interpreters",{waitUntil:"domcontentloaded"});await root.waitFor();
+    await page.goto(origin+"/interpreters/practice-guide",{waitUntil:"domcontentloaded"});await root.waitFor();
     await page.waitForTimeout(750);
     await page.screenshot({path:"/tmp/mls-interpreters-motion-desktop.png",fullPage:true});
     // Site accessibility toggle cleans up motion even after animation was armed.

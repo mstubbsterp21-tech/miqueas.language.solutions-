@@ -4,6 +4,7 @@ import { access, readFile } from "node:fs/promises";
 import { resourcePages, directoryResources } from "../../src/content/resourcePages.js";
 import { clientResourceNav, communityResourceNav } from "../../src/content/resourceNavigation.js";
 import { siteMetadata } from "../../src/seo/siteMetadata.js";
+import { audienceFAQPages, audienceHubLinks } from "../../src/content/sectionHubs.js";
 
 test("all twelve new resource routes have five unique FAQs, static HTML, valid images and navigation", async () => {
   assert.equal(Object.keys(resourcePages).length, 12);
@@ -11,7 +12,7 @@ test("all twelve new resource routes have five unique FAQs, static HTML, valid i
   const images = new Set();
   for (const [path, page] of Object.entries(resourcePages)) {
     assert.equal(page.faqs.length, 5);
-    assert.equal(siteMetadata[path].faq, page.faqs);
+    assert.equal(siteMetadata[page.hub ? path + "/faqs" : path].faq, page.faqs);
     for (const { question, answer } of page.faqs) {
       assert.ok(question.endsWith("?") && answer.length > 90, question);
       assert.ok(!questions.has(question), question);
@@ -24,8 +25,15 @@ test("all twelve new resource routes have five unique FAQs, static HTML, valid i
       images.add(image.src);
     }
     const html = await readFile("dist" + path + ".html", "utf8");
-    assert.ok(html.includes('class="mls-static-faq"'));
-    assert.equal((html.match(/<details>/g) || []).length, 5);
+    const faqHtml = page.hub ? await readFile("dist" + path + "/faqs.html", "utf8") : html;
+    assert.ok(faqHtml.includes('class="mls-static-faq"'));
+    assert.equal((faqHtml.match(/<details>/g) || []).length, 5);
+    if (page.hub) {
+      assert.ok(!html.includes('class="mls-static-faq"'));
+      assert.ok(html.includes('mls-section-hero-media'));
+      for (const item of audienceHubLinks(path)) assert.ok(html.includes(item.href), item.href);
+      for (const section of page.sections) assert.ok(!html.includes(section.title), section.title);
+    }
     assert.ok(html.includes(page.hero.src));
     for (const {href} of [...(page.navigation || []), ...(page.related || []), ...(page.sources || [])]) {
       if (href.startsWith("/")) assert.ok(siteMetadata[href], href);
@@ -34,7 +42,7 @@ test("all twelve new resource routes have five unique FAQs, static HTML, valid i
   }
   assert.equal(questions.size, 60);
   assert.equal(images.size, 12);
-  assert.deepEqual([...clientResourceNav, ...communityResourceNav].filter(x => x.path !== "/policies/clients").map(x => x.path).sort(), Object.keys(resourcePages).sort());
+  assert.deepEqual([...clientResourceNav, ...communityResourceNav].filter(x => x.path !== "/policies/clients" && !audienceFAQPages[x.path]).map(x => x.path).sort(), Object.keys(resourcePages).sort());
   assert.equal(directoryResources.length, 17);
   for (const domain of ["ada.gov", "nad.org", "rid.org", "naiedu.org"]) assert.ok(directoryResources.some(r => new URL(r.href).hostname.endsWith(domain)),domain);
 });
@@ -57,19 +65,21 @@ test("resource hubs work in the browser, all FAQs open, and interactive tools wo
     for (const [path, data] of Object.entries(resourcePages)) {
       await page.goto(url + path,{waitUntil:"domcontentloaded"});
       await root.getByRole("heading",{name:data.headline,exact:true}).waitFor({timeout:12000});
-      assert.equal(await root.locator(".rh-faq details").count(),5,path);
+      assert.equal(await root.locator(".rh-faq details").count(),data.hub ? 0 : 5,path);
       const design = await root.getAttribute("data-resource-design");
       assert.ok(design && !designs.has(design), path);
       designs.add(design);
       const graphic = { "client-hub":".rh-mosaic-grid", booking:".rh-progress-ring", "client-work":".rh-sightline", pricing:".rh-pricing-dashboard", partnership:".rh-loop-track", "community-hub":".rh-community-mosaic", rights:".rh-rights-grid", access:".rh-builder-grid", options:".rh-modes", "consumer-work":".rh-consumer-timeline", directory:".rh-directory-categories", feedback:".rh-feedback-channels" }[design];
       assert.equal(await root.locator(graphic).count(),1,path);
+      if (!data.hub) {
       const last = root.locator(".rh-faq details").last();
       await last.locator("summary").click();
       assert.equal(await last.locator("p").isVisible(),true,path);
       await last.locator("summary").click();
       assert.equal(await last.locator("p").isVisible(),false,path);
+      }
       assert.ok(await root.evaluate(el=>el.scrollWidth<=el.clientWidth+1),path);
-      const hero = root.locator(".rh-hero-image img");
+      const hero = root.locator(data.hub ? ".mls-section-hero-media img" : ".rh-hero-image img");
       await hero.evaluate(img=>img.decode());
       assert.ok(await hero.evaluate(img=>img.naturalWidth>0));
       if (data.tool === "booking") {
@@ -106,6 +116,14 @@ test("resource hubs work in the browser, all FAQs open, and interactive tools wo
         const href = await root.getByRole("link",{name:"Open email draft"}).getAttribute("href");
         assert.match(decodeURIComponent(href),/secure way to share my feedback.*ASL video/);
       }
+    }
+    for (const [path, data] of Object.entries(audienceFAQPages)) {
+      await page.goto(url+path,{waitUntil:"domcontentloaded"});
+      await root.getByRole("heading",{name:data.headline,exact:true}).waitFor();
+      assert.equal(await root.locator(".rh-faq details").count(),5);
+      await root.locator(".rh-faq details summary").first().click();
+      assert.equal(await root.locator(".rh-faq details p").first().isVisible(),true);
+      assert.ok(await root.getByRole("link",{name:resourcePages[data.parent].title}).first().getAttribute("href")===data.parent);
     }
     assert.deepEqual(errors,[]);
     assert.equal(designs.size,12);

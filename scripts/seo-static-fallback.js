@@ -5,6 +5,7 @@ import { settingInsights } from "../src/content/serviceMarketing.js";
 import { resourcePages, directoryResources } from "../src/content/resourcePages.js";
 import { clientRateGuide, individualQuote, timeDifferentials, rushDifferentials, formatRate, formatTimeDifferential, formatRush } from "../src/content/clientRateGuide.js";
 import { interpreterHub } from "../src/content/interpreterResources.js";
+import { audienceFAQPages, audienceHubLinks, interpreterLanding } from "../src/content/sectionHubs.js";
 import { clientPolicyFacts, cancellationTerms, bookingSteps, clientPolicySections, clientPolicyDisclaimer } from "../src/content/clientPolicies.js";
 import { serviceFaqs } from "../src/content/serviceFaqs.js";
 
@@ -354,7 +355,7 @@ function articleDirectory(published, limit = 100) {
   return '<section><h2>' + (limit < 100 ? "Latest communication access articles" : "Published articles") + '</h2><ul>' + entries + '</ul></section>';
 }
 
-function resourceFallback(page) {
+function resourceFallback(page, path) {
   const e = escapeHtml;
   const a = (href, name) => '<a href="' + e(href) + '">' + e(name) + '</a>';
   const lists = list => '<ul>' + list.map(({title, href, copy, description}) => '<li>' + a(href,title) + '<p>' + e(copy || description || "") + '</p></li>').join("") + '</ul>';
@@ -366,6 +367,8 @@ function resourceFallback(page) {
     feedback: '<h2>Prepare your feedback</h2><p>Contact MLS to share feedback in written English or arrange a secure way to share ASL video or another accessible format. Include only necessary assignment details.</p>' + a("mailto:m.stubbs@miqueaslanguagesolutions.com","Email MLS") + " · " + a("tel:+13213798010","Call MLS"),
     directory: '<h2>Explore the resource directory</h2>' + lists(directoryResources),
   };
+  if (page.hub) return landingFallback(page, audienceHubLinks(path), path === "/clients" ? "client" : "community")
+    + (page.related?.length ? '<section><h2>Keep exploring.</h2>' + lists(page.related.filter(link=>!audienceHubLinks(path).some(nav=>nav.href===link.href))) + '</section>' : "");
   return '<article><h1>' + e(page.headline) + '</h1><p>' + e(page.intro) + '</p>' + actions + photo(page.hero) + '</article>'
     + (page.navigation ? '<section><h2>Explore resources</h2>' + lists(page.navigation) + '</section>' : "")
     + (page.tool ? '<section id="resource-tool">' + tools[page.tool] + '</section>' : "")
@@ -376,18 +379,27 @@ function resourceFallback(page) {
     + '<p>Illustrative photography; not actual MLS clients or staff.</p>';
 }
 
+function landingFallback(page, items, variant) {
+  const e = escapeHtml;
+  return '<section class="mls-section-hero mls-section-hero--'+e(variant)+'"><div class="mls-section-hero-media"><img src="'+e(page.hero.src)+'" alt="'+e(page.hero.alt)+'" width="'+e(page.hero.width)+'" height="'+e(page.hero.height)+'" fetchpriority="high"></div><div class="mls-section-hero-inner"><div class="mls-section-hero-copy"><p class="mls-section-hero-title">'+e(page.title)+'</p><h1>'+e(page.headline)+'</h1><p class="mls-section-hero-intro">'+e(page.intro)+'</p><div class="mls-section-hero-actions"><a class="mls-section-primary" href="'+e(page.primary.to)+'">'+e(page.primary.label)+'</a><a class="mls-section-secondary" href="'+e(page.secondary.to)+'">'+e(page.secondary.label)+'</a></div></div></div></section><section><h2>Explore resources</h2><ul>'+items.map(item=>'<li><a href="'+e(item.href || item.to)+'">'+e(item.title)+'</a><p>'+e(item.copy || item.text)+'</p></li>').join("")+'</ul></section>';
+}
+
+function faqPageFallback(page) {
+  return '<article><p><a href="'+escapeHtml(page.parent)+'">'+escapeHtml(resourcePages[page.parent].title)+'</a></p><h1>'+escapeHtml(page.headline)+'</h1><p>'+escapeHtml(page.intro)+'</p></article><section><h2>Explore resources</h2>'+links(resourcePages[page.parent].navigation.map(item=>[item.href,item.title]))+'</section>';
+}
+
 export async function staticFallbackForRoute(path, meta, published = []) {
   const title = meta.title.split("|")[0].trim();
   const description = meta.description || "";
   const isArticle = path.startsWith("/blog/");
   const article = isArticle ? await blogBody(path.slice("/blog/".length)) : "";
-  const more = extraContent(path);
+  const more = path === "/services" || path === "/blog" ? "" : extraContent(path);
   const headingTag = path === "/" ? "h2" : "h1";
   const homeHero = path === "/" ? '<section class="mls-v2-home mls-v2-hero"><div class="mls-v2-hero-media"><div class="mls-v2-hero-photo-motion"><img src="/home-hero.webp" srcset="/home-hero-mobile.webp 800w, /home-hero.webp 1448w" sizes="(max-width: 850px) 100vw, 64vw" alt="Participants communicating during a professional meeting with ASL interpreting" fetchpriority="high" class="mls-v2-hero-image"></div></div><div class="mls-v2-hero-scrim" aria-hidden="true"></div><div class="mls-v2-frame mls-v2-hero-grid"><div class="mls-v2-hero-copy"><p class="mls-v2-kicker">ASL / English interpreting &amp; translation</p><h1>Communication <em>that connects us.</em></h1><p class="mls-v2-hero-intro">Professional interpreting and translation that put Deaf and hard-of-hearing people, organizations and communities at the center.</p><div class="mls-v2-hero-buttons"><a href="/contact#request-form" class="mls-v2-primary">Request an Interpreter</a><a href="/services" class="mls-v2-secondary">Explore Services</a></div><div class="mls-v2-coverage"><span>In-person in Florida</span><span>Remote nationwide</span></div></div></div></section>' : "";
   const resourcePage = resourcePages[path];
   const clientPolicyFallback = () => '<article><h1>Client Policies: Before you book.</h1><p>Know what to expect when arranging interpreting or translation with MLS.</p><p><a href="/clients/pricing-billing">Explore rates &amp; estimate your budget</a></p><dl>' + clientPolicyFacts.map(f => '<dt>' + escapeHtml(f.label) + '</dt><dd>' + escapeHtml(f.value) + '</dd>').join("") + '</dl><h2 id="booking">How a booking works</h2><ol>' + bookingSteps.map(step => '<li><strong>' + escapeHtml(step.title) + '</strong><p>' + escapeHtml(step.text) + '</p></li>').join("") + '</ol>' + clientPolicySections.map(section => '<section id="' + escapeHtml(section.id) + '"><h2>' + escapeHtml(section.title) + '</h2>' + (section.id === "changes" ? '<ul>' + cancellationTerms.map(term => '<li>' + escapeHtml(term.notice) + ': ' + term.fee + '% of scheduled fees</li>').join("") + '</ul>' : "") + section.paragraphs.map(paragraph => '<p>' + escapeHtml(paragraph) + '</p>').join("") + '</section>').join("") + '<p>' + escapeHtml(clientPolicyDisclaimer) + '</p><p><a href="/contact#request-form">Request Services</a></p></article>';
-  const interpreterFallback = () => '<article><h1>' + escapeHtml(interpreterHub.headline) + '</h1><p>' + escapeHtml(interpreterHub.intro) + '</p><p><a href="/join-our-team">Join Our Network</a> · <a href="/login">Interpreter Login</a></p><img src="/interpreter-resources-hero.webp" alt="Interpreter preparing for an assignment at a professional workspace" width="1440" height="960" style="width:100%;height:auto;max-width:820px;border-radius:.8rem"><section><h2>Explore interpreter resources</h2>' + interpreterHub.pathways.map(item => '<h3><a href="' + escapeHtml(item.to) + '">' + escapeHtml(item.title) + '</a></h3><p>' + escapeHtml(item.text) + '</p>').join("") + '</section><section><h2>From application to assignment</h2>' + interpreterHub.steps.map(item => '<h3>' + escapeHtml(item.title) + '</h3><p>' + escapeHtml(item.text) + '</p>').join("") + '</section><section><h2>What we value in practice</h2>' + interpreterHub.standards.map(item=>'<h3>' + escapeHtml(item.title) + '</h3><p>' + escapeHtml(item.text) + '</p>').join("") + '<p><a href="/policies/interpreters">Review interpreter policies</a></p></section><section><h2>Before you say yes.</h2><ul>' + interpreterHub.readiness.map(item=>'<li>' + escapeHtml(item) + '</li>').join("") + '</ul></section><section><h2>Set up for effective VRI</h2>' + interpreterHub.remote.map(item=>'<h3>' + escapeHtml(item.title) + '</h3><p>' + escapeHtml(item.text) + '</p>').join("") + '<p><a href="/interpreter_vri_technical_requirements.webp">Open the full VRI technical guide</a></p></section><section><h2>Trusted sources</h2>' + interpreterHub.sources.map(item=>'<h3><a href="' + escapeHtml(item.href) + '">' + escapeHtml(item.title) + '</a></h3><p>' + escapeHtml(item.description) + '</p>').join("") + '</section></article>';
-  const sections = path === "/interpreters" ? interpreterFallback() : path === "/policies/clients" ? clientPolicyFallback() : resourcePage ? resourceFallback(resourcePage) : isArticle
+  const interpreterFallback = () => '<article><p><a href="/interpreters">Interpreter Resources</a></p><h1>Interpreter Practice Guide</h1><p>Prepare for assignments, assess your readiness, set up for VRI and explore trusted professional guidance.</p><section><h2>From application to assignment</h2>' + interpreterHub.steps.map(item => '<h3>' + escapeHtml(item.title) + '</h3><p>' + escapeHtml(item.text) + '</p>').join("") + '</section><section><h2>What we value in practice</h2>' + interpreterHub.standards.map(item=>'<h3>' + escapeHtml(item.title) + '</h3><p>' + escapeHtml(item.text) + '</p>').join("") + '<p><a href="/policies/interpreters">Review interpreter policies</a></p></section><section><h2>Before you say yes.</h2><ul>' + interpreterHub.readiness.map(item=>'<li>' + escapeHtml(item) + '</li>').join("") + '</ul></section><section><h2>Set up for effective VRI</h2>' + interpreterHub.remote.map(item=>'<h3>' + escapeHtml(item.title) + '</h3><p>' + escapeHtml(item.text) + '</p>').join("") + '<p><a href="/interpreter_vri_technical_requirements.webp">Open the full VRI technical guide</a></p></section><section><h2>Trusted sources</h2>' + interpreterHub.sources.map(item=>'<h3><a href="' + escapeHtml(item.href) + '">' + escapeHtml(item.title) + '</a></h3><p>' + escapeHtml(item.description) + '</p>').join("") + '</section></article>';
+  const sections = path === "/interpreters" ? landingFallback(interpreterLanding, interpreterLanding.links, "interpreter") : path === "/interpreters/practice-guide" ? interpreterFallback() : audienceFAQPages[path] ? faqPageFallback(audienceFAQPages[path]) : path === "/policies/clients" ? clientPolicyFallback() : resourcePage ? resourceFallback(resourcePage, path) : isArticle
     ? '<article><h1>' + escapeHtml(title) + '</h1><p>' + escapeHtml(description) + '</p>' + article + '</article>'
     : '<article><' + headingTag + '>' + escapeHtml(title) + '</' + headingTag + '>' + '<p>' + escapeHtml(description) + '</p>' + more + '</article>';
 
@@ -411,9 +423,9 @@ export async function staticFallbackForRoute(path, meta, published = []) {
   const articlesSection = path === "/blog" ? articleDirectory(published) : path === "/" ? articleDirectory(published, 5) : curatedLinks.length ? '<section><h2>From MLS Insights</h2>' + links(curatedLinks) + '</section>' : "";
   const mentoringSection = (path === "/" || path === "/interpreter-community" || path === "/mentorship" || path === "/mentorship/mentor-profile" || path === "/mentorship/interest-form")
     ? '<section><h2>Interpreting mentorship</h2>' + links(mentoringLinks) + "</section>" : "";
-  const faqs = path === "/interpreters" ? interpreterHub.faqs : resourcePage?.faqs || (Object.hasOwn(serviceFaqs, path) ? serviceFaqs[path] : []);
+  const faqs = path === "/interpreters/practice-guide" ? interpreterHub.faqs : audienceFAQPages[path]?.faqs || (!resourcePage?.hub ? resourcePage?.faqs : null) || (Object.hasOwn(serviceFaqs, path) ? serviceFaqs[path] : []);
   const faqSection = faqs.length ? '<section class="mls-static-faq" aria-labelledby="mls-story-faq"><h2 id="mls-story-faq">Good to know.</h2>' + faqs.map(({question, answer}) => '<details><summary>' + escapeHtml(question) + '</summary><p>' + escapeHtml(answer) + '</p></details>').join("") + '</section>' : "";
-  const requestSection = resourcePage || path === "/interpreters" ? "" : path === "/contact"
+  const requestSection = resourcePage || audienceFAQPages[path] || path.startsWith("/interpreters") ? "" : path === "/contact"
     ? '<p>To request services, email <a href="mailto:m.stubbs@miqueaslanguagesolutions.com">m.stubbs@miqueaslanguagesolutions.com</a> or call <a href="tel:+13213798010">(321) 379-8010</a>.</p>'
     : '<p><a href="/contact">Request an interpreter or discuss a translation project</a></p>';
 
@@ -430,11 +442,12 @@ export const fallbackStyles =
   + '.mls-static-header nav ul{display:flex;align-items:center;gap:1.25rem;flex-wrap:wrap;list-style:none;margin:0;padding:0}'
   + '.mls-static-header nav a{color:#fff8ef;font-weight:600;text-decoration:none;font-size:.95rem}'
   + '.mls-static-actions{display:grid;gap:.3rem;flex-shrink:0}'
-  + '.mls-static-content main>article,.mls-static-content main>section:not(.mls-v2-hero),.mls-static-content main>p,.mls-static-content footer{max-width:76rem;padding:1.5rem clamp(1rem,4vw,2.5rem);margin:auto}'
+  + '.mls-static-content main>article,.mls-static-content main>section:not(.mls-v2-hero):not(.mls-section-hero),.mls-static-content main>p,.mls-static-content footer{max-width:76rem;padding:1.5rem clamp(1rem,4vw,2.5rem);margin:auto}'
+  + '.mls-static-content .mls-section-hero{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;min-height:28rem;background:#30201b;color:#fff9f2}.mls-static-content .mls-section-hero-media{position:absolute;inset:0;z-index:-1}.mls-static-content .mls-section-hero-media img{width:100%;height:100%;object-fit:cover}.mls-static-content .mls-section-hero-media:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(33,19,17,.96),rgba(33,19,17,.78) 44%,rgba(33,19,17,.15))}.mls-static-content .mls-section-hero-inner{width:min(100% - 3rem,1180px);margin:auto;padding:3rem 0}.mls-static-content .mls-section-hero-copy{max-width:35rem}.mls-static-content .mls-section-hero h1{font-size:clamp(2.4rem,5vw,4.6rem);color:#fff8f0;line-height:1.08}.mls-static-content .mls-section-hero-actions{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:1.2rem}.mls-static-content .mls-section-hero-actions a{display:inline-block;color:#321b16;background:#f8e8d8;border-radius:.4rem;padding:.7rem 1rem;font-weight:700;text-decoration:none}@media(max-width:720px){.mls-static-content .mls-section-hero-inner{padding-top:12rem;padding-bottom:2rem}.mls-static-content .mls-section-hero-media:after{background:linear-gradient(180deg,transparent,rgba(33,19,17,.94) 60%)}}'
   + '.mls-static-content main>article h1{font-size:clamp(2rem,4vw,3.5rem);line-height:1.2}'
-  + '.mls-static-content main>article h2,.mls-static-content main>section:not(.mls-v2-hero) h2{font-size:1.4rem;line-height:1.3;margin-top:1.5rem}'
-  + '.mls-static-content main>article a,.mls-static-content main>section:not(.mls-v2-hero) a,.mls-static-content main>p a,.mls-static-content footer a{color:#721100;text-decoration:underline}'
-  + '.mls-static-content main>article ul,.mls-static-content main>section:not(.mls-v2-hero) ul,.mls-static-content footer ul{padding-left:1.5rem;list-style:disc}'
+  + '.mls-static-content main>article h2,.mls-static-content main>section:not(.mls-v2-hero):not(.mls-section-hero) h2{font-size:1.4rem;line-height:1.3;margin-top:1.5rem}'
+  + '.mls-static-content main>article a,.mls-static-content main>section:not(.mls-v2-hero):not(.mls-section-hero) a,.mls-static-content main>p a,.mls-static-content footer a{color:#721100;text-decoration:underline}'
+  + '.mls-static-content main>article ul,.mls-static-content main>section:not(.mls-v2-hero):not(.mls-section-hero) ul,.mls-static-content footer ul{padding-left:1.5rem;list-style:disc}'
   + '@media(max-width:850px){.mls-static-header{flex-wrap:wrap;justify-content:space-between;min-height:0;padding:.5rem 1rem}.mls-static-header nav{order:3;flex-basis:100%}.mls-static-header nav ul{gap:.6rem 1rem;justify-content:center}.mls-static-actions{display:flex}.mls-static-actions a{font-size:.75rem}}'
   + '.mls-static-faq details{border-top:1px solid #d1c6bc}.mls-static-faq details:last-child{border-bottom:1px solid #d1c6bc}.mls-static-faq summary{cursor:pointer;font-weight:700;padding:1rem 0}.mls-static-faq details p{padding:0 .6rem 1rem 0;margin:0}'
   + '</style>';
