@@ -1,5 +1,7 @@
 // Public-facing setting guides. Keep claims about scheduling, credentials, and modality
 // conditional on a review of the individual assignment.
+import { serviceFaqs } from "./serviceFaqs.js";
+
 export const settingPages = {
   medical: {
     label: "Medical",
@@ -39,11 +41,7 @@ export const settingPages = {
       { title: "Communication needs", text: "Requested language or interpreting preferences, number of participants, and known visual or access considerations." },
       { title: "Useful context", text: "Type of visit and relevant non-sensitive terminology or materials when available. Do not send unnecessary patient health information." },
     ],
-    faqs: [
-      { question: "Can you help with a same-day appointment?", answer: "You can submit a short-notice request. MLS reviews interpreter availability and assignment fit before confirming coverage; submitting a request does not guarantee a booking." },
-      { question: "Is video remote interpreting always enough?", answer: "No. A remote setup must provide effective communication for the specific interaction. Visibility, technology, complexity, and patient needs may point toward on-site support." },
-      { question: "Who decides what the patient needs medically?", answer: "The patient and clinical team make healthcare decisions. The interpreter facilitates communication and does not diagnose, advise, or replace informed clinical discussions." },
-    ],
+    faqs: serviceFaqs["/settings/medical"],
     related: { href: "/blog/7-mistakes-sign-language-services-healthcare", label: "Avoid common healthcare access mistakes" },
   },
   educational: {
@@ -84,11 +82,7 @@ export const settingPages = {
       { title: "Access preferences", text: "Language preferences, visual needs, and whether the assignment involves a student, parent, educator, or other participant." },
       { title: "Materials", text: "Agenda, vocabulary, readings, slides, and any applicable interpreter qualification requirements." },
     ],
-    faqs: [
-      { question: "Can MLS support an IEP or parent–teacher meeting?", answer: "Yes, you can request interpreting coordination for family and school meetings. We review the context, participant needs, scheduling, and appropriate interpreter fit before confirmation." },
-      { question: "Does one interpreter fit every school assignment?", answer: "No. An interactive elementary classroom, technical college lecture, and family conference may call for different experience, skills, or team arrangements." },
-      { question: "Can an interpreter also act as a teacher or advocate?", answer: "The interpreting role is distinct from teaching, decision-making, and personal advocacy. MLS plans assignments around clear professional boundaries while supporting full communication access." },
-    ],
+    faqs: serviceFaqs["/settings/educational"],
     related: { href: "/blog/summer-school-accessibility-professional-asl-support", label: "Explore educational access planning" },
   },
   business: {
@@ -129,11 +123,7 @@ export const settingPages = {
       { title: "Materials & terminology", text: "Agenda, acronyms, industry vocabulary, presentations, and any prepared scripts." },
       { title: "Participation format", text: "Will there be breakout groups, audience questions, confidential topics, or recorded segments?" },
     ],
-    faqs: [
-      { question: "Can we request interpreting for recurring meetings?", answer: "Yes. MLS can review recurring needs to support continuity and advance preparation, subject to interpreter availability and service confirmation." },
-      { question: "Do we need to provide an agenda?", answer: "An agenda is helpful, especially for technical or multi-speaker events. If it isn't ready, share the general topic and update MLS as materials become available." },
-      { question: "What about a hybrid meeting?", answer: "We review interpreter visibility, microphone and camera setup, screen-sharing behavior, and where in-person and remote participants will be located." },
-    ],
+    faqs: serviceFaqs["/settings/business"],
     related: { href: "/blog/ndeam-2026-communication-access-deaf-employees", label: "Read about everyday workplace access" },
   },
   community: {
@@ -174,11 +164,7 @@ export const settingPages = {
       { title: "How people will participate", text: "Public questions, discussion circles, breakout activities, movement between rooms, or simultaneous sessions." },
       { title: "Preparation & accessibility", text: "Promotional materials, agenda, speaker names, venue layout, and any known language or communication preferences." },
     ],
-    faqs: [
-      { question: "Can a nonprofit request a one-time interpreter?", answer: "Yes. MLS reviews individual programs and events, as well as possible ongoing needs. Availability and a finalized service agreement are required before coverage is confirmed." },
-      { question: "What if the audience includes DeafBlind participants?", answer: "Tell us during planning. The assignment may require an adapted communication approach or additional qualified support; MLS reviews those needs rather than assuming standard visual ASL is sufficient." },
-      { question: "How early should we start planning?", answer: "As early as possible, especially for large events, specialist assignments, or multiple interpreters. Short-notice inquiries are welcome but not guaranteed." },
-    ],
+    faqs: serviceFaqs["/settings/community"],
     related: { href: "/blog/no-access-without-sign-language-year-round-commitment", label: "Build year-round community access" },
   },
 };

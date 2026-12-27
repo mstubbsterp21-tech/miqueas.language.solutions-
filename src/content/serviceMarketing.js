@@ -1,10 +1,10 @@
 // Client-centered editorial content for MLS service and setting detail pages.
 // Images are illustrative, not photographs of actual MLS clients or interpreters.
 import { settingPages } from "./settingPages.js";
+import { serviceFaqs } from "./serviceFaqs.js";
 
 const image = (name) => "/service-stories/" + name + ".webp";
 const step = (icon, title, text) => ({ icon, title, text });
-const question = (question, answer) => ({ question, answer });
 const link = (title, href, copy) => ({ title, href, copy });
 
 export const serviceStories = {
@@ -36,12 +36,7 @@ export const serviceStories = {
       step("clipboard", "Plan the assignment", "We review interpreter fit, preparation, travel, rates and whether a team or specialist is appropriate."),
       step("check", "Confirm the service", "Once availability and terms are agreed, we coordinate on-site delivery. Documentation and invoicing follow the agreed terms."),
     ],
-    faqs: [
-      question("How much does in-person interpreting cost?", "Rates vary by assignment type, duration and setting. A two-hour minimum applies per interpreter. Applicable evening, early-morning, weekend, holiday, rush, travel and preparation charges may apply. MLS confirms a customized quote before booking."),
-      question("What should I provide in advance?", "An agenda or appointment purpose, participant roles, relevant vocabulary or materials, address and parking/access instructions are helpful."),
-      question("Can I request legal or other specialized interpreting?", "Share the details of the assignment and any applicable venue or qualification requirements. MLS reviews specialized settings individually for interpreter fit and availability before confirming coverage."),
-      question("Will one interpreter be sufficient?", "It depends on duration, complexity, language preferences and the demands of the assignment. MLS may recommend team interpreting, a Deaf interpreter or additional supports after reviewing the request."),
-    ],
+    faqs: serviceFaqs["/services/in-person-interpreting"],
     related: [link("Medical", "/settings/medical", "Healthcare communication"), link("Education", "/settings/educational", "Learning and family participation"), link("Business", "/settings/business", "Workplace access"), link("Community", "/settings/community", "Events and public services")],
     finalHeadline: "Make the next conversation accessible.",
   },
@@ -74,11 +69,7 @@ export const serviceStories = {
       step("check", "Confirm and connect", "We coordinate the interpreter and meeting link after availability and terms are confirmed."),
     ],
     guide: true,
-    faqs: [
-      question("When might in-person interpreting be a better option?", "VRI may be unsuitable when unreliable technology, complex interactions, privacy, sightlines or a participant’s communication needs prevent effective access. MLS reviews the actual context."),
-      question("How much does VRI cost?", "Remote hourly rates, applicable minimums and differentials depend on the assignment. MLS confirms rates and availability before booking."),
-      question("Can we use our own meeting platform?", "Share the meeting platform and link. The setup must provide adequate video, audio, visibility and privacy. We may discuss a different arrangement if needed."),
-    ],
+    faqs: serviceFaqs["/services/video-remote-interpreting"],
     related: [link("In-person interpreting", "/services/in-person-interpreting", "When physical presence matters"), link("Nationwide VRI", "/services/video-remote-interpreting-nationwide", "Remote access across the United States"), link("Find the right service", "/services#service-finder", "Guidance for your situation")],
     finalHeadline: "Connect people, not just devices.",
   },
@@ -110,11 +101,7 @@ export const serviceStories = {
       step("video", "Translate and produce", "We confirm scope, translate for natural ASL delivery, record and prepare the video."),
       step("check", "Review and deliver", "Agreed revision rounds are incorporated, then the finished deliverable is supplied in the agreed format."),
     ],
-    faqs: [
-      question("Can you work from an unfinished script?", "A final or near-final source is best. If material is still developing, we can review the project timeline and clarify how updates affect scope."),
-      question("How are video translation projects priced?", "Projects are individually quoted after source review, considering length, terminology, production, revisions, delivery format and turnaround."),
-      question("Does the video need captions as well?", "Tell us about the audience and posting environment. Captioning or additional formats can be discussed as part of the agreed project scope."),
-    ],
+    faqs: serviceFaqs["/services/english-asl-translation"],
     related: [link("ASL to English translation", "/services/asl-english-translation", "Translate an existing ASL recording"), link("Find the right service", "/services#service-finder", "Choose live interpreting or recorded translation")],
     finalHeadline: "Give your message another way to reach people.",
   },
@@ -146,11 +133,7 @@ export const serviceStories = {
       step("file", "Confirm the output", "We review content density and terminology, then agree on scope, format and revision expectations."),
       step("check", "Translate, review and deliver", "Meaning, readability and formatting are reviewed before the agreed English files are delivered."),
     ],
-    faqs: [
-      question("Is a summary the same as a full translation?", "No. A summary condenses information, while a full translation aims to convey the complete message. MLS reviews intended use before agreeing on the output."),
-      question("How do I get a quote?", "Pricing follows source review and depends on video length, density, terminology, output type, revisions and turnaround."),
-      question("What if the recording contains confidential information?", "Tell us the confidentiality requirements before sharing files. Collect and share only what is necessary through an agreed transfer method."),
-    ],
+    faqs: serviceFaqs["/services/asl-english-translation"],
     related: [link("English to ASL video translation", "/services/english-asl-translation", "Create a signed version of English content"), link("Find the right service", "/services#service-finder", "Choose the right communication solution")],
     finalHeadline: "Turn signed content into the English format you need.",
   },
@@ -271,7 +254,7 @@ export const settingStories = Object.fromEntries(Object.entries(marketingSetting
     process: info.supports.map((item, i) => ({ ...item, icon: ["clipboard","people","check"][i] })),
     modality: { ...info.mode, photo: image(id + "-remote"), ...settingRemotePhoto[id] },
     insights: settingInsights[id],
-    faqs: [...info.faqs, question("What information should I share when requesting services?", info.prep.map(item => item.title + ": " + item.text).join(" "))],
+    faqs: info.faqs,
     related: [...Object.entries(marketingSettings).filter(([key]) => key !== id).map(([key, entry]) => link(entry.name, "/settings/" + key, "Explore this setting"))],
   }];
 }));
@@ -285,6 +268,7 @@ export const nationwideStory = {
   story: "When people meet across cities and time zones, preparing the technology, interpretation and meeting layout in advance matters. A remote interpreter can support the conversation when video, audio, privacy and the participant’s needs align.",
   payoff: "Location becomes less of a barrier when the communication setup works.",
   cta: "Request nationwide VRI",
+  faqs: serviceFaqs["/services/video-remote-interpreting-nationwide"],
   related: [link("In-person interpreting", "/services/in-person-interpreting", "When physical presence matters"), link("Video remote interpreting", "/services/video-remote-interpreting", "The remote interpreting experience"), link("Find the right service", "/services#service-finder", "Guidance for your situation")],
   finalHeadline: "Plan accessible remote communication across locations.",
 };
@@ -301,6 +285,7 @@ export const locationStories = Object.fromEntries(Object.entries(places).map(([i
   hero: image("in-person"),
   heroAlt: "A face-to-face interpreting session in a professional setting.",
   cta: "Request services in " + place,
+  faqs: serviceFaqs["/locations/" + id],
   situation: "Every local interaction is a chance to make access matter.",
   story: "From a healthcare appointment to a workplace meeting or community event, participants need to understand and be understood. We review the actual setting, communication preferences, preparation and interpreter availability rather than treating every request the same.",
   payoff: "A service plan matched to the people, place and conversation.",

@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { cwd } from "node:process";
 import { settingInsights } from "../src/content/serviceMarketing.js";
+import { serviceFaqs } from "../src/content/serviceFaqs.js";
 
 // This is the no-JavaScript version of the public marketing site, not a bot-only
 // page. React replaces it with the interactive equivalent when it mounts.
@@ -387,13 +388,15 @@ export async function staticFallbackForRoute(path, meta, published = []) {
   const articlesSection = path === "/blog" ? articleDirectory(published) : path === "/" ? articleDirectory(published, 5) : curatedLinks.length ? '<section><h2>From MLS Insights</h2>' + links(curatedLinks) + '</section>' : "";
   const mentoringSection = (path === "/" || path === "/interpreter-community" || path === "/mentorship" || path === "/mentorship/mentor-profile" || path === "/mentorship/interest-form" || path === "/interpreters")
     ? '<section><h2>Interpreting mentorship</h2>' + links(mentoringLinks) + "</section>" : "";
+  const faqs = Object.hasOwn(serviceFaqs, path) ? serviceFaqs[path] : [];
+  const faqSection = faqs.length ? '<section class="mls-static-faq" aria-labelledby="mls-story-faq"><h2 id="mls-story-faq">Good to know.</h2>' + faqs.map(({question, answer}) => '<details><summary>' + escapeHtml(question) + '</summary><p>' + escapeHtml(answer) + '</p></details>').join("") + '</section>' : "";
   const requestSection = path === "/contact"
     ? '<p>To request services, email <a href="mailto:m.stubbs@miqueaslanguagesolutions.com">m.stubbs@miqueaslanguagesolutions.com</a> or call <a href="tel:+13213798010">(321) 379-8010</a>.</p>'
     : '<p><a href="/contact">Request an interpreter or discuss a translation project</a></p>';
 
   return '<div class="mls-static-content" data-mls-seo-fallback="true">'
     +  '<header class="mls-v2-header"><div class="mls-static-header"><a href="/" aria-label="Miqueas Language Solutions home"><span class="mls-v2-header-logo"><img src="/logo.png" alt="Miqueas Language Solutions"></span></a><nav aria-label="Main navigation">' + links(globalLinks) + '</nav><div class="mls-static-actions"><a class="mls-v2-header-cta" href="/contact">Request Services</a><a class="mls-v2-header-login" href="/login">Login</a></div></div></header>'
-    + '<main>' + homeHero + sections + servicesSection + areaSection + settingsSection + audiencesSection + mentoringSection + articlesSection + requestSection + '</main>'
+    + '<main>' + homeHero + sections + servicesSection + areaSection + settingsSection + audiencesSection + mentoringSection + faqSection + articlesSection + requestSection + '</main>'
     + '<footer><p>Bridging Perspectives. Delivering Understanding.</p><nav aria-label="Legal and access information">' + links(legalLinks) + '</nav></footer></div>';
 }
 
@@ -410,4 +413,5 @@ export const fallbackStyles =
   + '.mls-static-content main>article a,.mls-static-content main>section:not(.mls-v2-hero) a,.mls-static-content main>p a,.mls-static-content footer a{color:#721100;text-decoration:underline}'
   + '.mls-static-content main>article ul,.mls-static-content main>section:not(.mls-v2-hero) ul,.mls-static-content footer ul{padding-left:1.5rem;list-style:disc}'
   + '@media(max-width:850px){.mls-static-header{flex-wrap:wrap;justify-content:space-between;min-height:0;padding:.5rem 1rem}.mls-static-header nav{order:3;flex-basis:100%}.mls-static-header nav ul{gap:.6rem 1rem;justify-content:center}.mls-static-actions{display:flex}.mls-static-actions a{font-size:.75rem}}'
+  + '.mls-static-faq details{border-top:1px solid #d1c6bc}.mls-static-faq details:last-child{border-bottom:1px solid #d1c6bc}.mls-static-faq summary{cursor:pointer;font-weight:700;padding:1rem 0}.mls-static-faq details p{padding:0 .6rem 1rem 0;margin:0}'
   + '</style>';
