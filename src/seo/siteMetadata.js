@@ -128,8 +128,8 @@ export const siteMetadata = {
   },
   "/interpreters": {
     title: "ASL Interpreter Resources | Miqueas Language Solutions",
-    description: "Resources and information for ASL interpreters, Certified Deaf Interpreters, and professionals interested in joining the MLS interpreter network.",
-    dateModified: "2026-11-19",
+    description: "Explore MLS interpreter network opportunities, preparation tools, mentorship, VRI setup and professional resources for ASL and Deaf interpreters.",
+    dateModified: "2026-12-27",
     priority: "0.7",
   },
   "/deaf-and-hard-of-hearing": {

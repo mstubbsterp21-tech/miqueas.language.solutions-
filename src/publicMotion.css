@@ -1,0 +1,38 @@
+/* Non-blocking motion: content is readable and occupies the same layout before,
+   during and after an entrance. All motion uses compositor-friendly properties.
+   No scroll hijacking, looping animation, skeletons or opacity-zero states. */
+@keyframes mls-enter-lift { from { translate: 0 8px; } to { translate: 0 0; } }
+@keyframes mls-enter-glide { from { translate: -5px 3px; } to { translate: 0 0; } }
+@keyframes mls-enter-settle { from { scale: .988; translate: 0 4px; } to { scale: 1; translate: 0 0; } }
+@keyframes mls-enter-quiet { from { translate: 0 3px; } to { translate: 0 0; } }
+@keyframes mls-enter-photo-settle { from { opacity: .91; scale: .987; } to { opacity: 1; scale: 1; } }
+@keyframes mls-enter-photo-light { from { opacity: .91; } to { opacity: 1; } }
+@keyframes mls-enter-photo-rise { from { opacity: .94; translate: 0 6px; } to { opacity: 1; translate: 0 0; } }
+@keyframes mls-enter-node { from { scale: .94; translate: 0 3px; } to { scale: 1; translate: 0 0; } }
+@keyframes mls-enter-trace { from { scale: .94; opacity: .93; } to { scale: 1; opacity: 1; } }
+@keyframes mls-enter-meter { from { scale: .8 1; } to { scale: 1 1; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-a11y-reduce-motion="true"]) main[data-mls-page] [data-mls-enter] {
+    animation-duration: var(--mls-enter-duration, 480ms);
+    animation-delay: var(--mls-enter-delay, 0ms);
+    animation-timing-function: cubic-bezier(.22, 1, .36, 1);
+    animation-iteration-count: 1;
+    animation-fill-mode: none;
+  }
+  main[data-mls-page] :is([data-mls-enter="lift"],[data-mls-enter="quiet"],[data-mls-enter="settle"],[data-mls-enter="glide"]) { transform-origin:left center; }
+  main[data-mls-page] [data-mls-enter="lift"] { animation-name:mls-enter-lift; }
+  main[data-mls-page] [data-mls-enter="glide"] { animation-name:mls-enter-glide; }
+  main[data-mls-page] [data-mls-enter="settle"] { animation-name:mls-enter-settle; }
+  main[data-mls-page] [data-mls-enter="quiet"] { animation-name:mls-enter-quiet; }
+  main[data-mls-page] [data-mls-enter="photo-settle"] { animation-name:mls-enter-photo-settle; }
+  main[data-mls-page] [data-mls-enter="photo-light"] { animation-name:mls-enter-photo-light; }
+  main[data-mls-page] [data-mls-enter="photo-rise"] { animation-name:mls-enter-photo-rise; }
+  main[data-mls-page] [data-mls-enter="node"] { animation-name:mls-enter-node; }
+  main[data-mls-page] [data-mls-enter="trace"] { animation-name:mls-enter-trace; }
+  main[data-mls-page] [data-mls-enter="meter"] { transform-origin:left center;animation-name:mls-enter-meter; }
+}
+@media (prefers-reduced-motion: reduce) {
+  main[data-mls-page] [data-mls-enter] { animation:none!important; }
+}
+html[data-a11y-reduce-motion="true"] main[data-mls-page] [data-mls-enter] { animation:none!important; }

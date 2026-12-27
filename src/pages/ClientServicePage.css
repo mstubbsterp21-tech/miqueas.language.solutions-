@@ -112,7 +112,7 @@
 }
 
 /* Visual comparison uses a setting-specific scene, not a generic medical photo. */
-.mls-story-mode-layout { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); align-items: center; gap: clamp(2rem, 5vw, 4.5rem); margin-top: 2rem; }
+.mls-story-mode-layout { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); align-items: center; gap: clamp(1.8rem, 4vw, 3.5rem); margin-top: 2rem; }
 .mls-story-mode-options { display: grid; gap: 0; }
 .mls-story-mode-option { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 1rem; padding: 1.4rem 0; border-top: 1px solid var(--mls-border); }
 .mls-story-mode-option:last-child { border-bottom: 1px solid var(--mls-border); }

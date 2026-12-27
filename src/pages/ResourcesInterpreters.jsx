@@ -1,222 +1,92 @@
-import { motion } from "framer-motion";
-import MlsEditorialImage from "../components/MlsEditorialImage";
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, BadgeCheck, BookOpenCheck, BriefcaseBusiness, ClipboardCheck, FileSearch, Handshake, ShieldCheck, Star } from "lucide-react";
+import { ArrowRight, ArrowUpRight, BadgeCheck, BookOpen, CalendarCheck, CheckCircle2, ClipboardCheck, FileCheck2, Handshake, Lightbulb, Lock, Monitor, ScanLine, ShieldCheck, Wifi, Headphones, ChevronDown, RotateCcw } from "lucide-react";
+import { interpreterHub as hub } from "../content/interpreterResources.js";
+import "./InterpreterResources.css";
 
-const fadeUp = {
-  hidden: { opacity: 1, y: 8 },
-  show: { opacity: 1, y: 0 },
-};
+const stepIcons = [ClipboardCheck, BadgeCheck, CalendarCheck];
+const standardIcons = [ShieldCheck, BookOpen, Handshake, CheckCircle2];
+const pathIcons = { policies: ShieldCheck, mentor: Lightbulb, community: Handshake };
+const remoteIcons = [ScanLine, Wifi, Headphones, Lock];
 
-const standards = [
-  { icon: ShieldCheck, title: "Ethics", copy: "Confidentiality, role boundaries, professional conduct, and judgment matter before, during, and after the assignment." },
-  { icon: BadgeCheck, title: "Credentials", copy: "MLS reviews certification, EIPA scores, state requirements, documented experience, and verification materials." },
-  { icon: BriefcaseBusiness, title: "Fit", copy: "Interpreters are considered according to setting, modality, skill set, experience, and comfort with the assignment demands." },
-  { icon: Handshake, title: "Reliability", copy: "Clear communication, timely follow-through, and professional collaboration help build trust with clients and colleagues." },
-];
+function ReadinessChecklist() {
+  const [checked, setChecked] = useState([]);
+  function toggle(index) {
+    setChecked(current => current.includes(index) ? current.filter(item => item !== index) : [...current, index]);
+  }
+  return <section className="ir-tool" id="readiness">
+    <div className="ir-tool-heading">
+      <ClipboardCheck size={34} strokeWidth={1.5} aria-hidden="true" className="ir-tool-icon"/>
+      <h2>Before you say yes.</h2>
+      <p>Take a moment to assess the assignment, not just your calendar.</p>
+      <div className="ir-progress-copy"><strong>{checked.length} of {hub.readiness.length}</strong><span>reviewed</span></div>
+      <progress max={hub.readiness.length} value={checked.length} aria-label="Assignment readiness checklist progress" />
+      <p className="ir-note">For your own preparation only. Nothing is submitted, saved or treated as MLS approval.</p>
+    </div>
+    <div className="ir-checks">
+      <fieldset><legend className="sr-only">Assignment readiness self-check</legend>{hub.readiness.map((item,index)=><label key={item}><input type="checkbox" checked={checked.includes(index)} onChange={()=>toggle(index)} /><span>{item}</span></label>)}</fieldset>
+      <button type="button" className="ir-reset" onClick={()=>setChecked([])} disabled={!checked.length}><RotateCcw size={16} aria-hidden="true" /> Reset checklist</button>
+    </div>
+  </section>;
+}
 
-const pathway = [
-  "Submit your interpreter network form through Join Our Team.",
-  "MLS reviews credentials, experience, modalities, work samples, and areas of practice.",
-  "MLS follows up with verification, screening, onboarding steps, or roster placement as appropriate.",
-];
-
-const resources = [
-  { title: "RID Code of Professional Conduct", href: "https://rid.org/ethics/code-of-professional-conduct/", copy: "Review the core ethical standards that guide professional interpreting practice." },
-  { title: "RID Standard Practice Papers", href: "https://rid.org/resources/#spp", copy: "Explore practice guidance for healthcare, legal, education, VRI, teaming, and other settings." },
-  { title: "NAIE Code of Ethics", href: "https://naiedu.org/codeofethics/", copy: "Review ethical guidance for interpreters working in K-12 educational environments." },
-];
-
-export default function ResourcesInterpreters({ palette }) {
-  const cardStyle = { borderColor: palette.border, backgroundColor: palette.white };
-  const goldButton = { backgroundColor: palette.burgundy, color: "#ffffff" };
-
+export default function ResourcesInterpreters() {
   return (
-    <div className="mls-public-site mls-editorial-page overflow-hidden bg-white">
-      <section className="relative px-5 py-14 md:px-8 md:py-20">
-        <div className="absolute inset-0 -z-10" style={{ background: "radial-gradient(circle at 12% 18%, rgba(114,17,0,0.14), transparent 30%), radial-gradient(circle at 88% 12%, rgba(221,125,0,0.17), transparent 28%), linear-gradient(180deg, var(--mls-page) 0%, var(--mls-muted-surface) 100%)" }} />
-        <div className="mx-auto max-w-6xl">
-          <motion.div initial="hidden" animate="show" variants={fadeUp} transition={{ duration: 0.28 }} className="mx-auto max-w-4xl text-center">
-            <div className="mb-5 inline-flex items-center gap-2 rounded-full border bg-white/80 px-4 py-2 text-xs font-bold uppercase tracking-[0.18em] shadow-sm backdrop-blur" style={{ borderColor: palette.border, color: palette.brandText }}>
-              <BadgeCheck size={15} style={{ color: palette.goldText }} />
-              For Interpreters
+    <div className="mls-interpreter-resources" data-testid="interpreter-resources">
+      <section className="ir-hero">
+        <div className="ir-frame ir-hero-grid">
+          <div className="ir-hero-copy">
+            <p className="ir-kicker">Interpreter Resources</p>
+            <h1>{hub.headline}</h1>
+            <p>{hub.intro}</p>
+            <div className="ir-actions">
+              <Link className="ir-button ir-primary" to="/join-our-team">Join Our Network <ArrowRight size={18} aria-hidden="true"/></Link>
+              <Link className="ir-button ir-secondary" to="/login">Interpreter Login <ArrowRight size={17} aria-hidden="true"/></Link>
             </div>
-            <h1 className="text-4xl font-black leading-[1.03] tracking-tight md:text-6xl" style={{ color: palette.charcoal }}>
-              A professional network built around standards, fit, and trust.
-            </h1>
-            <p className="mx-auto mt-6 max-w-3xl text-lg leading-8 text-[#555] md:text-xl">
-              MLS connects with interpreters who take communication access seriously and understand that good interpreting requires more than availability. It requires preparation, judgment, cultural responsiveness, and professional humility.
-            </p>
-            <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-              <Link to="/join-our-team" className="mls-cta-motion inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-bold shadow-md transition hover:-translate-y-0.5 hover:shadow-lg" style={goldButton}>
-                Join Our Team
-                <ArrowRight size={17} />
-              </Link>
-              <Link to="/services" className="mls-cta-motion inline-flex items-center justify-center rounded-full border bg-white px-6 py-3 text-sm font-bold shadow-sm transition hover:-translate-y-0.5 hover:shadow-md" style={{ borderColor: palette.border, color: palette.charcoal }}>
-                View MLS Services
-              </Link>
-            </div>
-          </motion.div>
-
-          <MlsEditorialImage
-            name="diverse_team_collaboration_around_conference_table"
-            alt="A diverse group of professionals collaborating around a conference table"
-            aspect="aspect-[16/11]"
-            className="mx-auto mt-11 w-full max-w-[940px]"
-            tilt="right"
-          />
-          <p className="mx-auto mt-4 max-w-[940px] text-right text-xs font-semibold text-[#777]">Illustrative professional collaboration scene</p>
-
-          <motion.div initial="hidden" animate="show" variants={fadeUp} transition={{ duration: 0.28, delay: 0.08 }} className="mt-8 grid gap-3 sm:grid-cols-2 md:grid-cols-4">
-            {["Credential review", "Screening", "Roster fit", "Assignment matching"].map((item, index) => (
-              <div key={item} className="rounded-[1.5rem] border bg-white/85 p-5 text-center shadow-sm backdrop-blur" style={{ borderColor: palette.border }}>
-                <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-full text-sm font-black text-white" style={{ backgroundColor: index % 2 === 0 ? palette.actionGold : palette.burgundy }}>
-                  {index + 1}
-                </div>
-                <p className="text-sm font-black" style={{ color: palette.charcoal }}>{item}</p>
-              </div>
-            ))}
-          </motion.div>
-        </div>
-      </section>
-
-      <section className="px-5 py-12 md:px-8 md:py-16">
-        <div className="mx-auto max-w-6xl">
-          <motion.div initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.2 }} variants={fadeUp} transition={{ duration: 0.26 }} className="overflow-hidden rounded-[2.2rem] border shadow-lg" style={{ borderColor: palette.border }}>
-            <div className="grid gap-0 lg:grid-cols-[1.05fr_0.95fr]">
-              <div className="bg-[#202020] p-7 md:p-9">
-                <div className="mb-5 inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.16em]" style={{ color: palette.goldText }}>
-                  <BadgeCheck size={14} /> Interpreter portal
-                </div>
-                <h2 className="text-3xl font-black leading-tight text-white md:text-5xl">Returning Interpreter?</h2>
-                <p className="mt-5 max-w-2xl text-base leading-8 text-white/75">
-                  Already connected with MLS or finishing onboarding? Use the interpreter portal to review your profile, track document needs, and keep your availability and rate details current.
-                </p>
-                <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-                  <Link to="/login" className="mls-cta-motion inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-bold shadow-md transition hover:-translate-y-0.5 hover:shadow-lg" style={goldButton}>
-                    Interpreter Login
-                    <ArrowRight size={17} />
-                  </Link>
-                  <Link to="/join-our-team" className="mls-cta-motion inline-flex items-center justify-center rounded-full border border-white/20 bg-white/10 px-6 py-3 text-sm font-bold text-white transition hover:-translate-y-0.5 hover:bg-white/15">
-                    New to MLS? Apply here
-                  </Link>
-                </div>
-              </div>
-              <div className="grid gap-4 bg-white p-7 md:p-9">
-                <div className="rounded-[1.5rem] border p-5" style={cardStyle}>
-                  <FileSearch size={24} style={{ color: palette.goldText }} />
-                  <h3 className="mt-4 text-lg font-black" style={{ color: palette.charcoal }}>Check onboarding items</h3>
-                  <p className="mt-3 text-sm leading-7 text-[#666]">See what MLS still needs, including credentials, W-9, insurance, résumé, screening, or profile updates.</p>
-                </div>
-                <div className="rounded-[1.5rem] border p-5" style={cardStyle}>
-                  <ClipboardCheck size={24} style={{ color: palette.goldText }} />
-                  <h3 className="mt-4 text-lg font-black" style={{ color: palette.charcoal }}>Keep your details fresh</h3>
-                  <p className="mt-3 text-sm leading-7 text-[#666]">Update availability windows, assignment preferences, service areas, rates, and contact information as your schedule changes.</p>
-                </div>
-                <p className="text-xs font-medium leading-6 text-[#777]">Portal access is intended for invited or returning interpreters only.</p>
-              </div>
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      <section className="px-5 py-12 md:px-8 md:py-16">
-        <div className="mx-auto max-w-6xl">
-          <div className="grid gap-5 lg:grid-cols-[1.05fr_0.95fr]">
-            <motion.div initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.25 }} variants={fadeUp} transition={{ duration: 0.26 }} className="rounded-[2.2rem] border bg-[#202020] p-7 shadow-sm md:p-9" style={{ borderColor: palette.border }}>
-              <p className="text-xs font-bold uppercase tracking-[0.18em]" style={{ color: palette.goldText }}>MLS standards</p>
-              <h2 className="mt-3 text-3xl font-black leading-tight text-white md:text-5xl">The roster is not just a list. It is a professional responsibility.</h2>
-              <p className="mt-5 text-base leading-8 text-white/75">
-                MLS is responsible for matching client needs with interpreters who are prepared for the setting. That means looking at skill, credentials, judgment, experience, boundaries, and the interpreter’s own stated areas of readiness.
-              </p>
-            </motion.div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              {standards.map(({ icon: Icon, title, copy }, index) => (
-                <motion.div key={title} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.25 }} variants={fadeUp} transition={{ duration: 0.26, delay: index * 0.04 }} className="mls-editorial-panel border-t bg-white py-5" style={cardStyle}>
-                  <Icon size={24} style={{ color: palette.goldText }} />
-                  <h3 className="mt-4 text-lg font-black" style={{ color: palette.charcoal }}>{title}</h3>
-                  <p className="mt-3 text-sm leading-7 text-[#666]">{copy}</p>
-                </motion.div>
-              ))}
-            </div>
+            <p className="ir-invite-note">Portal access is for invited and returning interpreters.</p>
           </div>
+          <figure className="ir-hero-photo"><img src="/interpreter-resources-hero.webp" width="1440" height="960" alt="An independent interpreter reviewing preparation materials at a home workspace with professional video equipment." fetchPriority="high" decoding="async"/><figcaption>Illustrative photography</figcaption></figure>
         </div>
       </section>
 
-      <section className="px-5 py-12 md:px-8 md:py-16">
-        <div className="mx-auto max-w-6xl">
-          <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-start">
-            <motion.div initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.25 }} variants={fadeUp} transition={{ duration: 0.26 }} className="sticky top-32 rounded-[2rem] border bg-[#fafafa] p-6 md:p-8" style={{ borderColor: palette.border }}>
-              <p className="text-xs font-bold uppercase tracking-[0.18em]" style={{ color: palette.goldText }}>Pathway</p>
-              <h2 className="mt-3 text-3xl font-black leading-tight" style={{ color: palette.charcoal }}>How joining works.</h2>
-              <p className="mt-4 text-base leading-8 text-[#5f6368]">The application form stays on the Join Our Team page. This page is for expectations, standards, and professional resources.</p>
-            </motion.div>
-            <div className="relative">
-              <div className="absolute left-6 top-0 hidden h-full w-px bg-black/10 md:block" />
-              <div className="space-y-5">
-                {pathway.map((step, index) => (
-                  <motion.div key={step} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.25 }} variants={fadeUp} transition={{ duration: 0.26, delay: index * 0.04 }} className="relative rounded-[1.6rem] border bg-white p-6 shadow-sm md:ml-16" style={cardStyle}>
-                    <div className="absolute -left-[4.1rem] top-6 hidden h-12 w-12 items-center justify-center rounded-full border-4 border-white text-lg font-black text-white shadow-md md:flex" style={{ backgroundColor: palette.burgundy }}>{index + 1}</div>
-                    <p className="text-base font-bold leading-8" style={{ color: palette.charcoal }}>{step}</p>
-                  </motion.div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      <div className="ir-frame ir-main">
+        <section className="ir-hub" aria-label="Explore interpreter resources">
+          {hub.pathways.map(path=>{const Icon=pathIcons[path.icon];return <Link key={path.to} to={path.to} className="ir-hub-link"><Icon size={28} strokeWidth={1.65} className="ir-standard-icon" aria-hidden="true"/><div><h2>{path.title}</h2><p>{path.text}</p></div><ArrowRight size={20} aria-hidden="true"/></Link>})}
+        </section>
 
-      <section className="px-5 py-12 md:px-8 md:py-16">
-        <div className="mx-auto max-w-6xl">
-          <motion.div initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.2 }} variants={fadeUp} transition={{ duration: 0.26 }} className="mb-8 max-w-3xl">
-            <p className="text-xs font-bold uppercase tracking-[0.18em]" style={{ color: palette.goldText }}>Professional resources</p>
-            <h2 className="mt-3 text-3xl font-black tracking-tight md:text-5xl" style={{ color: palette.charcoal }}>Standards that support stronger practice.</h2>
-          </motion.div>
-          <div className="grid gap-4 md:grid-cols-3">
-            {resources.map((resource, index) => (
-              <motion.a key={resource.title} href={resource.href} target="_blank" rel="noreferrer" initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.25 }} variants={fadeUp} transition={{ duration: 0.26, delay: index * 0.04 }} className="group rounded-[1.5rem] border bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg" style={cardStyle}>
-                <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl" style={{ backgroundColor: "rgba(221,125,0,0.12)", color: palette.goldText }}>
-                  <BookOpenCheck size={23} />
-                </div>
-                <h3 className="text-lg font-black" style={{ color: palette.charcoal }}>{resource.title}</h3>
-                <p className="mt-3 text-sm leading-7 text-[#666]">{resource.copy}</p>
-              </motion.a>
-            ))}
+        <section className="ir-network" id="network">
+          <header><h2>From application to assignment.</h2><p>MLS reviews your professional fit, not just availability.</p></header>
+          <ol className="ir-steps">{hub.steps.map((step,i)=>{const Icon=stepIcons[i];return <li key={step.title}><div className="ir-step-icon"><Icon size={31} strokeWidth={1.55} aria-hidden="true"/></div><h3>{step.title}</h3><p>{step.text}</p></li>})}</ol>
+          <Link className="ir-text-link" to="/join-our-team">Start an application <ArrowRight size={17} aria-hidden="true"/></Link>
+        </section>
+
+        <section className="ir-standards">
+          <div className="ir-standards-heading"><h2>What we value in practice.</h2><p>Every assignment is an opportunity to protect communication access and build trust.</p><Link className="ir-text-link" to="/policies/interpreters">Review interpreter policies <ArrowRight size={17} aria-hidden="true"/></Link></div>
+          <div className="ir-standards-grid">{hub.standards.map((standard,i)=>{const Icon=standardIcons[i];return <article key={standard.title}><Icon size={26} strokeWidth={1.6} className="ir-standard-icon" aria-hidden="true"/><h3>{standard.title}</h3><p>{standard.text}</p></article>})}</div>
+        </section>
+
+        <ReadinessChecklist/>
+
+        <section className="ir-remote">
+          <header><h2>Set up for effective VRI.</h2><p>Test the environment before the first call. The quality of access depends on more than a working connection.</p><a className="ir-text-link" href="/interpreter_vri_technical_requirements.webp" target="_blank" rel="noopener noreferrer">Open the full VRI technical guide <ArrowUpRight size={17} aria-label="Opens in a new tab"/></a></header>
+          <div className="ir-remote-visual">
+            <div className="ir-monitor" aria-hidden="true"><Monitor size={48} strokeWidth={1.3}/><span/></div>
+            {hub.remote.map((item,i)=>{const Icon=remoteIcons[i];return <article key={item.title}><span className="ir-remote-icon ir-tool-icon"><Icon size={26} strokeWidth={1.6} aria-hidden="true"/></span><div><h3>{item.title}</h3><p>{item.text}</p></div></article>})}
           </div>
-          <div className="mt-12 grid items-center gap-8 rounded-[2rem] border border-[#721100]/10 bg-[#f8f3ed] p-6 md:p-10 lg:grid-cols-[0.65fr_1.35fr]">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-[0.18em]" style={{ color: palette.goldText }}>For remote interpreters</p>
-              <h3 className="mt-3 text-2xl font-black leading-tight md:text-3xl" style={{ color: palette.charcoal }}>Your VRI environment matters.</h3>
-              <p className="mt-4 text-sm leading-7 text-[#5f6368]">Review framing, lighting, reliable connectivity, audio quality, signing space, and privacy before accepting remote work. Open the guide for a closer look.</p>
-            </div>
-            <MlsEditorialImage
-              name="interpreter_vri_technical_requirements"
-              alt="MLS interpreter VRI technical requirements infographic covering lighting, camera positioning, audio, connectivity, and privacy"
-              fit="contain"
-              aspect="aspect-[4/3]"
-              className="w-full bg-white"
-              caption="Open the full-size VRI technical guide."
-              expand
-              tilt="left"
-            />
-          </div>
-          <motion.div initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.25 }} variants={fadeUp} transition={{ duration: 0.26 }} className="mt-10 overflow-hidden rounded-[2rem] border shadow-lg" style={{ borderColor: palette.border }}>
-            <div className="grid gap-0 lg:grid-cols-[1fr_auto]">
-              <div className="bg-[#202020] p-7 md:p-9">
-                <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.16em]" style={{ color: palette.goldText }}>
-                  <Star size={14} /> Professional fit matters
-                </div>
-                <p className="text-sm font-semibold leading-7 text-white/70">“MLS is looking for interpreters who value accuracy, judgment, humility, and steady professional growth.”</p>
-              </div>
-              <div className="flex flex-col justify-center gap-4 bg-white p-7 md:min-w-[320px] md:p-9">
-                <p className="text-sm leading-6 text-[#5f6368]">Interested in being considered for MLS assignments?</p>
-                <Link to="/join-our-team" className="mls-cta-motion inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-bold shadow-md transition hover:-translate-y-0.5 hover:shadow-lg" style={goldButton}>Join Our Team <ArrowRight size={17} /></Link>
-                <p className="text-xs font-medium text-[#777]">Application form only available through Join Our Team</p>
-              </div>
-            </div>
-          </motion.div>
-        </div>
-      </section>
+        </section>
+
+        <section className="ir-professional" id="professional-resources">
+          <header><h2>Keep learning from trusted sources.</h2><p>Go directly to the organizations shaping professional practice, education and Deaf-led advocacy.</p></header>
+          <div className="ir-source-list">{hub.sources.map(source=><a key={source.title} href={source.href} target="_blank" rel="noopener noreferrer"><BookOpen size={21} strokeWidth={1.65} aria-hidden="true"/><div><h3>{source.title}</h3><p>{source.description}</p></div><ArrowUpRight size={18} aria-label="Opens in a new tab"/></a>)}</div>
+        </section>
+
+        <section className="ir-faq"><h2>Good to know.</h2><div>{hub.faqs.map(faq=><details key={faq.question}><summary>{faq.question}<ChevronDown size={19} aria-hidden="true"/></summary><p>{faq.answer}</p></details>)}</div></section>
+
+        <section className="ir-return">
+          <div><h2>Already part of MLS?</h2><p>Keep your availability, rates, credentials and service preferences current. Check outstanding onboarding items and assignment documentation in the portal.</p></div>
+          <Link className="ir-button ir-primary" to="/login"><FileCheck2 size={18} aria-hidden="true"/> Interpreter Login <ArrowRight size={17} aria-hidden="true"/></Link>
+        </section>
+      </div>
     </div>
   );
 }

@@ -35,11 +35,11 @@ export function PolicySection({ palette, number, title, children }) {
             {number}
           </div>
         )}
-        <h3 className="pt-1 text-2xl font-bold tracking-tight" style={{ color: palette.charcoal }}>
+        <h3 data-mls-motion-heading className="pt-1 text-2xl font-bold tracking-tight" style={{ color: palette.charcoal }}>
           {title}
         </h3>
       </div>
-      <div className="policy-copy space-y-4 text-sm leading-7 md:text-base" style={{ color: palette.body }}>
+      <div className="policy-copy min-w-0 space-y-4 text-sm leading-7 [overflow-wrap:anywhere] md:text-base" style={{ color: palette.body }}>
         {children}
       </div>
     </section>

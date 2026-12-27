@@ -29,7 +29,7 @@ export default function PoliciesClients({ palette }) {
       </nav>
 
       <section id="booking" className="scroll-mt-32 space-y-5">
-        <h3 className="text-2xl font-bold tracking-tight" style={{ color: palette.charcoal }}>How a booking works</h3>
+        <h3 data-mls-motion-heading className="text-2xl font-bold tracking-tight" style={{ color: palette.charcoal }}>How a booking works</h3>
         <ol className="grid gap-5 md:grid-cols-3">
           {bookingSteps.map((step, index) => {
             const Icon = [ClipboardList, FileText, CalendarCheck][index];
@@ -45,12 +45,12 @@ export default function PoliciesClients({ palette }) {
       {clientPolicySections.map(section => (
         <section key={section.id} id={section.id} className="scroll-mt-32 border-t pt-6 md:pt-8" style={{ borderColor: palette.border }}>
           <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,2.1fr)] md:gap-8">
-            <h3 className="text-2xl font-bold tracking-tight" style={{ color: palette.charcoal }}>{section.title}</h3>
+            <h3 data-mls-motion-heading className="text-2xl font-bold tracking-tight" style={{ color: palette.charcoal }}>{section.title}</h3>
             <div className="space-y-4 text-sm leading-7 md:text-base" style={{ color: palette.body }}>
               {section.id === "changes" && <dl aria-label="Standard cancellation fees" className="space-y-4 rounded-2xl border p-4 md:p-5" style={{ borderColor: palette.border, background: palette.softGray }}>
                 {cancellationTerms.map(term => <div key={term.notice}>
                   <div className="flex items-baseline justify-between gap-3"><dt>{term.notice}</dt><dd className="text-xl font-bold" style={{ color: palette.brandText }}>{term.fee}%</dd></div>
-                  <div aria-hidden="true" className="mt-2 h-2 overflow-hidden rounded-full" style={{ background: palette.border }}><div className="h-full rounded-full" style={{ width: term.fee + "%", background: palette.burgundy }} /></div>
+                  <div aria-hidden="true" className="mt-2 h-2 overflow-hidden rounded-full" style={{ background: palette.border }}><div data-mls-motion-meter className="h-full rounded-full" style={{ width: term.fee + "%", background: palette.burgundy }} /></div>
                 </div>)}
               </dl>}
               {section.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}

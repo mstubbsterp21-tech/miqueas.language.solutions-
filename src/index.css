@@ -1410,7 +1410,7 @@ html[data-a11y-reduce-motion="true"] .mls-founder-node::after { animation: none 
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  aspect-ratio: 2.05 / 1;
+  aspect-ratio: 1.75 / 1;
   border-radius: .75rem;
   background: var(--mls-muted-surface);
 }
@@ -1464,7 +1464,7 @@ html[data-a11y-reduce-motion="true"] .mls-founder-node::after { animation: none 
   pointer-events: none;
 }
 @media(max-width: 639px) {
-  .mls-service-split-image { aspect-ratio: 1.7 / 1; }
+  .mls-service-split-image { aspect-ratio: 1.52 / 1; }
 }
 
 
@@ -2034,7 +2034,7 @@ html[data-a11y-reduce-motion="true"] .mls-finder-choice:hover svg { transform: n
 @media (max-width: 767px) {
   .mls-insights-hero-inner { grid-template-columns: 1fr; min-height: 0; }
   .mls-insights-hero-copy { padding: 2rem 1.4rem 2.15rem; }
-  .mls-insights-hero-media { min-height: 0; height: clamp(10rem,45vw,19rem); }
+  .mls-insights-hero-media { min-height: 0; height: clamp(14rem,54vw,23rem); }
   .mls-insights-hero-media img { object-position: 50% 56%; }
   .mls-insights-hero-tagline { margin-top: 1.45rem; }
   .mls-insights-hero .mls-insights-hero-action { margin-top: 1.25rem; }

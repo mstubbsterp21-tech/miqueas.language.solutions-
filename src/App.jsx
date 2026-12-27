@@ -12,6 +12,8 @@ import logo from "./logo.png";
 import { FaInstagram, FaLinkedinIn, FaFacebookF } from "react-icons/fa";
 import { ArrowRight, ChevronDown, Mail, MapPin, Menu, Moon, Phone, Sun, X } from "lucide-react";
 import { MotionConfig } from "framer-motion";
+import { publicMotionProfile, usePublicPageMotion } from "./lib/publicMotion";
+import "./publicMotion.css";
 
 const lightPalette = {
   burgundy: "#721100",
@@ -218,6 +220,8 @@ export default function App() {
   const palette = theme === "dark" ? darkPalette : lightPalette;
   const { pathname } = useLocation();
   const isPublic = !/^\/(login|portal|admin)(?:\/|$|\.)/.test(pathname);
+  const mainRef = useRef(null);
+  usePublicPageMotion(mainRef, pathname, reduceMotion || !isPublic);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -297,7 +301,7 @@ export default function App() {
         )}
       </header>
 
-      <main id="main-content" tabIndex={-1} data-mls-page={pathname}>
+      <main ref={mainRef} id="main-content" tabIndex={-1} data-mls-page={pathname} data-mls-motion-profile={publicMotionProfile(pathname)}>
         <MotionConfig reducedMotion={reduceMotion ? "always" : "user"}>
         <React.Suspense fallback={<div className="mx-auto min-h-[55vh] max-w-6xl px-6 py-20"><QuietSkeleton label="Preparing page" rows={4} /></div>}>
         <Routes>
