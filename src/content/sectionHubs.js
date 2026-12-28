@@ -32,6 +32,5 @@ export const interpreterLanding = {
     {title:"MLS Mentorship", to:"/mentorship", text:"Build your skills with tailored professional development.", icon:"mentor"},
     {title:"Interpreter Practice Guide", to:"/interpreters/practice-guide", text:"Preparation, assignment readiness, VRI and professional resources.", icon:"practice"},
     {title:"Interpreter Policies", to:"/policies/interpreters", text:"Review professional and assignment expectations.", icon:"policies"},
-    {title:"Interpreter Community", to:"/interpreter-community", text:"Explore professional connection and collegial support.", icon:"community"},
   ],
 };
