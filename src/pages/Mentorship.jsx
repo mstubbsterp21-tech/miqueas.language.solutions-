@@ -19,13 +19,13 @@ const individual = {
   90: { prices: [105, 120, 135], links: ["https://calendar.app.google/XRGa7Fd95CrHuSAw8", "https://calendar.app.google/3GiRcc4U2nMSkMzA9", "https://calendar.app.google/ggpyv1dxLTuZ4ZoH8"] },
 };
 const standalone = [
-  { id: "individual", icon: MessageCircle, name: "Individual Mentoring", meta: "30, 60 or 90 minutes", from: 40, description: "Work through specific challenges, practice interpreting skills, or get focused feedback in a live, one-on-one session." },
-  { id: "analysis", icon: Play, name: "Recorded Performance Analysis", meta: "Up to 10 minutes of footage", from: 75, description: "Receive written, actionable feedback on an authorized interpreting sample within five business days of usable submission." },
-  { id: "business", icon: BriefcaseBusiness, name: "Business Development Consultation", meta: "60 minutes", from: 80, description: "Explore freelance rates, business workflows, client communication and sustainable professional practices." },
+  { id: "individual", icon: MessageCircle, name: "Individual Mentoring", meta: "30, 60 or 90 minutes", from: 40, photo: "/resource-stories/interpreter-workstation.webp", description: "Live one-on-one practice and focused feedback on your interpreting goals." },
+  { id: "analysis", icon: Play, name: "Recorded Performance Analysis", meta: "Up to 10 minutes of footage", from: 75, photo: "/resource-stories/feedback-note.webp", description: "Written, actionable feedback on authorized footage within five business days of usable submission." },
+  { id: "business", icon: BriefcaseBusiness, name: "Business Development Consultation", meta: "60 minutes", from: 80, photo: "/resource-stories/billing-desk.webp", description: "Freelance rates, workflows, client communication and sustainable business practices." },
 ];
 const programs = [
-  { name: "MLS Growth", icon: Sprout, copy: "Build a steady rhythm of reflection, skill development and accountability.", prices: [590, 650, 710], sessions: "6 biweekly sessions", support: "10 minutes per two-week cycle", extra: "A steady, guided development pace" },
-  { name: "MLS Elevate", icon: TrendingUp, copy: "Deepen your practice with more frequent feedback, guidance and accountability.", prices: [1180, 1300, 1420], sessions: "12 weekly sessions", support: "15 minutes per week", extra: "Priority scheduling, subject to availability" },
+  { name: "MLS Growth", icon: Sprout, copy: "Build skills and accountability at a steady pace.", prices: [590, 650, 710], sessions: "6 biweekly sessions", support: "10 minutes per two-week cycle", extra: "A steady, guided development pace" },
+  { name: "MLS Elevate", icon: TrendingUp, copy: "Deepen your practice with more frequent feedback and guidance.", prices: [1180, 1300, 1420], sessions: "12 weekly sessions", support: "15 minutes per week", extra: "Priority scheduling, subject to availability" },
 ];
 const commonBenefits = [
   "Individual development plan and SMART goals",
@@ -37,9 +37,9 @@ const mentors = [
   { name: "Micah Stubbs", initials: "MS", photo: profilePic, role: "ASL/English Interpreter & Mentor", summary: "Founder of Miqueas Language Solutions. Interpreting professionally since 2019, with a focus on reflective practice, skills development and career growth.", profile: "/mentorship/mentor-profile" },
 ];
 const focusAreas = [
-  { title: "Interpreting skills", copy: "ASL expressive and receptive skills, English-to-ASL and ASL-to-English interpreting, message equivalence and self-analysis." },
-  { title: "Professional judgment", copy: "Ethical decision-making, certification preparation within scope, reflective practice and professional confidence." },
-  { title: "Career and business development", copy: "Freelance operations, rates, workflows, goal setting and a sustainable approach to your interpreting career." },
+  { title: "Interpreting skills", points: ["ASL expressive and receptive skills", "English-to-ASL and ASL-to-English", "Message equivalence and self-analysis"] },
+  { title: "Professional judgment", points: ["Ethical decision-making", "Certification preparation within scope", "Reflective practice and confidence"] },
+  { title: "Career and business development", points: ["Freelance operations and rates", "Workflows and goal setting", "Sustainable career development"] },
 ];
 const faqs = [
   ["Do I need to apply before booking a session?", "No. Individual mentoring and business consultations can be booked directly. For structured programs, submit the interest form and complete a discovery consultation and eligibility and fit review. New mentees may request recorded performance analysis separately."],
@@ -92,17 +92,17 @@ export default function Mentorship() {
   const analysisRequest = emailLink("MLS Mentoring – Recorded Performance Analysis", "Hello MLS,\n\nI would like to request recorded performance analysis at the " + tiers[tier].name + " rate (" + money(rates.prices[tier]) + "). Please send the secure submission and payment instructions.\n\nThank you.");
   if (location.hash === "#interest-form") return <Navigate to="/mentorship/interest-form" replace />;
   return (
-    <div className="mls-public-site mls-editorial-page mls-mentorship-page mlsm-page">
+    <div className="mls-public-site mls-editorial-page mls-mentorship-page mlsm-page mlsm-refresh">
       <section className="mls-mentorship-hero mlsm-hero mlsm-full-hero" aria-labelledby="mentorship-heading">
         <div className="mlsm-hero-media" aria-hidden="true"><img src={mentoringMeeting} width={1200} height={900} alt="" fetchPriority="high" decoding="async" /></div>
         <div className="mls-mentorship-frame mlsm-full-hero-inner">
           <div className="mlsm-hero-copy">
             <p className="mlsm-kicker">MLS Mentoring</p>
             <h1 id="mentorship-heading">Grow with<br />intention<span>.</span></h1>
-            <p className="mlsm-hero-description">Personalized professional development for aspiring and practicing ASL/English interpreters. Build your skills, strengthen your judgment, and move forward with a plan that fits your goals.</p>
+            <p className="mlsm-hero-description">Personalized mentoring for aspiring and practicing ASL/English interpreters. Build skills, strengthen judgment, and grow with a plan.</p>
             <div className="mlsm-hero-actions">
               <ExternalBooking href={discoveryUrl} className="mlsm-hero-button">Book a free consultation</ExternalBooking>
-              <a className="mlsm-hero-secondary" href="#services">Explore services <ChevronDown size={17} aria-hidden="true" /></a>
+              <Link className="mlsm-hero-secondary" to="#services">Explore services <ChevronDown size={17} aria-hidden="true" /></Link>
             </div>
             <div className="mlsm-hero-meta"><span><Video size={17} aria-hidden="true" /> Virtual, one-on-one</span>{showLaunchDate && <span><CalendarDays size={17} aria-hidden="true" /> Launches January 1, 2027</span>}</div>
           </div>
@@ -110,37 +110,45 @@ export default function Mentorship() {
       </section>
       <section className="mlsm-paths" aria-label="Choose a mentoring pathway">
         <div className="mls-mentorship-frame mlsm-path-grid">
-          <a href="#services"><MessageCircle size={25} aria-hidden="true" /><strong>Flexible sessions</strong><ArrowRight size={18} aria-hidden="true" /></a>
-          <a href="#programs"><Sprout size={25} aria-hidden="true" /><strong>Structured programs</strong><ArrowRight size={18} aria-hidden="true" /></a>
-          <a href="#pricing"><BookOpen size={25} aria-hidden="true" /><strong>Accessible pricing</strong><ArrowRight size={18} aria-hidden="true" /></a>
+          <Link to="#services"><MessageCircle size={23} aria-hidden="true" /><strong>Flexible Sessions</strong><ArrowRight size={17} aria-hidden="true" /></Link>
+          <Link to="#programs"><Sprout size={23} aria-hidden="true" /><strong>Structured Programs</strong><ArrowRight size={17} aria-hidden="true" /></Link>
+          <Link to="#mentors"><Video size={23} aria-hidden="true" /><strong>Meet Your Mentor</strong><ArrowRight size={17} aria-hidden="true" /></Link>
+          <Link to="#accessibility"><BookOpen size={23} aria-hidden="true" /><strong>Financial Assistance</strong><ArrowRight size={17} aria-hidden="true" /></Link>
+        </div>
+      </section>
+      <section id="focus" className="mlsm-section" aria-labelledby="focus-heading">
+        <div className="mls-mentorship-frame">
+          <div className="mlsm-intro"><div><h2 className="mls-premium-heading" id="focus-heading">Areas of development</h2></div><p>Build a plan around the areas that matter most to you.</p></div>
+          <div className="mlsm-focus-grid">{focusAreas.map((item, index) => { const Icon = [Video, CircleCheck, BriefcaseBusiness][index]; return <article key={item.title}><div className="mlsm-focus-icon"><Icon size={27} aria-hidden="true" /></div><h3>{item.title}</h3><ul className="mlsm-focus-points">{item.points.map(point => <li key={point}><Check size={16} aria-hidden="true" />{point}</li>)}</ul></article>; })}</div>
+          <div className="mlsm-who"><h3>Who we work with</h3><ul>{["Interpreting students", "Recent ITP/IPP graduates", "Practicing interpreters", "Interpreters returning to the profession"].map(item => <li key={item}><Check size={17} aria-hidden="true" />{item}</li>)}</ul></div>
         </div>
       </section>
       <section id="services" className="mlsm-section" aria-labelledby="services-heading">
         <div className="mls-mentorship-frame">
-          <div className="mlsm-intro"><div><h2 id="services-heading" className="mls-premium-heading">Flexible mentoring services</h2></div><p>Choose a focused service for a specific goal, question or challenge. No ongoing commitment required.</p></div>
+          <div className="mlsm-intro"><div><h2 id="services-heading" className="mls-premium-heading">Flexible mentoring services</h2></div><p>Focused support for a specific goal or challenge. No ongoing commitment.</p></div>
           <div className="mlsm-discovery">
             <div className="mlsm-service-icon"><CalendarDays size={23} aria-hidden="true" /></div>
-            <div><h3>Discovery Consultation</h3><p>Discuss your goals, experience and fit. This is an introductory conversation, not a full mentoring session.</p></div>
+            <div><h3>Discovery Consultation</h3><p>An introductory conversation about your goals and fit, not a full mentoring session.</p></div>
             <div className="mlsm-discovery-action"><span><strong>Free</strong> · 20 minutes</span><ExternalBooking href={discoveryUrl} className="mls-premium-secondary">Book discovery</ExternalBooking></div>
           </div>
           <div className="mlsm-service-grid">
-            {standalone.map(({ id, icon: Icon, name, meta, from, description }) => <article className="mlsm-service-card" key={id}>
-              <div className="mlsm-service-visual" data-service={id}><span className="mlsm-service-icon"><Icon size={30} aria-hidden="true" /></span></div>
+            {standalone.map(({ id, icon: Icon, name, meta, from, photo, description }) => <article className="mlsm-service-card" key={id}>
+              <div className="mlsm-service-visual" data-service={id}><img src={photo} alt="" loading="lazy" decoding="async" /><span className="mlsm-service-icon"><Icon size={24} aria-hidden="true" /></span></div>
               <p className="mlsm-service-meta">{id === "analysis" ? "Asynchronous · " : "Live virtual · "}{meta}</p><h3>{name}</h3><p className="mlsm-service-copy">{description}</p>
-              <div className="mlsm-service-bottom"><span><small>From</small> <strong>{money(from)}</strong></span><a className="mls-premium-secondary" href="#pricing" onClick={() => setService(id)}>{id === "analysis" ? "Request" : "Choose & book"} <ArrowRight size={16} aria-hidden="true" /></a></div>
+              <div className="mlsm-service-bottom"><span><small>From</small> <strong>{money(from)}</strong></span><Link className="mls-premium-secondary" to="#pricing" onClick={() => setService(id)}>{id === "analysis" ? "Request" : "Choose & book"} <ArrowRight size={16} aria-hidden="true" /></Link></div>
             </article>)}
           </div>
           <div id="pricing" className="mlsm-pricing">
-            <div className="mlsm-pricing-header"><div><h2 className="mls-premium-heading">Book a standalone service</h2></div><p>Choose the rate that fits your circumstances. All three tiers receive the same service quality; ordinary rate selection is on the honor system.</p></div>
+            <div className="mlsm-pricing-header"><div><h2 className="mls-premium-heading">Book a standalone service</h2></div><p>Three rates, the same service quality. Choose your tier on the honor system.</p></div>
             <div className="mlsm-selector">
               <div className="mlsm-selector-service">
                 <div className="mlsm-selector-section-heading"><span className="mlsm-step-icon"><CalendarDays size={21} aria-hidden="true" /></span><h3>Select your service</h3></div>
                 <label className="sr-only" htmlFor="mlsm-service-choice">Service</label>
                 <select id="mlsm-service-choice" value={service} onChange={e => setService(e.target.value)}>{standalone.map(item => <option value={item.id} key={item.id}>{item.name}</option>)}</select>
                 {service === "individual" ? <fieldset className="mlsm-duration"><legend>Session length</legend><div>{[30, 60, 90].map(value => <label key={value} data-selected={value === duration}><input type="radio" name="session-duration" checked={duration === value} onChange={() => setDuration(value)} /><span>{value} min</span></label>)}</div></fieldset> : <p className="mlsm-duration-note"><Clock size={17} aria-hidden="true" />{active.meta}</p>}
-                <div className="mlsm-service-summary"><div className="mlsm-service-summary-icon"><active.icon size={26} aria-hidden="true" /></div><div><strong>{active.name}</strong><p>{active.description}</p></div></div>
+                <div className="mlsm-service-summary"><div className="mlsm-service-summary-icon"><active.icon size={24} aria-hidden="true" /></div><p>{active.description}</p></div>
                 <p className="mlsm-small">All prices are in USD. Paid standalone services are paid in full at booking. Applicable terms and taxes are disclosed before payment.</p>
-                <a className="mls-premium-secondary" href="#accessibility">Need financial assistance? <ArrowRight size={15} aria-hidden="true" /></a>
+                <Link className="mls-premium-secondary" to="#accessibility">Need financial assistance? <ArrowRight size={15} aria-hidden="true" /></Link>
               </div>
               <div className="mlsm-selector-pay">
                 <div className="mlsm-selector-section-heading"><span className="mlsm-step-icon"><Check size={21} aria-hidden="true" /></span><h3>Choose your rate</h3></div>
@@ -155,7 +163,7 @@ export default function Mentorship() {
       </section>
       <section id="programs" className="mlsm-section mlsm-soft" aria-labelledby="programs-heading">
         <div className="mls-mentorship-frame">
-          <div className="mlsm-intro"><div><h2 id="programs-heading" className="mls-premium-heading">Compare structured programs</h2></div><p>Two 12-week pathways, designed to help you turn reflection into consistent progress with a defined plan and personalized support.</p></div>
+          <div className="mlsm-intro"><div><h2 id="programs-heading" className="mls-premium-heading">Compare structured programs</h2></div><p>Two 12-week pathways with a personalized plan and consistent support.</p></div>
           <div className="mlsm-program-controls">
             <label>Pricing tier<select value={programTier} onChange={e => setProgramTier(Number(e.target.value))}>{tiers.map((item, index) => <option key={item.name} value={index}>{item.name}</option>)}</select></label>
             <label>Payment option<select value={payment} onChange={e => setPayment(e.target.value)}><option value="regular">Regular program total</option><option value="full">Pay in full · 10% off</option><option value="installments">Three installments · 5% off</option><option value="session">Per session · regular rate</option></select></label>
@@ -169,8 +177,7 @@ export default function Mentorship() {
               const total = totalCents / 100;
               const suffix = payment === "installments" ? "/ installment" : payment === "session" ? "/ session" : "/ program";
               return <article className="mlsm-program" key={name} data-program={index ? "elevate" : "growth"}>
-                <div className="mlsm-program-top"><Icon size={27} aria-hidden="true" /></div>
-                <h3>{name}</h3><p className="mlsm-program-copy">{copy}</p>
+                <div className="mlsm-program-heading"><div className="mlsm-program-top"><Icon size={27} aria-hidden="true" /></div><div><h3>{name}</h3><p className="mlsm-program-copy">{copy}</p></div></div>
                 <ProgramCadence weekly={Boolean(index)} />
                 <div className="mlsm-program-price" aria-live="polite"><strong>{money(amount)}</strong><span>{suffix}</span>{payment === "full" && <del>{money(full)}</del>}</div>
                 <p className="mlsm-program-rate">{tiers[programTier].name} rate{payment === "full" ? " · 10% savings" : payment === "installments" ? ` · 5% savings · ${money(total)} total` : payment === "session" ? ` · ${money(total)} total` : ""}{paymentCount > 1 && " · final payment adjusted for rounding"}</p>
@@ -179,13 +186,13 @@ export default function Mentorship() {
               </article>;
             })}
           </div>
-          <div className="mlsm-included"><div><h3>Included in both programs</h3><p>Developmental guidance with practical next steps and clear boundaries.</p></div><ul className="mlsm-checklist">{commonBenefits.map(benefit => <li key={benefit}><Check size={18} aria-hidden="true" />{benefit}</li>)}</ul></div>
+          <div className="mlsm-included"><h3>Included in Both Programs</h3><ul className="mlsm-checklist">{commonBenefits.map((benefit, index) => { const Icon = [CalendarDays, MessageCircle, BookOpen, CircleCheck][index]; return <li key={benefit}><span className="mlsm-benefit-icon"><Icon size={25} aria-hidden="true" /></span>{benefit}</li>; })}</ul></div>
           <p className="mlsm-small mlsm-program-note">Enrollment is subject to eligibility, fit and availability. Program savings apply to eligible payment arrangements agreed before the program begins.</p>
         </div>
       </section>
       <section className="mlsm-section mlsm-steps-section" id="how-it-works" aria-labelledby="how-heading">
         <div className="mls-mentorship-frame">
-          <div className="mlsm-intro"><div><h2 className="mls-premium-heading" id="how-heading">How mentoring works</h2></div><p>Book a focused service when you need one, or start with a discovery conversation to explore longer-term mentoring.</p></div>
+          <div className="mlsm-intro"><div><h2 className="mls-premium-heading" id="how-heading">How mentoring works</h2></div><p>Choose your path and see what happens next.</p></div>
           <div className="mlsm-workflow-grid">
             <article className="mlsm-workflow">
               <div className="mlsm-workflow-heading"><MessageCircle size={23} aria-hidden="true" /><h3>Standalone live sessions</h3></div>
@@ -194,7 +201,7 @@ export default function Mentorship() {
                 <li><div className="mlsm-flow-icon"><CalendarDays size={21} aria-hidden="true" /></div><div><strong>Book and pay</strong><p>Pick your time on Google Calendar.</p></div></li>
                 <li><div className="mlsm-flow-icon"><Video size={21} aria-hidden="true" /></div><div><strong>Meet virtually</strong><p>Receive a confirmation and meeting link.</p></div></li>
               </ol>
-              <a className="mls-premium-secondary" href="#pricing">Choose a session <ArrowRight size={16} aria-hidden="true" /></a>
+              <Link className="mls-premium-secondary" to="#pricing">Choose a session <ArrowRight size={16} aria-hidden="true" /></Link>
             </article>
             <article className="mlsm-workflow mlsm-workflow-structured">
               <div className="mlsm-workflow-heading"><Sprout size={23} aria-hidden="true" /><h3>Growth &amp; Elevate</h3></div>
@@ -208,29 +215,22 @@ export default function Mentorship() {
           </div>
         </div>
       </section>
-      <section className="mlsm-section" aria-labelledby="focus-heading">
-        <div className="mls-mentorship-frame">
-          <div className="mlsm-intro"><div><h2 className="mls-premium-heading" id="focus-heading">Areas of development</h2></div><p>Build a development plan around your skills, professional judgment, and long-term goals.</p></div>
-          <div className="mlsm-focus-grid">{focusAreas.map((item, index) => { const Icon = [Video, CircleCheck, BriefcaseBusiness][index]; return <article key={item.title}><div className="mlsm-focus-icon"><Icon size={27} aria-hidden="true" /></div><h3>{item.title}</h3><p>{item.copy}</p></article>; })}</div>
-          <div className="mlsm-who"><h3>Who we work with</h3><ul>{["Interpreting students", "Recent ITP/IPP graduates", "Practicing interpreters", "Interpreters returning to the profession"].map(item => <li key={item}><Check size={17} aria-hidden="true" />{item}</li>)}</ul></div>
-        </div>
-      </section>
       <section id="mentors" className="mlsm-section mlsm-mentor-section" aria-labelledby="mentors-heading">
         <div className="mls-mentorship-frame mlsm-mentors-layout">
-          <div><h2 id="mentors-heading" className="mls-premium-heading">{mentors.length === 1 ? "Meet your mentor" : "Meet your mentors"}</h2><p>Learn about your mentor's experience, areas of focus and approach to professional development.</p></div>
           <div className="mlsm-mentor-grid">
             {mentors.map(mentor => <article className="mlsm-mentor-card" key={mentor.profile}>
-              <div className="mlsm-mentor-card-top"><span className="mlsm-mentor-initials" aria-hidden="true">{mentor.photo ? <img src={mentor.photo} alt="" loading="lazy" decoding="async" /> : mentor.initials}</span><div><h3>{mentor.name}</h3><p className="mlsm-mentor-role">{mentor.role}</p></div></div>
+              <div className="mlsm-portrait-wrap"><span className="mlsm-mentor-initials" aria-hidden="true">{mentor.photo ? <img src={mentor.photo} alt="" loading="lazy" decoding="async" /> : mentor.initials}</span></div>
+              <div className="mlsm-mentor-content"><h2 id="mentors-heading" className="mls-premium-heading">Meet Your Mentor</h2><h3>{mentor.name}</h3><p className="mlsm-mentor-role">{mentor.role}</p>
               <p className="mlsm-mentor-summary">{mentor.summary}</p>
-              <Link to={mentor.profile} className="mls-premium-secondary">View mentor profile <ArrowRight size={17} aria-hidden="true" /></Link>
+              <Link to={mentor.profile} className="mls-premium-secondary">View mentor profile <ArrowRight size={17} aria-hidden="true" /></Link></div>
             </article>)}
           </div>
         </div>
       </section>
       <section id="accessibility" className="mlsm-section mlsm-soft" aria-labelledby="access-heading">
         <div className="mls-mentorship-frame mlsm-access-grid">
-          <div><h2 id="access-heading" className="mls-premium-heading">Financial accessibility</h2><p>Professional development should be accessible. Sliding-scale pricing is available across all paid services, and structured programs offer flexible payment arrangements.</p><a className="mls-premium-secondary" href={emailLink("MLS Mentoring – Financial assistance", "Hello MLS,\n\nI would like information about need-based financial assistance and the secure application process.\n\nThank you.")}>Ask about scholarships <ArrowRight size={16} aria-hidden="true" /></a></div>
-          <div className="mlsm-access-cards"><article><div className="mlsm-access-icon"><BookOpen size={25} aria-hidden="true" /></div><h3>Scholarships &amp; pro bono</h3><p>Need-based assistance may be available when the Access Rate is unaffordable. Scholarships require a separate application and financial verification; awards are limited by funding and capacity.</p></article><article><div className="mlsm-access-icon"><MessageCircle size={25} aria-hidden="true" /></div><h3>MLS Referral Rewards</h3><p>Eligible new mentees can save $5 on a standalone service, $10 on Growth or $20 on Elevate. Current and former mentees may earn credits after a qualifying paid referral. Referral terms and discount-combination limits apply.</p></article></div>
+          <div><h2 id="access-heading" className="mls-premium-heading">Financial accessibility</h2><p>Sliding-scale rates across paid services. Flexible payment options for both structured programs.</p><a className="mls-premium-secondary" href={emailLink("MLS Mentoring – Financial assistance", "Hello MLS,\n\nI would like information about need-based financial assistance and the secure application process.\n\nThank you.")}>Ask about scholarships <ArrowRight size={16} aria-hidden="true" /></a></div>
+          <div className="mlsm-access-cards"><article><div className="mlsm-access-icon"><BookOpen size={25} aria-hidden="true" /></div><h3>Scholarships &amp; pro bono</h3><div className="mlsm-access-stats"><span><strong>25%</strong><small>off Access</small></span><span><strong>50%</strong><small>off Access</small></span><span><strong>Full</strong><small>when available</small></span></div><p>Need-based support when the Access Rate is unaffordable. Separate application and financial verification required; awards depend on funding and capacity.</p></article><article><div className="mlsm-access-icon"><MessageCircle size={25} aria-hidden="true" /></div><h3>MLS Referral Rewards</h3><div className="mlsm-access-stats"><span><strong>$5</strong><small>Standalone</small></span><span><strong>$10</strong><small>Growth</small></span><span><strong>$20</strong><small>Elevate</small></span></div><p>Eligible new mentees save. Current and former mentees may earn credits after a qualifying paid referral. Referral terms and discount-combination limits apply.</p></article></div>
         </div>
       </section>
       <section className="mlsm-section" aria-labelledby="faq-heading">
@@ -241,8 +241,8 @@ export default function Mentorship() {
       </section>
       <section id="get-started" className="mlsm-enrollment" aria-labelledby="enrollment-heading">
         <div className="mls-mentorship-frame mlsm-enrollment-grid">
-          <div><h2 id="enrollment-heading">Let's find the right path for you.</h2><p>Not sure which service is right for you? Start with a free 20-minute discovery consultation. For Growth or Elevate, we'll explore fit, goals, availability and next steps before you enroll or pay.</p><ExternalBooking href={discoveryUrl} className="mlsm-hero-button">Book a free consultation</ExternalBooking></div>
-          <div className="mlsm-enrollment-steps"><h3>Already know what you need?</h3><p>Book individual mentoring or a business consultation directly. For recorded performance feedback, request analysis and secure submission instructions.</p><a className="mlsm-hero-secondary" href="#pricing">Explore standalone services <ArrowRight size={16} aria-hidden="true" /></a></div>
+          <div><h2 id="enrollment-heading">Let's find the right path for you.</h2><p>Start with a free 20-minute consultation. For Growth or Elevate, we’ll discuss goals, fit and availability before enrollment or payment.</p><ExternalBooking href={discoveryUrl} className="mlsm-hero-button">Book a free consultation</ExternalBooking></div>
+          <div className="mlsm-enrollment-steps"><h3>Already know what you need?</h3><p>Book a live session directly or request secure recorded analysis.</p><Link className="mlsm-hero-secondary" to="#pricing">Explore standalone services <ArrowRight size={16} aria-hidden="true" /></Link></div>
         </div>
       </section>
     </div>
