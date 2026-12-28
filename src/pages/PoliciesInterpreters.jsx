@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
-import { PolicyCallout, PolicyHero, PolicyList, PolicySection, PolicyTable } from "./PolicyShared";
+import { ClipboardList, CalendarCheck, ShieldCheck, MessageSquare } from "lucide-react";
+import { PolicyCallout, PolicyGuide, PolicyGroup, PolicyList, PolicySection, PolicyTable } from "./PolicyShared";
 
 const onboarding = [
   "Contractor application",
@@ -51,20 +52,32 @@ const reportableConcerns = [
   "Interpreter fitness concerns",
 ];
 
+const groups = [
+  { id: "qualifications", title: "Qualifications & onboarding", icon: ClipboardList, photo: "/resource-stories/interpreter-workstation.webp" },
+  { id: "assignments", title: "Assignments & readiness", icon: CalendarCheck },
+  { id: "documentation", title: "Documentation & confidentiality", icon: ShieldCheck },
+  { id: "accountability", title: "Accountability & feedback", icon: MessageSquare },
+];
+
 export default function PoliciesInterpreters({ palette }) {
   return (
-    <div className="space-y-8">
-      <PolicyHero
-        palette={palette}
-        eyebrow="Interpreter / Contractor Guide"
-        title="Clear standards for working with MLS."
-        description="This guide summarizes MLS expectations for interpreters and contractors, including qualifications, screening, assignment acceptance, confidentiality, conduct, documentation, and roster status."
-      />
+    <PolicyGuide
+      palette={palette}
+      audience="interpreters"
+      title="Interpreter policies"
+      headline="Clear standards for working with MLS."
+      description="This guide summarizes MLS expectations for interpreters and contractors, including qualifications, screening, assignment acceptance, confidentiality, conduct, documentation, and roster status."
+      photo="/interpreter-resources-hero.webp"
+      backTo="/interpreters"
+      backLabel="Interpreter Resources"
+      groups={groups}
+    >
 
       <PolicyCallout palette={palette} title="Public-facing policy summary">
         This guide is a public-facing summary of MLS policies. Specific assignments may be governed by signed agreements, written confirmations, assignment summaries, and applicable law.
       </PolicyCallout>
 
+      <PolicyGroup group={groups[0]}>
       <PolicySection palette={palette} number="1" title="Professional Standards">
         <p>
           MLS expects interpreters and contractors to follow the NAD-RID Code of Professional Conduct, applicable professional standards, client-specific requirements, and MLS policies for every assignment accepted through MLS.
@@ -137,6 +150,9 @@ export default function PoliciesInterpreters({ palette }) {
         />
       </PolicySection>
 
+      </PolicyGroup>
+
+      <PolicyGroup group={groups[1]}>
       <PolicySection palette={palette} number="6" title="Assignment-Specific Acceptance">
         <p>
           Each assignment accepted by an interpreter is governed by the MLS Independent Contractor Agreement, assignment-specific confirmation, client requirements, applicable laws, professional standards, rate/minimum/travel terms, documentation requirements, and special instructions.
@@ -176,6 +192,9 @@ export default function PoliciesInterpreters({ palette }) {
         </p>
       </PolicySection>
 
+      </PolicyGroup>
+
+      <PolicyGroup group={groups[2]}>
       <PolicySection palette={palette} number="11" title="Reporting, Readiness, and Check-In/Check-Out">
         <p>Interpreters must report on time, prepared, and ready to begin at the required start time.</p>
         <PolicyList items={documentation} />
@@ -217,6 +236,9 @@ export default function PoliciesInterpreters({ palette }) {
         </p>
       </PolicySection>
 
+      </PolicyGroup>
+
+      <PolicyGroup group={groups[3]}>
       <PolicySection palette={palette} number="15" title="Roster Restriction, Suspension, or Removal">
         <p>
           MLS may restrict, suspend, or remove a contractor from the roster for breach of agreement, breach of confidentiality, falsification of credentials/invoices/records, no-show or abandonment, unsafe/discriminatory/harassing/dishonest/unprofessional conduct, unauthorized direct dealing with MLS clients, impairment, repeated lateness, failure to maintain required qualifications, or conduct likely to expose MLS to liability or reputational harm.
@@ -232,15 +254,17 @@ export default function PoliciesInterpreters({ palette }) {
         </p>
       </PolicySection>
 
-      <section className="rounded-[2rem] p-6 text-white md:p-8 mls-dark-panel" style={{ background: `linear-gradient(135deg, ${palette.burgundy}, #464747)` }}>
-        <h3 className="text-2xl font-bold">Interested in joining the roster?</h3>
+      </PolicyGroup>
+
+      <section className="mpg-cta rounded-2xl p-6 text-white md:p-8 mls-dark-panel" style={{ background: `linear-gradient(135deg, ${palette.burgundy}, #464747)` }}>
+        <h2 className="text-2xl font-bold">Interested in joining the roster?</h2>
         <p className="mt-3 max-w-3xl text-sm leading-7 text-white/80 md:text-base">
           MLS is building a values-driven roster with clear standards, consumer-centered policies, and setting-specific assignment approval.
         </p>
-        <Link to="/resources/interpreters" className="mt-5 inline-flex rounded-2xl px-5 py-3 text-sm font-bold text-white transition hover:-translate-y-0.5" style={{ backgroundColor: palette.actionGold }}>
-          Join Our Roster
+        <Link to="/join-our-team" className="mt-5 inline-flex rounded-2xl px-5 py-3 text-sm font-bold text-white transition hover:-translate-y-0.5" style={{ backgroundColor: palette.actionGold }}>
+          Join Our Network
         </Link>
       </section>
-    </div>
+    </PolicyGuide>
   );
 }

@@ -57,5 +57,6 @@ export const communityResourceNav = [
     "path": "/deaf-and-hard-of-hearing/feedback",
     "label": "Share Feedback"
   },
+  { "path": "/policies/consumers", "label": "Consumer Access Policies" },
   { "path": "/deaf-and-hard-of-hearing/faqs", "label": "Communication Access FAQs" }
 ];

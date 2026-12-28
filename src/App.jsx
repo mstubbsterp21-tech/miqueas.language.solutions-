@@ -80,6 +80,7 @@ const primaryNav = [
         children: [
           { path: "/interpreters", label: "Interpreter Resources", exact: true },
           { path: "/interpreters/practice-guide", label: "Interpreter Practice Guide" },
+          { path: "/policies/interpreters", label: "Interpreter Policies" },
           { path: "/join-our-team", label: "Join Our Network" },
           { path: "/mentorship", label: "MLS Mentorship" },
         ],
@@ -341,12 +342,10 @@ export default function App() {
           <Route path="/services/video-remote-interpreting-nationwide" element={<NationwideVri palette={palette} />} />
           <Route path="/locations/:locationId" element={<LocationService palette={palette} />} />
           <Route path="/about" element={<About palette={palette} />} />
-          <Route path="/policies" element={<PoliciesLayout palette={palette} />}>
-            <Route index element={<Navigate to="clients" replace />} />
-            <Route path="clients" element={<PoliciesClients palette={palette} />} />
-            <Route path="consumers" element={<PoliciesConsumers palette={palette} />} />
-            <Route path="interpreters" element={<PoliciesInterpreters palette={palette} />} />
-          </Route>
+          <Route path="/policies" element={<Navigate to="/policies/clients" replace />} />
+          <Route path="/policies/clients" element={<PoliciesLayout palette={palette}><PoliciesClients palette={palette} /></PoliciesLayout>} />
+          <Route path="/policies/consumers" element={<PoliciesConsumers palette={palette} />} />
+          <Route path="/policies/interpreters" element={<PoliciesInterpreters palette={palette} />} />
           <Route path="/contact" element={<Contact palette={palette} />} />
           <Route path="/privacy" element={<PrivacyPolicy palette={palette} />} />
           <Route path="/terms" element={<Terms palette={palette} />} />

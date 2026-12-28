@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
-import { PolicyCallout, PolicyHero, PolicyList, PolicySection } from "./PolicyShared";
+import { UsersRound, Accessibility, MessageSquare, ShieldCheck } from "lucide-react";
+import { PolicyCallout, PolicyGuide, PolicyGroup, PolicyList, PolicySection } from "./PolicyShared";
 
 const preferences = [
   "Specific interpreter request",
@@ -32,20 +33,32 @@ const feedbackOptions = [
   "Other accessible formats when practical",
 ];
 
+const groups = [
+  { id: "preferences", title: "Access & preferences", icon: UsersRound },
+  { id: "communication-support", title: "Communication support", icon: Accessibility, photo: "/resource-stories/communication-tech.webp" },
+  { id: "feedback", title: "Sharing preferences & feedback", icon: MessageSquare },
+  { id: "concerns", title: "When access isn't working", icon: ShieldCheck },
+];
+
 export default function PoliciesConsumers({ palette }) {
   return (
-    <div className="space-y-8">
-      <PolicyHero
-        palette={palette}
-        eyebrow="Consumer Access Guide"
-        title="Your access needs matter here."
-        description="This guide explains how Deaf, DeafBlind, and Hard-of-Hearing consumers can share communication preferences, request support, report access concerns, and submit feedback to MLS."
-      />
+    <PolicyGuide
+      palette={palette}
+      audience="consumers"
+      title="Consumer access policies"
+      headline="Your access needs matter here."
+      description="This guide explains how Deaf, DeafBlind, and Hard-of-Hearing consumers can share communication preferences, request support, report access concerns, and submit feedback to MLS."
+      photo="/resource-stories/community-access.webp"
+      backTo="/deaf-and-hard-of-hearing"
+      backLabel="Community Resources"
+      groups={groups}
+    >
 
       <PolicyCallout palette={palette} title="Public-facing policy summary">
         This guide is a public-facing summary of MLS policies. Specific assignments may be governed by signed agreements, written confirmations, assignment summaries, and applicable law.
       </PolicyCallout>
 
+      <PolicyGroup group={groups[0]}>
       <PolicySection palette={palette} number="1" title="Consumer-Centered Service Standard">
         <p>
           MLS recognizes that the paying client is not always the person most affected by interpreting quality. MLS considers the communication access, dignity, preferences, and needs of Deaf, DeafBlind, Hard-of-Hearing, and hearing consumers in assignment planning and quality review.
@@ -109,6 +122,9 @@ export default function PoliciesConsumers({ palette }) {
         </p>
       </PolicySection>
 
+      </PolicyGroup>
+
+      <PolicyGroup group={groups[1]}>
       <PolicySection palette={palette} number="7" title="CDI/DI Support Requests">
         <p>
           Consumers may request Certified Deaf Interpreter or Deaf Interpreter support. MLS will review the request and determine whether CDI/DI support is available and appropriate.
@@ -151,6 +167,9 @@ export default function PoliciesConsumers({ palette }) {
         </p>
       </PolicySection>
 
+      </PolicyGroup>
+
+      <PolicyGroup group={groups[2]}>
       <PolicySection palette={palette} number="10" title="How MLS Collects Consumer Preferences">
         <p>MLS may collect consumer preferences through client/requester intake and a separate consumer preference/feedback form.</p>
         <p>
@@ -184,6 +203,9 @@ export default function PoliciesConsumers({ palette }) {
         </p>
       </PolicySection>
 
+      </PolicyGroup>
+
+      <PolicyGroup group={groups[3]}>
       <PolicySection palette={palette} number="13" title="Immediate Access Concerns During an Assignment">
         <p>Consumers may report immediate access concerns during an assignment when communication is not working.</p>
         <PolicyList items={accessConcerns} />
@@ -207,8 +229,10 @@ export default function PoliciesConsumers({ palette }) {
         </p>
       </PolicySection>
 
-      <section className="rounded-[2rem] p-6 text-white md:p-8 mls-dark-panel" style={{ background: `linear-gradient(135deg, ${palette.burgundy}, #464747)` }}>
-        <h3 className="text-2xl font-bold">Need to share an access concern?</h3>
+      </PolicyGroup>
+
+      <section className="mpg-cta rounded-2xl p-6 text-white md:p-8 mls-dark-panel" style={{ background: `linear-gradient(135deg, ${palette.burgundy}, #464747)` }}>
+        <h2 className="text-2xl font-bold">Need to share an access concern?</h2>
         <p className="mt-3 max-w-3xl text-sm leading-7 text-white/80 md:text-base">
           Contact MLS directly if communication access is not working, if you want to share a preference, or if you need to submit feedback about an assignment.
         </p>
@@ -216,6 +240,6 @@ export default function PoliciesConsumers({ palette }) {
           Contact MLS
         </Link>
       </section>
-    </div>
+    </PolicyGuide>
   );
 }
