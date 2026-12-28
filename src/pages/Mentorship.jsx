@@ -25,7 +25,7 @@ const standalone = [
 ];
 const programs = [
   { name: "MLS Growth", icon: Sprout, copy: "Build skills and accountability at a steady pace.", prices: [590, 650, 710], sessions: "6 biweekly sessions", support: "10 minutes per two-week cycle", extra: "A steady, guided development pace" },
-  { name: "MLS Elevate", icon: TrendingUp, copy: "Deepen your practice with more frequent feedback and guidance.", prices: [1180, 1300, 1420], sessions: "12 weekly sessions", support: "15 minutes per week", extra: "Priority scheduling, subject to availability" },
+  { name: "MLS Elevate", icon: TrendingUp, copy: "Accelerate progress with more frequent feedback and guidance.", prices: [1180, 1300, 1420], sessions: "12 weekly sessions", support: "15 minutes per week", extra: "Priority scheduling, subject to availability" },
 ];
 const commonBenefits = [
   "Individual development plan and SMART goals",

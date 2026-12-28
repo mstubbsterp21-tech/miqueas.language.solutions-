@@ -455,3 +455,6 @@
   .mlsm-refresh .mlsm-path-grid a > svg:first-child { width:19px; }
   .mlsm-refresh .mlsm-access-stats small { font-size:.7rem; }
 }
+
+/* Align comparable cadence, pricing and checklist rows even if descriptions wrap. */
+@media(min-width:701px) { .mlsm-refresh .mlsm-program-heading { min-height:5.85rem; } }
