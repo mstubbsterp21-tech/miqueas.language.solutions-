@@ -21,11 +21,11 @@ export function PolicyGuide({ palette, audience, title, headline, description, p
           <h2>Jump to a topic</h2>
           <div className="mpg-topic-grid">
             {groups.map(({ id, title: groupTitle, icon: Icon }) => (
-              <a href={"#" + id} className="mpg-topic" key={id}>
+              <Link to={"#" + id} className="mpg-topic" key={id}>
                 <Icon size={26} strokeWidth={1.65} aria-hidden="true" />
                 <span>{groupTitle}</span>
                 <ArrowDown size={15} aria-hidden="true" className="mpg-topic-arrow" />
-              </a>
+              </Link>
             ))}
           </div>
         </nav>
