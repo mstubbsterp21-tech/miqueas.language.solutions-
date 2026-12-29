@@ -27,7 +27,7 @@ export function locationFields(service) {
       {name:"assignmentCountry", label:"Country", readOnly:true, value:"USA"},
     ];
     case "virtual": return [{name:"virtualMeetingLink", label:"Virtual meeting link (optional)", type:"url", placeholder:"https://… (Zoom, Teams, Webex, Google Meet)", help:"If the meeting link isn't ready yet, you can share it with MLS later."}];
-    case "other": return [{name:"assignmentLocationPlatform", label:"Project delivery details (optional)", placeholder:"File-sharing or delivery details, if applicable"}];
+    case "other": return [{name:"assignmentLocationPlatform", label:"Project delivery details", required:true, placeholder:"File-sharing or delivery details, if applicable"}];
     default: return [];
   }
 }
@@ -52,6 +52,7 @@ export function assignmentLocationErrors(request) {
     if (clean(request.assignmentZip) && !/^\d{5}(?:-\d{4})?$/.test(clean(request.assignmentZip))) errors.assignmentZip = "Enter a valid 5-digit ZIP or ZIP+4.";
   }
   if (mode === "virtual" && clean(request.virtualMeetingLink) && !validMeetingLink(clean(request.virtualMeetingLink))) errors.virtualMeetingLink = "Enter a valid meeting URL starting with https:// or http://.";
+  if (mode === "other" && !clean(request.assignmentLocationPlatform)) errors.assignmentLocationPlatform = "Enter project delivery details.";
   return errors;
 }
 
@@ -64,7 +65,7 @@ export function normalizedAssignmentLocation(request) {
     result.assignmentLocationPlatform = addressFields.map(([key,label]) => label + ": " + result[key]).join("\n");
   } else if (mode === "virtual") {
     result.virtualMeetingLink = clean(request.virtualMeetingLink);
-    result.assignmentLocationPlatform = result.virtualMeetingLink;
+    result.assignmentLocationPlatform = result.virtualMeetingLink || "Meeting link to be provided";
   } else if (mode === "other") {
     result.assignmentLocationPlatform = clean(request.assignmentLocationPlatform);
   }

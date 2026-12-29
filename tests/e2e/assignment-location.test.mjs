@@ -18,6 +18,7 @@ test("assignment locations are service-dependent, canonical, and ZIP remains tex
  assert.equal(normalizedAssignmentLocation(virtual).assignmentLocationPlatform,virtual.virtualMeetingLink);
  assert.ok(assignmentLocationErrors({...virtual,virtualMeetingLink:"not a URL"}).virtualMeetingLink);
  assert.deepEqual(assignmentLocationErrors({...virtual,virtualMeetingLink:""}),{});
+ assert.equal(normalizedAssignmentLocation({...virtual,virtualMeetingLink:""}).assignmentLocationPlatform,"Meeting link to be provided");
  assert.equal(locationServiceChange(physical,virtual.serviceNeeded).assignmentAddress1,"");
  assert.equal(locationFields(virtual.serviceNeeded).length,1);
  assert.equal(locationFields(physical.serviceNeeded).length,6);

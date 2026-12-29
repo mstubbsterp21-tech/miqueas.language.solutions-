@@ -86,6 +86,29 @@ test("mobile navigation, article filters, and an isolated request submission wor
  assert.match(payload.get("assignmentLocationPlatform"),/Address 1: Test venue\nAddress 2: Suite 2\nCity: Miami\nState: FL\nZIP: 33101\nCountry: USA/);
  assert.equal(payload.get("physicalAddress"),"");assert.equal(payload.get("serviceNeeded"),"In-Person Interpreting");
  assert.equal(await page.evaluate(()=>sessionStorage.getItem("mls-public-request-contact-v1")),null);
+ // Submit a second isolated request as VRI, exercising the actual posted form payload.
+ await page.getByRole("button",{name:"Submit another request"}).click();
+ await request.getByRole("textbox",{name:"Full name"}).fill("VRI test");
+ await request.getByRole("textbox",{name:"Email"}).fill("audit@example.invalid");
+ await request.getByRole("textbox",{name:"Phone number *",exact:true}).fill("3215550100");
+ await request.getByRole("button",{name:"Continue"}).click();
+ await request.getByLabel("Service *",{exact:true}).selectOption("Video Remote Interpreting");
+ await request.getByLabel("Setting *",{exact:true}).selectOption("Business");
+ await request.getByLabel("Assignment date *",{exact:true}).fill("2027-01-21");
+ await request.getByLabel("Start time *",{exact:true}).fill("10:00");
+ await request.getByLabel("End time *",{exact:true}).fill("12:00");
+ const virtualLink="https://meet.google.com/abc-defg-hij";
+ await request.getByLabel("Virtual meeting link (optional)",{exact:true}).fill(virtualLink);
+ assert.equal(await request.getByLabel("Address 1 *",{exact:true}).count(),0);
+ await request.getByRole("button",{name:"Continue"}).click();
+ await request.getByLabel("Brief description *",{exact:true}).fill("Mocked VRI request");
+ await request.getByRole("button",{name:"Continue"}).click();
+ await request.getByRole("button",{name:"Submit request"}).click();
+ await page.getByRole("heading",{name:"Request submitted"}).waitFor();
+ assert.equal(payload.get("serviceNeeded"),"Video Remote Interpreting");
+ assert.equal(payload.get("virtualMeetingLink"),virtualLink);
+ assert.equal(payload.get("assignmentLocationPlatform"),virtualLink);
+ for(const key of ["assignmentAddress1","assignmentAddress2","assignmentCity","assignmentState","assignmentZip","assignmentCountry"]) assert.equal(payload.get(key),"");
  assert.deepEqual(errors,[]);
  }finally{await browser.close();await new Promise(r=>server.httpServer.close(r));}
 });
