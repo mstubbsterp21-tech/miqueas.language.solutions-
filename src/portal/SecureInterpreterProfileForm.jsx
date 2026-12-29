@@ -1,3 +1,4 @@
+import PhoneInput from "../components/PhoneInput";
 import { ChoiceChecklist, ChoiceSelect, ChoiceRadio, STATE_OPTIONS, TRAVEL_OPTIONS } from "./ChoiceControls";
 import { useState } from "react";
 import { useSession } from "@clerk/clerk-react";
@@ -36,7 +37,8 @@ export default function SecureInterpreterProfileForm({ draft, setDraft, submit, 
       <Field name="First name" required><input className={INPUT} required value={draft.first_name || ""} onChange={set("first_name")} /></Field>
       <Field name="Last name" required><input className={INPUT} required value={draft.last_name || ""} onChange={set("last_name")} /></Field>
       <Field name="Email"><input className={INPUT} type="email" disabled={!admin} value={draft.email || ""} onChange={set("email")} /></Field>
-      <Field name="Phone"><input className={INPUT} value={draft.phone || ""} onChange={set("phone")} /></Field>
+      <Field name="Phone"><PhoneInput className={INPUT} value={draft.phone || ""} onChange={set("phone")} /></Field>
+        <Field name="Video Phone Number (optional)"><PhoneInput video className={INPUT} value={draft.video_phone || ""} onChange={set("video_phone")} /></Field>
       <Field name="Preferred contact" group><ChoiceChecklist custom={false} label="Preferred contact" options={contactOptions} value={draft.preferred_contact_method || ""} onChange={(value) => setDraft((current) => ({ ...current, preferred_contact_method: value }))} /></Field>
       <Field name="Current location"><input className={INPUT} value={draft.current_location || ""} onChange={set("current_location")} placeholder="City, state or region" /></Field>
       <Field name="Address" className="md:col-span-2"><input className={INPUT} value={draft.address_line_1 || ""} onChange={set("address_line_1")} /></Field>

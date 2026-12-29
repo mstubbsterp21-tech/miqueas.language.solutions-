@@ -1,4 +1,4 @@
-export const contactOptions = ['Email', 'Phone', 'Text'];
+export const contactOptions = ['Email', 'Phone', 'Text', 'Video Phone'];
 export const credentialOptions = [
   'National Interpreter Certification (NIC)',
   'Certified Deaf Interpreter (CDI)',

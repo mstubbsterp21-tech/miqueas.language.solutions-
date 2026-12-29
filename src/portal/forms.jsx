@@ -1,3 +1,4 @@
+import PhoneInput from "../components/PhoneInput";
 import { credentialOptions as CREDENTIAL_OPTIONS, modalityOptions as MODALITY_OPTIONS, experienceOptions as SETTING_OPTIONS, yearsOptions as EXPERIENCE_OPTIONS } from "../lib/interpreterNetworkOptions.js";
 import { ChoiceChecklist, ChoiceSelect, ChoiceRadio, INDUSTRY_OPTIONS, LANGUAGE_OPTIONS, STATE_OPTIONS, TRAVEL_OPTIONS } from "./ChoiceControls";
 import { Loader2, Save, Send } from "lucide-react";
@@ -43,6 +44,7 @@ export const EMPTY_CLIENT = {
   organization_name: "",
   primary_contact_name: "",
   phone: "",
+  video_phone: "",
   preferred_contact_method: "Email",
   billing_email: "",
   billing_phone: "",
@@ -65,6 +67,7 @@ export const EMPTY_INTERPRETER = {
   last_name: "",
   email: "",
   phone: "",
+  video_phone: "",
   city: "",
   state: "",
   current_location: "",
@@ -145,10 +148,11 @@ export function ClientProfileForm({ draft, setDraft, submit, saving, admin = fal
       <div className="grid gap-4 md:grid-cols-2">
         <Field name="Organization" required><input className={INPUT} required value={draft.organization_name || ""} onChange={set("organization_name")} /></Field>
         <Field name="Primary contact" required><input className={INPUT} required value={draft.primary_contact_name || ""} onChange={set("primary_contact_name")} /></Field>
-        <Field name="Phone" required><input className={INPUT} required value={draft.phone || ""} onChange={set("phone")} /></Field>
-        <Field name="Preferred contact" group><ChoiceRadio label="Preferred contact" options={["Email", "Phone", "Text"]} value={draft.preferred_contact_method || "Email"} onChange={(value) => setDraft((current) => ({ ...current, preferred_contact_method: value }))} /></Field>
+        <Field name="Phone" required><PhoneInput className={INPUT} required value={draft.phone || ""} onChange={set("phone")} /></Field>
+        <Field name="Video Phone Number (optional)"><PhoneInput video className={INPUT} value={draft.video_phone || ""} onChange={set("video_phone")} /></Field>
+        <Field name="Preferred contact" group><ChoiceRadio label="Preferred contact" options={["Email", "Phone", "Text", "Video Phone"]} value={draft.preferred_contact_method || "Email"} onChange={(value) => setDraft((current) => ({ ...current, preferred_contact_method: value }))} /></Field>
         <Field name="Billing email" required><input className={INPUT} type="email" required value={draft.billing_email || ""} onChange={set("billing_email")} /></Field>
-        <Field name="Billing phone"><input className={INPUT} value={draft.billing_phone || ""} onChange={set("billing_phone")} /></Field>
+        <Field name="Billing phone"><PhoneInput className={INPUT} value={draft.billing_phone || ""} onChange={set("billing_phone")} /></Field>
         <Field name="Industry" group><ChoiceSelect label="Industry" value={draft.industry || ""} options={INDUSTRY_OPTIONS} onChange={(value) => setDraft((current) => ({ ...current, industry: value }))} /></Field>
         <Field name="Account status"><select disabled={!admin} className={INPUT} value={draft.account_status || "active"} onChange={set("account_status")}><option value="active">Active</option><option value="on_hold">On hold</option><option value="inactive">Inactive</option></select></Field>
         <Field name="Address" className="md:col-span-2"><input className={INPUT} value={draft.address_line_1 || ""} onChange={set("address_line_1")} /></Field>
@@ -182,11 +186,12 @@ export function InterpreterProfileForm({ draft, setDraft, submit, saving, admin 
         <Field name="First name" required><input className={INPUT} required value={draft.first_name || ""} onChange={set("first_name")} /></Field>
         <Field name="Last name" required><input className={INPUT} required value={draft.last_name || ""} onChange={set("last_name")} /></Field>
         <Field name="Email"><input className={INPUT} type="email" disabled={!admin} value={draft.email || ""} onChange={set("email")} /></Field>
-        <Field name="Phone"><input className={INPUT} value={draft.phone || ""} onChange={set("phone")} /></Field>
+        <Field name="Phone"><PhoneInput className={INPUT} value={draft.phone || ""} onChange={set("phone")} /></Field>
+        <Field name="Video Phone Number (optional)"><PhoneInput video className={INPUT} value={draft.video_phone || ""} onChange={set("video_phone")} /></Field>
         <Field name="City"><input className={INPUT} value={draft.city || ""} onChange={set("city")} /></Field>
         <Field name="State" group><ChoiceSelect label="State" value={draft.state || ""} options={STATE_OPTIONS} onChange={(value) => setDraft((current) => ({ ...current, state: value }))} /></Field>
         <Field name="Current location" className="md:col-span-2"><input className={INPUT} value={draft.current_location || ""} onChange={set("current_location")} /></Field>
-        <Field name="Preferred contact" group><ChoiceRadio label="Preferred contact" options={["Email", "Phone", "Text"]} value={draft.preferred_contact_method || "Email"} onChange={(value) => setDraft((current) => ({ ...current, preferred_contact_method: value }))} /></Field>
+        <Field name="Preferred contact" group><ChoiceRadio label="Preferred contact" options={["Email", "Phone", "Text", "Video Phone"]} value={draft.preferred_contact_method || "Email"} onChange={(value) => setDraft((current) => ({ ...current, preferred_contact_method: value }))} /></Field>
         <Field name="Years of experience"><select className={INPUT} value={draft.years_experience || ""} onChange={set("years_experience")}><option value="">Choose</option>{EXPERIENCE_OPTIONS.map((option) => <option key={option}>{option}</option>)}</select></Field>
         <Field name="Credentials" className="md:col-span-2" group><ChoiceChecklist describeOther label="Credentials" options={CREDENTIAL_OPTIONS} value={draft.credentials} onChange={(value) => setDraft((current) => ({ ...current, credentials: value }))} /></Field>
         <Field name="Modalities" className="md:col-span-2" group><ChoiceChecklist describeOther label="Modalities" options={MODALITY_OPTIONS} value={draft.modalities} onChange={(value) => setDraft((current) => ({ ...current, modalities: value }))} /></Field>

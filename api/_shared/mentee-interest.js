@@ -1,3 +1,4 @@
+import { formatPhoneNumber, videoPhoneError } from "../../src/lib/phoneFormatting.js";
 import crypto from "node:crypto";
 import { database, readBody, send } from "./ops-v2-core.js";
 import { getGoogleWorkspaceAccessToken } from "./gmail-oauth.js";
@@ -54,9 +55,14 @@ function collect(p, structured = false) {
     if (!clipped(p.schedulingNotes, 600)) return invalid("Please indicate your typical availability.");
     if (p.acknowledgment !== true) return invalid("Please acknowledge that MLS may contact you about your mentorship interest.");
   }
+  const vpError = videoPhoneError(p.videoPhoneNumber);
+  if (vpError) return invalid(vpError);
+  const videoPhone = formatPhoneNumber(p.videoPhoneNumber, {video:true});
   return {
     name, email, status, location, education, goals, certifications, development, availability,
-    phone: clipped(p.phoneNumber, 60),
+    phone: formatPhoneNumber(clipped(p.phoneNumber, 60)),
+    videoPhone,
+    preferredContact: ["Email","Phone","Text","Video Phone"].includes(p.preferredContact) ? p.preferredContact : "",
     otherCertification: clipped(p.otherCertification, 350),
     otherDevelopment: clipped(p.otherDevelopmentArea, 350),
     notes: structured ? [
@@ -108,7 +114,7 @@ export default async function handler(req, res) {
       data.location, data.status, data.education, data.certifications.join(", "),
       data.otherCertification, data.development.join(", "), data.otherDevelopment, data.goals,
       ...days.map((day) => dayAvailability(data.availability, day)),
-      data.notes, structured ? "Not requested" : "Yes", structured ? "Not requested" : "Yes", structured ? "Not applicable – separate recording consent" : consentVersion, "New", structured ? "MLS Structured Mentoring Interest – " + data.program : "MLS Mentee Interest Form",
+      [data.notes, data.videoPhone && "Video Phone Number: " + data.videoPhone, data.preferredContact && "Preferred method of contact: " + data.preferredContact].filter(Boolean).join("\n"), structured ? "Not requested" : "Yes", structured ? "Not requested" : "Yes", structured ? "Not applicable – separate recording consent" : consentVersion, "New", structured ? "MLS Structured Mentoring Interest – " + data.program : "MLS Mentee Interest Form",
     ];
     const range = encodeURIComponent("'Mentee Applications'!A:Z");
     const url = "https://sheets.googleapis.com/v4/spreadsheets/" + encodeURIComponent(spreadsheetId) + "/values/" + range + ":append?valueInputOption=RAW&insertDataOption=INSERT_ROWS";

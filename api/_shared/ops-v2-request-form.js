@@ -1,3 +1,4 @@
+import { normalizeContactNumbers, videoPhoneError } from "../../src/lib/phoneFormatting.js";
 import { validPortalTimeRange } from "./portal-workflow-policy.js";
 import { CLIENT_ASSIGNMENT_FIELDS, publicProfile } from "./portal-boundary-policy.js";
 import { audit, clientFor } from "./ops-v2-core.js";
@@ -92,7 +93,8 @@ async function createNewClient(db, user, request = {}, assignment = {}) {
     primary_contact_name: fullName,
     email,
     phone,
-    preferred_contact_method: "Email",
+    video_phone: normalizeContactNumbers(request).videoPhoneNumber || null,
+    preferred_contact_method: ["Email","Phone","Text","Video Phone"].includes(request.preferredContact) ? request.preferredContact : "Email",
     billing_email: email,
     billing_phone: phone,
     address_line_1: physicalAddress,
@@ -120,7 +122,10 @@ export async function createRequestAssignment(db, user, payload = {}) {
   if (!assignment.request_form_data || typeof assignment.request_form_data !== "object" || Array.isArray(assignment.request_form_data)) {
     return { status: 400, payload: { error: "The complete Interpreter Request form is required." } };
   }
-  const request = assignment.request_form_data;
+  const request = normalizeContactNumbers(assignment.request_form_data);
+  if (videoPhoneError(request.videoPhoneNumber)) return { status: 400, payload: { error: videoPhoneError(request.videoPhoneNumber) } };
+  assignment.request_form_data = request;
+  if (request.phoneNumber) assignment.onsite_contact_phone = request.phoneNumber;
   if (!INTERPRETER_REQUEST_SERVICE_OPTIONS.includes(request.serviceNeeded) || !INTERPRETER_REQUEST_SETTING_OPTIONS.includes(request.setting)) {
     return { status: 400, payload: { error: "Choose a service and setting from the current Interpreter Request Form." } };
   }

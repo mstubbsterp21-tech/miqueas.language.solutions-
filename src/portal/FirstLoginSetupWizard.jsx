@@ -1,3 +1,5 @@
+import { videoPhoneError } from "../lib/phoneFormatting.js";
+import PhoneInput from "../components/PhoneInput";
 import { contactOptions, assignmentOptions, yesNoOptions, insuranceOptions, profileAvailabilityBlocks, normalizeProfileChoices, validateApplicationDetails } from "../lib/interpreterNetworkOptions.js";
 import { EvaluatorFields, ContractorFields, ApplicationLinks } from "./NetworkApplicationFields";
 import { ChoiceChecklist, ChoiceRadio, ChoiceSelect, INDUSTRY_OPTIONS, STATE_OPTIONS, TRAVEL_OPTIONS, splitChoices } from "./ChoiceControls";
@@ -288,8 +290,9 @@ function ClientSteps({ step, draft, setDraft }) {
         <Field label="Organization name" required><input className={INPUT} value={draft.organization_name || ""} onChange={set("organization_name")} /></Field>
         <Field label="Primary contact" required><input className={INPUT} value={draft.primary_contact_name || ""} onChange={set("primary_contact_name")} /></Field>
         <Field label="Email"><input className={INPUT} value={draft.email || ""} disabled /></Field>
-        <Field label="Phone" required><input className={INPUT} value={draft.phone || ""} onChange={set("phone")} /></Field>
-        <Field label="Preferred contact method" required><Select value={draft.preferred_contact_method} onChange={set("preferred_contact_method")} options={["Email", "Phone", "Text"]} /></Field>
+        <Field label="Phone" required><PhoneInput className={INPUT} value={draft.phone || ""} onChange={set("phone")} /></Field>
+        <Field label="Video Phone Number (optional)"><PhoneInput video className={INPUT} value={draft.video_phone || ""} onChange={set("video_phone")} /></Field>
+        <Field label="Preferred contact method" required><Select value={draft.preferred_contact_method} onChange={set("preferred_contact_method")} options={["Email", "Phone", "Text", "Video Phone"]} /></Field>
         <Field label="Industry" group><ChoiceSelect label="Industry" value={draft.industry || ""} options={INDUSTRY_OPTIONS} onChange={(value) => setDraft((current) => ({ ...current, industry: value }))} /></Field>
       </div>
     );
@@ -298,7 +301,7 @@ function ClientSteps({ step, draft, setDraft }) {
     return (
       <div className="grid gap-4 md:grid-cols-2">
         <Field label="Billing email" required><input className={INPUT} type="email" value={draft.billing_email || ""} onChange={set("billing_email")} /></Field>
-        <Field label="Billing phone"><input className={INPUT} value={draft.billing_phone || ""} onChange={set("billing_phone")} /></Field>
+        <Field label="Billing phone"><PhoneInput className={INPUT} value={draft.billing_phone || ""} onChange={set("billing_phone")} /></Field>
         <Field label="Address" className="md:col-span-2"><input className={INPUT} value={draft.address_line_1 || ""} onChange={set("address_line_1")} /></Field>
         <Field label="Address line 2" className="md:col-span-2"><input className={INPUT} value={draft.address_line_2 || ""} onChange={set("address_line_2")} /></Field>
         <Field label="City"><input className={INPUT} value={draft.city || ""} onChange={set("city")} /></Field>
@@ -343,7 +346,8 @@ function InterpreterSteps({ step, draft, setDraft }) {
         <Field label="First name" required><input className={INPUT} value={draft.first_name || ""} onChange={set("first_name")} /></Field>
         <Field label="Last name" required><input className={INPUT} value={draft.last_name || ""} onChange={set("last_name")} /></Field>
         <Field label="Email" required help="Prefilled from your MLS sign-in. Update it here when MLS should use a different contact email."><input className={INPUT} type="email" required value={draft.email || ""} onChange={set("email")} /></Field>
-        <Field label="Phone" required><input className={INPUT} value={draft.phone || ""} onChange={set("phone")} /></Field>
+        <Field label="Phone" required><PhoneInput className={INPUT} value={draft.phone || ""} onChange={set("phone")} /></Field>
+        <Field label="Video Phone Number (optional)"><PhoneInput video className={INPUT} value={draft.video_phone || ""} onChange={set("video_phone")} /></Field>
         <Field label="Preferred contact method" required group className="md:col-span-2"><ChoiceChecklist label="Preferred contact" options={contactOptions} custom={false} value={draft.preferred_contact_method} onChange={value => setDraft(current => ({ ...current, preferred_contact_method: value }))} /></Field>
         <Field label="Current location" required className="md:col-span-2"><input className={INPUT} value={draft.current_location || ""} onChange={set("current_location")} placeholder="City, state or region" /></Field>
         <Field label="City (optional)"><input className={INPUT} value={draft.city || ""} onChange={set("city")} autoComplete="address-level2" /></Field>
@@ -465,6 +469,7 @@ export default function FirstLoginSetupWizard({ role, profile, user, onComplete 
   }, [storageKey]);
 
   async function saveProgress(nextStep, complete = false) {
+    if (videoPhoneError(draft.video_phone)) { setError(videoPhoneError(draft.video_phone)); return; }
     const missing = role === "client" ? clientStepErrors(step, draft) : interpreterStepErrors(step, draft);
     if (missing.length) {
       setError(`Complete these fields before continuing: ${missing.join(", ")}.`);

@@ -1,10 +1,11 @@
+import { normalizeContactNumbers, videoPhoneError } from "../../src/lib/phoneFormatting.js";
 import { applicationFields, validateApplicationDetails } from "../../src/lib/interpreterNetworkOptions.js";
 import { audit } from "./ops-v2-core.js";
 import { canWriteAsRole, publicProfile } from "./portal-boundary-policy.js";
 
 const editableFields = [
   ...applicationFields, "availability_status", "availability_timezone",
-  "first_name", "last_name", "phone", "address_line_1", "address_line_2", "city", "state", "postal_code", "country", "current_location",
+  "first_name", "last_name", "phone", "video_phone", "address_line_1", "address_line_2", "city", "state", "postal_code", "country", "current_location",
   "preferred_contact_method", "credentials", "state_license", "state_license_details", "years_experience", "education_itp",
   "modalities", "areas_of_experience", "situations_successfully_navigated", "challenging_situation_description",
   "assignment_type_preference", "willing_to_travel", "technical_readiness_confirmed", "professional_liability_insurance",
@@ -35,7 +36,8 @@ export async function saveInterpreterProfileDetails(db, user, payload) {
   const existing = await db.from("interpreters").select("*").eq("clerk_user_id", user.id).maybeSingle();
   if (existing.error) throw existing.error;
   if (!canWriteAsRole(user, "interpreter", existing.data)) return { status: 403, payload: { error: "Interpreter access required." } };
-  const safe = clean(payload.profile, editableFields);
+  const safe = normalizeContactNumbers(clean(payload.profile, editableFields));
+  if (videoPhoneError(safe.video_phone)) return { status: 400, payload: { error: videoPhoneError(safe.video_phone) } };
   const detailsError = validateApplicationDetails(safe);
   if (detailsError) return { status: 400, payload: { error: detailsError } };
   const merged = { ...(existing.data || {}), ...safe };
@@ -72,7 +74,8 @@ export async function adminUpdateInterpreterProfileDetails(db, user, payload) {
   const existing = await db.from("interpreters").select("*").eq("id", payload.interpreterId).maybeSingle();
   if (existing.error) throw existing.error;
   if (!existing.data) return { status: 404, payload: { error: "Interpreter not found." } };
-  const safe = clean(payload.profile, adminFields.filter(field => field !== "certification_agreement"));
+  const safe = normalizeContactNumbers(clean(payload.profile, adminFields.filter(field => field !== "certification_agreement")));
+  if (videoPhoneError(safe.video_phone)) return { status: 400, payload: { error: videoPhoneError(safe.video_phone) } };
   const detailsError = validateApplicationDetails(safe);
   if (detailsError) return { status: 400, payload: { error: detailsError } };
   const merged = { ...existing.data, ...safe };

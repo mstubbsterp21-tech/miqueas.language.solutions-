@@ -1,3 +1,5 @@
+import { videoPhoneError, normalizeContactNumbers } from "../lib/phoneFormatting.js";
+import PhoneInput from "./PhoneInput";
 import { ChoiceChecklist, ChoiceRadio, LANGUAGE_OPTIONS } from "../portal/ChoiceControls";
 import { useEffect, useMemo, useRef, useState } from "react";
 import TimeZoneSelect from "../portal/TimeZoneSelect";
@@ -20,6 +22,8 @@ export const EMPTY_INTERPRETER_REQUEST = {
   billingAddress: "",
   contactEmail: "",
   phoneNumber: "",
+  videoPhoneNumber: "",
+  preferredContact: "Email",
   serviceNeeded: "",
   setting: "",
   settingOther: "",
@@ -99,7 +103,7 @@ function calculateDuration(startTime, endTime) {
 }
 
 function normalizedInitialValues(values = {}) {
-  const merged = { ...EMPTY_INTERPRETER_REQUEST, ...values };
+  const merged = normalizeContactNumbers({ ...EMPTY_INTERPRETER_REQUEST, ...values });
   merged.timeZone = values.timeZone || getPortalTimeZone();
   merged.communicationStyles = Array.isArray(values.communicationStyles) ? values.communicationStyles : [];
   merged.additionalConsiderations = Array.isArray(values.additionalConsiderations) ? values.additionalConsiderations : [];
@@ -206,6 +210,7 @@ export default function InterpreterRequestFormShared({
       if (!formData.contactEmail.trim()) next.contactEmail = "Email address is required.";
       else if (!isValidEmail(formData.contactEmail)) next.contactEmail = "Enter a valid email address.";
       if (!formData.phoneNumber.trim()) next.phoneNumber = "Phone number is required.";
+      if (videoPhoneError(formData.videoPhoneNumber)) next.videoPhoneNumber = videoPhoneError(formData.videoPhoneNumber);
     }
     if (currentStep === 3) {
       if (!formData.serviceNeeded) next.serviceNeeded = "Please select a service.";
@@ -287,14 +292,17 @@ export default function InterpreterRequestFormShared({
     setStep(1);
   };
 
-  const renderInput = (name, label, type = "text", placeholder = "") => (
+  const renderInput = (name, label, type = "text", placeholder = "") => {
+    const Input = type === "tel" ? PhoneInput : "input";
+    return (
     <div>
       <label className={labelClass} style={{ color: p.charcoal }} htmlFor={name}>{label}</label>
-      <input id={name} type={type} value={formData[name]} onChange={(event) => setField(name, event.target.value)} placeholder={placeholder} className={inputClass} />
+      <Input id={name} type={type} {...(name === "videoPhoneNumber" ? {video:true} : {})} value={formData[name]} onChange={(event) => setField(name, event.target.value)} placeholder={placeholder} className={inputClass} />
       <ErrorText errors={errors} name={name} />
     </div>
   );
 
+  };
   const renderTextarea = (name, label, placeholder = "", rows = 4) => (
     <div>
       <label className={labelClass} style={{ color: p.charcoal }} htmlFor={name}>{label}</label>
@@ -352,7 +360,7 @@ export default function InterpreterRequestFormShared({
       {step === 1 && <SectionCard step={1} title="Start Your Request" subtitle="Enter your email first so MLS can follow up if more details are needed." palette={p}>{renderInput("emailCapture", "Email Address", "email", "name@example.com")}</SectionCard>}
 
       {step === 2 && <SectionCard step={2} title="Contact & Billing Information" subtitle="Tell MLS who is requesting services and where billing should be directed." palette={p}>
-        <div className="grid gap-5 md:grid-cols-2">{renderInput("fullName", "Full Name")}{renderInput("organizationName", "Organization / Company Name")}{renderInput("contactEmail", "Contact Email", "email")}{renderInput("phoneNumber", "Phone Number", "tel")}</div>
+        <div className="grid gap-5 md:grid-cols-2">{renderInput("fullName", "Full Name")}{renderInput("organizationName", "Organization / Company Name")}{renderInput("contactEmail", "Contact Email", "email")}{renderInput("phoneNumber", "Phone Number", "tel")}{renderInput("videoPhoneNumber", "Video Phone Number (optional)", "tel")}{renderSelect("preferredContact", "Preferred contact method", ["Email", "Phone", "Text", "Video Phone"])}</div>
         <div className="mt-5 grid gap-5 md:grid-cols-2">
           {renderTextarea("physicalAddress", "Physical Address", "Street, city, state, ZIP", 3)}
           <div>
@@ -382,7 +390,7 @@ export default function InterpreterRequestFormShared({
       </SectionCard>}
 
       {step === 7 && <SectionCard step={7} title="Review & Submit" subtitle="Review the request before submitting. MLS will follow up after reviewing the details." palette={p}>
-        <dl className="grid gap-4 md:grid-cols-2"><ReviewItem label="Requester" value={formData.fullName} palette={p} /><ReviewItem label="Organization" value={formData.organizationName} palette={p} /><ReviewItem label="Contact Email" value={formData.contactEmail || formData.emailCapture} palette={p} /><ReviewItem label="Phone" value={formData.phoneNumber} palette={p} /><ReviewItem label="Service" value={formData.serviceNeeded} palette={p} /><ReviewItem label="Setting" value={formData.setting === "Other" ? `Other: ${formData.settingOther}` : formData.setting} palette={p} /><ReviewItem label="Date" value={formData.assignmentDate} palette={p} /><ReviewItem label="Time" value={`${to12Hour(formData.startTime) || "—"} – ${to12Hour(formData.endTime) || "—"} · ${timeZoneLabel(formData.timeZone)}`} palette={p} /><ReviewItem label="Duration" value={derivedDuration} palette={p} /><ReviewItem label="Location / Platform" value={formData.assignmentLocationPlatform} palette={p} /><ReviewItem label="Communication Styles" value={formData.communicationStyles.join(", ")} palette={p} /><ReviewItem label="Description" value={formData.assignmentDescription} palette={p} /></dl>
+        <dl className="grid gap-4 md:grid-cols-2"><ReviewItem label="Requester" value={formData.fullName} palette={p} /><ReviewItem label="Organization" value={formData.organizationName} palette={p} /><ReviewItem label="Contact Email" value={formData.contactEmail || formData.emailCapture} palette={p} /><ReviewItem label="Phone" value={formData.phoneNumber} palette={p} /><ReviewItem label="Video Phone Number" value={formData.videoPhoneNumber} palette={p} /><ReviewItem label="Preferred contact method" value={formData.preferredContact} palette={p} /><ReviewItem label="Service" value={formData.serviceNeeded} palette={p} /><ReviewItem label="Setting" value={formData.setting === "Other" ? `Other: ${formData.settingOther}` : formData.setting} palette={p} /><ReviewItem label="Date" value={formData.assignmentDate} palette={p} /><ReviewItem label="Time" value={`${to12Hour(formData.startTime) || "—"} – ${to12Hour(formData.endTime) || "—"} · ${timeZoneLabel(formData.timeZone)}`} palette={p} /><ReviewItem label="Duration" value={derivedDuration} palette={p} /><ReviewItem label="Location / Platform" value={formData.assignmentLocationPlatform} palette={p} /><ReviewItem label="Communication Styles" value={formData.communicationStyles.join(", ")} palette={p} /><ReviewItem label="Description" value={formData.assignmentDescription} palette={p} /></dl>
         {submitError ? <p role="alert" className="mt-5 rounded-2xl border px-4 py-3 text-sm font-semibold form-error">{submitError}</p> : null}
       </SectionCard>}
       </div>

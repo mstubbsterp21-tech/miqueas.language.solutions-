@@ -21,7 +21,7 @@ import { Badge, Card, EmptyState, Hero, INPUT, SectionHeader, cx, parseRate, pre
 import { ActionButton } from "./shared";
 
 const CLIENT_STATUS_OPTIONS = ["active", "on_hold", "inactive"];
-const CONTACT_OPTIONS = ["Email", "Phone", "Text"];
+const CONTACT_OPTIONS = ["Email", "Phone", "Text", "Video Phone"];
 const CLIENT_SERVICE_OPTIONS = INTERPRETER_REQUEST_SERVICE_OPTIONS;
 const CLIENT_DELIVERY_OPTIONS = INTERPRETER_REQUEST_SETTING_OPTIONS;
 const INTERPRETER_STATUS_OPTIONS = [

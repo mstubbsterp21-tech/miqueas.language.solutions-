@@ -1,3 +1,4 @@
+import { normalizeContactNumbers, videoPhoneError } from "../src/lib/phoneFormatting.js";
 import { applicationFields, validateApplicationDetails } from "../src/lib/interpreterNetworkOptions.js";
 import { createClerkClient } from "@clerk/backend";
 import { INTERPRETER_REQUEST_SERVICE_OPTIONS, INTERPRETER_REQUEST_SETTING_OPTIONS } from "../src/requestFormConfig.js";
@@ -18,6 +19,7 @@ const clientFields = [
   "organization_name",
   "primary_contact_name",
   "phone",
+  "video_phone",
   "preferred_contact_method",
   "billing_email",
   "billing_phone",
@@ -40,6 +42,7 @@ const interpreterFields = [
   "last_name",
   "email",
   "phone",
+  "video_phone",
   "address_line_1",
   "address_line_2",
   "city",
@@ -302,7 +305,8 @@ async function saveClientSetup(db, user, body) {
   if (!portalTimeZones.has(String(body.timeZone || "America/New_York"))) {
     return { status: 400, payload: { error: "Choose a supported United States time zone." } };
   }
-  const incoming = clean(body.profile, clientFields);
+  const incoming = normalizeContactNumbers(clean(body.profile, clientFields));
+  if (videoPhoneError(incoming.video_phone)) return { status: 400, payload: { error: videoPhoneError(incoming.video_phone) } };
   const current = await ensureClient(db, user, incoming);
   const merged = { ...current, ...incoming, email: user.email };
   const complete = Boolean(body.complete);
@@ -351,7 +355,8 @@ async function saveClientSetup(db, user, body) {
 }
 
 async function saveInterpreterSetup(db, user, body) {
-  const incoming = clean(body.profile, interpreterFields);
+  const incoming = normalizeContactNumbers(clean(body.profile, interpreterFields));
+  if (videoPhoneError(incoming.video_phone)) return { status: 400, payload: { error: videoPhoneError(incoming.video_phone) } };
   const current = await interpreterFor(db, user.id);
   const now = new Date().toISOString();
   const base = current || {

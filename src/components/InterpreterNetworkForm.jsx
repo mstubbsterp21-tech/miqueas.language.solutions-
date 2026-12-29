@@ -1,3 +1,5 @@
+import { videoPhoneError, normalizeContactNumbers } from "../lib/phoneFormatting.js";
+import PhoneInput from "./PhoneInput";
 import { useMemo, useState } from 'react';
 import logo from '../logo.png';
 
@@ -16,6 +18,7 @@ const initialFormData = {
   organizationName: '',
   emailAddress: '',
   phoneNumber: '',
+  videoPhoneNumber: '',
   currentLocation: '',
   preferredMethodOfContact: [],
 
@@ -54,7 +57,7 @@ const initialFormData = {
   certificationAgreement: false,
 };
 
-const contactOptions = ['Email', 'Phone', 'Text'];
+const contactOptions = ['Email', 'Phone', 'Text', 'Video Phone'];
 const credentialOptions = [
   'National Interpreter Certification (NIC)',
   'Certified Deaf Interpreter (CDI)',
@@ -234,6 +237,7 @@ export default function InterpreterNetworkForm({ palette = defaultPalette }) {
         nextErrors.emailAddress = 'Enter a valid email address.';
       }
       if (!formData.phoneNumber.trim()) nextErrors.phoneNumber = 'Phone number is required.';
+      if (videoPhoneError(formData.videoPhoneNumber)) nextErrors.videoPhoneNumber = videoPhoneError(formData.videoPhoneNumber);
       if (!formData.currentLocation.trim()) nextErrors.currentLocation = 'Current location is required.';
       if (formData.preferredMethodOfContact.length === 0) {
         nextErrors.preferredMethodOfContact = 'Select at least one preferred contact method.';
@@ -329,7 +333,7 @@ export default function InterpreterNetworkForm({ palette = defaultPalette }) {
     try {
       const encodedData = new URLSearchParams();
       const payload = {
-        ...formData,
+        ...normalizeContactNumbers(formData),
         preferredMethodOfContact: preferredContactJoined,
         credentials: formatJoined(formData.credentials, formData.otherCredential),
         primaryModalities: formatJoined(formData.primaryModalities, formData.otherModality),
@@ -446,8 +450,13 @@ export default function InterpreterNetworkForm({ palette = defaultPalette }) {
               </div>
               <div>
                 <label htmlFor="phoneNumber" className={labelClass}>Phone Number *</label>
-                <input id="phoneNumber" type="tel" value={formData.phoneNumber} onChange={(e) => setField('phoneNumber', e.target.value)} className={inputClass} />
+                <PhoneInput id="phoneNumber" type="tel" value={formData.phoneNumber} onChange={(e) => setField('phoneNumber', e.target.value)} className={inputClass} />
                 <ErrorText errors={errors} name="phoneNumber" />
+              </div>
+              <div>
+                <label htmlFor="videoPhoneNumber" className={labelClass}>Video Phone Number (optional)</label>
+                <PhoneInput id="videoPhoneNumber" name="videoPhoneNumber" video value={formData.videoPhoneNumber} onChange={(e) => setField("videoPhoneNumber", e.target.value)} className={inputClass} aria-invalid={Boolean(errors.videoPhoneNumber)} />
+                <ErrorText errors={errors} name="videoPhoneNumber" />
               </div>
               <div className="md:col-span-2">
                 <label htmlFor="currentLocation" className={labelClass}>Current Location *</label>

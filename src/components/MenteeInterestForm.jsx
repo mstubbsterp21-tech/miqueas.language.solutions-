@@ -1,3 +1,5 @@
+import { videoPhoneError } from "../lib/phoneFormatting.js";
+import PhoneInput from "./PhoneInput";
 import { useMemo, useRef, useState } from "react";
 import logo from "../logo.png";
 import { MENTEE_APPLICATIONS_OPEN, MENTEE_APPLICATIONS_CLOSED_MESSAGE } from "../../config/mentee-intake.js";
@@ -29,7 +31,7 @@ const developmentOptions = [
 const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 const periods = ["Morning", "Afternoon", "Evening"];
 const initialValues = {
-  fullName: "", emailAddress: "", phoneNumber: "", locationTimeZone: "",
+  fullName: "", emailAddress: "", phoneNumber: "", videoPhoneNumber: "", preferredContact: "Email", locationTimeZone: "",
   interpreterStatus: "", educationExperience: "", certifications: [], otherCertification: "",
   developmentAreas: [], otherDevelopmentArea: "", mentorshipGoals: "",
   availability: {}, schedulingNotes: "", recordingConsent: false,
@@ -121,6 +123,7 @@ export default function MenteeInterestForm({ palette = defaultPalette, embedded 
     const next = {};
     if (!values.fullName.trim()) next.fullName = "Please enter your name.";
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.emailAddress.trim())) next.emailAddress = "Please enter a valid email address.";
+    if (videoPhoneError(values.videoPhoneNumber)) next.videoPhoneNumber = videoPhoneError(values.videoPhoneNumber);
     if (!values.locationTimeZone.trim()) next.locationTimeZone = "Please include your city, state, and time zone.";
     if (!values.interpreterStatus) next.interpreterStatus = "Please select your current status.";
     if (!values.educationExperience.trim()) next.educationExperience = "Please describe your education and experience.";
@@ -229,9 +232,11 @@ export default function MenteeInterestForm({ palette = defaultPalette, embedded 
               <input id="emailAddress" maxLength={254} type="email" className={inputClass} value={values.emailAddress} onChange={(e) => update("emailAddress", e.target.value)} autoComplete="email" />
             </Field>
             <Field id="phoneNumber" label="3. Phone Number (Optional)" error={errors.phoneNumber}>
-              <input id="phoneNumber" maxLength={60} type="tel" className={inputClass} value={values.phoneNumber} onChange={(e) => update("phoneNumber", e.target.value)} autoComplete="tel" />
+              <PhoneInput id="phoneNumber" maxLength={60} type="tel" className={inputClass} value={values.phoneNumber} onChange={(e) => update("phoneNumber", e.target.value)} autoComplete="tel" />
             </Field>
           </div>
+          <Field id="videoPhoneNumber" label="Video Phone Number (Optional)" error={errors.videoPhoneNumber}><PhoneInput id="videoPhoneNumber" video className={inputClass} value={values.videoPhoneNumber} onChange={(e) => update("videoPhoneNumber", e.target.value)} /></Field>
+          <Field id="preferredContact" label="Preferred method of contact"><select id="preferredContact" value={values.preferredContact} onChange={(e)=>update("preferredContact",e.target.value)} className={inputClass}>{["Email","Phone","Text","Video Phone"].map(method=><option key={method}>{method}</option>)}</select></Field>
           <Field id="locationTimeZone" label="4. Where are you located? *" error={errors.locationTimeZone}>
             <input id="locationTimeZone" maxLength={160} className={inputClass} value={values.locationTimeZone} onChange={(e) => update("locationTimeZone", e.target.value)} placeholder="City, state, and time zone" />
           </Field>

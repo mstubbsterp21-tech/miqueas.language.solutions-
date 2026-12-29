@@ -136,6 +136,7 @@ export function mappedPrefill(headers, row) {
     last_name: name.last_name,
     email: String(data["Email Address"] || "").trim().toLowerCase(),
     phone: data["Phone Number"] || "",
+    video_phone: data["Video Phone Number"] || "",
     current_location: location,
     city: locationParts[0] || "",
     state: locationParts[1] || "",
@@ -184,7 +185,7 @@ async function persistPrefill(db, user, prefill, targetProfile = null) {
   if (current.error) throw current.error;
   const existing = current.data || {};
   const fillable = [
-    "first_name", "last_name", "phone", "current_location", "city", "state", "postal_code", "preferred_contact_method",
+    "first_name", "last_name", "phone", "video_phone", "current_location", "city", "state", "postal_code", "preferred_contact_method",
     "credentials", "state_license", "state_license_details", "years_experience", "education_itp", "modalities", "areas_of_experience",
     "situations_successfully_navigated", "challenging_situation_description", "assignment_type_preference", "willing_to_travel",
     "technical_readiness_confirmed", "professional_liability_insurance", "comfortable_with_rates", "travel_radius",

@@ -1,3 +1,4 @@
+import PhoneInput from "./PhoneInput";
 import { useMemo, useState } from "react";
 import { CheckCircle2, ChevronLeft, ChevronRight, MapPin, Save, Sparkles } from "lucide-react";
 
@@ -217,9 +218,10 @@ export default function ProfileSetupWizard({ profile, primaryEmail, user, palett
                 <WizardField label="Last name" name="last_name" value={draft.last_name || user?.lastName || ""} onChange={updateDraft} palette={palette} />
                 <WizardField label="Email" value={primaryEmail || draft.email || ""} disabled palette={palette} />
                 <WizardField label="Phone" name="phone" value={draft.phone || ""} onChange={updateDraft} palette={palette} />
+                <WizardField label="Video Phone Number (optional)" name="video_phone" value={draft.video_phone || ""} onChange={updateDraft} palette={palette} />
                 <WizardField label="City" name="city" value={draft.city || ""} onChange={updateDraft} palette={palette} />
                 <WizardField label="State" name="state" value={draft.state || ""} onChange={updateDraft} palette={palette} />
-                <WizardSelect label="Preferred contact method" name="preferred_contact_method" value={draft.preferred_contact_method || ""} onChange={updateDraft} options={["Email", "Phone", "Text"]} palette={palette} />
+                <WizardSelect label="Preferred contact method" name="preferred_contact_method" value={draft.preferred_contact_method || ""} onChange={updateDraft} options={["Email", "Phone", "Text", "Video Phone"]} palette={palette} />
                 <WizardSelect label="Willing to travel?" name="willing_to_travel" value={draft.willing_to_travel || ""} onChange={updateDraft} options={["Yes", "No", "Depends on assignment"]} palette={palette} />
                 <WizardField label="Travel radius" name="travel_radius" value={draft.travel_radius || ""} onChange={updateDraft} placeholder="Example: 30 miles, statewide, negotiable" span palette={palette} />
               </div>
@@ -307,10 +309,11 @@ function WizardHeading({ icon = null, title, palette, mutedText }) {
 
 function WizardField({ label, name, value, onChange, disabled = false, placeholder = "", span = false, palette }) {
   const isDarkMode = palette.white !== "#ffffff";
+  const Input = ["phone", "video_phone"].includes(name) ? PhoneInput : "input";
   return (
     <label className={`block text-sm font-bold ${span ? "md:col-span-2" : ""}`} style={{ color: palette.charcoal }}>
       {label}
-      <input name={name} value={value || ""} onChange={onChange} disabled={disabled} placeholder={placeholder} className="mt-2 w-full rounded-2xl border px-4 py-3 text-sm font-medium outline-none transition focus:border-[#dd7d00] focus:ring-4 focus:ring-[#dd7d00]/10 disabled:opacity-70" style={{ borderColor: palette.border, color: palette.charcoal, backgroundColor: isDarkMode ? "#251a16" : "#ffffff" }} />
+      <Input name={name} {...(name === "video_phone" ? {video:true} : {})} value={value || ""} onChange={onChange} disabled={disabled} placeholder={placeholder} className="mt-2 w-full rounded-2xl border px-4 py-3 text-sm font-medium outline-none transition focus:border-[#dd7d00] focus:ring-4 focus:ring-[#dd7d00]/10 disabled:opacity-70" style={{ borderColor: palette.border, color: palette.charcoal, backgroundColor: isDarkMode ? "#251a16" : "#ffffff" }} />
     </label>
   );
 }
