@@ -26,7 +26,15 @@ test("mobile navigation, article filters, and an isolated request submission wor
  await page.goto(origin+"/contact#request-form");const request=page.locator(".mls-public-request");await request.waitFor();
  await request.getByRole("textbox",{name:"Full name"}).fill("UI test");
  await request.getByRole("textbox",{name:"Email"}).fill("audit@example.invalid");
- await request.getByRole("textbox",{name:"Phone number"}).fill("3215550100");
+ const phone=request.getByRole("textbox",{name:"Phone number *",exact:true});
+ const videoPhone=request.getByRole("textbox",{name:"Video Phone Number (optional)",exact:true});
+ assert.equal(await videoPhone.inputValue(),"");
+ assert.equal(await videoPhone.getAttribute("required"),null);
+ await phone.pressSequentially("3215550100");
+ assert.equal(await phone.inputValue(),"(321) 555-0100");
+ await videoPhone.fill("3215550101");
+ assert.equal(await videoPhone.inputValue(),"(321) 555-0101");
+ await request.getByRole("radio",{name:"Video Phone",exact:true}).check();
  await request.getByRole("checkbox",{name:/Remember my contact/}).check();
  await page.reload();await request.waitFor();assert.equal(await request.getByRole("textbox",{name:"Email"}).inputValue(),"audit@example.invalid");
  await request.getByRole("button",{name:"Continue"}).click();
@@ -51,6 +59,9 @@ test("mobile navigation, article filters, and an isolated request submission wor
  await request.getByRole("button",{name:"Submit request"}).click();
  await page.getByRole("heading",{name:"Request submitted"}).waitFor();
  assert.equal(payload.get("emailCapture"),payload.get("contactEmail"));
+ assert.equal(payload.get("phoneNumber"),"(321) 555-0100");
+ assert.equal(payload.get("videoPhoneNumber"),"(321) 555-0101");
+ assert.match(payload.get("communicationNotes"),/Preferred contact: Video Phone/);
  assert.equal(payload.get("physicalAddress"),"");assert.equal(payload.get("serviceNeeded"),"In-Person Interpreting");
  assert.equal(await page.evaluate(()=>sessionStorage.getItem("mls-public-request-contact-v1")),null);
  assert.deepEqual(errors,[]);
