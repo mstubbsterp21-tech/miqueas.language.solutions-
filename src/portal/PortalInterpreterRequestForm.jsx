@@ -1,3 +1,4 @@
+import { assignmentLocationMode, hydrateAssignmentLocation, locationReview, normalizedAssignmentLocation } from "../lib/assignmentLocation.js";
 import ExistingClientInterpreterRequestForm from "../components/ExistingClientInterpreterRequestForm";
 import InterpreterRequestFormShared from "../components/InterpreterRequestFormShared";
 import {
@@ -76,7 +77,7 @@ export function initialValuesFromAssignment(assignment = {}, client = {}) {
     startTime: start[1] || saved.startTime || "",
     endTime: end[1] || saved.endTime || "",
     timeZone,
-    assignmentLocationPlatform: assignmentLocation(assignment) || saved.assignmentLocationPlatform || "",
+    ...hydrateAssignmentLocation({ ...saved, serviceNeeded: normalizeRequestService(assignment.service_type || saved.serviceNeeded, assignment.delivery_mode), assignmentLocationPlatform: saved.assignmentLocationPlatform || assignmentLocation(assignment), assignmentAddress1: assignment.address_line_1 || saved.assignmentAddress1, assignmentAddress2: assignment.address_line_2 || saved.assignmentAddress2, assignmentCity: assignment.city || saved.assignmentCity, assignmentState: assignment.state || saved.assignmentState, assignmentZip: assignment.postal_code || saved.assignmentZip, virtualMeetingLink: assignment.meeting_link || saved.virtualMeetingLink }),
     participantCount: saved.participantCount || (knownParticipants.length ? String(knownParticipants.reduce((sum, value) => sum + value, 0)) : ""),
     communicationStyles: Array.isArray(saved.communicationStyles) && saved.communicationStyles.length ? saved.communicationStyles : legacyDefaults.communicationStyles.length ? legacyDefaults.communicationStyles : clientDefaults.communicationStyles,
     additionalConsiderations: Array.isArray(saved.additionalConsiderations) && saved.additionalConsiderations.length ? saved.additionalConsiderations : legacyDefaults.additionalConsiderations.length ? legacyDefaults.additionalConsiderations : clientDefaults.additionalConsiderations,
@@ -106,8 +107,8 @@ function preparationSummary(request) {
 
 export function portalAssignmentFromRequest(request, source = "client_portal") {
   const mode = deliveryMode(request.serviceNeeded);
-  const location = String(request.assignmentLocationPlatform || "").trim();
-  const isUrl = /^https?:\/\//i.test(location);
+  const location = normalizedAssignmentLocation({...request,...hydrateAssignmentLocation(request)});
+  const locationMode = assignmentLocationMode(request.serviceNeeded);
   const timezone = request.timeZone || getPortalTimeZone();
 
   return {
@@ -116,13 +117,13 @@ export function portalAssignmentFromRequest(request, source = "client_portal") {
     start_at: localDateTimeToIso(request.assignmentDate, request.startTime, timezone),
     end_at: localDateTimeToIso(request.assignmentDate, request.endTime, timezone),
     timezone,
-    location_name: location,
-    address_line_1: null,
-    address_line_2: null,
-    city: null,
-    state: null,
-    postal_code: null,
-    meeting_link: isUrl ? location : null,
+    location_name: locationMode === "address" ? locationReview({...request,...location}) : location.assignmentLocationPlatform || null,
+    address_line_1: location.assignmentAddress1 || null,
+    address_line_2: location.assignmentAddress2 || null,
+    city: location.assignmentCity || null,
+    state: location.assignmentState || null,
+    postal_code: location.assignmentZip || null,
+    meeting_link: location.virtualMeetingLink || null,
     deaf_participants: null,
     hearing_participants: null,
     language_preferences: [request.communicationStyles, request.hearingParticipantsLanguages].filter(Boolean).join(" | "),
@@ -137,7 +138,7 @@ export function portalAssignmentFromRequest(request, source = "client_portal") {
     preparation_materials: preparationSummary(request),
     request_source: source,
     request_form_version: 1,
-    request_form_data: request,
+    request_form_data: {...request,...location},
   };
 }
 

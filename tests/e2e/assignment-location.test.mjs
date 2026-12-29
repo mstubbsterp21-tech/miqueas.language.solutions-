@@ -1,0 +1,25 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {assignmentLocationErrors, assignmentLocationMode, hydrateAssignmentLocation, normalizedAssignmentLocation, locationServiceChange, locationFields} from "../../src/lib/assignmentLocation.js";
+test("assignment locations are service-dependent, canonical, and ZIP remains text",()=>{
+ const physical={serviceNeeded:"In-Person Interpreting",assignmentAddress1:"101 Test St",assignmentAddress2:"Suite A",assignmentCity:"Boston",assignmentState:"MA",assignmentZip:"02101",virtualMeetingLink:"https://zoom.us/j/123"};
+ assert.deepEqual(assignmentLocationErrors(physical),{});
+ const normalized=normalizedAssignmentLocation(physical);
+ assert.equal(normalized.assignmentZip,"02101");
+ assert.equal(normalized.assignmentCountry,"USA");
+ assert.equal(normalized.virtualMeetingLink,"");
+ assert.equal(normalized.assignmentLocationPlatform,"Address 1: 101 Test St\nAddress 2: Suite A\nCity: Boston\nState: MA\nZIP: 02101\nCountry: USA");
+ assert.deepEqual(hydrateAssignmentLocation({serviceNeeded:physical.serviceNeeded,assignmentLocationPlatform:normalized.assignmentLocationPlatform}).assignmentZip,"02101");
+ assert.ok(assignmentLocationErrors({...physical,assignmentZip:"123",assignmentCity:""}).assignmentZip);
+ assert.ok(assignmentLocationErrors({...physical,assignmentZip:"123",assignmentCity:""}).assignmentCity);
+ const virtual={...physical,serviceNeeded:"Video Remote Interpreting"};
+ assert.deepEqual(assignmentLocationErrors(virtual),{});
+ assert.equal(normalizedAssignmentLocation(virtual).assignmentAddress1,"");
+ assert.equal(normalizedAssignmentLocation(virtual).assignmentLocationPlatform,virtual.virtualMeetingLink);
+ assert.ok(assignmentLocationErrors({...virtual,virtualMeetingLink:"not a URL"}).virtualMeetingLink);
+ assert.deepEqual(assignmentLocationErrors({...virtual,virtualMeetingLink:""}),{});
+ assert.equal(locationServiceChange(physical,virtual.serviceNeeded).assignmentAddress1,"");
+ assert.equal(locationFields(virtual.serviceNeeded).length,1);
+ assert.equal(locationFields(physical.serviceNeeded).length,6);
+ assert.equal(assignmentLocationMode("ASL Video Translation (English → ASL)"),"other");
+});
