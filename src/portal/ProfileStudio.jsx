@@ -120,7 +120,7 @@ function sectionsFor(profileType, profile) {
     const defaults = requestDefaultsFromClient(profile);
     return [
       { key: "about", label: "About", icon: Building2, items: [["Industry", profile.industry], ["Primary contact", profile.primary_contact_name]] },
-      { key: "contact", label: "Contact", icon: UserRound, items: [["Email", profile.email], ["Phone", profile.phone], ["Preferred contact", profile.preferred_contact_method]] },
+      { key: "contact", label: "Contact", icon: UserRound, items: [["Email", profile.email], ["Phone", profile.phone], ["Video Phone Number", profile.video_phone], ["Preferred contact", profile.preferred_contact_method]] },
       { key: "services", label: "Request defaults", icon: BriefcaseBusiness, items: [["Default service", defaults.serviceNeeded], ["Default setting", displayRequestSetting(defaults)], ["Communication styles", defaults.communicationStyles.join(", ")], ["Hearing languages", defaults.hearingParticipantsLanguages], ["Additional considerations", defaults.additionalConsiderations.join(", ")], ["CDI / additional support", defaults.cdiOrAdditionalSupportNeeded], ["Communication & access notes", defaults.communicationNotes]] },
       { key: "billing", label: "Billing", icon: CircleDollarSign, privateSection: true, items: [["Billing email", profile.billing_email], ["Billing phone", profile.billing_phone], ["Billing notes", profile.billing_notes], ["Billing address", [profile.address_line_1, profile.address_line_2, profile.city, profile.state, profile.postal_code].filter(Boolean).join(", ")]] },
     ];

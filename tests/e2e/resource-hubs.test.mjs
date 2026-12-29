@@ -42,7 +42,7 @@ test("all twelve new resource routes have five unique FAQs, static HTML, valid i
   }
   assert.equal(questions.size, 60);
   assert.equal(images.size, 12);
-  assert.deepEqual([...clientResourceNav, ...communityResourceNav].filter(x => x.path !== "/policies/clients" && !audienceFAQPages[x.path]).map(x => x.path).sort(), Object.keys(resourcePages).sort());
+  assert.deepEqual([...clientResourceNav, ...communityResourceNav].filter(x => !["/policies/clients", "/policies/consumers"].includes(x.path) && !audienceFAQPages[x.path]).map(x => x.path).sort(), Object.keys(resourcePages).sort());
   assert.equal(directoryResources.length, 17);
   for (const domain of ["ada.gov", "nad.org", "rid.org", "naiedu.org"]) assert.ok(directoryResources.some(r => new URL(r.href).hostname.endsWith(domain)),domain);
 });

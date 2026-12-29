@@ -1,3 +1,4 @@
+import PhoneInput from "./PhoneInput";
 import { US_TIME_ZONES } from "../portal/timezones";
 import { useState } from "react";
 import { ArrowRight, CircleCheck } from "lucide-react";
@@ -59,7 +60,9 @@ export default function StructuredMentoringInterest({ program, setProgram, tier,
           <div className="mlsm-form-grid">
             <label>Full name <span aria-hidden="true">*</span><input name="fullName" autoComplete="name" required maxLength={160} /></label>
             <label>Email <span aria-hidden="true">*</span><input name="emailAddress" type="email" autoComplete="email" required maxLength={254} /></label>
-            <label>Phone number (optional)<input name="phoneNumber" type="tel" autoComplete="tel" maxLength={60} /></label>
+            <label>Phone number (optional)<PhoneInput name="phoneNumber" type="tel" autoComplete="tel" maxLength={60} /></label>
+            <label>Video Phone Number (optional)<PhoneInput name="videoPhoneNumber" video /></label>
+            <label>Preferred method of contact<select name="preferredContact" defaultValue="Email">{["Email","Phone","Text","Video Phone"].map(method=><option key={method}>{method}</option>)}</select></label>
             <label>City and state / country <span aria-hidden="true">*</span><input name="location" placeholder="e.g. Miami, FL" autoComplete="address-level2" required maxLength={160} /></label><label>Time zone <span aria-hidden="true">*</span><select name="timeZone" required defaultValue=""><option value="">Select time zone</option>{US_TIME_ZONES.map(t=><option key={t.value}>{t.label}</option>)}<option>Outside US time zones</option></select></label>
             <label className="mlsm-form-span">Where are you in your interpreting journey? <span aria-hidden="true">*</span><select required name="interpreterStatus" defaultValue=""><option value="">Select your current stage</option>{statuses.map(s => <option key={s}>{s}</option>)}</select></label>
             <label className="mlsm-form-span">Tell us about your training and experience <span aria-hidden="true">*</span><textarea required name="educationExperience" rows={3} maxLength={3000} /></label>

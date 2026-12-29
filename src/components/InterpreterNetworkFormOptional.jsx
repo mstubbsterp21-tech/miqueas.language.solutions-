@@ -1,3 +1,5 @@
+import { videoPhoneError, normalizeContactNumbers } from "../lib/phoneFormatting.js";
+import PhoneInput from "./PhoneInput";
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { contactOptions, credentialOptions, modalityOptions, experienceOptions, availabilityBlocks, yearsOptions, yesNoOptions, assignmentOptions, contractorOptions, insuranceOptions, rateOptions } from '../lib/interpreterNetworkOptions.js';
 import { interpreterPhoneError } from '../lib/interpreterNetworkContact.js';
@@ -18,6 +20,7 @@ const initialFormData = {
   organizationName: '',
   emailAddress: '',
   phoneNumber: '',
+  videoPhoneNumber: '',
   currentLocation: '',
   preferredMethodOfContact: [],
 
@@ -58,7 +61,7 @@ const initialFormData = {
 };
 
 const networkDraftKey = "mls-network-contact-v1";
-const networkDraftKeys = ["fullName","organizationName","emailAddress","phoneNumber","currentLocation"];
+const networkDraftKeys = ["fullName","organizationName","emailAddress","phoneNumber","videoPhoneNumber","currentLocation"];
 function loadNetworkDraft() {
   try {
     const stored = JSON.parse(sessionStorage.getItem(networkDraftKey) || "null");
@@ -266,6 +269,7 @@ export default function InterpreterNetworkFormOptional({ palette = defaultPalett
       }
       const phoneError = interpreterPhoneError(formData.phoneNumber);
       if (phoneError) nextErrors.phoneNumber = phoneError;
+      if (videoPhoneError(formData.videoPhoneNumber)) nextErrors.videoPhoneNumber = videoPhoneError(formData.videoPhoneNumber);
       if (!formData.currentLocation.trim()) nextErrors.currentLocation = 'Current location is required.';
       if (formData.preferredMethodOfContact.length === 0) {
         nextErrors.preferredMethodOfContact = 'Select at least one preferred contact method.';
@@ -385,7 +389,7 @@ export default function InterpreterNetworkFormOptional({ palette = defaultPalett
       const encodedData = new URLSearchParams();
       const { isInterpreterEvaluator, interpreterEvaluatorExperience, interpreterEvaluationServicesInterest, ...otherAnswers } = formData;
       const payload = {
-        ...otherAnswers,
+        ...normalizeContactNumbers(otherAnswers),
         ...evaluatorResponses({ isInterpreterEvaluator, interpreterEvaluatorExperience, interpreterEvaluationServicesInterest }),
         preferredMethodOfContact: preferredContactJoined,
         credentials: formatJoined(formData.credentials, formData.otherCredential),
@@ -494,10 +498,14 @@ export default function InterpreterNetworkFormOptional({ palette = defaultPalett
               </div>
               <div>
                 <label htmlFor="phoneNumber" className={labelClass}>Phone Number *</label>
-                <input id="phoneNumber" aria-invalid={Boolean(errors.phoneNumber)} aria-describedby={errors.phoneNumber ? "phoneNumber-error" : undefined} name="phoneNumber" type="tel" autoComplete="tel" required
-                  aria-invalid={Boolean(errors.phoneNumber)} aria-describedby={errors.phoneNumber ? 'phoneNumber-error' : undefined}
+                <PhoneInput id="phoneNumber" aria-invalid={Boolean(errors.phoneNumber)} aria-describedby={errors.phoneNumber ? "phoneNumber-error" : undefined} name="phoneNumber" type="tel" autoComplete="tel" required
                   value={formData.phoneNumber} onChange={(e) => setField('phoneNumber', e.target.value)} className={inputClass} />
                 <ErrorText errors={errors} name="phoneNumber" />
+              </div>
+              <div>
+                <label htmlFor="videoPhoneNumber" className={labelClass}>Video Phone Number (optional)</label>
+                <PhoneInput id="videoPhoneNumber" name="videoPhoneNumber" video value={formData.videoPhoneNumber} onChange={(e) => setField("videoPhoneNumber", e.target.value)} className={inputClass} aria-invalid={Boolean(errors.videoPhoneNumber)} />
+                <ErrorText errors={errors} name="videoPhoneNumber" />
               </div>
               <div className="md:col-span-2">
                 <label htmlFor="currentLocation" className={labelClass}>Current Location *</label>

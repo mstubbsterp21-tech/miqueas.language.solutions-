@@ -30,6 +30,8 @@ export function initialValuesFromClient(client = {}) {
     billingAddress,
     contactEmail: email,
     phoneNumber: client.phone || client.billing_phone || "",
+    videoPhoneNumber: client.video_phone || "",
+    preferredContact: client.preferred_contact_method || "Email",
     ...defaults,
     timeZone: getPortalTimeZone(),
   };

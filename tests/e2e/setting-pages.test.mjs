@@ -33,7 +33,7 @@ test("homepage cards, services chips, router and metadata all expose each settin
   const services = read("src/pages/Services.jsx");
   const router = read("src/App.jsx");
   const page = read("src/pages/SettingDetail.jsx");
-  assert.match(home, /sectors\.map\(\(\{ id, icon: Icon/);
+  assert.match(home, /sectors\.map\(\(\{ id, label, description \}\)/);
   assert.match(home, /to=\{"\/settings\/" \+ id\}/);
   assert.match(services, /settings\.map\(\(\{ name, path \}\)/);
   assert.match(services, /<Link to=\{path\}/);

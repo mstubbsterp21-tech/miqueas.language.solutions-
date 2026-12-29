@@ -1,3 +1,4 @@
+import { normalizeContactNumbers, videoPhoneError } from "../src/lib/phoneFormatting.js";
 import { applicationFields, validateApplicationDetails } from "../src/lib/interpreterNetworkOptions.js";
 import { createClerkClient } from "@clerk/backend";
 import { randomUUID } from "node:crypto";
@@ -23,7 +24,7 @@ const portalTimeZones = new Set([
 
 const allowedInterpreterProfileFields = [
   ...applicationFields, "education_itp", "challenging_situation_description", "comfortable_with_rates",
-  "first_name", "last_name", "email", "phone", "city", "state", "current_location",
+  "first_name", "last_name", "email", "phone", "video_phone", "city", "state", "current_location",
   "preferred_contact_method", "credentials", "state_license", "state_license_details",
   "years_experience", "modalities", "areas_of_experience", "assignment_type_preference",
   "willing_to_travel", "technical_readiness_confirmed", "professional_liability_insurance",
@@ -34,7 +35,7 @@ const allowedInterpreterProfileFields = [
 ];
 
 const allowedClientProfileFields = [
-  "organization_name", "primary_contact_name", "phone", "preferred_contact_method", "billing_email",
+  "organization_name", "primary_contact_name", "phone", "video_phone", "preferred_contact_method", "billing_email",
   "billing_phone", "address_line_1", "address_line_2", "city", "state", "postal_code", "country",
   "industry", "default_service_type", "default_delivery_mode", "communication_preferences",
   "request_defaults", "billing_notes", "account_status",
@@ -219,7 +220,8 @@ async function saveInterpreterProfile(db, user, body) {
   if (!canWriteAsRole(user, "interpreter", currentProfile)) {
     return { status: 403, payload: { error: "Interpreter profile access required." } };
   }
-  const safeProfile = cleanInput(safeProfileWrite(body?.profile, "interpreter", user.isAdmin), allowedInterpreterProfileFields);
+  const safeProfile = normalizeContactNumbers(cleanInput(safeProfileWrite(body?.profile, "interpreter", user.isAdmin), allowedInterpreterProfileFields));
+  if (videoPhoneError(safeProfile.video_phone)) return { status: 400, payload: { error: videoPhoneError(safeProfile.video_phone) } };
   const detailsError = validateApplicationDetails(safeProfile);
   if (detailsError) return { status: 400, payload: { error: detailsError } };
   const payload = {
@@ -252,7 +254,8 @@ async function saveClientProfile(db, user, body) {
   }
   if (!client) return { status: 404, payload: { error: "Client profile not found." } };
 
-  const safeProfile = cleanInput(safeProfileWrite(body?.profile, "client", user.isAdmin), allowedClientProfileFields);
+  const safeProfile = normalizeContactNumbers(cleanInput(safeProfileWrite(body?.profile, "client", user.isAdmin), allowedClientProfileFields));
+  if (videoPhoneError(safeProfile.video_phone)) return { status: 400, payload: { error: videoPhoneError(safeProfile.video_phone) } };
   const merged = { ...client, ...safeProfile };
   const onboardingComplete = Boolean(
     merged.organization_name && merged.primary_contact_name && merged.email && merged.phone && merged.billing_email
@@ -572,7 +575,8 @@ async function loadAdminRoster(db, user) {
 async function adminUpdateInterpreterProfile(db, user, body) {
   if (!user.isAdmin) return { status: 403, payload: { error: "Admin access required." } };
   if (!body?.interpreterId) return { status: 400, payload: { error: "Interpreter ID is required." } };
-  const safeProfile = cleanInput(body?.profile || {}, allowedInterpreterProfileFields.filter(field => field !== "certification_agreement"));
+  const safeProfile = normalizeContactNumbers(cleanInput(body?.profile || {}, allowedInterpreterProfileFields.filter(field => field !== "certification_agreement")));
+  if (videoPhoneError(safeProfile.video_phone)) return { status: 400, payload: { error: videoPhoneError(safeProfile.video_phone) } };
   const detailsError = validateApplicationDetails(safeProfile);
   if (detailsError) return { status: 400, payload: { error: detailsError } };
   const { data, error } = await db
