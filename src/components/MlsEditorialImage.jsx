@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
 
 /**
  * Photo-led editorial frames for MLS's public resource pages.
@@ -19,16 +18,9 @@ export default function MlsEditorialImage({
   // Historical tilt prop is accepted by callers; imagery is now stationary and readable.
 }) {
   const [missing, setMissing] = useState(false);
-  const reducedMotion = useReducedMotion();
   if (!name || missing) return null;
 
   const src = `/${name}.webp`;
-  const appearance = reducedMotion ? {} : {
-    initial: { opacity: 1, y: 8 },
-    whileInView: { opacity: 1, y: 0 },
-    viewport: { once: true, amount: 0.16 },
-    transition: { duration: 0.28, ease: [0.2, 0.7, 0.2, 1] },
-  };
   const image = (
     <img
       src={src}
@@ -42,8 +34,7 @@ export default function MlsEditorialImage({
   );
 
   return (
-    <motion.figure
-      {...appearance}
+    <figure
       className={`group relative min-w-0 overflow-hidden rounded-xl bg-[#f7f3ef] ${className}`}
     >
       <div className={`relative w-full overflow-hidden ${aspect}`}>
@@ -55,6 +46,6 @@ export default function MlsEditorialImage({
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/20 via-transparent to-[#721100]/5 opacity-0 transition-opacity duration-500 group-hover:opacity-100 motion-reduce:transition-none" />
       </div>
       {caption && <figcaption className="px-5 py-3 text-xs font-semibold leading-5 text-[#555]">{caption}</figcaption>}
-    </motion.figure>
+    </figure>
   );
 }

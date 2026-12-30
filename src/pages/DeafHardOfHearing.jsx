@@ -1,12 +1,6 @@
-import { motion, useReducedMotion } from "framer-motion";
 import MlsEditorialImage from "../components/MlsEditorialImage";
 import { Link } from "react-router-dom";
 import { ArrowRight, BookOpenCheck, BriefcaseBusiness, Building2, CheckCircle2, Ear, FileText, GraduationCap, HandHeart, HeartHandshake, MessageCircle, ShieldCheck, Stethoscope, Users } from "lucide-react";
-
-const fadeUp = {
-  hidden: { opacity: 1, y: 8 },
-  show: { opacity: 1, y: 0 },
-};
 
 const situations = [
   { icon: Stethoscope, title: "Medical appointments", copy: "Appointments, intake, discharge instructions, therapy, specialist visits, and care planning conversations." },
@@ -35,7 +29,6 @@ const resources = [
 ];
 
 export default function DeafHardOfHearing({ palette }) {
-  const reduceMotion = useReducedMotion();
   const cardStyle = { borderColor: palette.border, backgroundColor: palette.white };
   const goldButton = { backgroundColor: palette.burgundy, color: "#ffffff" };
 
@@ -44,7 +37,7 @@ export default function DeafHardOfHearing({ palette }) {
       <section className="relative px-5 py-14 md:px-8 md:py-20">
         <div className="absolute inset-0 -z-10" style={{ background: "radial-gradient(circle at 12% 16%, rgba(221,125,0,0.18), transparent 28%), radial-gradient(circle at 92% 12%, rgba(114,17,0,0.14), transparent 32%), linear-gradient(180deg, var(--mls-page) 0%, var(--mls-muted-surface) 100%)" }} />
         <div className="mx-auto max-w-6xl">
-          <motion.div initial="hidden" animate="show" variants={fadeUp} transition={{ duration: 0.28 }} className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_430px]">
+          <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_430px]">
             <div>
               <div className="mb-5 inline-flex items-center gap-2 rounded-full border bg-white/80 px-4 py-2 text-xs font-bold uppercase tracking-[0.18em] shadow-sm backdrop-blur" style={{ borderColor: palette.border, color: palette.brandText }}>
                 <HandHeart size={15} style={{ color: palette.goldText }} />
@@ -77,18 +70,18 @@ export default function DeafHardOfHearing({ palette }) {
                 tilt="right"
                 priority
               />
-              <motion.div initial={reduceMotion ? false : { opacity: 1, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.25 }} className="mls-editorial-panel mt-4 bg-[#202020] p-5 text-white">
+              <div className="mls-editorial-panel mt-4 bg-[#202020] p-5 text-white">
                 <p className="text-xs font-black uppercase tracking-[0.17em]" style={{ color: palette.goldText }}>Your communication matters</p>
                 <p className="mt-2 text-lg font-bold leading-snug">Being present isn't the same as being able to participate.</p>
-              </motion.div>
+              </div>
             </div>
-          </motion.div>
+          </div>
         </div>
       </section>
 
       <section className="px-5 py-12 md:px-8 md:py-16">
         <div className="mx-auto max-w-6xl">
-          <motion.div initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.25 }} variants={fadeUp} transition={{ duration: 0.26 }} className="rounded-[2.2rem] border bg-[#202020] p-7 shadow-sm md:p-10" style={{ borderColor: palette.border }}>
+          <div className="rounded-[2.2rem] border bg-[#202020] p-7 shadow-sm md:p-10" style={{ borderColor: palette.border }}>
             <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
               <div>
                 <p className="text-xs font-bold uppercase tracking-[0.18em]" style={{ color: palette.goldText }}>Rights & access</p>
@@ -103,32 +96,32 @@ export default function DeafHardOfHearing({ palette }) {
                   { icon: MessageCircle, title: "Respond", copy: "You should be able to ask questions and express your own thoughts." },
                   { icon: Users, title: "Participate", copy: "You should be included in the actual conversation, not left on the side." },
                   { icon: HeartHandshake, title: "Be respected", copy: "Access should support dignity, privacy, and meaningful involvement." },
-                ].map(({ icon: Icon, title, copy }, index) => (
-                  <motion.div key={title} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.25 }} variants={fadeUp} transition={{ duration: 0.26, delay: index * 0.04 }} className="h-full rounded-[1.5rem] border border-white/10 bg-white/[0.06] p-5">
+                ].map(({ icon: Icon, title, copy }) => (
+                  <div key={title} className="h-full rounded-[1.5rem] border border-white/10 bg-white/[0.06] p-5">
                     <Icon size={23} style={{ color: palette.goldText }} />
                     <h3 className="mt-4 text-lg font-black text-white">{title}</h3>
                     <p className="mt-2 text-sm leading-6 text-white/65">{copy}</p>
-                  </motion.div>
+                  </div>
                 ))}
               </div>
             </div>
-          </motion.div>
+          </div>
         </div>
       </section>
 
       <section className="px-5 py-12 md:px-8 md:py-16">
         <div className="mx-auto max-w-6xl">
-          <motion.div initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.2 }} variants={fadeUp} transition={{ duration: 0.26 }} className="mb-8 max-w-3xl">
+          <div className="mb-8 max-w-3xl">
             <p className="text-xs font-bold uppercase tracking-[0.18em]" style={{ color: palette.goldText }}>Common situations</p>
             <h2 className="mt-3 text-3xl font-black tracking-tight md:text-5xl" style={{ color: palette.charcoal }}>Access may be needed in more places than people realize.</h2>
-          </motion.div>
+          </div>
           <div className="grid auto-rows-fr gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {situations.map(({ icon: Icon, title, copy }, index) => (
-              <motion.div key={title} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.25 }} variants={fadeUp} transition={{ duration: 0.26, delay: index * 0.04 }} className="h-full mls-editorial-panel border-t bg-white py-5" style={cardStyle}>
+            {situations.map(({ icon: Icon, title, copy }) => (
+              <div key={title} className="h-full mls-editorial-panel border-t bg-white py-5" style={cardStyle}>
                 <div className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-2xl" style={{ backgroundColor: "rgba(221,125,0,0.12)", color: palette.goldText }}><Icon size={22} /></div>
                 <h3 className="text-lg font-black" style={{ color: palette.charcoal }}>{title}</h3>
                 <p className="mt-3 text-sm leading-7 text-[#666]">{copy}</p>
-              </motion.div>
+              </div>
             ))}
           </div>
         </div>
@@ -137,17 +130,17 @@ export default function DeafHardOfHearing({ palette }) {
       <section className="px-5 py-12 md:px-8 md:py-16">
         <div className="mx-auto max-w-6xl rounded-[2.2rem] border bg-[#fafafa] p-6 md:p-8" style={{ borderColor: palette.border }}>
           <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-start">
-            <motion.div initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.25 }} variants={fadeUp} transition={{ duration: 0.26 }}>
+            <div>
               <p className="text-xs font-bold uppercase tracking-[0.18em]" style={{ color: palette.goldText }}>Self-advocacy phrases</p>
               <h2 className="mt-3 text-3xl font-black leading-tight md:text-4xl" style={{ color: palette.charcoal }}>Words you can use when requesting access.</h2>
               <p className="mt-4 text-base leading-8 text-[#5f6368]">Sometimes the hardest part is knowing how to ask. These phrases can be adapted for email, phone calls, portals, or in-person conversations.</p>
-            </motion.div>
+            </div>
             <div className="space-y-4">
               {advocacyPhrases.map((phrase, index) => (
-                <motion.div key={phrase} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.25 }} variants={fadeUp} transition={{ duration: 0.26, delay: index * 0.04 }} className="rounded-[1.5rem] border bg-white p-5 shadow-sm" style={cardStyle}>
+                <div key={phrase} className="rounded-[1.5rem] border bg-white p-5 shadow-sm" style={cardStyle}>
                   <p className="text-xs font-black uppercase tracking-[0.16em]" style={{ color: palette.goldText }}>Phrase {index + 1}</p>
                   <p className="mt-2 text-base font-bold leading-8" style={{ color: palette.charcoal }}>“{phrase}”</p>
-                </motion.div>
+                </div>
               ))}
             </div>
           </div>
@@ -158,22 +151,22 @@ export default function DeafHardOfHearing({ palette }) {
         <div className="mx-auto max-w-6xl">
           <div className="grid gap-8 lg:grid-cols-[1fr_0.95fr] lg:items-start">
             <div>
-              <motion.div initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.2 }} variants={fadeUp} transition={{ duration: 0.26 }} className="mb-8 max-w-3xl">
+              <div className="mb-8 max-w-3xl">
                 <p className="text-xs font-bold uppercase tracking-[0.18em]" style={{ color: palette.goldText }}>Working with interpreters</p>
                 <h2 className="mt-3 text-3xl font-black tracking-tight md:text-5xl" style={{ color: palette.charcoal }}>The interpreter supports communication. They do not replace your voice.</h2>
-              </motion.div>
+              </div>
               <div className="grid auto-rows-fr gap-4 md:grid-cols-3 lg:grid-cols-1">
-                {interpreterTips.map(({ icon: Icon, title, copy }, index) => (
-                  <motion.div key={title} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.25 }} variants={fadeUp} transition={{ duration: 0.26, delay: index * 0.04 }} className="h-full rounded-[1.5rem] border bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg" style={cardStyle}>
+                {interpreterTips.map(({ icon: Icon, title, copy }) => (
+                  <div key={title} className="h-full rounded-[1.5rem] border bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg" style={cardStyle}>
                     <Icon size={23} style={{ color: palette.goldText }} />
                     <h3 className="mt-4 text-lg font-black" style={{ color: palette.charcoal }}>{title}</h3>
                     <p className="mt-3 text-sm leading-7 text-[#666]">{copy}</p>
-                  </motion.div>
+                  </div>
                 ))}
               </div>
             </div>
 
-            <motion.div initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.25 }} variants={fadeUp} transition={{ duration: 0.26 }} className="rounded-[2rem] border bg-[#f7f3ef] p-6 md:p-8" style={{ borderColor: palette.border }}>
+            <div className="rounded-[2rem] border bg-[#f7f3ef] p-6 md:p-8" style={{ borderColor: palette.border }}>
               <p className="text-xs font-bold uppercase tracking-[0.18em]" style={{ color: palette.goldText }}>For hearing allies</p>
               <h3 className="mt-3 text-3xl font-black leading-tight" style={{ color: palette.charcoal }}>Access works better when hearing people understand their role too.</h3>
               <div className="mt-6 space-y-3">
@@ -189,28 +182,28 @@ export default function DeafHardOfHearing({ palette }) {
                   </div>
                 ))}
               </div>
-            </motion.div>
+            </div>
           </div>
         </div>
       </section>
 
       <section className="px-5 py-12 md:px-8 md:py-16">
         <div className="mx-auto max-w-6xl">
-          <motion.div initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.2 }} variants={fadeUp} transition={{ duration: 0.26 }} className="mb-8 max-w-3xl">
+          <div className="mb-8 max-w-3xl">
             <p className="text-xs font-bold uppercase tracking-[0.18em]" style={{ color: palette.goldText }}>Helpful resources</p>
             <h2 className="mt-3 text-3xl font-black tracking-tight md:text-5xl" style={{ color: palette.charcoal }}>Learn more about communication access and advocacy.</h2>
-          </motion.div>
+          </div>
           <div className="grid auto-rows-fr gap-4 md:grid-cols-3">
-            {resources.map((resource, index) => (
-              <motion.a key={resource.title} href={resource.href} target="_blank" rel="noreferrer" initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.25 }} variants={fadeUp} transition={{ duration: 0.26, delay: index * 0.04 }} className="h-full rounded-[1.5rem] border bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg" style={cardStyle}>
+            {resources.map((resource) => (
+              <a key={resource.title} href={resource.href} target="_blank" rel="noreferrer" className="h-full rounded-[1.5rem] border bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg" style={cardStyle}>
                 <BookOpenCheck size={23} style={{ color: palette.goldText }} />
                 <h3 className="mt-4 text-lg font-black" style={{ color: palette.charcoal }}>{resource.title}</h3>
                 <p className="mt-3 text-sm leading-7 text-[#666]">{resource.copy}</p>
-              </motion.a>
+              </a>
             ))}
           </div>
 
-          <motion.div initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.25 }} variants={fadeUp} transition={{ duration: 0.26 }} className="mt-10 overflow-hidden rounded-[2rem] border shadow-lg" style={{ borderColor: palette.border }}>
+          <div className="mt-10 overflow-hidden rounded-[2rem] border shadow-lg" style={{ borderColor: palette.border }}>
             <div className="grid gap-0 lg:grid-cols-[1fr_auto]">
               <div className="bg-[#202020] p-7 md:p-9">
                 <p className="text-sm font-semibold leading-7 text-white/70">“Access should allow people to understand and be understood — not just be physically present in the room.”</p>
@@ -221,7 +214,7 @@ export default function DeafHardOfHearing({ palette }) {
                 <p className="text-xs font-medium text-[#777]">MLS can help clarify next steps</p>
               </div>
             </div>
-          </motion.div>
+          </div>
         </div>
       </section>
     </div>

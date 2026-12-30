@@ -132,12 +132,9 @@ function FounderTimeline() {
         <p className="mls-founder-hint">Select a milestone to explore the journey.</p>
         <div className="mls-founder-viewport" ref={viewportRef}>
           <div className="mls-founder-track" role="tablist" aria-label="Founder’s professional journey" aria-orientation="horizontal">
-            <motion.span className="mls-founder-rail" aria-hidden="true"
-              initial={prefersReducedMotion ? false : { scaleX: 0 }}
-              whileInView={{ scaleX: 1 }} viewport={{ once: true, amount: .4 }}
-              transition={{ duration: prefersReducedMotion ? 0 : .85, ease: [0.22, 1, 0.36, 1] }}>
+            <span className="mls-founder-rail" aria-hidden="true">
               <span className="mls-founder-progress" style={{ width: `${activeIndex / (storyBlocks.length - 1) * 100}%` }} />
-            </motion.span>
+            </span>
             {storyBlocks.map(({ eyebrow, title, label, icon: Icon }, index) => (
               <button
                 key={title}

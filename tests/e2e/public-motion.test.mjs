@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile, stat } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { siteMetadata } from "../../src/seo/siteMetadata.js";
-import { publicMotionProfile } from "../../src/lib/publicMotion.js";
+import { publicMotionProfile, editorialScrollState, heroScrollProgress } from "../../src/lib/publicMotion.js";
 import { interpreterHub } from "../../src/content/interpreterResources.js";
 
 const paths = Object.keys(siteMetadata).filter(path => existsSync("dist" + (path === "/" ? "/index.html" : path + ".html")));
@@ -43,13 +43,13 @@ test("every public route renders with motion enabled without hiding content", { 
           const main=page.locator("main[data-mls-page]");
           await main.locator("h1:visible").first().waitFor({timeout:8000});
           assert.equal(await main.getAttribute("data-mls-motion-profile"),publicMotionProfile(path));
-          // Home and Contact already animate their hero copy; check their next heading instead.
+          // Exercise a below-hero target on the two main conversion pages.
           const target=path==="/"||path==="/contact"?main.locator("h2:visible").first():main.locator("h1:visible").first();
           await target.scrollIntoViewIfNeeded();
-          await page.waitForFunction(()=>document.querySelector("main[data-mls-page] [data-mls-enter]"),{},{timeout:5000});
+          await page.waitForFunction(()=>document.querySelector("main[data-mls-page] [data-mls-scroll]"),{},{timeout:5000});
           assert.equal(await main.locator("h1:visible").first().evaluate(e=>Number(getComputedStyle(e).opacity)>0),true);
           // No animation attached to the actual form controls or interactive hit targets.
-          assert.equal(await main.locator("input[data-mls-enter],select[data-mls-enter],textarea[data-mls-enter],button[data-mls-enter]").count(),0);
+          assert.equal(await main.locator("input[data-mls-scroll],select[data-mls-scroll],textarea[data-mls-scroll],button[data-mls-scroll]").count(),0);
           await page.setViewportSize({width:390,height:844});
           await page.waitForTimeout(60);
           assert.equal(await main.evaluate(e=>e.scrollWidth<=e.clientWidth+1),true);
@@ -106,11 +106,65 @@ test("larger resource images, interpreter checklist, FAQ links and reduced motio
     await page.screenshot({path:"/tmp/mls-interpreters-motion-desktop.png",fullPage:true});
     // Site accessibility toggle cleans up motion even after animation was armed.
     await page.evaluate(()=>document.documentElement.dataset.a11yReduceMotion="true");
-    await page.waitForFunction(()=>!document.querySelector("main [data-mls-enter]"));
+    await page.waitForFunction(()=>!document.querySelector("main [data-mls-scroll]"));
     await page.emulateMedia({reducedMotion:"reduce"});
     await page.goto(origin+"/clients/booking-guide",{waitUntil:"domcontentloaded"});
     const reduced=page.locator(".rh-hero-copy h1");await reduced.waitFor();
     assert.equal(await reduced.evaluate(e=>getComputedStyle(e).animationName),"none");
-    assert.equal(await page.locator("main [data-mls-enter]").count(),0);
+    assert.equal(await page.locator("main [data-mls-scroll]").count(),0);
   }finally{await browser?.close();await new Promise(resolve=>server.httpServer.close(resolve));}
+});
+
+test("motion curves settle in the reading zone and reverse exactly", () => {
+  assert.deepEqual(editorialScrollState(500,1000),{edge:0,direction:0});
+  assert.ok(editorialScrollState(950,1000).direction > 0);
+  assert.ok(editorialScrollState(50,1000).direction < 0);
+  assert.equal(heroScrollProgress(250,600,1000),0);
+  assert.equal(heroScrollProgress(-600,600,1000),1);
+  assert.ok(heroScrollProgress(-300,600,1000)>heroScrollProgress(0,600,1000));
+});
+
+test("hero and editorial motion scrub both directions; motion preferences apply immediately", {timeout:60000}, async()=>{
+  const {chromium}=await import("playwright");
+  const {preview}=await import("vite");
+  const server=await preview({preview:{host:"127.0.0.1",port:0,strictPort:true}});
+  const origin="http://127.0.0.1:"+server.httpServer.address().port;
+  let browser;
+  try {
+    browser=await chromium.launch({headless:true,...(process.env.MLS_TEST_CHROMIUM_PATH?{executablePath:process.env.MLS_TEST_CHROMIUM_PATH}:{})});
+    const page=await browser.newPage({viewport:{width:1440,height:900},serviceWorkers:"block",reducedMotion:"no-preference"});
+    await page.route("**/*",r=>r.request().url().startsWith(origin)?r.continue():r.abort());
+    const scale=locator=>locator.evaluate(e=>Number(getComputedStyle(e).scale.split(" ")[0]));
+    const scroll=async y=>{await page.evaluate(y=>window.scrollTo({top:y,behavior:"instant"}),y);await page.waitForTimeout(100);};
+    for (const path of ["/","/services","/clients","/interpreters","/about","/contact","/blog","/mentorship"]) {
+      await page.goto(origin+path,{waitUntil:"domcontentloaded"});
+      const hero=page.locator("main [data-mls-scroll='hero']").first();
+      await hero.waitFor({timeout:8000});
+      await scroll(0);
+      const start=await scale(hero);
+      await scroll(190);
+      const down=await scale(hero);
+      assert.ok(down>start+.005,path+" scroll down should zoom");
+      await scroll(0);
+      assert.ok(Math.abs((await scale(hero))-start)<.003,path+" scroll up should restore scale");
+    }
+    await page.goto(origin+"/services",{waitUntil:"domcontentloaded"});
+    const title=page.locator("main h2[data-mls-scroll]").first();
+    await title.waitFor({timeout:8000});
+    const titleTop=await title.evaluate(e=>e.getBoundingClientRect().top+window.scrollY);
+    const edge=Math.max(0,titleTop-790), center=Math.max(0,titleTop-410);
+    await scroll(edge);
+    const first=await title.evaluate(e=>getComputedStyle(e).translate);
+    await scroll(center);
+    const middle=await title.evaluate(e=>getComputedStyle(e).translate);
+    assert.notEqual(first,middle);
+    await scroll(edge);
+    assert.equal(await title.evaluate(e=>getComputedStyle(e).translate),first);
+    await page.emulateMedia({reducedMotion:"reduce"});
+    await page.waitForFunction(()=>!document.querySelector("main [data-mls-scroll]"));
+    await page.emulateMedia({reducedMotion:"no-preference"});
+    await page.waitForFunction(()=>document.querySelector("main [data-mls-scroll]"));
+    await page.evaluate(()=>document.documentElement.dataset.a11yReduceMotion="true");
+    await page.waitForFunction(()=>!document.querySelector("main [data-mls-scroll]"));
+  } finally {await browser?.close();await new Promise(resolve=>server.httpServer.close(resolve));}
 });

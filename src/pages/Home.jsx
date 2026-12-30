@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { motion, useInView, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { useInView, useReducedMotion } from "framer-motion";
 import {
   ArrowRight, CalendarCheck2, ChevronLeft,
   ChevronRight, ClipboardList, FileText, FileVideo, Globe, MapPin, Pause, Play, Send,
@@ -50,14 +50,6 @@ const testimonials = [
 
 export default function Home() {
   const reduceMotion = useReducedMotion();
-  const heroRef = useRef(null);
-  const { scrollYProgress: heroProgress } = useScroll({
-    target: heroRef,
-    offset: ["start 25%", "end start"],
-  });
-  const heroScale = useTransform(heroProgress, [0, 1], [1.045, 1.14]);
-  const heroY = useTransform(heroProgress, [0, 1], ["0%", "6%"]);
-  
   const [activeTestimonial, setActiveTestimonial] = useState(0);
   const [testimonialDirection, setTestimonialDirection] = useState("forward");
   const [rotationEnabled, setRotationEnabled] = useState(true);
@@ -107,26 +99,18 @@ export default function Home() {
     setTestimonialDirection("forward");
     setActiveTestimonial((index) => (index + 1) % testimonials.length);
   };
-  const heroMotion = motionDisabled ? undefined : { initial: { y: 8 }, animate: { y: 0 }, transition: { duration: 0.45, ease: [0.2, 0.7, 0.3, 1] } };
 
   return (
     <div className="mls-v2-home">
-      <section ref={heroRef} className="mls-v2-hero" aria-labelledby="mls-home-heading">
+      <section className="mls-v2-hero" aria-labelledby="mls-home-heading">
         <div className="mls-v2-hero-media">
-          <motion.div
-            className="mls-v2-hero-photo-motion"
-            style={{
-              scale: motionDisabled ? 1 : heroScale,
-              y: motionDisabled ? "0%" : heroY,
-              filter: "none",
-            }}
-          >
+          <div className="mls-v2-hero-photo-motion">
             <MlsSitePhoto name="home-hero" alt="Participants communicating during a professional meeting with ASL interpreting" priority className="mls-v2-hero-image" />
-          </motion.div>
+          </div>
         </div>
         <div className="mls-v2-hero-scrim" aria-hidden="true" />
         <div className="mls-v2-frame mls-v2-hero-grid">
-          <motion.div className="mls-v2-hero-copy" {...heroMotion}>
+          <div className="mls-v2-hero-copy">
             <p className="mls-v2-kicker">ASL / English interpreting & translation</p>
             <h1 id="mls-home-heading">Communication <em>that connects us.</em></h1>
             <p className="mls-v2-hero-intro">Professional interpreting and translation that put Deaf and hard-of-hearing people, organizations and communities at the center.</p>
@@ -139,7 +123,7 @@ export default function Home() {
               <span><MapPin size={17} aria-hidden="true" /> In-person in Florida</span>
               <span><Globe size={17} aria-hidden="true" /> Remote nationwide</span>
             </div>
-          </motion.div>
+          </div>
         </div>
       </section>
 

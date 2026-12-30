@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
@@ -12,20 +11,6 @@ import {
   X,
 } from "lucide-react";
 import { formatBlogDate, getBlogPostImage, getPublishedBlogPosts } from "../content/blogPostsLive";
-
-const fadeUp = {
-  hidden: { opacity: 1, y: 8 },
-  show: { opacity: 1, y: 0 },
-};
-
-const staggerGroup = {
-  hidden: {},
-  show: {
-    transition: {
-      staggerChildren: 0.06,
-    },
-  },
-};
 
 function formatMonthLabel(publishDate) {
   const [year, month] = publishDate.split("-").map(Number);
@@ -91,12 +76,7 @@ function FeaturedArticle({ post, palette, accentText }) {
   const postImage = getBlogPostImage(post);
 
   return (
-    <motion.article
-      initial="hidden"
-      whileInView="show"
-      viewport={{ once: true, amount: 0.15 }}
-      variants={fadeUp}
-      transition={{ duration: 0.26 }}
+    <article
       className="group overflow-hidden rounded-xl border transition-colors"
       style={{ borderColor: palette.border, backgroundColor: palette.white }}
     >
@@ -113,7 +93,7 @@ function FeaturedArticle({ post, palette, accentText }) {
               alt={postImage.alt}
               decoding="async"
               onError={event=>{event.currentTarget.style.visibility="hidden";}}
-              className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+              className="h-full w-full object-cover transition duration-500 group-hover:[transform:scale(1.05)]"
             />
           ) : (
             <div
@@ -156,7 +136,7 @@ function FeaturedArticle({ post, palette, accentText }) {
           </span>
         </div>
       </Link>
-    </motion.article>
+    </article>
   );
 }
 
@@ -164,9 +144,7 @@ function CardArticle({ post, palette, accentText }) {
   const postImage = getBlogPostImage(post);
 
   return (
-    <motion.article
-      variants={fadeUp}
-      transition={{ duration: 0.4 }}
+    <article
       className="group overflow-hidden rounded-[1.4rem] border shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg"
       style={{ borderColor: palette.border, backgroundColor: palette.white }}
     >
@@ -184,7 +162,7 @@ function CardArticle({ post, palette, accentText }) {
               decoding="async"
               onError={event=>{event.currentTarget.style.visibility="hidden";}}
               loading="lazy"
-              className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+              className="h-full w-full object-cover transition duration-500 group-hover:[transform:scale(1.05)]"
             />
           ) : (
             <div
@@ -224,7 +202,7 @@ function CardArticle({ post, palette, accentText }) {
           </span>
         </div>
       </Link>
-    </motion.article>
+    </article>
   );
 }
 
@@ -232,9 +210,7 @@ function ListArticle({ post, palette, accentText }) {
   const postImage = getBlogPostImage(post);
 
   return (
-    <motion.article
-      variants={fadeUp}
-      transition={{ duration: 0.4 }}
+    <article
       className="group overflow-hidden rounded-[1.25rem] border shadow-sm transition duration-300 hover:shadow-md"
       style={{ borderColor: palette.border, backgroundColor: palette.white }}
     >
@@ -252,7 +228,7 @@ function ListArticle({ post, palette, accentText }) {
               decoding="async"
               onError={event=>{event.currentTarget.style.visibility="hidden";}}
               loading="lazy"
-              className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+              className="h-full w-full object-cover transition duration-500 group-hover:[transform:scale(1.05)]"
             />
           ) : (
             <div
@@ -292,7 +268,7 @@ function ListArticle({ post, palette, accentText }) {
           />
         </div>
       </Link>
-    </motion.article>
+    </article>
   );
 }
 
@@ -481,24 +457,16 @@ export default function Blog({ palette }) {
                   className="scroll-mt-24"
                   aria-labelledby={`month-heading-${group.key}`}
                 >
-                  <motion.h2
-                    initial="hidden"
-                    whileInView="show"
-                    viewport={{ once: true, amount: 0.4 }}
-                    variants={fadeUp}
-                    transition={{ duration: 0.4 }}
+                  <h2
                     id={`month-heading-${group.key}`}
                     className="mb-7 border-b pb-4 text-3xl font-black tracking-tight md:text-4xl"
                     style={{ color: palette.charcoal, borderColor: palette.border }}
                   >
                     {group.label}
-                  </motion.h2>
+                  </h2>
 
-                  <motion.div
+                  <div
                     key={`${group.key}-${viewMode}`}
-                    initial="hidden"
-                    animate="show"
-                    variants={staggerGroup}
                     className={
                       viewMode === "card"
                         ? "grid auto-rows-fr gap-6 md:grid-cols-2 lg:grid-cols-3"
@@ -522,7 +490,7 @@ export default function Blog({ palette }) {
                         />
                       ),
                     )}
-                  </motion.div>
+                  </div>
                 </section>
               ))}
             </div>
