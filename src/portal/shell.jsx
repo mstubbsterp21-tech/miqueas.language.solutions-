@@ -119,7 +119,7 @@ function MobileNavButton({ item, active, badge, primary, accent, onPrimary, onAc
   return (
     <button type="button" title={label} aria-label={label} aria-current={active ? "page" : undefined} onClick={activate} {...longPress.handlers} style={active ? { backgroundColor: primary, color: onPrimary } : undefined} className={cx("relative flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 transition", !active && "text-slate-600")}>
       <Icon size={20} />
-      <span className="w-full truncate text-center text-[10px] font-bold leading-tight">{({ communications: "Messages", assignments: label, payments: "Time & Pay", schedule: "Availability", finance: "Billing" })[value] || label}</span>
+      <span className="w-full truncate text-center text-[10px] font-bold leading-tight">{({ communications: "Messages", assignments: label==="Operations"?"Jobs":label, payments: "Time & Pay", schedule: "Schedule", finance: "Billing" })[value] || label}</span>
       {badge > 0 && <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[8px] font-black" style={{ backgroundColor: accent, color: onAccent }}>{badge > 99 ? "99+" : badge}</span>}
     </button>
   );
@@ -134,6 +134,14 @@ function pageBackground(personalization, theme, dark) {
 }
 
 function AppShellContent({ searchData, role, section, setSection, user, personalization, accountName, unread = 0, navBadges = {}, refreshing, refresh, timeZone, onTimeZoneChange, savingTimeZone = false, children, overlays, reviewOnly = false }) {
+  const [largeText,setLargeText] = useState(false);
+  useEffect(()=>{
+    if(!largeText) return;
+    const root=document.documentElement;
+    const prior=root.style.fontSize;
+    root.style.fontSize="120%";
+    return ()=>{root.style.fontSize=prior};
+  },[largeText]);
   const [collapsed,setCollapsed] = useState(false);
   const [searching,setSearching] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -249,7 +257,7 @@ function AppShellContent({ searchData, role, section, setSection, user, personal
     <MotionConfig reducedMotion={reducedMotion ? "always" : "user"}>
     <div
       className={cx("mls-portal-theme mls-portal-premium min-h-[100dvh] overflow-x-hidden text-slate-900", dark && "mls-dark-theme")}
-      data-portal-design="2026-12-27"
+      data-portal-design="2026-12-31"
       data-portal-role={role}
       data-portal-section={section}
       data-card-style={cardStyle}
@@ -267,7 +275,7 @@ function AppShellContent({ searchData, role, section, setSection, user, personal
             <div className="flex items-center gap-2 sm:gap-3">
               <button type="button" onClick={(event) => { drawerTriggerRef.current = event.currentTarget; setMobileOpen(true); }} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl lg:hidden" style={{ backgroundColor: theme.sidebar, color: theme.onSidebar }} aria-label="Open navigation" aria-expanded={mobileOpen}><Menu size={20} /></button>
               <button type="button" className="hidden lg:grid place-items-center size-11 shrink-0" aria-label={collapsed?"Expand sidebar":"Collapse sidebar"} aria-expanded={!collapsed} onClick={()=>setCollapsed(!collapsed)}><PanelLeft size={19}/></button>
-              <div className="mls-header-location min-w-0 flex-1"><p className="mls-header-role">{pretty(role)} portal</p><p className="mls-header-title truncate">{active?.[1] || "MLS"}</p></div>
+              <div className="mls-header-location min-w-0 flex-1"><p className="mls-header-role">{section==="home"?pretty(role)+" portal":<button type="button" onClick={()=>navigate("home")} aria-label="Back to home">Home ›</button>}</p><p className="mls-header-title truncate">{active?.[1] || "MLS"}</p></div>
               <button type="button" className="desk-search" aria-label="Search workspace" onClick={()=>setSearching(true)}><Search size={18}/><span className="hidden xl:inline">Search workspace</span></button>
               <div className="mls-header-control ml-auto flex shrink-0 items-center gap-1.5 rounded-xl border bg-white p-1.5 sm:gap-2">
                 <Clock3 size={16} className="ml-1 shrink-0" style={{ color: theme.primaryInk }} />
@@ -309,7 +317,7 @@ function AppShellContent({ searchData, role, section, setSection, user, personal
         <button type="button" aria-label="More navigation" aria-expanded={mobileOpen} onClick={(event) => { drawerTriggerRef.current = event.currentTarget; setMobileOpen(true); }} className={cx("mls-mobile-more relative flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5", section !== "notifications" && !mobileNavigation.some((item) => item[0] === section) && "mls-mobile-more-active")}><Menu size={20} /><span className="w-full truncate text-center text-[10px] font-bold leading-tight">More</span></button>
       </nav>
 
-      <WorkspaceSearch open={searching} setOpen={setSearching} navigation={navigation} navigate={navigate} role={role} data={searchData}/>
+      <WorkspaceSearch largeText={largeText} setLargeText={setLargeText} open={searching} setOpen={setSearching} navigation={navigation} navigate={navigate} role={role} data={searchData}/>
       {overlays}
 
       {customization.cardEditing && <div className="mls-card-edit-toolbar fixed inset-x-3 z-[100] mx-auto flex max-w-xl items-center justify-between gap-3 rounded-2xl border border-black/10 bg-white/95 p-3 text-slate-800 shadow-2xl backdrop-blur-xl" style={{ bottom: "calc(5.8rem + env(safe-area-inset-bottom))" }}><div className="min-w-0"><p className="truncate text-sm font-black">Editing page cards</p><p className="truncate text-[10px] text-slate-500">Drag the grip. Tap S, M, or L to resize.</p>{customization.saveError && <p className="mt-1 truncate text-[10px] font-bold text-rose-700">{customization.saveError}</p>}</div><button type="button" onClick={customization.stopCardEditing} className="inline-flex min-h-10 shrink-0 items-center gap-1 rounded-xl bg-[#721100] px-4 text-xs font-black text-white"><Check size={14} />{customization.saving ? "Saving…" : "Done"}</button></div>}

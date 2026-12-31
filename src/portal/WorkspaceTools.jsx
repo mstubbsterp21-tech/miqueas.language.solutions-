@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Modal, formatDate } from "./ui";
 import { zonedInputValue, getPortalTimeZone } from "./timezones";
 
-export function WorkspaceSearch({ open, setOpen, navigation, navigate, role, data }) {
+export function WorkspaceSearch({ largeText, setLargeText, open, setOpen, navigation, navigate, role, data }) {
 
   const [query,setQuery] = useState("");
   const close = () => { setOpen(false); setQuery(""); };
@@ -15,13 +15,14 @@ export function WorkspaceSearch({ open, setOpen, navigation, navigate, role, dat
     }
     if (role === "admin") {
       for (const client of workspace.admin?.clients || []) items.push([client.organization_name || client.email,"Client",()=>actions.openClient(client)]);
-      for (const person of workspace.admin?.interpreters || []) items.push([[person.first_name,person.last_name].filter(Boolean).join(" ") || person.email,"Interpreter",()=>actions.openInterpreter(person)]);
+      for (const person of workspace.admin?.interpreters || []) if(person.roster_status!=="removed") items.push([[person.first_name,person.last_name].filter(Boolean).join(" ") || person.email,"Interpreter",()=>actions.openInterpreter(person)]);
     }
   }
   const results = items.filter(([name,type]) => (name+" "+type).toLowerCase().includes(query.trim().toLowerCase())).slice(0,30);
   return <>
     <Modal open={open} close={close} title="Search workspace" center>
       <input type="search" className="desk-field" data-initial-focus aria-label="Find pages or records" placeholder="Find pages or records" value={query} onChange={e=>setQuery(e.target.value)}/>
+      <button type="button" className="desk-result" aria-pressed={largeText} onClick={()=>setLargeText(!largeText)}>Larger text<small>{largeText?"On":"Off"}</small></button>
       <div className="mt-3">{results.map(([name,type,go],i)=><button type="button" className="desk-result" key={i} onClick={()=>{close();go()}}>{name}<small>{type}</small></button>)}
       {!results.length && <p role="status">No matches in this workspace.</p>}</div>
     </Modal>

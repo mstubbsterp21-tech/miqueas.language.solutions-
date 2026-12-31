@@ -89,12 +89,12 @@ export function ClientServiceTracker({ assignment, compact = false }) {
   }
 
   return <div>
-    <div className="flex items-center justify-between gap-3"><div><p className="text-xs font-black uppercase tracking-[.12em] text-slate-400">Service progress</p><p className="mt-1 font-black text-slate-950">{meta.label}</p></div><Badge value={meta.key} /></div>
+    <p className="text-sm font-semibold">{compact ? "Service progress" : meta.label} · Step {meta.stage+1} of {STAGES.length}</p>
     <div className={cx("mt-4 grid", compact ? "grid-cols-6 gap-1.5" : "grid-cols-3 gap-2 sm:grid-cols-6") }>
       {STAGES.map((stage, index) => {
         const complete = index < meta.stage;
         const current = index === meta.stage;
-        return <div key={stage.key} className="min-w-0">
+        return <div key={stage.key} aria-current={current?"step":undefined} className="min-w-0"><span className="sr-only">{stage.label}</span>
           <div className={cx("flex h-2 rounded-full", complete ? "bg-emerald-500" : current ? "bg-[#dd7d00]" : "bg-slate-200")} />
           {!compact && <div className="mt-2"><p className={cx("text-[10px] font-black uppercase tracking-[.08em]", complete ? "text-emerald-700" : current ? "text-[#9a5700]" : "text-slate-400")}>{stage.label}</p><p className="mt-1 hidden text-[10px] leading-4 text-slate-400 lg:block">{stage.description}</p></div>}
         </div>;
@@ -105,7 +105,7 @@ export function ClientServiceTracker({ assignment, compact = false }) {
 }
 
 function ActionLink({ icon: Icon, children, onClick, href, primary = false }) {
-  const classes = cx("inline-flex min-h-10 items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-black transition hover:-translate-y-0.5", primary ? "bg-[#dd7d00] text-white" : "border border-slate-200 bg-white text-[#721100]");
+  const classes = cx("inline-flex min-h-10 items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-black transition hover:-translate-y-0.5", primary ? "bg-[#721100] text-white" : "border border-slate-200 bg-white text-[#721100]");
   if (href) return <a href={href} target="_blank" rel="noreferrer" className={classes}><Icon size={14} />{children}</a>;
   return <button type="button" onClick={onClick} className={classes}><Icon size={14} />{children}</button>;
 }

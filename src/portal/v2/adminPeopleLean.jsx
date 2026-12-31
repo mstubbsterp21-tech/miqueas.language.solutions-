@@ -445,6 +445,7 @@ export default function AdminPeopleLean({ workspace, v2, actions }) {
       });
   }, [interpreters, interpreterQuery, interpreterFilters, interpreterSort, interpreterDirection]);
 
+  const filterTools = (<div className="desk-options"><button type="button" onClick={saveFilters}>Save filters for this visit</button>{saved[directory] && <button type="button" onClick={restoreFilters}>Restore filters</button>}</div>);
   function saveFilters(){
     setSaved({...saved,[directory]:directory==="clients"?{filters:clientFilters,sort:clientSort,direction:clientDirection}:{filters:interpreterFilters,sort:interpreterSort,direction:interpreterDirection}});
   }
@@ -471,7 +472,7 @@ export default function AdminPeopleLean({ workspace, v2, actions }) {
     <div className="mls-directory space-y-5">
       <Hero title="People" actions={<ActionButton tone="gold" onClick={actions.openInvite}>Invite user</ActionButton>} />
 
-      <div className="desk-options"><button type="button" onClick={saveFilters}>Save filters for this visit</button>{saved[directory] && <button type="button" onClick={restoreFilters}>Restore filters</button>}</div>
+
       <DirectoryTabs active={directory} setActive={setDirectory} clients={clients.length} interpreters={interpreters.length} />
 
       {directory === "clients" ? (
@@ -482,6 +483,7 @@ export default function AdminPeopleLean({ workspace, v2, actions }) {
               <div className="mls-directory-tools"><FilterToggle expanded={clientFiltersOpen} onClick={() => setClientFiltersOpen((value) => !value)} count={filterCount(clientFilters, EMPTY_CLIENT_FILTERS)} panelId="client-filters" /><ViewToggle mode={clientView} setMode={setClientView} /></div>
             </div>
             {clientFiltersOpen && <div id="client-filters" className="mls-filter-panel mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+              {filterTools}
               <OptionGroup label="Industry" options={clientOptions.industries} values={clientFilters.industries} onToggle={(value) => toggleSelection(setClientFilters, "industries", value)} />
               <OptionGroup label="Account status" options={clientOptions.statuses} values={clientFilters.statuses} onToggle={(value) => toggleSelection(setClientFilters, "statuses", value)} format={pretty} />
               <OptionGroup label="Default service" options={clientOptions.services} values={clientFilters.services} onToggle={(value) => toggleSelection(setClientFilters, "services", value)} />
@@ -506,6 +508,7 @@ export default function AdminPeopleLean({ workspace, v2, actions }) {
               <div className="mls-directory-tools"><FilterToggle expanded={interpreterFiltersOpen} onClick={() => setInterpreterFiltersOpen((value) => !value)} count={filterCount(interpreterFilters, EMPTY_INTERPRETER_FILTERS)} panelId="interpreter-filters" /><ViewToggle mode={interpreterView} setMode={setInterpreterView} /></div>
             </div>
             {interpreterFiltersOpen && <div id="interpreter-filters" className="mls-filter-panel mt-4 space-y-3"><div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+              {filterTools}
               <OptionGroup label="Credentials" options={CREDENTIAL_OPTIONS} values={interpreterFilters.credentials} onToggle={(value) => toggleSelection(setInterpreterFilters, "credentials", value)} />
               <OptionGroup label="Modalities" options={MODALITY_OPTIONS} values={interpreterFilters.modalities} onToggle={(value) => toggleSelection(setInterpreterFilters, "modalities", value)} />
               <OptionGroup label="Settings / experience" options={SETTING_OPTIONS} values={interpreterFilters.settings} onToggle={(value) => toggleSelection(setInterpreterFilters, "settings", value)} />

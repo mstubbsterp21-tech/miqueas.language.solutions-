@@ -3,7 +3,7 @@ import { formatDate } from "../ui";
 import { useMemo, useState } from "react";
 import { AlertCircle, CalendarDays, CheckCircle2, Filter, Search, Users } from "lucide-react";
 import { NewAssignmentControl } from "../AssignmentAdminControls";
-import { AdminOperationsCard, adminAssignmentMeta, recordsForAssignment } from "../agencyWorkflowExperience";
+import { staffingCount, requiredCount, AdminOperationsCard, adminAssignmentMeta, recordsForAssignment } from "../agencyWorkflowExperience";
 import { Card, EmptyState, Hero, Metric, SectionHeader, cx } from "../ui";
 import { ActionButton, usePortalNow } from "./shared";
 import { isAtOrAfterNow } from "../datePredicates";
@@ -62,7 +62,7 @@ export default function AdminAssignmentsV2({ workspace, app, v2, actions }) {
       {key:"date",label:"Starts",width:240,value:r=>Date.parse(r.assignment.start_at)||0,render:r=>formatDate(r.assignment.start_at)},
       {key:"mode",label:"Delivery",width:150,value:r=>r.assignment.delivery_mode},
       {key:"status",label:"Next action",width:200,value:r=>r.meta.title},
-      {key:"team",label:"Team",width:115,value:r=>(r.assignment.assignment_interpreters||[]).filter(link=>link.status!=="declined").length},
+      {key:"team",label:"Team",width:115,value:r=>staffingCount(r.assignment)+"/"+requiredCount(r.assignment)},
       {key:"open",label:"Details",width:108,pinned:"end",required:true,render:r=><button type="button" className="mls-table-open" onClick={()=>actions.openAssignment(r.assignment)}>Open</button>}
     ]}/> : visible.map(({ assignment, records }) => <AdminOperationsCard key={assignment.id} assignment={assignment} records={records} onOpen={actions.openAssignment} />)}{!table && !visible.length && <EmptyState icon={Search} title="No services match" />}</div></Card>
   </div>;

@@ -43,11 +43,11 @@ export function AgencyWorkflowCard({ currentStage = -1, compact = false }) {
   return <Card className={compact ? "p-4 md:p-5" : ""}><SectionHeader title="Service progress" /><div className="mt-4 grid gap-2 sm:grid-cols-3 xl:grid-cols-6">{WORKFLOW_STEPS.map((step, index) => { const Icon = step.icon; const active = index === currentStage; const complete = index < currentStage; return <div key={step.key} className={cx("rounded-2xl border p-3", active ? "border-[#dd7d00] bg-[#fff7e8] shadow-sm" : complete ? "border-emerald-200 bg-emerald-50/70" : "border-slate-200 bg-slate-50")}><span className={cx("flex h-9 w-9 items-center justify-center rounded-xl", active ? "bg-[#721100] text-white" : complete ? "bg-emerald-600 text-white" : "bg-white text-slate-500")}><Icon size={16} /></span><p className="mt-3 text-xs font-black text-slate-900">{step.label}</p></div>; })}</div></Card>;
 }
 
-function staffingCount(assignment) {
+export function staffingCount(assignment) {
   return (assignment.assignment_interpreters || []).filter((item) => !["declined", "removed"].includes(item.status)).length;
 }
 
-function requiredCount(assignment) {
+export function requiredCount(assignment) {
   return Number(assignment.required_interpreter_count || (assignment.team_requested ? 2 : 1));
 }
 

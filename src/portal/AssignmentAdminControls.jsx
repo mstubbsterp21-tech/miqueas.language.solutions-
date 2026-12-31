@@ -14,11 +14,15 @@ function ClientPathChoice({ value, onChange }) {
 export function NewAssignmentControl({ clients, actions }) {
   const [open, setOpen] = useState(false);
   const [clientMode, setClientMode] = useState("");
+  const [dirty,setDirty]=useState(false);
+  const mayLeave=()=>!dirty || window.confirm("Discard the unsaved assignment?");
   const [filter,setFilter] = useState("");
   const [clientId, setClientId] = useState("");
   const client = (clients || []).find((item) => item.id === clientId) || null;
 
   function close() {
+    if(!mayLeave()) return;
+    setDirty(false);
     setOpen(false);
     setFilter("");
     setClientMode("");
@@ -26,21 +30,23 @@ export function NewAssignmentControl({ clients, actions }) {
   }
 
   function changeMode(mode) {
+    if(!mayLeave()) return;
+    setDirty(false);
     setClientMode(mode);
     setClientId("");
   }
 
-  return <><button type="button" onClick={() => setOpen(true)} className="inline-flex items-center gap-2 rounded-2xl bg-[#dd7d00] px-4 py-3 text-sm font-black text-white"><CalendarPlus size={16} />Create assignment</button><Modal open={open} close={close} title="Create assignment" subtitle="Use the same Interpreter Request workflow for every client and portal." wide>
+  return <><button type="button" onClick={() => setOpen(true)} className="inline-flex items-center gap-2 rounded-2xl bg-[#dd7d00] px-4 py-3 text-sm font-black text-white"><CalendarPlus size={16} />Create assignment</button><Modal open={open} close={close} title="Create assignment" wide>
     {!clientMode && <div className="space-y-5"><div className="rounded-[1.5rem] border border-slate-200 bg-slate-50 p-5"><p className="text-sm font-black text-slate-950">Who is this assignment for?</p><p className="mt-1 text-sm leading-6 text-slate-500">This choice controls whether the shared request form starts with client setup or saved client defaults.</p></div><ClientPathChoice value={clientMode} onChange={changeMode} /></div>}
 
     {clientMode && <div className="mb-5 flex items-center justify-between gap-4 rounded-[1.25rem] border border-slate-200 bg-slate-50 p-4"><div><p className="text-xs font-black uppercase tracking-[.12em] text-[#dd7d00]">Client path</p><p className="mt-1 text-sm font-black text-slate-950">{clientMode === "existing" ? "Existing client" : "New client"}</p></div><button type="button" onClick={() => changeMode("")} className="rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-black text-[#721100]">Change</button></div>}
 
     {clientMode === "existing" && <>
-      <div className="mb-6 rounded-[1.5rem] border border-slate-200 bg-white p-5"><input type="search" aria-label="Filter clients" className={cx(INPUT,"mb-3")} placeholder="Find a client by name or email" value={filter} onChange={e=>setFilter(e.target.value)}/><Field name="Existing client" required><select className={INPUT} required value={clientId} onChange={(event) => setClientId(event.target.value)}><option value="">Choose a client</option>{(clients || []).filter(item=>item.id===clientId || [item.organization_name,item.primary_contact_name,item.email].join(" ").toLowerCase().includes(filter.trim().toLowerCase())).map((item) => <option key={item.id} value={item.id}>{item.organization_name || item.primary_contact_name || item.email}</option>)}</select></Field></div>
-      {client ? <PortalInterpreterRequestForm key={client.id} client={client} existingClient source="admin_portal" onSubmit={(assignment) => actions.createAssignment({ clientMode: "existing", clientId: client.id, assignment })} /> : <div className="rounded-[1.5rem] border border-dashed border-slate-300 bg-slate-50 p-8 text-center text-sm font-bold text-slate-500">Choose an existing client to begin with Assignment Details.</div>}
+      <div className="mb-6 rounded-[1.5rem] border border-slate-200 bg-white p-5"><input type="search" aria-label="Filter clients" className={cx(INPUT,"mb-3")} placeholder="Find a client by name or email" value={filter} onChange={e=>setFilter(e.target.value)}/><Field name="Existing client" required><select className={INPUT} required value={clientId} onChange={(event) => {if(mayLeave()){setDirty(false);setClientId(event.target.value)}}}><option value="">Choose a client</option>{(clients || []).filter(item=>item.id===clientId || [item.organization_name,item.primary_contact_name,item.email].join(" ").toLowerCase().includes(filter.trim().toLowerCase())).map((item) => <option key={item.id} value={item.id}>{item.organization_name || item.primary_contact_name || item.email}</option>)}</select></Field></div>
+      {client ? <PortalInterpreterRequestForm key={client.id} client={client} existingClient source="admin_portal" onDirty={setDirty} onSubmit={(assignment) => actions.createAssignment({ clientMode: "existing", clientId: client.id, assignment })} /> : <div className="rounded-[1.5rem] border border-dashed border-slate-300 bg-slate-50 p-8 text-center text-sm font-bold text-slate-500">Choose an existing client to begin with Assignment Details.</div>}
     </>}
 
-    {clientMode === "new" && <PortalInterpreterRequestForm key="new-client" client={null} existingClient={false} source="admin_portal" onSubmit={(assignment, request) => actions.createAssignment({ clientMode: "new", newClient: request, assignment })} />}
+    {clientMode === "new" && <PortalInterpreterRequestForm key="new-client" client={null} existingClient={false} source="admin_portal" onDirty={setDirty} onSubmit={(assignment, request) => actions.createAssignment({ clientMode: "new", newClient: request, assignment })} />}
   </Modal></>;
 }
 

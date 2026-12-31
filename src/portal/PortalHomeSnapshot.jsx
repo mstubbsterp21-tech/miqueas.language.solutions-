@@ -18,7 +18,7 @@ import { orderedLayoutKeys } from "./LayoutCustomizer";
 import PortalWidgets from "./PortalWidgets";
 import { firstNameFromDisplayName, portalDisplayName } from "./portalIdentity";
 import { ClientAssignmentCard } from "./clientServiceExperience";
-import { AdminOperationsCard, InterpreterWorkCard, adminAssignmentMeta, recordsForAssignment } from "./agencyWorkflowExperience";
+import { staffingCount, requiredCount, AdminOperationsCard, InterpreterWorkCard, adminAssignmentMeta, recordsForAssignment } from "./agencyWorkflowExperience";
 import { INTERPRETER_REQUIRED_DOCUMENTS } from "./forms";
 
 import { Week } from "./WorkspaceTools";
@@ -47,8 +47,8 @@ function QueueItem({ icon: Icon = ClipboardCheck, title, text, badge, onClick, t
   const colors = {
     gold: "bg-amber-50 text-[#dd7d00]",
     rose: "bg-rose-50 text-rose-700",
-    blue: "bg-blue-50 text-blue-700",
-    violet: "bg-violet-50 text-violet-700",
+    blue: "bg-amber-50 text-[#721100]",
+    violet: "bg-stone-100 text-stone-700",
     green: "bg-emerald-50 text-emerald-700",
   };
   return <button type="button" onClick={onClick} className="mls-home-queue-item group grid w-full grid-cols-[auto_minmax(0,1fr)] items-start gap-3 rounded-2xl border border-slate-200 bg-white p-4 text-left transition hover:border-[#dd7d00]/45 hover:shadow-md sm:grid-cols-[auto_minmax(0,1fr)_auto]">
@@ -111,8 +111,8 @@ function AdminHome({ workspace, app, v2, actions, layout }) {
   const assignments = app?.assignments || workspace.admin?.assignments || [];
   const active = assignments.filter((item) => !["cancelled", "closed", "paid"].includes(item.lifecycle_status));
   const upcoming = active.filter((item) => new Date(item.start_at).getTime() >= SNAPSHOT_NOW).sort((a, b) => new Date(a.start_at) - new Date(b.start_at));
-  const unstaffed = upcoming.filter((item) => !(item.assignment_interpreters || []).length);
-  const staffed = upcoming.filter((item) => (item.assignment_interpreters || []).length);
+  const unstaffed = upcoming.filter((item) => staffingCount(item) < requiredCount(item));
+  const staffed = upcoming.filter((item) => staffingCount(item) >= requiredCount(item));
   const pendingTimes = (v2?.timeEntries || []).filter((item) => item.status === "submitted");
   const pendingExpenses = (v2?.expenses || []).filter((item) => item.status === "submitted");
   const pendingOnboarding = (v2?.onboarding || []).filter((item) => !["completed", "declined"].includes(item.status));
@@ -126,12 +126,12 @@ function AdminHome({ workspace, app, v2, actions, layout }) {
     ...(pendingOnboarding.length ? [{ icon: Users, title: `${pendingOnboarding.length} onboarding record${pendingOnboarding.length === 1 ? "" : "s"} in progress`, text: "Screening, credentials, insurance, or agreements need attention.", badge: "in_progress", onClick: () => actions.go("compliance"), tone: "violet" }] : []),
     ...(pendingDocs.length ? [{ icon: FileWarning, title: `${pendingDocs.length} document request${pendingDocs.length === 1 ? "" : "s"} outstanding`, text: "Review or follow up from Compliance.", badge: "requested", onClick: () => actions.go("compliance"), tone: "gold" }] : []),
   ];
-  const statusText = queue.length ? `${queue.length} priority item${queue.length === 1 ? "" : "s"} need a decision.` : "All operational queues are clear.";
+  const statusText = queue.length ? `${queue.length} priority item${queue.length === 1 ? " needs" : "s need"} a decision.` : "All operational queues are clear.";
 
   const sections = {
     hero: <Hero title={workspace.user?.firstName ? `Welcome back, ${workspace.user.firstName}` : "Operations overview"} text={statusText} actions={<><NewAssignmentControl clients={workspace.admin?.clients || []} actions={actions} /><Action onClick={() => actions.go("communications")}>Communications</Action></>} />,
     metrics: <div className="mls-home-metrics grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      <Metric icon={Users} name="Need staffing" value={unstaffed.length} note="Assignments without a team" color="#be123c" onClick={() => actions.go("assignments")} />
+      <Metric icon={Users} name="Need staffing" value={unstaffed.length} note="Incomplete service teams" color="#be123c" onClick={() => actions.go("assignments")} />
       <Metric icon={CircleDollarSign} name="Financial reviews" value={financeReviews} note="Time and expenses submitted" color="#1d4ed8" onClick={() => actions.go("finance")} />
       <Metric icon={ShieldCheck} name="Onboarding" value={pendingOnboarding.length} note="Interpreter records in progress" color="#6d28d9" onClick={() => actions.go("compliance")} />
       <Metric icon={Bell} name="Unread updates" value={app?.unreadCount || 0} note="Across the MLS portal" color="#dd7d00" onClick={() => actions.go("notifications")} />
@@ -141,7 +141,7 @@ function AdminHome({ workspace, app, v2, actions, layout }) {
         <SectionHeader title="Needs your attention" action={<ViewAll onClick={() => actions.go("assignments")}>Assignments</ViewAll>} />
         <div className="mls-home-list mt-5 space-y-3">{queue.slice(0, 8).map((item, index) => <QueueItem key={`${item.title}-${index}`} {...item} />)}{!queue.length && <CompactEmpty icon={ShieldCheck} title="Queue cleared" />}</div>
       </Card>,
-    priority_services: operationalActions.length ? <section><SectionHeader title="Priority services" action={<ViewAll onClick={() => actions.go("assignments")}>Open operations</ViewAll>} /><div className="mt-4 space-y-4">{operationalActions.slice(0, 2).map(({ assignment, records }) => <AdminOperationsCard key={assignment.id} assignment={assignment} records={records} onOpen={actions.openAssignment} />)}</div></section> : null,
+    priority_services: (layout?.hidden_home_sections?.includes("decision_queue") || operationalActions.length > 4) && operationalActions.length ? <section><SectionHeader title="Priority services" action={<ViewAll onClick={() => actions.go("assignments")}>Open operations</ViewAll>} /><div className="mt-4 space-y-4">{operationalActions.slice(layout?.hidden_home_sections?.includes("decision_queue") ? 0 : 4).slice(0,2).map(({ assignment, records }) => <AdminOperationsCard key={assignment.id} assignment={assignment} records={records} onOpen={actions.openAssignment} />)}</div></section> : null,
     staffed_schedule: <Card>
           <SectionHeader title="Staffed schedule" action={<ViewAll onClick={() => actions.go("assignments")} />} />
           <div className="mls-home-list mt-5 space-y-3">{staffed.slice(0, 4).map((item) => <ScheduleItem key={item.id} assignment={item} onClick={() => actions.openAssignment(item)} note={`${formatDate(item.start_at)} · ${(item.assignment_interpreters || []).length} assigned`} />)}{!staffed.length && <CompactEmpty icon={CalendarDays} title="No staffed assignments" />}</div>
