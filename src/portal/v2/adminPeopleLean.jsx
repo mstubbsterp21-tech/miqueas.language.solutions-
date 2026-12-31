@@ -294,7 +294,7 @@ function directoryColumns(kind, open, onboarding) {
     text("vri_rate", "VRI rate", 115, (row) => row.vri_rate, { align: "end" }),
   ];
   const status = {
-    key: "status", label: "Status", width: 180,
+    key: "status", value: row=>row.account_status || row.roster_status, label: "Status", width: 180,
     render: (row) => <div className="mls-table-status"><Badge value={kind === "clients" ? row.account_status || "active" : row.roster_status || "pending_profile"} />{kind === "interpreters" && onboarding.get(row.id) && <span className="mls-table-value mls-table-secondary" title={pretty(onboarding.get(row.id).stage)}>{pretty(onboarding.get(row.id).stage)}</span>}</div>,
   };
   return [identity, status, ...detail, {
@@ -303,12 +303,12 @@ function directoryColumns(kind, open, onboarding) {
   }];
 }
 
-export function ClientTable({ clients, openClient }) {
-  return <DataTable label="Client directory" rows={clients} columns={directoryColumns("clients", openClient)} />;
+export function ClientTable({ owner, clients, openClient }) {
+  return <DataTable owner={owner} onOpen={openClient} label="Client directory" rows={clients} columns={directoryColumns("clients", openClient)} />;
 }
 
-export function InterpreterTable({ interpreters, onboarding, openInterpreter }) {
-  return <DataTable label="Interpreter directory" rows={interpreters} columns={directoryColumns("interpreters", openInterpreter, onboarding)} />;
+export function InterpreterTable({ owner, interpreters, onboarding, openInterpreter }) {
+  return <DataTable owner={owner} onOpen={openInterpreter} label="Interpreter directory" rows={interpreters} columns={directoryColumns("interpreters", openInterpreter, onboarding)} />;
 }
 
 function filterCount(filters, defaults) {
@@ -340,6 +340,7 @@ export default function AdminPeopleLean({ workspace, v2, actions }) {
     assignmentPreferences: optionsWithSaved(ASSIGNMENT_PREFERENCE_OPTIONS, interpreters.map((item) => item.assignment_type_preference)),
   }), [interpreters]);
 
+  const [saved,setSaved] = useState({});
   const [directory, setDirectory] = useState("interpreters");
   const [clientView, setClientView] = useState(initialDirectoryView);
   const [clientFiltersOpen, setClientFiltersOpen] = useState(false);
@@ -444,6 +445,14 @@ export default function AdminPeopleLean({ workspace, v2, actions }) {
       });
   }, [interpreters, interpreterQuery, interpreterFilters, interpreterSort, interpreterDirection]);
 
+  function saveFilters(){
+    setSaved({...saved,[directory]:directory==="clients"?{filters:clientFilters,sort:clientSort,direction:clientDirection}:{filters:interpreterFilters,sort:interpreterSort,direction:interpreterDirection}});
+  }
+  function restoreFilters(){
+    const {filters,sort,direction}=saved[directory];
+    if(directory==="clients"){setClientFilters(filters);setClientSort(sort);setClientDirection(direction)}
+    else {setInterpreterFilters(filters);setInterpreterSort(sort);setInterpreterDirection(direction)}
+  }
   function clearClients() {
     setClientQuery("");
     setClientFilters(EMPTY_CLIENT_FILTERS);
@@ -462,6 +471,7 @@ export default function AdminPeopleLean({ workspace, v2, actions }) {
     <div className="mls-directory space-y-5">
       <Hero title="People" actions={<ActionButton tone="gold" onClick={actions.openInvite}>Invite user</ActionButton>} />
 
+      <div className="desk-options"><button type="button" onClick={saveFilters}>Save filters for this visit</button>{saved[directory] && <button type="button" onClick={restoreFilters}>Restore filters</button>}</div>
       <DirectoryTabs active={directory} setActive={setDirectory} clients={clients.length} interpreters={interpreters.length} />
 
       {directory === "clients" ? (
@@ -482,7 +492,7 @@ export default function AdminPeopleLean({ workspace, v2, actions }) {
               <div className="mls-directory-tools"><SortControl value={clientSort} direction={clientDirection} options={CLIENT_SORT_OPTIONS} setValue={setClientSort} setDirection={setClientDirection} />{(clientQuery || filterCount(clientFilters, EMPTY_CLIENT_FILTERS) || clientSort !== "organization" || clientDirection !== "asc") ? <ActionButton tone="soft" icon={X} onClick={clearClients}>Clear</ActionButton> : null}</div>
             </div>
           </Card>
-          {filteredClients.length ? clientView === "list" ? <ClientTable clients={filteredClients} openClient={actions.openClient} /> : (
+          {filteredClients.length ? clientView === "list" ? <ClientTable owner={workspace.user?.id} clients={filteredClients} openClient={actions.openClient} /> : (
             <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
               {filteredClients.map((client) => <PersonCard key={client.id} icon={Building2} title={client.organization_name || client.email} subtitle={client.primary_contact_name || client.email} status={client.account_status} lines={[[getLocation(client), client.industry].filter(Boolean).join(" · "), client.email, client.phone, client.default_service_type && `${client.default_service_type} · ${client.default_delivery_mode || "Setting not set"}`]} onClick={() => actions.openClient(client)} />)}
             </div>
@@ -517,7 +527,7 @@ export default function AdminPeopleLean({ workspace, v2, actions }) {
               <div className="mls-directory-tools"><SortControl value={interpreterSort} direction={interpreterDirection} options={INTERPRETER_SORT_OPTIONS} setValue={setInterpreterSort} setDirection={setInterpreterDirection} />{(interpreterQuery || filterCount(interpreterFilters, EMPTY_INTERPRETER_FILTERS) || interpreterSort !== "last_name" || interpreterDirection !== "asc") ? <ActionButton tone="soft" icon={X} onClick={clearInterpreters}>Clear</ActionButton> : null}</div>
             </div>
           </Card>
-          {filteredInterpreters.length ? interpreterView === "list" ? <InterpreterTable interpreters={filteredInterpreters} onboarding={onboarding} openInterpreter={actions.openInterpreter} /> : (
+          {filteredInterpreters.length ? interpreterView === "list" ? <InterpreterTable owner={workspace.user?.id} interpreters={filteredInterpreters} onboarding={onboarding} openInterpreter={actions.openInterpreter} /> : (
             <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
               {filteredInterpreters.map((interpreter) => {
                 const pipeline = onboarding.get(interpreter.id);

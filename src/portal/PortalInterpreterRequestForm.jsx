@@ -147,7 +147,7 @@ export default function PortalInterpreterRequestForm({
   source = "client_portal",
   onSubmit,
   existingClient = Boolean(client?.id),
-  initialValues: suppliedInitialValues,
+  initialValues: suppliedInitialValues, savedDraft, saveDraft,
   submitLabel = "Submit Request",
 }) {
   const initialValues = suppliedInitialValues || initialValuesFromClient(client || {});
@@ -155,6 +155,7 @@ export default function PortalInterpreterRequestForm({
   async function submit(request) {
     const assignment = portalAssignmentFromRequest(request, source);
     await onSubmit(assignment, request);
+    saveDraft?.(null);
   }
 
   const props = {
@@ -166,6 +167,6 @@ export default function PortalInterpreterRequestForm({
   };
 
   return existingClient
-    ? <ExistingClientInterpreterRequestForm {...props} />
+    ? <ExistingClientInterpreterRequestForm {...props} savedDraft={savedDraft} saveDraft={saveDraft} />
     : <InterpreterRequestFormShared {...props} portalUx />;
 }

@@ -12,7 +12,7 @@ import {
   Sparkles,
   Users,
 } from "lucide-react";
-import { Badge, Card, Hero, Metric, SectionHeader, formatDate, formatMoney } from "./ui";
+import { Badge, Card, Metric, SectionHeader, formatDate, formatMoney } from "./ui";
 import { formatInPortalTimeZone } from "./timezones";
 import { orderedLayoutKeys } from "./LayoutCustomizer";
 import PortalWidgets from "./PortalWidgets";
@@ -21,7 +21,16 @@ import { ClientAssignmentCard } from "./clientServiceExperience";
 import { AdminOperationsCard, InterpreterWorkCard, adminAssignmentMeta, recordsForAssignment } from "./agencyWorkflowExperience";
 import { INTERPRETER_REQUIRED_DOCUMENTS } from "./forms";
 
-const SNAPSHOT_NOW = Date.now();
+import { Week } from "./WorkspaceTools";
+import { NewAssignmentControl } from "./AssignmentAdminControls";
+import { usePortalNow } from "./v2/shared";
+
+function Hero({title,text,actions}) {
+  return <header className="desk-intro">
+    <div><h1>{title}</h1><div className="desk-summary">{text}</div></div>
+    <div className="desk-shortcuts">{actions}</div>
+  </header>;
+}
 
 function Action({ children, onClick, tone = "primary" }) {
   const style = tone === "gold"
@@ -83,8 +92,9 @@ function Announcements({ items = [], actions }) {
 
 function DashboardSections({ role, layout, sections }) {
   const hidden = new Set(layout?.hidden_home_sections || []);
-  const keys = orderedLayoutKeys(role, "home", layout?.home_order).filter((key) => sections[key] && !hidden.has(key));
-  const compact = new Set(["decision_queue", "staffed_schedule", "announcements", "action_queue", "upcoming_services", "recommended", "readiness", "schedule"]);
+  const order = role === "interpreter" ? ["hero","next_work","schedule","readiness","metrics","recommended","announcements","widgets"] : role === "client" ? ["hero","next_service","action_queue","metrics","upcoming_services","announcements","widgets"] : ["hero","decision_queue","staffed_schedule","metrics","priority_services","announcements","widgets"];
+  const keys = orderedLayoutKeys(role, "home", layout?.home_order?.length ? layout.home_order : order).filter((key) => sections[key] && !hidden.has(key));
+  const compact = new Set(["next_work","next_service","decision_queue", "staffed_schedule", "announcements", "action_queue", "upcoming_services", "recommended", "readiness", "schedule"]);
   const pairs = {};
   for (let index = 0; index < keys.length - 1; index += 1) {
     if (compact.has(keys[index]) && compact.has(keys[index + 1])) {
@@ -97,6 +107,7 @@ function DashboardSections({ role, layout, sections }) {
 }
 
 function AdminHome({ workspace, app, v2, actions, layout }) {
+  const SNAPSHOT_NOW = usePortalNow();
   const assignments = app?.assignments || workspace.admin?.assignments || [];
   const active = assignments.filter((item) => !["cancelled", "closed", "paid"].includes(item.lifecycle_status));
   const upcoming = active.filter((item) => new Date(item.start_at).getTime() >= SNAPSHOT_NOW).sort((a, b) => new Date(a.start_at) - new Date(b.start_at));
@@ -118,7 +129,7 @@ function AdminHome({ workspace, app, v2, actions, layout }) {
   const statusText = queue.length ? `${queue.length} priority item${queue.length === 1 ? "" : "s"} need a decision.` : "All operational queues are clear.";
 
   const sections = {
-    hero: <Hero title="Operations overview" text={statusText} actions={<><Action tone="gold" onClick={() => actions.go("assignments")}>View operations</Action><Action onClick={() => actions.go("communications")}>Communications</Action></>} />,
+    hero: <Hero title={workspace.user?.firstName ? `Welcome back, ${workspace.user.firstName}` : "Operations overview"} text={statusText} actions={<><NewAssignmentControl clients={workspace.admin?.clients || []} actions={actions} /><Action onClick={() => actions.go("communications")}>Communications</Action></>} />,
     metrics: <div className="mls-home-metrics grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <Metric icon={Users} name="Need staffing" value={unstaffed.length} note="Assignments without a team" color="#be123c" onClick={() => actions.go("assignments")} />
       <Metric icon={CircleDollarSign} name="Financial reviews" value={financeReviews} note="Time and expenses submitted" color="#1d4ed8" onClick={() => actions.go("finance")} />
@@ -141,6 +152,7 @@ function AdminHome({ workspace, app, v2, actions, layout }) {
 }
 
 function ClientHome({ workspace, app, v2, actions, layout }) {
+  const SNAPSHOT_NOW = usePortalNow();
   const assignments = app?.assignments || workspace.client?.assignments || [];
   const upcoming = assignments.filter((item) => new Date(item.start_at).getTime() >= SNAPSHOT_NOW && !["cancelled", "closed"].includes(item.lifecycle_status)).sort((a, b) => new Date(a.start_at) - new Date(b.start_at));
   const quotes = (v2?.quotes || []).filter((item) => item.status === "sent");
@@ -156,7 +168,7 @@ function ClientHome({ workspace, app, v2, actions, layout }) {
   ];
 
   const sections = {
-    hero: <Hero title={workspace.user?.firstName ? `Welcome back, ${workspace.user.firstName}` : "Your services"} text={queue.length ? `${queue.length} item${queue.length === 1 ? " needs" : "s need"} your attention.` : "You’re caught up."} actions={<><Action tone="gold" onClick={actions.openRequest}>Request an interpreter</Action><Action onClick={() => actions.go("communications")}>Message MLS</Action></>} />,
+    hero: <Hero title={workspace.user?.firstName ? `Welcome back, ${workspace.user.firstName}` : "Your services"} text={queue.length ? `${queue.length} item${queue.length === 1 ? " needs" : "s need"} your attention.` : "You’re caught up."} actions={<><Action tone="gold" onClick={actions.openRequest}>Request services</Action><Action onClick={() => actions.go("communications")}>Message MLS</Action></>} />,
     metrics: <div className="mls-home-metrics grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <Metric icon={ClipboardCheck} name="Needs action" value={queue.length} note="Approvals, files, or billing" color="#be123c" onClick={() => actions.go("requests")} />
       <Metric icon={CalendarDays} name="Upcoming services" value={upcoming.length} note="Confirmed and in progress" onClick={() => actions.go("assignments")} />
@@ -181,6 +193,7 @@ function ClientHome({ workspace, app, v2, actions, layout }) {
 function InterpreterHome({ workspace, operations, app, v2, actions, identityName, layout }) {
   const displayName = portalDisplayName({ role: "interpreter", workspace, fallbackName: identityName });
   const firstName = firstNameFromDisplayName(displayName);
+  const SNAPSHOT_NOW = usePortalNow();
   const assignments = app?.assignments || [];
   const upcoming = assignments.filter((item) => new Date(item.start_at).getTime() >= SNAPSHOT_NOW && !["cancelled", "closed"].includes(item.lifecycle_status)).sort((a, b) => new Date(a.start_at) - new Date(b.start_at));
   const opportunities = operations?.opportunities || [];
@@ -205,12 +218,12 @@ function InterpreterHome({ workspace, operations, app, v2, actions, identityName
   const nextAssignment = upcoming[0];
 
   const sections = {
-    hero: <Hero title={`Welcome back${firstName ? `, ${firstName}` : ""}`} text={tasks.length ? <button type="button" onClick={tasks[0].onClick} className="rounded-md text-left font-bold text-white underline decoration-white/40 underline-offset-4 transition hover:decoration-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70">{tasks.length} readiness task{tasks.length === 1 ? " needs" : "s need"} attention.</button> : "You’re assignment-ready."} actions={<><Action tone="gold" onClick={() => actions.go("work")}>Browse work</Action><Action onClick={() => actions.go("schedule")}>Update availability</Action></>} />,
+    hero: <Hero title={`Welcome back${firstName ? `, ${firstName}` : ""}`} text={tasks.length ? <button type="button" onClick={tasks[0].onClick} className="text-left underline underline-offset-4">{tasks.length} readiness task{tasks.length === 1 ? " needs" : "s need"} attention.</button> : "You’re assignment-ready."} actions={<><Action tone="gold" onClick={() => actions.go("work")}>Browse work</Action><Action onClick={() => actions.go("schedule")}>Update availability</Action></>} />,
     metrics: <div className="mls-home-metrics grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <Metric icon={CalendarDays} name="Assigned work" value={upcoming.length} note={nextAssignment ? `Next: ${formatDate(nextAssignment.start_at, { month: "short", day: "numeric" })}` : "No upcoming assignments"} onClick={() => actions.go("work")} />
       <Metric icon={Sparkles} name="Recommended" value={opportunities.length} note="Open assignments matched to you" color="#4338ca" onClick={() => actions.go("work")} />
       <Metric icon={ClipboardCheck} name="Readiness tasks" value={tasks.length} note={tasks.length ? "Open the next item needing attention" : "You’re assignment-ready"} color={tasks.length ? "#be123c" : "#15803d"} onClick={tasks.length ? tasks[0].onClick : undefined} />
-      <Metric icon={CircleDollarSign} name="Payment activity" value={payments.length} note="Ready or processing" color="#15803d" onClick={() => actions.go("payments")} />
+      <Metric icon={CircleDollarSign} name="Payment activity" value={formatMoney(payments.reduce((sum,payment)=>sum+Number(payment.contractor_payment_amount || 0),0))} note={`${payments.length} pending payments`} color="#15803d" onClick={() => actions.go("payments")} />
     </div>,
     widgets: layout?.enabled_widgets?.length ? <PortalWidgets layout={layout} /> : null,
     next_work: nextAssignment ? <section><SectionHeader title="Next service" /><div className="mt-4"><InterpreterWorkCard assignment={nextAssignment} records={recordsForAssignment(v2, nextAssignment.id)} onOpen={actions.openAssignment} onTimePay={() => actions.go("payments")} /></div></section> : null,
@@ -224,7 +237,7 @@ function InterpreterHome({ workspace, operations, app, v2, actions, identityName
         </Card> : null,
     schedule: <Card>
           <SectionHeader title="Your schedule" action={<ViewAll onClick={() => actions.go("work")} />} />
-          <div className="mls-home-list mt-5 space-y-3">{upcoming.slice(0, 4).map((item) => <ScheduleItem key={item.id} assignment={item} onClick={() => actions.openAssignment(item)} />)}{!upcoming.length && <CompactEmpty icon={CalendarDays} title="No assigned work" />}</div>
+          <Week items={assignments.filter(item=>!["cancelled","closed"].includes(item.lifecycle_status))} open={actions.openAssignment}/>
         </Card>,
     announcements: <Announcements items={v2?.announcements} actions={actions} />,
   };

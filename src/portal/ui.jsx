@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import { isValidElement, useEffect, useId, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -6,7 +7,7 @@ import {
 } from "lucide-react";
 import { useCardCustomization, useLongPress } from "./CardCustomization";
 import { formatInPortalTimeZone } from "./timezones";
-import { readableText } from "./themeContrast";
+
 
 export const BRAND = {
   burgundy: "#721100",
@@ -209,10 +210,10 @@ export function Card({ children, className = "", hover = false, onClick, customi
   );
 }
 
-export function Metric({ icon: Icon, name, value, note, color = BRAND.burgundy, onClick }) {
+export function Metric({ icon: Icon, name, value, note, onClick }) {
   return (
     <Card customizationKey={`metric-${name}`} onClick={onClick} hover={Boolean(onClick)} className={cx("mls-metric-card", onClick ? "cursor-pointer" : "cursor-default")}>
-      <div className="mls-metric-inner"><div className="mls-metric-top"><p className="mls-metric-label text-slate-600">{name}</p><span className="mls-metric-icon flex shrink-0 items-center justify-center rounded-xl" style={{ background: `color-mix(in srgb, ${color} 13%, var(--mls-portal-surface, white))`, color: readableText(color) === "#ffffff" ? color : "#995000" }}><Icon size={19} /></span></div><p className="mls-metric-value text-slate-950">{value}</p>{note && <p className="mls-metric-note text-slate-500">{note}</p>}</div>
+      <div className="mls-metric-inner"><div className="mls-metric-top"><p className="mls-metric-label text-slate-600">{name}</p><span className="mls-metric-icon flex shrink-0 items-center justify-center rounded-xl" style={{ background: "var(--mls-portal-subtle)", color: "var(--mls-portal-action-text)" }}><Icon size={19} /></span></div><p key={String(value)} className="mls-metric-value text-slate-950">{value}</p>{note && <p className="mls-metric-note text-slate-500">{note}</p>}</div>
     </Card>
   );
 }
@@ -260,7 +261,8 @@ export function EmptyState({ icon: Icon = FileText, title, text, action }) {
   );
 }
 
-export function Modal({ open, close, title, children, wide = false, subtitle }) {
+export function Modal({ open, close, title, children, wide = false, center = false, subtitle }) {
+  const [target,setTarget] = useState(null);
   const titleId = useId();
   const dialogRef = useRef(null);
   const closeRef = useRef(close);
@@ -268,8 +270,9 @@ export function Modal({ open, close, title, children, wide = false, subtitle }) 
   useEffect(() => {
     if (!open) return;
     const previous = document.activeElement;
+
     const dialog = dialogRef.current;
-    const frame = requestAnimationFrame(() => dialog?.querySelector("button")?.focus());
+    const frame = requestAnimationFrame(() => (dialog?.querySelector("[data-initial-focus]") || dialog?.querySelector("button"))?.focus());
     const onKey = (event) => {
       // Only the topmost open dialog handles keys.
       const dialogs = document.querySelectorAll(".mls-modal-surface[role=dialog]");
@@ -283,18 +286,19 @@ export function Modal({ open, close, title, children, wide = false, subtitle }) 
       }
     };
     document.addEventListener("keydown", onKey);
-    return () => { cancelAnimationFrame(frame); document.removeEventListener("keydown", onKey); if (previous?.isConnected) previous.focus(); };
-  }, [open]);
-  return (
+    return () => { cancelAnimationFrame(frame); document.removeEventListener("keydown", onKey); if (previous?.isConnected) previous.focus({preventScroll:true}); };
+  }, [open,target]);
+  const panel = (
     <AnimatePresence>
-      {open && <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[120] flex items-end justify-center bg-[#1c100c]/70 p-0 backdrop-blur-sm sm:items-center sm:p-3 md:p-5" onMouseDown={(event) => event.target === event.currentTarget && close()}>
-        <motion.div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={titleId} initial={{ y: 24, opacity: 0, scale: 0.98 }} animate={{ y: 0, opacity: 1, scale: 1 }} exit={{ y: 18, opacity: 0, scale: 0.99 }} transition={{ type: "spring", stiffness: 260, damping: 24 }} className={cx("mls-modal-surface max-h-[96dvh] min-w-0 w-full max-w-[100vw] overflow-x-hidden overflow-y-auto rounded-t-[1.5rem] bg-[#f8f5f1] pb-[env(safe-area-inset-bottom)] shadow-2xl sm:max-h-[94vh] sm:max-w-[calc(100vw-1.5rem)] sm:rounded-[2rem]", wide ? "sm:w-full sm:max-w-6xl" : "sm:w-full sm:max-w-3xl")}>
+      {open && <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} data-drawer={!center} className="fixed inset-0 z-[120] flex items-end justify-center bg-[#1c100c]/70 p-0 backdrop-blur-sm sm:items-center sm:p-3 md:p-5" onMouseDown={(event) => event.target === event.currentTarget && close()}>
+        <motion.div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={titleId} initial={{ x: center ? 0 : "100%", opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: center ? 0 : "100%", opacity: 0 }} transition={{ duration: .21, ease: "easeOut" }} className={cx("mls-modal-surface max-h-[96dvh] min-w-0 w-full max-w-[100vw] overflow-x-hidden overflow-y-auto rounded-t-[1.5rem] bg-[#f8f5f1] pb-[env(safe-area-inset-bottom)] shadow-2xl sm:max-h-[94vh] sm:max-w-[calc(100vw-1.5rem)] sm:rounded-[2rem]", wide ? "sm:w-full sm:max-w-6xl" : "sm:w-full sm:max-w-3xl")}>
           <div className="mls-modal-header sticky top-0 z-20 flex items-start justify-between gap-3 border-b border-black/5 bg-[#f8f5f1]/95 px-4 py-4 backdrop-blur sm:px-5 sm:py-5 md:px-7"><div className="min-w-0"><h2 id={titleId} className="text-xl font-bold text-slate-950 sm:text-2xl">{title}</h2>{subtitle && <p className="mt-1 text-sm text-slate-500">{subtitle}</p>}</div><button type="button" onClick={close} aria-label="Close dialog" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-slate-500 shadow"><X size={18} /></button></div>
           <div className="p-4 sm:p-5 md:p-8">{children}</div>
         </motion.div>
       </motion.div>}
     </AnimatePresence>
   );
+  return <><span hidden ref={node=>{if(node) setTarget(node.closest(".mls-portal-theme") || document.body)}}/>{target && createPortal(panel,target)}</>;
 }
 
 export function DocumentCard({ type, title, document, request, busy, upload, open, remove, readOnly = false }) {

@@ -2,7 +2,7 @@ import { assignmentLocationErrors, locationFields, locationReview, locationServi
 import { videoPhoneError, normalizeContactNumbers } from "../lib/phoneFormatting.js";
 import PhoneInput from "./PhoneInput";
 import { ChoiceChecklist, ChoiceRadio, LANGUAGE_OPTIONS } from "../portal/ChoiceControls";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import TimeZoneSelect from "../portal/TimeZoneSelect";
 import { getPortalTimeZone, timeZoneAbbreviation, timeZoneLabel } from "../portal/timezones";
 import {
@@ -77,7 +77,7 @@ function ReviewItem({ label, value, palette }) {
 
 export default function ExistingClientInterpreterRequestForm({
   palette = defaultPalette,
-  initialValues,
+  initialValues, savedDraft, saveDraft,
   onSubmitRequest,
   submitLabel = "Submit Request",
   successTitle = "Request Submitted",
@@ -92,11 +92,21 @@ export default function ExistingClientInterpreterRequestForm({
     communicationStyles: Array.isArray(initialValues?.communicationStyles) ? initialValues.communicationStyles : [],
     additionalConsiderations: Array.isArray(initialValues?.additionalConsiderations) ? initialValues.additionalConsiderations : [],
   }), [initialValues]);
-  const [step, setStep] = useState(1);
-  const [formData, setFormData] = useState(initial);
+  const [step, setStep] = useState(savedDraft?.step || 1);
+  const [formData, setFormData] = useState(savedDraft?.formData || initial);
   const [errors, setErrors] = useState({});
   const [submitted, setSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const start = useRef(null);
+  const [initialData,setInitialData] = useState(formData);
+  const dirty = formData !== initialData || Boolean(savedDraft);
+  useEffect(()=>{
+    if(!submitted && dirty && saveDraft) saveDraft({step,formData});
+  },[step,formData,dirty,submitted,saveDraft]);
+  useEffect(()=>{
+    const drawer=start.current?.closest(".mls-modal-surface");
+    if(drawer) { drawer.scrollTop=0; start.current.focus({preventScroll:true}); }
+  },[step]);
   const [submitError, setSubmitError] = useState("");
   const inputClass = "w-full rounded-xl border bg-white px-4 py-3 text-sm outline-none transition focus:border-transparent focus:ring-2 form-input";
   const textareaClass = `${inputClass} min-h-24`;
@@ -204,6 +214,10 @@ export default function ExistingClientInterpreterRequestForm({
   if (submitted) return <section className="mx-auto max-w-4xl px-1 py-8 md:px-4"><div className="rounded-[2rem] border bg-white p-8 text-center shadow-sm" style={{ borderColor: p.border }}><div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full text-2xl" style={{ backgroundColor: p.softGray, color: p.brandText }}>✓</div><h1 className="text-3xl font-bold" style={{ color: p.charcoal }}>{successTitle}</h1><p className="mx-auto mt-4 max-w-2xl text-sm leading-6" style={{ color: p.charcoal }}>{successMessage}</p></div></section>;
 
   return <div className="mx-auto max-w-5xl space-y-6">
+    <div ref={start} tabIndex={-1} key={step} className="desk-step">
+      <progress className="w-full" aria-label="Request progress" value={step} max={5}/>
+      {saveDraft && dirty && <div className="desk-options"><span role="status">Draft kept until you reload or leave this portal.</span><button type="button" onClick={()=>{if(window.confirm("Discard this request draft?")){setInitialData(initial);saveDraft(null);setFormData(initial);setErrors({});setSubmitError("");setStep(1)}}}>Discard draft</button></div>}
+    </div>
     <div className="rounded-[1.5rem] border border-emerald-200 bg-emerald-50 p-4"><p className="text-sm font-bold text-emerald-950">Using saved client profile</p><p className="mt-1 text-xs leading-5 text-emerald-800">Contact, billing, and saved communication preferences were filled from this client’s MLS profile. Complete only the assignment-specific sections below.</p></div>
 
     {step === 1 && <SectionCard step={1} title="Assignment Details" subtitle="Include the core details needed to review availability and fit." palette={p}><div className="grid gap-5 md:grid-cols-2">{renderInput("videoPhoneNumber", "Video Phone Number (optional)", "tel")}{renderSelect("preferredContact", "Preferred contact method", ["Email", "Phone", "Text", "Video Phone"])}{renderSelect("serviceNeeded", "Service Needed", serviceOptions)}{renderSelect("setting", "Setting", settingOptions)}{formData.setting === "Other" ? renderInput("settingOther", "Describe the Other Setting", "text", "Describe the community, event, or environment") : null}{renderInput("assignmentDate", "Assignment Date", "date")}{renderInput("startTime", `Start Time · ${timeZoneAbbreviation(formData.timeZone)}`, "time")}{renderInput("endTime", `End Time · ${timeZoneAbbreviation(formData.timeZone)}`, "time")}<div><label className={labelClass} style={{ color: p.charcoal }} htmlFor="timeZone">Time Zone</label><TimeZoneSelect value={formData.timeZone} onChange={(value) => setField("timeZone", value)} className={inputClass} /><ErrorText errors={errors} name="timeZone" /></div><div><p className={labelClass} style={{ color: p.charcoal }}>Estimated Duration</p><div className="rounded-xl border bg-white px-4 py-3 text-sm" style={{ borderColor: p.border, color: p.charcoal }}>{derivedDuration || "Enter start and end time"}</div></div></div><div className="mt-5 grid gap-5 md:grid-cols-2">{locationFields(formData.serviceNeeded).map(({name,label,options,type,placeholder,autoComplete,readOnly,value,inputMode,maxLength,required,help})=><div key={name} className={type==="url"?"md:col-span-2":undefined}><label className={labelClass} style={{color:p.charcoal}} htmlFor={name}>{label}{required?" *":""}</label>{options?<select id={name} name={name} className={inputClass} value={formData[name]||""} required={required} autoComplete={autoComplete} onChange={e=>setField(name,e.target.value)}><option value="">Select a state</option>{options.map(option=><option key={option}>{option}</option>)}</select>:<input id={name} name={name} type={type||"text"} className={inputClass} value={value??formData[name]??""} onChange={e=>setField(name,e.target.value)} placeholder={placeholder} required={required} readOnly={readOnly} autoComplete={autoComplete} inputMode={inputMode} maxLength={maxLength}/>} {help&&<p className="mt-2 text-xs">{help}</p>}<ErrorText errors={errors} name={name}/></div>)}</div></SectionCard>}
@@ -216,6 +230,6 @@ export default function ExistingClientInterpreterRequestForm({
 
     {step === 5 && <SectionCard step={5} title="Review & Submit" subtitle="Review the request before submitting. MLS will follow up after reviewing the details." palette={p}><dl className="grid gap-4 md:grid-cols-2"><ReviewItem label="Requester" value={formData.fullName} palette={p} /><ReviewItem label="Organization" value={formData.organizationName} palette={p} /><ReviewItem label="Contact Email" value={formData.contactEmail || formData.emailCapture} palette={p} /><ReviewItem label="Phone" value={formData.phoneNumber} palette={p} /><ReviewItem label="Video Phone Number" value={formData.videoPhoneNumber} palette={p} /><ReviewItem label="Preferred contact method" value={formData.preferredContact} palette={p} /><ReviewItem label="Service" value={formData.serviceNeeded} palette={p} /><ReviewItem label="Setting" value={formData.setting === "Other" ? `Other: ${formData.settingOther}` : formData.setting} palette={p} /><ReviewItem label="Date" value={formData.assignmentDate} palette={p} /><ReviewItem label="Time" value={`${to12Hour(formData.startTime) || "—"} – ${to12Hour(formData.endTime) || "—"} · ${timeZoneLabel(formData.timeZone)}`} palette={p} /><ReviewItem label="Duration" value={derivedDuration} palette={p} /><ReviewItem label={formData.serviceNeeded==="In-Person Interpreting"?"Assignment address":formData.serviceNeeded==="Video Remote Interpreting"?"Virtual meeting link":"Delivery details"} value={locationReview(formData)} palette={p} /><ReviewItem label="Communication Styles" value={Array.isArray(formData.communicationStyles) ? formData.communicationStyles.join(", ") : formData.communicationStyles} palette={p} /><ReviewItem label="Description" value={formData.assignmentDescription} palette={p} /></dl>{submitError ? <p className="mt-5 rounded-2xl border px-4 py-3 text-sm font-semibold form-error">{submitError}</p> : null}</SectionCard>}
 
-    <div className="flex flex-col gap-3 rounded-[1.5rem] border bg-white p-4 sm:flex-row sm:items-center sm:justify-between" style={{ borderColor: p.border }}><div className="text-sm font-semibold" style={{ color: p.charcoal }}>Progress: Step {step} of 5</div><div className="flex gap-3">{step > 1 ? <button type="button" onClick={() => setStep((current) => current - 1)} className="rounded-full border px-5 py-3 text-sm font-bold" style={{ borderColor: p.border, color: p.charcoal }}>Back</button> : null}{step < 5 ? <button type="button" onClick={() => validateStep(step) && setStep((current) => current + 1)} className="rounded-full px-5 py-3 text-sm font-bold text-white" style={{ backgroundColor: p.burgundy }}>Continue</button> : <button type="button" onClick={handleSubmit} disabled={isSubmitting} className="rounded-full px-5 py-3 text-sm font-bold text-white disabled:opacity-60" style={{ backgroundColor: p.burgundy }}>{isSubmitting ? "Submitting..." : submitLabel}</button>}</div></div>
+    <div className="desk-actions flex flex-col gap-3 rounded-[1.5rem] border bg-white p-4 sm:flex-row sm:items-center sm:justify-between" style={{ borderColor: p.border }}><div className="text-sm font-semibold" style={{ color: p.charcoal }}>Progress: Step {step} of 5</div><div className="flex gap-3">{step > 1 ? <button type="button" onClick={() => setStep((current) => current - 1)} className="rounded-full border px-5 py-3 text-sm font-bold" style={{ borderColor: p.border, color: p.charcoal }}>Back</button> : null}{step < 5 ? <button type="button" onClick={() => validateStep(step) && setStep((current) => current + 1)} className="rounded-full px-5 py-3 text-sm font-bold text-white" style={{ backgroundColor: p.burgundy }}>Continue</button> : <button type="button" onClick={handleSubmit} disabled={isSubmitting} className="rounded-full px-5 py-3 text-sm font-bold text-white disabled:opacity-60" style={{ backgroundColor: p.burgundy }}>{isSubmitting ? "Submitting..." : submitLabel}</button>}</div></div>
   </div>;
 }

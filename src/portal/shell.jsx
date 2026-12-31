@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import "./portalStyles";
+import { WorkspaceSearch } from "./WorkspaceTools";
+import { PanelLeft, Search } from "lucide-react";
 import usePortalRelease from "./usePortalRelease";
 import { AnimatePresence, motion, MotionConfig } from "framer-motion";
 import {
@@ -79,7 +81,7 @@ function NavButton({ item, active, onClick, accent, accentInk, onAccent, onSideb
     <button
       ref={buttonRef}
       type="button"
-      data-nav-key={value}
+      data-nav-key={value} aria-label={label} title={label}
       aria-current={active ? "page" : undefined}
       onClick={activate}
       {...(!editing ? longPress.handlers : {})}
@@ -131,7 +133,9 @@ function pageBackground(personalization, theme, dark) {
   return "linear-gradient(155deg, #fbf8f4 0%, #f5f0eb 100%)";
 }
 
-function AppShellContent({ role, section, setSection, user, personalization, accountName, unread = 0, navBadges = {}, refreshing, refresh, timeZone, onTimeZoneChange, savingTimeZone = false, children, overlays, reviewOnly = false }) {
+function AppShellContent({ searchData, role, section, setSection, user, personalization, accountName, unread = 0, navBadges = {}, refreshing, refresh, timeZone, onTimeZoneChange, savingTimeZone = false, children, overlays, reviewOnly = false }) {
+  const [collapsed,setCollapsed] = useState(false);
+  const [searching,setSearching] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const updateAvailable = usePortalRelease(!reviewOnly);
   const drawerRef = useRef(null);
@@ -180,7 +184,11 @@ function AppShellContent({ role, section, setSection, user, personalization, acc
     return orderedLayoutKeys(role, "nav", customization.navOrder).map((key) => byKey.get(key)).filter(Boolean);
   }, [customization.navOrder, defaultNavigation, role]);
   const active = navigation.find(([value]) => value === section) || (section === "notifications" ? ["notifications", "Notifications", Bell] : navigation[0]);
-  const mobileNavigation = useMemo(() => navigation.slice(0, 4), [navigation]);
+  const mobileNavigation = useMemo(() => {
+    if (customization.navOrder?.length || customization.navigationEditing) return navigation.slice(0,4);
+    const keys = role === "admin" ? ["home","assignments","people","communications"] : role === "client" ? ["home","requests","assignments","communications"] : ["home","work","schedule","communications"];
+    return keys.map(key=>navigation.find(item=>item[0]===key)).filter(Boolean);
+  }, [navigation,role,customization.navOrder,customization.navigationEditing]);
   const theme = portalThemeTokens(personalization);
   const { primary, accent } = theme;
   const clerkAccountName = user?.firstName ? [user.firstName, user.lastName].filter(Boolean).join(" ") : "";
@@ -252,13 +260,15 @@ function AppShellContent({ role, section, setSection, user, personalization, acc
     >
       <a className="mls-portal-skip" href="#mls-workspace-content">Skip to workspace content</a>
       <div className="mls-portal-ambient pointer-events-none fixed inset-0" aria-hidden="true" />
-      <div className="mls-portal-frame relative grid min-h-[100dvh] lg:grid-cols-[248px_minmax(0,1fr)]" inert={mobileOpen || undefined}>
+      <div data-collapsed={collapsed && !customization.navigationEditing} className="mls-portal-frame relative grid min-h-[100dvh] lg:grid-cols-[248px_minmax(0,1fr)]" inert={mobileOpen || undefined}>
         <aside className="mls-portal-sidebar sticky top-0 hidden h-[100dvh] flex-col overflow-hidden lg:flex" style={{ backgroundColor: theme.sidebar, color: theme.onSidebar }}>{sidebar}</aside>
         <div className="mls-shell-content min-w-0">
           <header className="mls-portal-header sticky top-0 z-50 border-b px-3 pb-2.5 backdrop-blur-xl sm:px-4 sm:pb-3 lg:px-7">
             <div className="flex items-center gap-2 sm:gap-3">
               <button type="button" onClick={(event) => { drawerTriggerRef.current = event.currentTarget; setMobileOpen(true); }} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl lg:hidden" style={{ backgroundColor: theme.sidebar, color: theme.onSidebar }} aria-label="Open navigation" aria-expanded={mobileOpen}><Menu size={20} /></button>
+              <button type="button" className="hidden lg:grid place-items-center size-11 shrink-0" aria-label={collapsed?"Expand sidebar":"Collapse sidebar"} aria-expanded={!collapsed} onClick={()=>setCollapsed(!collapsed)}><PanelLeft size={19}/></button>
               <div className="mls-header-location min-w-0 flex-1"><p className="mls-header-role">{pretty(role)} portal</p><p className="mls-header-title truncate">{active?.[1] || "MLS"}</p></div>
+              <button type="button" className="desk-search" aria-label="Search workspace" onClick={()=>setSearching(true)}><Search size={18}/><span className="hidden xl:inline">Search workspace</span></button>
               <div className="mls-header-control ml-auto flex shrink-0 items-center gap-1.5 rounded-xl border bg-white p-1.5 sm:gap-2">
                 <Clock3 size={16} className="ml-1 shrink-0" style={{ color: theme.primaryInk }} />
                 <span className="relative whitespace-nowrap px-1 text-[10px] font-black text-slate-500 sm:hidden">
@@ -277,7 +287,7 @@ function AppShellContent({ role, section, setSection, user, personalization, acc
           {updateAvailable && <div className="mls-release-notice" role="status"><span>A new MLS Portal version is available. Save any unfinished work before reloading.</span><button type="button" onClick={() => window.location.reload()}>Reload portal</button></div>}
           <main id="mls-workspace-content" tabIndex={-1} data-card-size={cardSize} data-card-shape={cardShape} className="mls-portal-content relative min-w-0 max-w-full p-3 sm:p-4 md:p-6 lg:p-7">
             <AnimatePresence mode="wait">
-              <motion.div key={`${role}-${section}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.12 }}>{children}</motion.div>
+              <motion.div key={`${role}-${section}`} initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.14 }}>{children}</motion.div>
             </AnimatePresence>
           </main>
         </div>
@@ -299,6 +309,7 @@ function AppShellContent({ role, section, setSection, user, personalization, acc
         <button type="button" aria-label="More navigation" aria-expanded={mobileOpen} onClick={(event) => { drawerTriggerRef.current = event.currentTarget; setMobileOpen(true); }} className={cx("mls-mobile-more relative flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5", section !== "notifications" && !mobileNavigation.some((item) => item[0] === section) && "mls-mobile-more-active")}><Menu size={20} /><span className="w-full truncate text-center text-[10px] font-bold leading-tight">More</span></button>
       </nav>
 
+      <WorkspaceSearch open={searching} setOpen={setSearching} navigation={navigation} navigate={navigate} role={role} data={searchData}/>
       {overlays}
 
       {customization.cardEditing && <div className="mls-card-edit-toolbar fixed inset-x-3 z-[100] mx-auto flex max-w-xl items-center justify-between gap-3 rounded-2xl border border-black/10 bg-white/95 p-3 text-slate-800 shadow-2xl backdrop-blur-xl" style={{ bottom: "calc(5.8rem + env(safe-area-inset-bottom))" }}><div className="min-w-0"><p className="truncate text-sm font-black">Editing page cards</p><p className="truncate text-[10px] text-slate-500">Drag the grip. Tap S, M, or L to resize.</p>{customization.saveError && <p className="mt-1 truncate text-[10px] font-bold text-rose-700">{customization.saveError}</p>}</div><button type="button" onClick={customization.stopCardEditing} className="inline-flex min-h-10 shrink-0 items-center gap-1 rounded-xl bg-[#721100] px-4 text-xs font-black text-white"><Check size={14} />{customization.saving ? "Saving…" : "Done"}</button></div>}

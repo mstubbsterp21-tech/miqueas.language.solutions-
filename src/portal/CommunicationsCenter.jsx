@@ -23,8 +23,8 @@ import {
   X,
 } from "lucide-react";
 import { createPortalSupabaseClient } from "../lib/supabaseClient";
-import { Badge, Card, EmptyState, Hero, INPUT, SectionHeader, cx, formatDate, pretty } from "./ui";
-import { getPortalTimeZone, timeZoneAbbreviation, zonedDateTimeToUtc } from "./timezones";
+import { Modal, Badge, Card, EmptyState, Hero, INPUT, SectionHeader, cx, formatDate, pretty } from "./ui";
+import { zonedInputValue, getPortalTimeZone, timeZoneAbbreviation, zonedDateTimeToUtc } from "./timezones";
 
 const EMPTY_ANNOUNCEMENT = { title: "", body: "", audiences: ["interpreter"], expiresAt: "" };
 const audienceOptions = [["interpreter", "Interpreters"], ["client", "Clients"], ["admin", "Other admins"]];
@@ -385,7 +385,13 @@ function MentionComposer({ value, onChange, members, currentUserId, mentionIds, 
   );
 }
 
-export default function CommunicationsCenter({ workspace, onRefresh }) {
+function serviceRef(assignment) {
+  return "[Service "+String(assignment.id).slice(0,12)+"]";
+}
+export default function CommunicationsCenter({ workspace, onRefresh, assignments=[], openAssignment }) {
+  const [search,setSearch]=useState("");
+  const [threadSearch,setThreadSearch]=useState("");
+  const [preview,setPreview]=useState(null);
   const { session } = useSession();
   const storage = useMemo(() => createPortalSupabaseClient(null), []);
   const loadSequence = useRef(0);
@@ -471,11 +477,16 @@ export default function CommunicationsCenter({ workspace, onRefresh }) {
     setMentionIds([]);
     setMessageFiles([]);
     setEditingTitle(false);
+    setThreadSearch("");
+    setPreview(null);
   }, [selectedConversationId]);
 
   const conversations = data?.conversations || [];
   const selectedConversation = conversations.find((item) => item.id === selectedConversationId) || null;
   const conversationMessages = (data?.messages || []).filter((item) => item.conversation_id === selectedConversationId);
+  const matchingThreads = conversations.filter(c=>!search.trim() || c.displayTitle?.toLowerCase().includes(search.trim().toLowerCase()) ||
+    data?.messages?.some(m=>m.conversation_id===c.id && !m.isDeleted && m.body?.toLowerCase().includes(search.trim().toLowerCase())));
+  const messages = conversationMessages.filter(item=>!threadSearch.trim() || (!item.isDeleted && item.body?.toLowerCase().includes(threadSearch.trim().toLowerCase())));
   const newestMessageId = conversationMessages.at(-1)?.id;
   useEffect(() => {
     if (messageList.current) messageList.current.scrollTop = messageList.current.scrollHeight;
@@ -678,7 +689,9 @@ export default function CommunicationsCenter({ workspace, onRefresh }) {
   async function openAttachment(attachment) {
     try {
       const result = await request("openAttachment", "POST", { attachmentId: attachment.id });
-      window.open(result.url, "_blank", "noopener,noreferrer");
+      const name=attachment.file_name || attachment.fileName || "";
+      if (/^https:\/\//i.test(result.url) && /\.(png|jpe?g|webp|gif)$/i.test(name)) setPreview({url:result.url,name});
+      else window.open(result.url, "_blank", "noopener,noreferrer");
     } catch (actionError) {
       setError(actionError instanceof Error ? actionError.message : String(actionError));
     }
@@ -716,6 +729,7 @@ export default function CommunicationsCenter({ workspace, onRefresh }) {
 
   return (
     <div className="space-y-6">
+      <Modal center open={Boolean(preview)} title={preview?.name} close={()=>setPreview(null)}>{preview && <img className="max-h-[70vh] mx-auto object-contain" src={preview.url} alt={preview.name} referrerPolicy="no-referrer"/>}</Modal>
       <Hero
         title="Communications"
         actions={data?.role === "admin" ? (
@@ -797,8 +811,9 @@ export default function CommunicationsCenter({ workspace, onRefresh }) {
                 </div>
               )}
 
+              <input className="desk-field mt-3" type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Find conversations or messages" aria-label="Search conversations"/>
               <div className="mls-hide-scrollbar mt-5 max-h-[calc(100dvh-20rem)] space-y-2 overflow-y-auto lg:max-h-[510px]">
-                {conversations.map((conversation) => {
+                {matchingThreads.map((conversation) => {
                   const group = conversation.conversation_type === "group";
                   return (
                     <button
@@ -839,7 +854,7 @@ export default function CommunicationsCenter({ workspace, onRefresh }) {
                     </button>
                   );
                 })}
-                {!conversations.length && <EmptyState icon={Users} title="No conversations" />}
+                {!matchingThreads.length && <EmptyState icon={Users} title="No conversations" />}
               </div>
             </aside>
 
@@ -892,13 +907,18 @@ export default function CommunicationsCenter({ workspace, onRefresh }) {
                     )}
                   </header>
 
+                  <div className="px-3 py-2"><input type="search" className="desk-field" aria-label="Search this conversation" placeholder="Search this conversation" value={threadSearch} onChange={e=>setThreadSearch(e.target.value)}/></div>
                   <div ref={messageList} className="mls-hide-scrollbar max-h-[60dvh] min-h-0 flex-1 space-y-3 overflow-y-auto bg-[#faf8f6] p-3 sm:p-5" role="log" aria-label="Conversation messages">
-                    {conversationMessages.map((item) => {
+                    {messages.map((item,index) => {
+                      const date=zonedInputValue(item.created_at).slice(0,10);
+                      const linked=!item.isDeleted && assignments?.find(a=>a.id && item.body?.includes(serviceRef(a)));
                       const mine = item.sender_clerk_user_id === workspace.user?.id;
                       const sender = selectedConversation.members?.find((member) => member.clerk_user_id === item.sender_clerk_user_id);
                       const mentionedMe = item.mentions?.some((mention) => mention.mentioned_clerk_user_id === workspace.user?.id);
                       return (
-                        <div key={item.id} className={cx("flex", mine ? "justify-end" : "justify-start")}>
+                        <div key={item.id}>
+                        {(!index || zonedInputValue(messages[index-1].created_at).slice(0,10)!==date) && <p className="desk-date">{date}</p>}
+                        <div className={cx("flex", mine ? "justify-end" : "justify-start")}>
                           <div className={cx(
                             "min-w-0 max-w-[92%] break-words rounded-[1.35rem] px-4 py-3 text-sm shadow-sm sm:max-w-[86%]",
                             mine ? "rounded-br-md bg-[#721100] text-white" : "rounded-bl-md bg-white text-slate-700",
@@ -916,6 +936,7 @@ export default function CommunicationsCenter({ workspace, onRefresh }) {
                             {item.isDeleted
                               ? <p className={cx("italic", mine ? "text-white/70" : "text-slate-400")}>Message deleted</p>
                               : <MessageText body={item.body} mentions={item.mentions || []} mine={mine} />}
+                            {linked && openAssignment && <button type="button" className="py-2 font-semibold underline" onClick={()=>openAssignment(linked)}>{linked.service_type} · {formatDate(linked.start_at)}</button>}
                             {item.attachments?.length > 0 && (
                               <div className="mt-3 flex flex-wrap gap-2">
                                 {item.attachments.map((attachment) => (
@@ -924,15 +945,15 @@ export default function CommunicationsCenter({ workspace, onRefresh }) {
                               </div>
                             )}
                             <div className="mt-2 flex items-center justify-between gap-3">
-                              <p className={cx("text-[10px]", mine ? "text-white/55" : "text-slate-400")}>{formatDate(item.created_at)}</p>
+                              <p className={cx("text-[10px]", mine ? "text-white/55" : "text-slate-400")}>{formatDate(item.created_at)}{mine && !item.isDeleted && item.id ? (item.read_at ? " · Read" : " · Sent") : ""}</p>
                               {item.canDelete && <button type="button" disabled={saving} onClick={() => window.confirm("Delete this sent message? You can restore it for 10 minutes.") && messageAction("deleteDirectMessage", item.id, "Message deleted. Restore is available for 10 minutes.")} className={cx("inline-flex items-center gap-1 text-[10px] font-black", mine ? "text-white/75" : "text-rose-700")}><Trash2 size={11} /> Delete</button>}
                               {item.canRestore && <button type="button" disabled={saving} onClick={() => messageAction("restoreDirectMessage", item.id, "Message restored.")} className={cx("inline-flex items-center gap-1 text-[10px] font-black", mine ? "text-white" : "text-amber-800")}><Undo2 size={11} /> Restore</button>}
                             </div>
                           </div>
-                        </div>
+                        </div></div>
                       );
                     })}
-                    {!conversationMessages.length && <EmptyState icon={MessageSquare} title="No messages yet" />}
+                    {!messages.length && <EmptyState icon={MessageSquare} title="No messages yet" />}
                   </div>
 
                   <form onSubmit={sendDirectMessage} className="border-t border-slate-200 bg-white p-3 pb-[max(.75rem,env(safe-area-inset-bottom))] sm:p-4">
@@ -941,6 +962,10 @@ export default function CommunicationsCenter({ workspace, onRefresh }) {
                         <Button type="button" tone="soft" icon={Check} disabled={saving} onClick={markConversationRead}>Mark as read</Button>
                       </div>
                     )}
+                    {assignments?.length>0 && <select className="desk-field mb-2" aria-label="Insert service reference" disabled={saving} value="" onChange={event=>{
+                      const item=assignments.find(a=>String(a.id)===event.target.value);
+                      if(item) setMessage(previous=>previous+(!previous?"":" ")+serviceRef(item)+" ");
+                    }}><option value="">Insert service reference</option>{assignments.map(a=><option key={a.id} value={a.id}>{a.service_type} · {formatDate(a.start_at)}</option>)}</select>}
                     <UploadPicker files={messageFiles} setFiles={setMessageFiles} disabled={saving} />
                     <div className="mt-3 flex items-start gap-3">
                       <MentionComposer

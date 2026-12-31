@@ -1,3 +1,4 @@
+import { useCallback, useState } from "react";
 import {
   CourseForm, FeedbackForm,
   InviteUserForm,
@@ -18,11 +19,15 @@ export default function WorkflowModals({ controller, actions }) {
   } = controller;
   const client = workspace?.client?.profile || null;
 
+  // Keep request details only in the current signed-in workspace, never in browser storage.
+  const [drafts,setDrafts] = useState({});
+  const draftKey = JSON.stringify([workspace?.user?.id, client?.id, requestTemplateAssignment?.id || "new"]);
+  const saveDraft = useCallback(value=>setDrafts(previous=>({...previous,[draftKey]:value})),[draftKey]);
   return (
     <>
       <Modal open={modal === "request"} close={() => setModal("")} title={requestTemplateAssignment ? "Request this service again" : "Request an interpreter"} wide>
         {client
-          ? <PortalInterpreterRequestForm key={`${client.id || client.email}:${requestTemplateAssignment?.id || "new"}`} client={client} source={requestTemplateAssignment ? "client_portal_repeat" : "client_portal"} initialValues={requestTemplateAssignment ? initialValuesFromAssignment(requestTemplateAssignment, client) : undefined} submitLabel={requestTemplateAssignment ? "Submit repeated request" : "Submit request"} onSubmit={(assignment) => actions.createAssignment({ assignment })} />
+          ? <PortalInterpreterRequestForm key={`${client.id || client.email}:${requestTemplateAssignment?.id || "new"}`} savedDraft={drafts[draftKey]} saveDraft={saveDraft} client={client} source={requestTemplateAssignment ? "client_portal_repeat" : "client_portal"} initialValues={requestTemplateAssignment ? initialValuesFromAssignment(requestTemplateAssignment, client) : undefined} submitLabel={requestTemplateAssignment ? "Submit repeated request" : "Submit request"} onSubmit={(assignment) => actions.createAssignment({ assignment })} />
           : <div className="rounded-[1.5rem] border border-dashed border-slate-300 bg-slate-50 p-8 text-center text-sm font-bold text-slate-500">Complete your client profile before submitting an Interpreter Request.</div>}
       </Modal>
 

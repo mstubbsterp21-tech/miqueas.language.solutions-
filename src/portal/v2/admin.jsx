@@ -12,7 +12,7 @@ export default function AdminV2Workspace({ section, workspace, operations, app, 
   if (loading && !v2) return <LoadingPanel />;
   if (section === "home") return <AdminHomeV2 workspace={workspace} app={app} v2={v2} actions={actions} />;
   if (section === "assignments") return <AdminAssignmentsV2 workspace={workspace} app={app} v2={v2} actions={actions} />;
-  if (section === "communications") return <CommunicationsCenter workspace={workspace} onRefresh={actions.refreshPortal} />;
+  if (section === "communications") return <CommunicationsCenter assignments={app?.assignments} openAssignment={actions.openAssignment} workspace={workspace} onRefresh={actions.refreshPortal} />;
   if (section === "people") return <AdminPeopleV2 workspace={workspace} v2={v2} actions={actions} />;
   if (section === "finance") return <AdminFinanceV2 workspace={workspace} app={app} v2={v2} actions={actions} saving={saving} />;
   if (section === "compliance") return <AdminComplianceV2 workspace={workspace} operations={operations} v2={v2} actions={actions} saving={saving} />;

@@ -142,7 +142,7 @@ export default function ClientV2Workspace({ section, workspace, app, v2, loading
   if (section === "home") return <ClientHome workspace={workspace} app={app} v2={v2} actions={actions} />;
   if (section === "requests") return <ClientRequests workspace={workspace} app={app} v2={v2} actions={actions} saving={saving} />;
   if (section === "assignments") return <ClientAssignments workspace={workspace} app={app} actions={actions} />;
-  if (section === "communications") return <CommunicationsCenter workspace={workspace} onRefresh={actions.refreshPortal} />;
+  if (section === "communications") return <CommunicationsCenter assignments={app?.assignments} openAssignment={actions.openAssignment} workspace={workspace} onRefresh={actions.refreshPortal} />;
   if (section === "billing") return <ClientBilling v2={v2} actions={actions} />;
   return null;
 }

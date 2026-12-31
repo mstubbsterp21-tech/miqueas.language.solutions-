@@ -120,7 +120,7 @@ export default function MLSWebAppHub() {
 
   return <>
     <PortalRealtimeBridge topic={v2.data?.realtimeTopic} refresh={refreshAll} />
-    <AppShell role={role} section={activeSection} setSection={setSection} user={workspace.user} personalization={personalization} accountName={signedInName} layout={app.layout} unread={app.unreadCount || 0} navBadges={navBadges} refreshing={refreshing || v2.loading} refresh={refreshAll} timeZone={workspace.preferences?.timeZone} onTimeZoneChange={actions.saveTimeZone} savingTimeZone={savingTimeZone} overlays={<><ProfileModals controller={controller} v2={v2.data} profileActions={combinedActions} /><WorkflowModals controller={controller} actions={combinedActions} /><BidModal controller={controller} /></>}>
+    <AppShell searchData={{workspace,app,actions:combinedActions}} role={role} section={activeSection} setSection={setSection} user={workspace.user} personalization={personalization} accountName={signedInName} layout={app.layout} unread={app.unreadCount || 0} navBadges={navBadges} refreshing={refreshing || v2.loading} refresh={refreshAll} timeZone={workspace.preferences?.timeZone} onTimeZoneChange={actions.saveTimeZone} savingTimeZone={savingTimeZone} overlays={<><ProfileModals controller={controller} v2={v2.data} profileActions={combinedActions} /><WorkflowModals controller={controller} actions={combinedActions} /><BidModal controller={controller} /></>}>
       {message && <Toast message={message} dismiss={() => setMessage("")} />}
       {error && <Toast message={error} type="error" dismiss={() => setError("")} />}
       {v2.message && <Toast message={v2.message} dismiss={() => v2.setMessage("")} />}
@@ -141,7 +141,7 @@ export default function MLSWebAppHub() {
       {role === "client" && activeSection === "documents" && <ClientWorkspace section={activeSection} workspace={workspace} operations={operations} app={app} actions={combinedActions} busyDoc={busyDoc} />}
 
       {role === "interpreter" && ["work", "payments", "schedule"].includes(activeSection) && <InterpreterV2Workspace section={activeSection} workspace={workspace} operations={operations} app={app} v2={v2.data} loading={v2.loading} saving={v2.saving} actions={combinedActions} />}
-      {role === "interpreter" && activeSection === "communications" && <CommunicationsCenter workspace={workspace} onRefresh={refreshAll} />}
+      {role === "interpreter" && activeSection === "communications" && <CommunicationsCenter assignments={app?.assignments} openAssignment={combinedActions.openAssignment} workspace={workspace} onRefresh={refreshAll} />}
       {role === "interpreter" && activeSection === "profile" && <div className="space-y-6"><ProfileMessageShortcut profileType="interpreter" profile={workspace.interpreter?.profile || {}} selfService onNavigate={setSection} /><ProfileStudio profileType="interpreter" profile={workspace.interpreter?.profile || {}} customization={v2.data?.profileCustomization} actions={combinedActions} ownerId={workspace.interpreter?.profile?.id} /></div>}
       {role === "interpreter" && ["documents", "learning"].includes(activeSection) && <InterpreterWorkspace section={legacyInterpreterSection} workspace={workspace} operations={operations} app={app} actions={combinedActions} busyDoc={busyDoc} />}
     </AppShell>

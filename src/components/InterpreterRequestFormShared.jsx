@@ -165,8 +165,8 @@ export default function InterpreterRequestFormShared({
   useEffect(() => {
     const changed = previousView.current.step !== step || previousView.current.submitted !== submitted;
     previousView.current = { step, submitted };
-    if (publicUx && changed) stepFocusRef.current?.focus();
-  }, [step, submitted, publicUx]);
+    if ((publicUx || portalUx) && changed) stepFocusRef.current?.focus();
+  }, [step, submitted, publicUx, portalUx]);
 
   const inputClass = "w-full rounded-xl border bg-white px-4 py-3 text-sm outline-none transition focus:border-transparent focus:ring-2 form-input";
   const textareaClass = "w-full rounded-xl border bg-white px-4 py-3 text-sm outline-none transition focus:border-transparent focus:ring-2 form-input";
@@ -345,7 +345,7 @@ export default function InterpreterRequestFormShared({
 
   if (submitted) {
     return (
-      <section className="mx-auto max-w-4xl px-1 py-8 md:px-4" ref={publicUx ? stepFocusRef : null} tabIndex={publicUx ? -1 : undefined} aria-label={publicUx ? successTitle : undefined}>
+      <section className="mx-auto max-w-4xl px-1 py-8 md:px-4" ref={publicUx || portalUx ? stepFocusRef : null} tabIndex={publicUx || portalUx ? -1 : undefined} aria-label={publicUx ? successTitle : undefined}>
         <div className="rounded-[2rem] border bg-white p-8 text-center shadow-sm" style={{ borderColor: p.border }}>
           <div aria-hidden="true" className="mls-request-success mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full text-2xl" style={{ backgroundColor: p.softGray, color: p.brandText }}>✓</div>
           <h1 className="text-3xl font-bold" style={{ color: p.charcoal }}>{successTitle}</h1>
@@ -359,7 +359,7 @@ export default function InterpreterRequestFormShared({
   return (
     <div className="mx-auto max-w-5xl space-y-6" aria-busy={publicUx ? isSubmitting : undefined}>
       {publicUx && <div className="rounded-2xl border p-4" style={{ borderColor: p.border }}><div className="mb-2 flex items-center justify-between gap-3 text-sm font-bold" style={{ color: p.charcoal }}><span>Request progress</span><span>Step {step} of 7</span></div><progress aria-label="Request progress" className="mls-request-progress" value={step} max={7} /></div>}
-      <div key={step} ref={publicUx ? stepFocusRef : null} tabIndex={publicUx ? -1 : undefined} aria-label={publicUx ? `Request step ${step} of 7` : undefined} className={publicUx ? "mls-request-step scroll-mt-56" : undefined}>
+      <div key={step} ref={publicUx || portalUx ? stepFocusRef : null} tabIndex={publicUx || portalUx ? -1 : undefined} aria-label={publicUx ? `Request step ${step} of 7` : undefined} className={publicUx ? "mls-request-step scroll-mt-56" : undefined}>
       {step === 1 && <SectionCard step={1} title="Start Your Request" subtitle="Enter your email first so MLS can follow up if more details are needed." palette={p}>{renderInput("emailCapture", "Email Address", "email", "name@example.com")}</SectionCard>}
 
       {step === 2 && <SectionCard step={2} title="Contact & Billing Information" subtitle="Tell MLS who is requesting services and where billing should be directed." palette={p}>
@@ -398,7 +398,7 @@ export default function InterpreterRequestFormShared({
       </SectionCard>}
       </div>
 
-      <div className="flex flex-col gap-3 rounded-[1.5rem] border bg-white p-4 sm:flex-row sm:items-center sm:justify-between" style={{ borderColor: p.border }}>
+      <div className="desk-actions flex flex-col gap-3 rounded-[1.5rem] border bg-white p-4 sm:flex-row sm:items-center sm:justify-between" style={{ borderColor: p.border }}>
         <div className="text-sm font-semibold" style={{ color: p.charcoal }}>{publicUx ? (step === 7 ? "Review before submitting" : `${7 - step} steps remaining`) : `Progress: Step ${step} of 7`}</div>
         <div className={publicUx ? "flex flex-wrap gap-3" : "flex gap-3"}>
           {step > 1 ? <button disabled={isSubmitting} type="button" onClick={() => setStep((current) => Math.max(current - 1, 1))} className="rounded-full border px-5 py-3 text-sm font-bold" style={{ borderColor: p.border, color: p.charcoal }}>Back</button> : null}
