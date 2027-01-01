@@ -21,7 +21,7 @@ const initialFormData = {
   emailAddress: '',
   phoneNumber: '',
   videoPhoneNumber: '',
-  currentLocation: '',
+  city: '', state: '', postalCode: '',
   preferredMethodOfContact: [],
 
   credentials: [],
@@ -61,7 +61,7 @@ const initialFormData = {
 };
 
 const networkDraftKey = "mls-network-contact-v1";
-const networkDraftKeys = ["fullName","organizationName","emailAddress","phoneNumber","videoPhoneNumber","currentLocation"];
+const networkDraftKeys = ["fullName","organizationName","emailAddress","phoneNumber","videoPhoneNumber","city","state","postalCode"];
 function loadNetworkDraft() {
   try {
     const stored = JSON.parse(sessionStorage.getItem(networkDraftKey) || "null");
@@ -270,7 +270,7 @@ export default function InterpreterNetworkFormOptional({ palette = defaultPalett
       const phoneError = interpreterPhoneError(formData.phoneNumber);
       if (phoneError) nextErrors.phoneNumber = phoneError;
       if (videoPhoneError(formData.videoPhoneNumber)) nextErrors.videoPhoneNumber = videoPhoneError(formData.videoPhoneNumber);
-      if (!formData.currentLocation.trim()) nextErrors.currentLocation = 'Current location is required.';
+      for (const key of ['city','state','postalCode']) if (!formData[key]?.trim()) nextErrors[key] = 'Required.';
       if (formData.preferredMethodOfContact.length === 0) {
         nextErrors.preferredMethodOfContact = 'Select at least one preferred contact method.';
       }
@@ -391,6 +391,8 @@ export default function InterpreterNetworkFormOptional({ palette = defaultPalett
       const payload = {
         ...normalizeContactNumbers(otherAnswers),
         ...evaluatorResponses({ isInterpreterEvaluator, interpreterEvaluatorExperience, interpreterEvaluationServicesInterest }),
+        // The existing Sheets receiver stores these three address components in one column.
+        currentLocation: [formData.city, formData.state, formData.postalCode].join(', '),
         preferredMethodOfContact: preferredContactJoined,
         credentials: formatJoined(formData.credentials, formData.otherCredential),
         primaryModalities: formatJoined(formData.primaryModalities, formData.otherModality),
@@ -508,9 +510,13 @@ export default function InterpreterNetworkFormOptional({ palette = defaultPalett
                 <ErrorText errors={errors} name="videoPhoneNumber" />
               </div>
               <div className="md:col-span-2">
-                <label htmlFor="currentLocation" className={labelClass}>Current Location *</label>
-                <input id="currentLocation" aria-invalid={Boolean(errors.currentLocation)} aria-describedby={errors.currentLocation ? "currentLocation-error" : undefined} autoComplete="address-level2" type="text" value={formData.currentLocation} onChange={(e) => setField('currentLocation', e.target.value)} className={inputClass} placeholder="City, State, USA" />
-                <ErrorText errors={errors} name="currentLocation" />
+                <div className="grid gap-3 sm:grid-cols-3">
+                  {[['city','City','address-level2'],['state','State / Province','address-level1'],['postalCode','Postal Code','postal-code']].map(([key,label,autocomplete])=><div key={key}>
+                    <label htmlFor={key} className={labelClass}>{label} *</label>
+                    <input id={key} type="text" autoComplete={autocomplete} value={formData[key] || ''} onChange={e=>setField(key,e.target.value)} className={inputClass} aria-invalid={Boolean(errors[key])} />
+                    <ErrorText errors={errors} name={key} />
+                  </div>)}
+                </div>
               </div>
               <div className="md:col-span-2">
                 <label className={labelClass}>Preferred Method of Contact *</label>

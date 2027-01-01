@@ -50,7 +50,7 @@ const emergencyAccessPost = {
 const beyondWhiteCanePost = {
   slug: "beyond-white-cane-deafblind-communication-access-ssp",
   title: "Beyond the White Cane: DeafBlind Communication Access and Support Service Providers",
-  excerpt: "How organizations can plan DeafBlind communication access through tactile or close-vision interpreting, Protactile approaches, Support Service Providers, and the right environment.",
+  excerpt: "How organizations can plan DeafBlind communication access through tactile or close-vision interpreting, PT (ProTactile) approaches, Support Service Providers, and the right environment.",
   publishDate: "2026-10-12",
   category: "DeafBlind Access",
   readTime: "9 min read",

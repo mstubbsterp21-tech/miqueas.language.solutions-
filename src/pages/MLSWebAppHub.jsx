@@ -113,7 +113,13 @@ export default function MLSWebAppHub() {
   }
 
   const refreshAll = () => load(true);
-  const combinedActions = { ...actions, ...v2.actions, refreshPortal: refreshAll };
+  const combinedActions = { ...actions, ...v2.actions, refreshPortal: refreshAll,
+    async createAssignment(payload) {
+      const result = await v2.actions.createAssignment(payload);
+      if (role === "admin" && result?.assignment?.id) actions.openAssignment(result.assignment);
+      return result;
+    },
+  };
   const personalization = role === "admin" ? v2.data?.personalProfileCustomization : v2.data?.profileCustomization;
   const signedInName = portalDisplayName({ role, workspace, personalization });
 
@@ -137,12 +143,12 @@ export default function MLSWebAppHub() {
       } }} />}
 
       {role === "client" && ["requests", "assignments", "communications", "billing"].includes(activeSection) && <ClientV2Workspace section={activeSection} workspace={workspace} operations={operations} app={app} v2={v2.data} loading={v2.loading} saving={v2.saving} actions={combinedActions} />}
-      {role === "client" && activeSection === "profile" && <div className="space-y-6"><ProfileMessageShortcut profileType="client" profile={workspace.client?.profile || {}} selfService onNavigate={setSection} /><ProfileStudio profileType="client" profile={workspace.client?.profile || {}} customization={v2.data?.profileCustomization} actions={combinedActions} ownerId={workspace.client?.profile?.id} /></div>}
+      {role === "client" && activeSection === "profile" && <div className="space-y-6"><ProfileStudio messageAction={<ProfileMessageShortcut profileType="client" profile={workspace.client?.profile || {}} selfService onNavigate={setSection} />} profileType="client" profile={workspace.client?.profile || {}} customization={v2.data?.profileCustomization} actions={combinedActions} ownerId={workspace.client?.profile?.id} /></div>}
       {role === "client" && activeSection === "documents" && <ClientWorkspace section={activeSection} workspace={workspace} operations={operations} app={app} actions={combinedActions} busyDoc={busyDoc} />}
 
       {role === "interpreter" && ["work", "payments", "schedule"].includes(activeSection) && <InterpreterV2Workspace section={activeSection} workspace={workspace} operations={operations} app={app} v2={v2.data} loading={v2.loading} saving={v2.saving} actions={combinedActions} />}
       {role === "interpreter" && activeSection === "communications" && <CommunicationsCenter assignments={app?.assignments} openAssignment={combinedActions.openAssignment} workspace={workspace} onRefresh={refreshAll} />}
-      {role === "interpreter" && activeSection === "profile" && <div className="space-y-6"><ProfileMessageShortcut profileType="interpreter" profile={workspace.interpreter?.profile || {}} selfService onNavigate={setSection} /><ProfileStudio documents={workspace.interpreter?.documents || []} profileType="interpreter" profile={workspace.interpreter?.profile || {}} customization={v2.data?.profileCustomization} actions={combinedActions} ownerId={workspace.interpreter?.profile?.id} /></div>}
+      {role === "interpreter" && activeSection === "profile" && <div className="space-y-6"><ProfileStudio messageAction={<ProfileMessageShortcut profileType="interpreter" profile={workspace.interpreter?.profile || {}} selfService onNavigate={setSection} />} documents={workspace.interpreter?.documents || []} profileType="interpreter" profile={workspace.interpreter?.profile || {}} customization={v2.data?.profileCustomization} actions={combinedActions} ownerId={workspace.interpreter?.profile?.id} /></div>}
       {role === "interpreter" && activeSection === "documents" && <InterpreterWorkspace section={activeSection} workspace={workspace} operations={operations} app={app} actions={combinedActions} busyDoc={busyDoc} />}
     </AppShell>
 

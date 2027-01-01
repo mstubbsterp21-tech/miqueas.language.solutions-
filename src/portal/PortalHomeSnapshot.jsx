@@ -86,7 +86,7 @@ function Announcements({ items = [], actions }) {
         <span className="min-w-0 flex-1"><span className="block break-words text-sm font-black text-slate-900">{item.title}</span><span className="mt-1 line-clamp-3 block break-words text-xs leading-5 text-slate-500">{item.body}</span></span>
         {!item.read_at && <span className="text-[10px] font-black uppercase tracking-[.1em] text-[#dd7d00]">New</span>}
       </button>)}
-      {!items.length && <CompactEmpty icon={Megaphone} title="No announcements" />}
+      {!items.length && <CompactEmpty icon={Megaphone} title="No Announcements" />}
     </div>
   </Card>;
 }
@@ -139,13 +139,13 @@ function AdminHome({ workspace, app, v2, actions, layout }) {
     </div>,
     widgets: layout?.enabled_widgets?.length ? <PortalWidgets layout={layout} /> : null,
     decision_queue: <Card>
-        <SectionHeader title="Needs your attention" action={<ViewAll onClick={() => actions.go("assignments")}>Assignments</ViewAll>} />
-        <div className="mls-home-list mt-5 space-y-3">{queue.slice(0, 8).map((item, index) => <QueueItem key={`${item.title}-${index}`} {...item} />)}{!queue.length && <CompactEmpty icon={ShieldCheck} title="Queue cleared" />}</div>
+        <SectionHeader title="Needs Your Attention" action={<ViewAll onClick={() => actions.go("assignments")}>Assignments</ViewAll>} />
+        <div className="mls-home-list mt-5 space-y-3">{queue.slice(0, 8).map((item, index) => <QueueItem key={`${item.title}-${index}`} {...item} />)}{!queue.length && <CompactEmpty icon={ShieldCheck} title="Queue Cleared" />}</div>
       </Card>,
-    priority_services: (layout?.hidden_home_sections?.includes("decision_queue") || operationalActions.length > 4) && operationalActions.length ? <section><SectionHeader title="Priority services" action={<ViewAll onClick={() => actions.go("assignments")}>Open operations</ViewAll>} /><div className="mt-4 space-y-4">{operationalActions.slice(layout?.hidden_home_sections?.includes("decision_queue") ? 0 : 4).slice(0,2).map(({ assignment, records }) => <AdminOperationsCard key={assignment.id} assignment={assignment} records={records} onOpen={actions.openAssignment} />)}</div></section> : null,
+    priority_services: (layout?.hidden_home_sections?.includes("decision_queue") || operationalActions.length > 4) && operationalActions.length ? <section><SectionHeader title="Priority Services" action={<ViewAll onClick={() => actions.go("assignments")}>Open operations</ViewAll>} /><div className="mt-4 space-y-4">{operationalActions.slice(layout?.hidden_home_sections?.includes("decision_queue") ? 0 : 4).slice(0,2).map(({ assignment, records }) => <AdminOperationsCard key={assignment.id} assignment={assignment} records={records} onOpen={actions.openAssignment} />)}</div></section> : null,
     staffed_schedule: <Card>
-          <SectionHeader title="Staffed schedule" action={<ViewAll onClick={() => actions.go("assignments")} />} />
-          <div className="mls-home-list mt-5 space-y-3">{staffed.slice(0, 4).map((item) => <ScheduleItem key={item.id} assignment={item} onClick={() => actions.openAssignment(item)} note={`${formatDate(item.start_at)} · ${(item.assignment_interpreters || []).length} assigned`} />)}{!staffed.length && <CompactEmpty icon={CalendarDays} title="No staffed assignments" />}</div>
+          <SectionHeader title="Staffed Schedule" action={<ViewAll onClick={() => actions.go("assignments")} />} />
+          <div className="mls-home-list mt-5 space-y-3">{staffed.slice(0, 4).map((item) => <ScheduleItem key={item.id} assignment={item} onClick={() => actions.openAssignment(item)} note={`${formatDate(item.start_at)} · ${(item.assignment_interpreters || []).length} assigned`} />)}{!staffed.length && <CompactEmpty icon={CalendarDays} title="No Staffed Assignments" />}</div>
         </Card>,
     announcements: <Announcements items={v2?.announcements} actions={actions} />,
   };
@@ -178,12 +178,12 @@ function ClientHome({ workspace, app, v2, actions, layout }) {
     </div>,
     widgets: layout?.enabled_widgets?.length ? <PortalWidgets layout={layout} /> : null,
     action_queue: <Card>
-        <SectionHeader title="Needs your attention" action={<ViewAll onClick={() => actions.go("requests")}>Open requests</ViewAll>} />
-        <div className="mls-home-list mt-5 space-y-3">{queue.slice(0, 8).map((item, index) => <QueueItem key={`${item.title}-${index}`} {...item} />)}{!queue.length && <CompactEmpty icon={ShieldCheck} title="You’re caught up" text="No quotes, agreements, documents, or payments are waiting." />}</div>
+        <SectionHeader title="Needs Your Attention" action={<ViewAll onClick={() => actions.go("requests")}>Open requests</ViewAll>} />
+        <div className="mls-home-list mt-5 space-y-3">{queue.slice(0, 8).map((item, index) => <QueueItem key={`${item.title}-${index}`} {...item} />)}{!queue.length && <CompactEmpty icon={ShieldCheck} title="You’Re Caught Up" text="No quotes, agreements, documents, or payments are waiting." />}</div>
       </Card>,
-    next_service: upcoming[0] ? <section><SectionHeader title="Next service" /><div className="mt-4"><ClientAssignmentCard assignment={upcoming[0]} onOpen={actions.openAssignment} onRepeat={actions.openRepeatRequest} onMessage={() => actions.go("communications")} /></div></section> : null,
+    next_service: upcoming[0] ? <section><SectionHeader title="Next Service" /><div className="mt-4"><ClientAssignmentCard assignment={upcoming[0]} onOpen={actions.openAssignment} onRepeat={actions.openRepeatRequest} onMessage={() => actions.go("communications")} /></div></section> : null,
     upcoming_services: <Card>
-          <SectionHeader title="Upcoming services" action={<ViewAll onClick={() => actions.go("assignments")} />} />
+          <SectionHeader title="Upcoming Services" action={<ViewAll onClick={() => actions.go("assignments")} />} />
           <div className="mls-home-list mt-5 space-y-3">{upcoming.slice(1, 5).map((item) => <ScheduleItem key={item.id} assignment={item} onClick={() => actions.openAssignment(item)} />)}{upcoming.length <= 1 && <CompactEmpty icon={CalendarDays} title={upcoming.length ? "No other services scheduled" : "Nothing scheduled"} />}</div>
         </Card>,
     announcements: <Announcements items={v2?.announcements} actions={actions} />,
@@ -197,7 +197,7 @@ function InterpreterHome({ workspace, operations, app, v2, actions, identityName
   const SNAPSHOT_NOW = usePortalNow();
   const assignments = app?.assignments || [];
   const upcoming = assignments.filter((item) => new Date(item.start_at).getTime() >= SNAPSHOT_NOW && !["cancelled", "closed"].includes(item.lifecycle_status)).sort((a, b) => new Date(a.start_at) - new Date(b.start_at));
-  const opportunities = operations?.opportunities || [];
+  const opportunities = (operations?.opportunities || []).filter(item=>item.recommendation);
   const payments = (v2?.payments || []).filter((item) => !["paid", "void"].includes(item.contractor_payment_status));
   const expiring = (v2?.credentials || []).filter((item) => item.expires_on && new Date(item.expires_on).getTime() <= SNAPSHOT_NOW + 60 * 864e5);
   const docs = (workspace.interpreter?.documentRequests || []).filter((item) => ["requested", "viewed", "overdue"].includes(item.status));
@@ -225,17 +225,17 @@ function InterpreterHome({ workspace, operations, app, v2, actions, identityName
       <Metric icon={CircleDollarSign} name="Payment activity" value={formatMoney(payments.reduce((sum,payment)=>sum+Number(payment.contractor_payment_amount || 0),0))} note={`${payments.length} pending payments`} color="#15803d" onClick={() => actions.go("payments")} />
     </div>,
     widgets: layout?.enabled_widgets?.length ? <PortalWidgets layout={layout} /> : null,
-    next_work: nextAssignment ? <section><SectionHeader title="Next service" /><div className="mt-4"><InterpreterWorkCard assignment={nextAssignment} records={recordsForAssignment(v2, nextAssignment.id)} onOpen={actions.openAssignment} onTimePay={() => actions.go("payments")} /></div></section> : null,
+    next_work: nextAssignment ? <section><SectionHeader title="Next Service" /><div className="mt-4"><InterpreterWorkCard assignment={nextAssignment} records={recordsForAssignment(v2, nextAssignment.id)} onOpen={actions.openAssignment} onTimePay={() => actions.go("payments")} /></div></section> : null,
     recommended: <Card>
-          <SectionHeader title="Recommended for you" action={<ViewAll onClick={() => actions.go("work")}>Browse work</ViewAll>} />
-          <div className="mls-home-list mt-5 space-y-3">{opportunities.slice(0, 5).map((item) => { const assignment = item.assignments || {}; return <QueueItem key={item.id} icon={Sparkles} title={assignment.service_type || "Interpreter opportunity"} text={`${formatDate(assignment.start_at)}${assignment.delivery_mode ? ` · ${assignment.delivery_mode}` : ""}${assignment.city || assignment.state ? ` · ${[assignment.city, assignment.state].filter(Boolean).join(", ")}` : ""}`} badge={item.status || "open"} onClick={() => actions.submitBid(item)} tone="green" />; })}{!opportunities.length && <CompactEmpty icon={Sparkles} title="No matches" />}</div>
+          <SectionHeader title="Recommended Assignments" action={<ViewAll onClick={() => actions.go("work")}>Browse work</ViewAll>} />
+          <div className="mls-home-list mt-5 space-y-3">{opportunities.slice(0, 5).map((item) => { const assignment = item.assignments || {}; return <QueueItem key={item.id} icon={Sparkles} title={assignment.service_type || "Interpreter opportunity"} text={`${formatDate(assignment.start_at)}${assignment.delivery_mode ? ` · ${assignment.delivery_mode}` : ""}${assignment.city || assignment.state ? ` · ${[assignment.city, assignment.state].filter(Boolean).join(", ")}` : ""}`} badge={item.status || "open"} onClick={() => actions.submitBid(item)} tone="green" />; })}{!opportunities.length && <CompactEmpty icon={Sparkles} title={operations?.matchingUnavailable ? "Sync to retry matching" : "No recommendations yet"} />}</div>
         </Card>,
     readiness: tasks.length > 0 ? <Card>
-          <SectionHeader title="Readiness tasks" />
+          <SectionHeader title="Readiness Tasks" />
           <div className="mls-home-list mt-5 space-y-3">{tasks.map((item, index) => <QueueItem key={`${item.title}-${index}`} {...item} />)}</div>
         </Card> : null,
     schedule: <Card>
-          <SectionHeader title="Your schedule" action={<ViewAll onClick={() => actions.go("work")} />} />
+          <SectionHeader title="Your Schedule" action={<ViewAll onClick={() => actions.go("work")} />} />
           <Week items={assignments.filter(item=>!["cancelled","closed"].includes(item.lifecycle_status))} open={actions.openAssignment}/>
         </Card>,
     announcements: <Announcements items={v2?.announcements} actions={actions} />,

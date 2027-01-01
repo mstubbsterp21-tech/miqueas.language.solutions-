@@ -1,3 +1,4 @@
+import { normalizePT, stateCode } from "../lib/profileTerms.js";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSession, useUser } from "@clerk/clerk-react";
 import { createPortalSupabaseClient } from "../lib/supabaseClient";
@@ -135,6 +136,16 @@ export default function useMLSController() {
         throw new Error("MLS returned an incomplete workspace. Please try again.");
       }
       setActivePortalTimeZone(workspaceData.preferences?.timeZone || getPortalTimeZone());
+      for (const profile of [bootstrap.operationsV2?.personalInterpreter, workspaceData.interpreter?.profile, workspaceData.client?.profile, ...(workspaceData.admin?.interpreters || []), ...(workspaceData.admin?.clients || [])]) {
+        if (!profile) continue;
+        if (profile.modalities) profile.modalities = normalizePT(profile.modalities);
+        if (profile.state) profile.state = stateCode(profile.state);
+      }
+      for (const job of [...(appData.assignments || []), ...(operationsData?.opportunities || []).map(o=>o.assignments)]) {
+        if (job?.language_preferences) job.language_preferences = normalizePT(job.language_preferences);
+        const form = job?.request_form_data;
+        if (Array.isArray(form?.communicationStyles)) form.communicationStyles = form.communicationStyles.map(normalizePT);
+      }
       setWorkspace(workspaceData);
       setOperations(operationsData);
       setApp(appData);

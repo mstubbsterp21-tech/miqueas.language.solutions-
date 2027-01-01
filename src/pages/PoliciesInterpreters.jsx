@@ -124,7 +124,7 @@ export default function PoliciesInterpreters({ palette }) {
             ["High-Risk Medical", "RID, BEI, or EIPA 4.0+ with passed EIPA Written plus documented medical experience."],
             ["Crisis Mental Health", "Recognized certification plus documented mental health/crisis interpreting experience required."],
             ["Legal / Semi-Legal", "Legal and semi-legal assignments are not automatically accepted and require specialized review. NIC generally required for hearing interpreters unless another court/agency-approved credential is accepted and MLS approves; documented legal training/experience required; RID Specialist Certificate: Legal (SC:L) strongly preferred."],
-            ["DeafBlind / Tactile / Protactile", "Documented DeafBlind/tactile/protactile experience is the primary qualification factor."],
+            ["DeafBlind / Tactile / PT (ProTactile)", "Documented DeafBlind/tactile/PT (ProTactile) experience is the primary qualification factor."],
             ["CDI / DI Assignments", "CDI preferred. Non-certified DIs may be approved after MLS screening, documented experience, references, and work sample review."],
           ]}
         />
@@ -138,7 +138,7 @@ export default function PoliciesInterpreters({ palette }) {
           items={[
             "Oral transliteration",
             "Cued Speech",
-            "Tactile ASL or protactile",
+            "Tactile ASL or PT (ProTactile)",
             "Close-vision signing",
             "CASE, MCE, or signed English systems",
             "Trilingual interpreting",

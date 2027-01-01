@@ -69,7 +69,7 @@ function RightsFinder({ section }) {
 }
 function CommunicationMatrix({ sections }) {
   return <section className="rh-section rh-communication-matrix">
-    <div className="rh-modes" aria-label="Examples of ways to access information">{[[Eye,"Visual","Signing & speechreading"],[Hand,"Tactile","Tactile signing & Protactile"],[FileText,"Text","Captions & written information"],[Ear,"Sound","Assistive listening"]].map(([Icon,label,examples])=><div key={label}><Icon size={31} strokeWidth={1.55} aria-hidden="true" /><strong>{label}</strong><span>{examples}</span></div>)}</div>
+    <div className="rh-modes" aria-label="Examples of ways to access information">{[[Eye,"Visual","Signing & speechreading"],[Hand,"Tactile","Tactile signing & PT (ProTactile)"],[FileText,"Text","Captions & written information"],[Ear,"Sound","Assistive listening"]].map(([Icon,label,examples])=><div key={label}><Icon size={31} strokeWidth={1.55} aria-hidden="true" /><strong>{label}</strong><span>{examples}</span></div>)}</div>
     <div className="rh-matrix-columns">{sections.map(section=><div className="rh-matrix-group" key={section.title}><Heading section={section} /><ul>{section.items.map(item=>{const Icon=icons[item.icon]||MessageCircle;return <li key={item.title}><Icon size={25} strokeWidth={1.6} aria-hidden="true" /><div><h3><ItemLink item={item}/></h3><p>{item.text}</p></div></li>})}</ul></div>)}</div>
   </section>;
 }

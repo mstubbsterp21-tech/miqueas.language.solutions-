@@ -20,7 +20,7 @@ export function WorkspaceSearch({ open, setOpen, navigation, navigate, role, dat
   }
   const results = items.filter(([name,type]) => (name+" "+type).toLowerCase().includes(query.trim().toLowerCase())).slice(0,30);
   return <>
-    <Modal open={open} close={close} title="Search workspace" center>
+    <Modal open={open} close={close} title="Search Workspace" center>
       <input type="search" className="desk-field" data-initial-focus aria-label="Find pages or records" placeholder="Find pages or records" value={query} onChange={e=>setQuery(e.target.value)}/>
       <div className="mt-3">{results.map(([name,type,go],i)=><button type="button" className="desk-result" key={i} onClick={()=>{close();go()}}>{name}<small>{type}</small></button>)}
       {!results.length && <p role="status">No matches in this workspace.</p>}</div>

@@ -134,7 +134,7 @@ function NewConversationPanel({ role, contacts, saving, close, create }) {
     <Card className="mb-4 border-[#dd7d00]/30 bg-[#fffaf2]">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h3 className="text-lg font-black text-slate-950">New conversation</h3>
+          <h3 className="text-lg font-black text-slate-950">New Conversation</h3>
         </div>
         <button type="button" onClick={close} className="rounded-xl p-2 text-slate-400 hover:bg-white">
           <X size={18} />
@@ -202,7 +202,7 @@ function NewConversationPanel({ role, contacts, saving, close, create }) {
             </button>
           );
         })}
-        {!filtered.length && <EmptyState icon={Users} title="No contacts available" />}
+        {!filtered.length && <EmptyState icon={Users} title="No Contacts Available" />}
       </div>
 
       <div className="mt-5 flex justify-end">
@@ -950,7 +950,7 @@ export default function CommunicationsCenter({ workspace, onRefresh, assignments
                         </div></div>
                       );
                     })}
-                    {!messages.length && <EmptyState icon={MessageSquare} title="No messages yet" />}
+                    {!messages.length && <EmptyState icon={MessageSquare} title="No Messages Yet" />}
                   </div>
 
                   <form onSubmit={sendDirectMessage} className="border-t border-slate-200 bg-white p-3 pb-[max(.75rem,env(safe-area-inset-bottom))] sm:p-4">
@@ -976,7 +976,7 @@ export default function CommunicationsCenter({ workspace, onRefresh, assignments
                         disabled={saving}
                       />
                       <button
-                        type="submit" aria-label="Send message"
+                        type="submit" aria-label="Send Message"
                         disabled={saving || (!message.trim() && !messageFiles.length)}
                         className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#721100] text-white disabled:opacity-40"
                       >
@@ -987,7 +987,7 @@ export default function CommunicationsCenter({ workspace, onRefresh, assignments
                 </>
               ) : (
                 <div className="flex flex-1 items-center justify-center p-8">
-                  <EmptyState icon={MessageSquare} title="Choose a conversation" />
+                  <EmptyState icon={MessageSquare} title="Choose a Conversation" />
                 </div>
               )}
             </section>
@@ -998,7 +998,7 @@ export default function CommunicationsCenter({ workspace, onRefresh, assignments
           {data?.role === "admin" && showAnnouncementComposer && (
             <Card>
               <div className="flex items-start justify-between gap-4">
-                <SectionHeader title="Publish announcement" />
+                <SectionHeader title="Publish Announcement" />
                 <button type="button" onClick={() => setShowAnnouncementComposer(false)} className="rounded-xl p-2 text-slate-400 hover:bg-slate-100">
                   <X size={18} />
                 </button>
@@ -1110,7 +1110,7 @@ export default function CommunicationsCenter({ workspace, onRefresh, assignments
           {!(data?.announcements || []).length && (
             <EmptyState
               icon={Bell}
-              title="No announcements"
+              title="No Announcements"
             />
           )}
         </div>

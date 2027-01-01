@@ -50,7 +50,7 @@ const SETTING = question("setting", "What is the setting?", "", [
   ["other", "Other / not sure"],
 ]);
 
-const ACCESS = question("access", "Are additional communication supports needed?", "For example, DeafBlind access, tactile or pro-tactile communication, a Deaf interpreter, or emerging language needs.", [
+const ACCESS = question("access", "Are additional communication supports needed?", "For example, DeafBlind access, tactile or PT (ProTactile) communication, a Deaf interpreter, or emerging language needs.", [
   ["no", "No, not that I know of"],
   ["yes", "Yes, additional support is needed"],
   ["unsure", "I'm not sure"],

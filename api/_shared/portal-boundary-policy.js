@@ -37,7 +37,7 @@ export const INTERPRETER_OWN_STAFFING_FIELDS = [
 export const CLIENT_ASSIGNMENT_SELECT = [
   ...CLIENT_ASSIGNMENT_FIELDS,
   "clients(id,organization_name,primary_contact_name,email)",
-  `assignment_interpreters(${STAFFING_PUBLIC_FIELDS.join(",")},interpreters(id,first_name,last_name,email,credentials,modalities,current_location,city,state))`,
+  `assignment_interpreters(${STAFFING_PUBLIC_FIELDS.join(",")},interpreters(id,first_name,last_name,email,credentials,modalities,city,state))`,
 ].join(",");
 
 export const INTERPRETER_ASSIGNMENT_SELECT = [

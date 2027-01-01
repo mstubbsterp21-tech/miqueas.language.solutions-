@@ -8,7 +8,7 @@ const preferences = [
   "CDI/DI support",
   "Onsite interpreting instead of VRI",
   "Communication mode or language preference",
-  "ASL, tactile ASL, close-vision signing, protactile, transliteration, oral transliteration, or cued speech",
+  "ASL, tactile ASL, close-vision signing, PT (ProTactile), transliteration, oral transliteration, or cued speech",
   "Gender or comfort-based preference when relevant",
   "Team interpreting",
   "Interpreter continuity",
@@ -85,7 +85,7 @@ export default function PoliciesConsumers({ palette }) {
             "ASL",
             "English-based signing",
             "Tactile ASL",
-            "Protactile",
+            "PT (ProTactile)",
             "Close-vision signing",
             "Oral transliteration",
             "Cued Speech",
@@ -143,14 +143,14 @@ export default function PoliciesConsumers({ palette }) {
         </p>
       </PolicySection>
 
-      <PolicySection palette={palette} number="9" title="DeafBlind, Tactile, and Protactile Access Preferences">
+      <PolicySection palette={palette} number="9" title="DeafBlind, Tactile, and PT (ProTactile) Access Preferences">
         <p>
-          For DeafBlind, tactile, close-vision, reduced-vision, or protactile assignments, MLS will review the consumer’s specific access preferences before staffing.
+          For DeafBlind, tactile, close-vision, reduced-vision, or PT (ProTactile) assignments, MLS will review the consumer’s specific access preferences before staffing.
         </p>
         <PolicyList
           items={[
             "Tactile ASL",
-            "Protactile",
+            "PT (ProTactile)",
             "Close-vision signing",
             "Tracking",
             "Haptics",

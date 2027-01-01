@@ -272,11 +272,11 @@ export default function AdminFinanceV2({ workspace, app, v2, actions, saving }) 
       <Hero title="Billing & Pay" />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"><Metric icon={Clock3} name="Closeout reviews" value={submittedTime.length + submittedExpenses.length} note={`${submittedTime.length} time · ${submittedExpenses.length} expense`} color="#1d4ed8" /><Metric icon={ReceiptText} name="Accounts receivable" value={formatMoney(receivable)} note={`${invoices.filter((item) => Number(item.balance_due || 0) > 0).length} client invoices`} color="#c2410c" /><Metric icon={AlertCircle} name="Overdue invoices" value={overdueInvoices.length} note={overdueInvoices.length ? formatMoney(overdueInvoices.reduce((sum, item) => sum + Number(item.balance_due || 0), 0)) : "Nothing overdue"} color="#be123c" /><Metric icon={WalletCards} name="Accounts payable" value={formatMoney(payableInvoices.reduce((sum, item) => sum + Number(item.amount || 0), 0))} note={`${payableInvoices.length} interpreter invoices`} color="#15803d" /></div>
-      <Card><SectionHeader title="Closeout queue" /><div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{[["Time", submittedTime.length, "Submitted"], ["Expenses", submittedExpenses.length, "Submitted"], ["Client balances", invoices.filter((item) => Number(item.balance_due || 0) > 0).length, `${formatMoney(receivable)} outstanding`], ["Contractor payments", unpaidContractors.length, `${formatMoney(contractorDue)} pending`]].map(([label, count, text]) => <div key={label} className="rounded-2xl border border-slate-200 bg-slate-50 p-4"><p className="text-xs font-black uppercase tracking-[.1em] text-slate-400">{label}</p><p className="mt-2 text-3xl font-black text-slate-950">{count}</p><p className="mt-2 text-xs leading-5 text-slate-500">{text}</p></div>)}</div></Card>
+      <Card><SectionHeader title="Closeout Queue" /><div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{[["Time", submittedTime.length, "Submitted"], ["Expenses", submittedExpenses.length, "Submitted"], ["Client balances", invoices.filter((item) => Number(item.balance_due || 0) > 0).length, `${formatMoney(receivable)} outstanding`], ["Contractor payments", unpaidContractors.length, `${formatMoney(contractorDue)} pending`]].map(([label, count, text]) => <div key={label} className="rounded-2xl border border-slate-200 bg-slate-50 p-4"><p className="text-xs font-black uppercase tracking-[.1em] text-slate-400">{label}</p><p className="mt-2 text-3xl font-black text-slate-950">{count}</p><p className="mt-2 text-xs leading-5 text-slate-500">{text}</p></div>)}</div></Card>
 
       <div className="grid gap-5 xl:grid-cols-2">
         <Card>
-          <SectionHeader title="Client quote" />
+          <SectionHeader title="Client Quote" />
           <form onSubmit={saveQuote} className="mt-6 grid gap-4">
             <Field name="Assignment" required>
               <SelectField value={quote.assignmentId} onChange={(event) => setQuote({ ...quote, assignmentId: event.target.value })} options={assignmentOptions} />
@@ -285,7 +285,7 @@ export default function AdminFinanceV2({ workspace, app, v2, actions, saving }) 
               <input className={INPUT} value={quote.description} onChange={(event) => setQuote({ ...quote, description: event.target.value })} />
             </Field>
             <div className="grid gap-3 sm:grid-cols-3">
-              <Field name="Hours / units"><input className={INPUT} type="number" step="0.25" value={quote.quantity} onChange={(event) => setQuote({ ...quote, quantity: event.target.value })} /></Field>
+              <Field name="Hours / Units"><input className={INPUT} type="number" step="0.25" value={quote.quantity} onChange={(event) => setQuote({ ...quote, quantity: event.target.value })} /></Field>
               <Field name="Rate"><input className={INPUT} type="number" step="0.01" value={quote.unitRate} onChange={(event) => setQuote({ ...quote, unitRate: event.target.value })} /></Field>
               <Field name="Deposit"><input className={INPUT} type="number" step="0.01" value={quote.depositAmount} onChange={(event) => setQuote({ ...quote, depositAmount: event.target.value })} /></Field>
             </div>
@@ -295,17 +295,17 @@ export default function AdminFinanceV2({ workspace, app, v2, actions, saving }) 
         </Card>
 
         <Card>
-          <SectionHeader title="Client invoice" />
+          <SectionHeader title="Client Invoice" />
           <form onSubmit={saveInvoice} className="mt-6 grid gap-4">
             <Field name="Assignment" required><SelectField value={invoice.assignmentId} onChange={(event) => setInvoice({ ...invoice, assignmentId: event.target.value })} options={assignmentOptions} /></Field>
             <div className="grid gap-3 sm:grid-cols-2">
-              <Field name="Found invoice number" required><input className={INPUT} value={invoice.invoiceNumber} onChange={(event) => setInvoice({ ...invoice, invoiceNumber: event.target.value })} /></Field>
+              <Field name="Found Invoice Number" required><input className={INPUT} value={invoice.invoiceNumber} onChange={(event) => setInvoice({ ...invoice, invoiceNumber: event.target.value })} /></Field>
               <Field name="Total" required><input className={INPUT} type="number" step="0.01" value={invoice.totalAmount} onChange={(event) => setInvoice({ ...invoice, totalAmount: event.target.value })} /></Field>
             </div>
-            <Field name="Found invoice link"><input className={INPUT} type="url" value={invoice.foundInvoiceUrl} onChange={(event) => setInvoice({ ...invoice, foundInvoiceUrl: event.target.value })} /></Field>
+            <Field name="Found Invoice Link"><input className={INPUT} type="url" value={invoice.foundInvoiceUrl} onChange={(event) => setInvoice({ ...invoice, foundInvoiceUrl: event.target.value })} /></Field>
             <div className="grid gap-3 sm:grid-cols-2">
               <Field name="Status"><SelectField value={invoice.status} onChange={(event) => setInvoice({ ...invoice, status: event.target.value })} options={["draft", "sent", "partially_paid", "paid", "overdue", "void"]} /></Field>
-              <Field name="Due date"><input className={INPUT} type="date" value={invoice.dueDate} onChange={(event) => setInvoice({ ...invoice, dueDate: event.target.value })} /></Field>
+              <Field name="Due Date"><input className={INPUT} type="date" value={invoice.dueDate} onChange={(event) => setInvoice({ ...invoice, dueDate: event.target.value })} /></Field>
             </div>
             <ActionButton type="submit" disabled={saving || !invoice.assignmentId || !invoice.invoiceNumber}>Link Found invoice</ActionButton>
           </form>
@@ -314,12 +314,12 @@ export default function AdminFinanceV2({ workspace, app, v2, actions, saving }) 
 
       <Card>
         <SectionHeader title={`Interpreter invoices (${contractorInvoices.length})`} />
-        <div className="mt-5 space-y-3">{contractorInvoices.map((item) => { const draft = reviewDraft(item); return <div key={item.id} className="rounded-2xl border border-slate-200 bg-slate-50 p-4"><div className="flex flex-col gap-4"><div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between"><div><p className="font-black text-slate-950">{item.invoice_number} · {item.interpreters?.first_name} {item.interpreters?.last_name}</p><p className="mt-1 text-xs text-slate-500">{item.assignments?.service_type} · {formatMoney(item.amount)} · {item.invoice_date}</p>{item.interpreter_notes && <p className="mt-2 text-xs text-slate-600">Interpreter note: {item.interpreter_notes}</p>}</div><div className="flex flex-wrap items-center gap-2"><Badge value={item.status} /><ActionButton tone="soft" onClick={() => actions.openContractorInvoice(item.id)}>Open invoice</ActionButton></div></div>{!["paid", "void"].includes(item.status) && <div className="grid gap-3 lg:grid-cols-[minmax(0,180px)_1fr_minmax(0,220px)_auto]"><Field name="Next status"><select aria-label={`Update ${item.invoice_number} status`} className={INPUT} value={draft.status} onChange={(event) => updateReview(item, { status: event.target.value })}><option value={item.status}>{item.status.replaceAll("_", " ")}</option>{item.status === "submitted" && <><option value="under_review">Under review</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="void">Void</option></>}{item.status === "under_review" && <><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="void">Void</option></>}{item.status === "approved" && <><option value="scheduled_for_payment">Scheduled for payment</option><option value="paid">Paid</option><option value="void">Void</option></>}{item.status === "scheduled_for_payment" && <><option value="paid">Paid</option><option value="void">Void</option></>}{item.status === "rejected" && <><option value="under_review">Under review</option><option value="void">Void</option></>}</select></Field><Field name="MLS note"><input className={INPUT} value={draft.notes} onChange={(event) => updateReview(item, { notes: event.target.value })} /></Field><Field name="Found payment reference" required={draft.status === "paid"}><input className={INPUT} value={draft.paymentReference} onChange={(event) => updateReview(item, { paymentReference: event.target.value })} /></Field><div className="self-end"><ActionButton disabled={saving || draft.status === item.status} onClick={() => saveInvoiceReview(item)}>Save</ActionButton></div></div>}</div></div>; })}{!contractorInvoices.length && <EmptyState icon={ReceiptText} title="No interpreter invoices" />}</div>
+        <div className="mt-5 space-y-3">{contractorInvoices.map((item) => { const draft = reviewDraft(item); return <div key={item.id} className="rounded-2xl border border-slate-200 bg-slate-50 p-4"><div className="flex flex-col gap-4"><div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between"><div><p className="font-black text-slate-950">{item.invoice_number} · {item.interpreters?.first_name} {item.interpreters?.last_name}</p><p className="mt-1 text-xs text-slate-500">{item.assignments?.service_type} · {formatMoney(item.amount)} · {item.invoice_date}</p>{item.interpreter_notes && <p className="mt-2 text-xs text-slate-600">Interpreter note: {item.interpreter_notes}</p>}</div><div className="flex flex-wrap items-center gap-2"><Badge value={item.status} /><ActionButton tone="soft" onClick={() => actions.openContractorInvoice(item.id)}>Open invoice</ActionButton></div></div>{!["paid", "void"].includes(item.status) && <div className="grid gap-3 lg:grid-cols-[minmax(0,180px)_1fr_minmax(0,220px)_auto]"><Field name="Next Status"><select aria-label={`Update ${item.invoice_number} status`} className={INPUT} value={draft.status} onChange={(event) => updateReview(item, { status: event.target.value })}><option value={item.status}>{item.status.replaceAll("_", " ")}</option>{item.status === "submitted" && <><option value="under_review">Under review</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="void">Void</option></>}{item.status === "under_review" && <><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="void">Void</option></>}{item.status === "approved" && <><option value="scheduled_for_payment">Scheduled for payment</option><option value="paid">Paid</option><option value="void">Void</option></>}{item.status === "scheduled_for_payment" && <><option value="paid">Paid</option><option value="void">Void</option></>}{item.status === "rejected" && <><option value="under_review">Under review</option><option value="void">Void</option></>}</select></Field><Field name="MLS Note"><input className={INPUT} value={draft.notes} onChange={(event) => updateReview(item, { notes: event.target.value })} /></Field><Field name="Found Payment Reference" required={draft.status === "paid"}><input className={INPUT} value={draft.paymentReference} onChange={(event) => updateReview(item, { paymentReference: event.target.value })} /></Field><div className="self-end"><ActionButton disabled={saving || draft.status === item.status} onClick={() => saveInvoiceReview(item)}>Save</ActionButton></div></div>}</div></div>; })}{!contractorInvoices.length && <EmptyState icon={ReceiptText} title="No Interpreter Invoices" />}</div>
       </Card>
 
       <Card>
         <SectionHeader
-          title="BoldSign agreement"
+          title="BoldSign Agreement"
           action={(
             <a href="https://app.boldsign.com/" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-2xl bg-[#24130e] px-4 py-3 text-sm font-black text-white transition hover:-translate-y-0.5">
               Open BoldSign <ExternalLink size={16} />
@@ -345,10 +345,10 @@ export default function AdminFinanceV2({ workspace, app, v2, actions, saving }) 
           )}
 
           <div className="grid gap-4 lg:grid-cols-2">
-            <Field name="BoldSign document ID"><input className={INPUT} value={agreement.boldsignDocumentId} onChange={(event) => setAgreement({ ...agreement, boldsignDocumentId: event.target.value })} /></Field>
-            <Field name="Manual status"><SelectField value={agreement.status} onChange={(event) => setAgreement({ ...agreement, status: event.target.value })} options={["draft", "sent", "viewed", "signed", "declined", "expired", "voided"]} /></Field>
-            <Field name="Client signing link"><input className={INPUT} type="url" value={agreement.boldsignSigningUrl} onChange={(event) => setAgreement({ ...agreement, boldsignSigningUrl: event.target.value })} /></Field>
-            <Field name="External audit-trail link"><input className={INPUT} type="url" value={agreement.boldsignAuditTrailUrl} onChange={(event) => setAgreement({ ...agreement, boldsignAuditTrailUrl: event.target.value })} /></Field>
+            <Field name="BoldSign Document ID"><input className={INPUT} value={agreement.boldsignDocumentId} onChange={(event) => setAgreement({ ...agreement, boldsignDocumentId: event.target.value })} /></Field>
+            <Field name="Manual Status"><SelectField value={agreement.status} onChange={(event) => setAgreement({ ...agreement, status: event.target.value })} options={["draft", "sent", "viewed", "signed", "declined", "expired", "voided"]} /></Field>
+            <Field name="Client Signing Link"><input className={INPUT} type="url" value={agreement.boldsignSigningUrl} onChange={(event) => setAgreement({ ...agreement, boldsignSigningUrl: event.target.value })} /></Field>
+            <Field name="External Audit-Trail Link"><input className={INPUT} type="url" value={agreement.boldsignAuditTrailUrl} onChange={(event) => setAgreement({ ...agreement, boldsignAuditTrailUrl: event.target.value })} /></Field>
             <Field name={`Date sent · ${zone}`}><input className={INPUT} type="datetime-local" value={agreement.sentAt} onChange={(event) => setAgreement({ ...agreement, sentAt: event.target.value })} /></Field>
             <Field name={`Date signed · ${zone}`}><input className={INPUT} type="datetime-local" value={agreement.signedAt} onChange={(event) => setAgreement({ ...agreement, signedAt: event.target.value })} /></Field>
             <Field name={`Expiration date · ${zone}`}><input className={INPUT} type="datetime-local" value={agreement.expiresAt} onChange={(event) => setAgreement({ ...agreement, expiresAt: event.target.value })} /></Field>
@@ -371,7 +371,7 @@ export default function AdminFinanceV2({ workspace, app, v2, actions, saving }) 
             />
           </div>
 
-          <Field name="Internal notes" help="Visible only to MLS administrators.">
+          <Field name="Internal Notes" help="Visible only to MLS administrators.">
             <textarea className={INPUT} rows={4} value={agreement.internalNotes} onChange={(event) => setAgreement({ ...agreement, internalNotes: event.target.value })} />
           </Field>
 
@@ -381,14 +381,14 @@ export default function AdminFinanceV2({ workspace, app, v2, actions, saving }) 
 
       <div className="grid gap-5 xl:grid-cols-2">
         <Card>
-          <SectionHeader title="Interpreter payment" />
+          <SectionHeader title="Interpreter Payment" />
           <form onSubmit={savePayment} className="mt-6 grid gap-4">
-            <Field name="Assignment / interpreter" required><SelectField value={payment.assignmentInterpreterId} onChange={(event) => setPayment({ ...payment, assignmentInterpreterId: event.target.value })} options={staffingOptions} /></Field>
+            <Field name="Assignment / Interpreter" required><SelectField value={payment.assignmentInterpreterId} onChange={(event) => setPayment({ ...payment, assignmentInterpreterId: event.target.value })} options={staffingOptions} /></Field>
             <div className="grid gap-3 sm:grid-cols-2">
               <Field name="Amount" required><input className={INPUT} type="number" step="0.01" value={payment.amount} onChange={(event) => setPayment({ ...payment, amount: event.target.value })} /></Field>
               <Field name="Status"><SelectField value={payment.status} onChange={(event) => setPayment({ ...payment, status: event.target.value })} options={["not_ready", "ready", "scheduled", "processing", "paid", "failed", "void"]} /></Field>
             </div>
-            <Field name="Found payment link"><input className={INPUT} type="url" value={payment.foundPaymentUrl} onChange={(event) => setPayment({ ...payment, foundPaymentUrl: event.target.value })} /></Field>
+            <Field name="Found Payment Link"><input className={INPUT} type="url" value={payment.foundPaymentUrl} onChange={(event) => setPayment({ ...payment, foundPaymentUrl: event.target.value })} /></Field>
             <ActionButton type="submit" disabled={saving || !payment.assignmentInterpreterId}>Link contractor payment</ActionButton>
           </form>
         </Card>
@@ -415,7 +415,7 @@ export default function AdminFinanceV2({ workspace, app, v2, actions, saving }) 
                 </div>
               </div>
             ))}
-            {!agreements.length && <EmptyState icon={FileSignature} title="No agreement records" />}
+            {!agreements.length && <EmptyState icon={FileSignature} title="No Agreement Records" />}
           </div>
         </Card>
       </div>
@@ -436,12 +436,12 @@ export default function AdminFinanceV2({ workspace, app, v2, actions, saving }) 
                 </div>
               </div>
             ))}
-            {!invoices.length && <EmptyState icon={CircleDollarSign} title="No invoices linked" />}
+            {!invoices.length && <EmptyState icon={CircleDollarSign} title="No Invoices Linked" />}
           </div>
         </Card>
 
         <Card>
-          <SectionHeader title="Time and expenses" />
+          <SectionHeader title="Time and Expenses" />
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
             <div className="space-y-3">
               {(v2?.timeEntries || []).filter((item) => item.status === "submitted").map((item) => (

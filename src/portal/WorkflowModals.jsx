@@ -29,20 +29,20 @@ export default function WorkflowModals({ controller, actions }) {
           : <div className="rounded-[1.5rem] border border-dashed border-slate-300 bg-slate-50 p-8 text-center text-sm font-bold text-slate-500">Complete your client profile before submitting an Interpreter Request.</div>}
       </Modal>
 
-      <Modal open={modal === "feedback"} close={() => setModal("")} title="Share feedback">
+      <Modal open={modal === "feedback"} close={() => setModal("")} title="Share Feedback">
         <FeedbackForm draft={feedbackDraft} setDraft={setFeedbackDraft} assignments={app?.assignments || []} submit={submitFeedback} saving={saving} />
       </Modal>
 
-      <Modal open={modal === "invite"} close={() => setModal("")} title="Invite a portal user">
+      <Modal open={modal === "invite"} close={() => setModal("")} title="Invite a Portal User">
         <InviteUserForm draft={inviteDraft} setDraft={setInviteDraft} submit={inviteUser} saving={saving} />
       </Modal>
 
-      <Modal open={modal === "documentRequest"} close={() => setModal("")} title="Request a document">
+      <Modal open={modal === "documentRequest"} close={() => setModal("")} title="Request a Document">
         <DocumentRequestEmailForm controller={controller} />
       </Modal>
 
 
-      <Modal open={modal === "opportunity"} close={() => setModal("")} title="Publish assignment opportunity">
+      <Modal open={modal === "opportunity"} close={() => setModal("")} title="Publish Assignment Opportunity">
         <OpportunityEmailForm controller={controller} />
       </Modal>
     </>

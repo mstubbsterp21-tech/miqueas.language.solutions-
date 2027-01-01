@@ -1,3 +1,4 @@
+import { cityState } from "../../lib/profileTerms.js";
 import { useMemo, useState } from "react";
 import {
   ArrowDownAZ,
@@ -163,8 +164,7 @@ function displayValue(value) {
 }
 
 function getLocation(record) {
-  const cityState = [safeText(record.city), safeText(record.state)].filter(Boolean).join(", ");
-  return cityState || safeText(record.current_location) || safeText(record.country);
+  return cityState(record) || safeText(record.country);
 }
 
 function getAddress(record) {
@@ -175,7 +175,6 @@ function getAddress(record) {
     record.state,
     record.postal_code,
     record.country,
-    record.current_location,
   ].map(safeText).filter(Boolean).join(" ");
 }
 
@@ -624,7 +623,7 @@ export default function AdminPeopleV2({ workspace, v2, actions }) {
               <ViewToggle mode={clientView} setMode={setClientView} />
             </div>
 
-            <FilterSection title="Organization & contact">
+            <FilterSection title="Organization & Contact">
               <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
                 <TextFilter label="Organization" value={clientFilters.organization} onChange={(value) => setClientText("organization", value)} />
                 <TextFilter label="Primary contact" value={clientFilters.contact} onChange={(value) => setClientText("contact", value)} />
@@ -637,7 +636,7 @@ export default function AdminPeopleV2({ workspace, v2, actions }) {
               </div>
             </FilterSection>
 
-            <FilterSection title="Profile selections" text="These choices use the exact values saved by the client setup and profile forms.">
+            <FilterSection title="Profile Selections" text="These choices use the exact values saved by the client setup and profile forms.">
               <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
                 <OptionGroup label="Industry" options={clientOptions.industries} values={clientFilters.industries} onToggle={(value) => toggleSelection(setClientFilters, "industries", value)} />
                 <OptionGroup label="Account status" options={clientOptions.statuses} values={clientFilters.statuses} onToggle={(value) => toggleSelection(setClientFilters, "statuses", value)} format={pretty} />
@@ -650,7 +649,7 @@ export default function AdminPeopleV2({ workspace, v2, actions }) {
               </div>
             </FilterSection>
 
-            <FilterSection title="Notes & sorting">
+            <FilterSection title="Notes & Sorting">
               <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
                 <TextFilter label="Communication or billing notes" value={clientFilters.notes} onChange={(value) => setClientText("notes", value)} placeholder="Search saved preferences and notes" />
                 <div className="xl:col-span-2" />
@@ -667,7 +666,7 @@ export default function AdminPeopleV2({ workspace, v2, actions }) {
             <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
               {filteredClients.map((client) => <PersonCard key={client.id} icon={Building2} title={client.organization_name || client.email} subtitle={client.primary_contact_name || client.email} status={client.account_status} lines={[[getLocation(client), client.industry].filter(Boolean).join(" · "), client.email, client.phone && `${client.preferred_contact_method || "Contact"}: ${client.phone}`, client.default_service_type && `${client.default_service_type} · ${client.default_delivery_mode || "Setting not set"}`]} onClick={() => actions.openClient(client)} />)}
             </div>
-          ) : <EmptyState icon={Building2} title="No clients match these filters" text="Clear one or more filters to see additional client accounts." action={<ActionButton tone="soft" onClick={clearClients}>Clear filters</ActionButton>} />}
+          ) : <EmptyState icon={Building2} title="No Clients Match These Filters" text="Clear one or more filters to see additional client accounts." action={<ActionButton tone="soft" onClick={clearClients}>Clear filters</ActionButton>} />}
         </>
       ) : (
         <>
@@ -678,7 +677,7 @@ export default function AdminPeopleV2({ workspace, v2, actions }) {
               <ViewToggle mode={interpreterView} setMode={setInterpreterView} />
             </div>
 
-            <FilterSection title="Contact & location">
+            <FilterSection title="Contact & Location">
               <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
                 <TextFilter label="First name" value={interpreterFilters.firstName} onChange={(value) => setInterpreterText("firstName", value)} />
                 <TextFilter label="Last name" value={interpreterFilters.lastName} onChange={(value) => setInterpreterText("lastName", value)} />
@@ -697,7 +696,7 @@ export default function AdminPeopleV2({ workspace, v2, actions }) {
               </div>
             </FilterSection>
 
-            <FilterSection title="Credentials & experience" text="Selecting multiple credentials, modalities, or settings requires an interpreter to match all selected items.">
+            <FilterSection title="Credentials & Experience" text="Selecting multiple credentials, modalities, or settings requires an interpreter to match all selected items.">
               <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
                 <OptionGroup label="Credentials" options={CREDENTIAL_OPTIONS} values={interpreterFilters.credentials} onToggle={(value) => toggleSelection(setInterpreterFilters, "credentials", value)} />
                 <OptionGroup label="Modalities" options={MODALITY_OPTIONS} values={interpreterFilters.modalities} onToggle={(value) => toggleSelection(setInterpreterFilters, "modalities", value)} />
@@ -706,7 +705,7 @@ export default function AdminPeopleV2({ workspace, v2, actions }) {
               </div>
             </FilterSection>
 
-            <FilterSection title="Assignment fit & compliance">
+            <FilterSection title="Assignment Fit & Compliance">
               <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
                 <OptionGroup label="State license status" options={interpreterOptions.stateLicenses} values={interpreterFilters.stateLicenses} onToggle={(value) => toggleSelection(setInterpreterFilters, "stateLicenses", value)} />
                 <OptionGroup label="Assignment preference" options={interpreterOptions.assignmentPreferences} values={interpreterFilters.assignmentPreferences} onToggle={(value) => toggleSelection(setInterpreterFilters, "assignmentPreferences", value)} />
@@ -717,7 +716,7 @@ export default function AdminPeopleV2({ workspace, v2, actions }) {
               </div>
             </FilterSection>
 
-            <FilterSection title="Availability & rates" text="Days require availability on every selected day; selected time blocks must appear within those days.">
+            <FilterSection title="Availability & Rates" text="Days require availability on every selected day; selected time blocks must appear within those days.">
               <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
                 <OptionGroup label="Available days" options={AVAILABILITY_DAYS.map(([day]) => day)} values={interpreterFilters.availabilityDays} onToggle={(value) => toggleSelection(setInterpreterFilters, "availabilityDays", value)} />
                 <OptionGroup label="Availability blocks" options={AVAILABILITY_BLOCKS} values={interpreterFilters.availabilityBlocks} onToggle={(value) => toggleSelection(setInterpreterFilters, "availabilityBlocks", value)} />
@@ -741,7 +740,7 @@ export default function AdminPeopleV2({ workspace, v2, actions }) {
                 return <PersonCard key={interpreter.id} icon={Users} title={`${interpreter.first_name || ""} ${interpreter.last_name || ""}`.trim() || interpreter.email} subtitle={getLocation(interpreter) || interpreter.email} status={interpreter.roster_status} lines={[interpreter.email, interpreter.phone && `${interpreter.preferred_contact_method || "Contact"}: ${interpreter.phone}`, interpreter.credentials && `Credentials: ${interpreter.credentials}`, interpreter.modalities && `Modalities: ${interpreter.modalities}`, interpreter.years_experience && `Experience: ${interpreter.years_experience}`, interpreter.assignment_type_preference && `Assignment preference: ${interpreter.assignment_type_preference}`, pipeline && `Onboarding: ${pretty(pipeline.stage)}`]} onClick={() => actions.openInterpreter(interpreter)} />;
               })}
             </div>
-          ) : <EmptyState icon={Users} title="No interpreters match these filters" text="Clear one or more filters to see additional roster profiles." action={<ActionButton tone="soft" onClick={clearInterpreters}>Clear filters</ActionButton>} />}
+          ) : <EmptyState icon={Users} title="No Interpreters Match These Filters" text="Clear one or more filters to see additional roster profiles." action={<ActionButton tone="soft" onClick={clearInterpreters}>Clear filters</ActionButton>} />}
         </>
       )}
     </div>

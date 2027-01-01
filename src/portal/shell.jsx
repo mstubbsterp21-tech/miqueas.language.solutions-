@@ -247,7 +247,7 @@ function AppShellContent({ searchData, role, section, setSection, user, personal
         {navigation.map((item) => <NavButton key={item[0]} item={item} active={section === item[0]} onClick={navigate} accent={accent} accentInk={theme.accentInk} onAccent={theme.onAccent} onSidebar={theme.onSidebar} badge={navBadges[item[0]] || 0} editing={customization.navigationEditing} onLongPress={() => startNavigationEditing(false)} onMove={customization.moveNavigation} onCommit={customization.commitNavigation} />)}
       </nav>
       <div className="mls-session-actions border-t border-white/10 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-        <button type="button" aria-label="Sync now" title="Sync now" onClick={refresh} disabled={refreshing || customization.navigationEditing} style={{ color: theme.onSidebar }} className="mb-2 flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl border border-white/20 bg-white/10 px-4 py-3 text-sm font-black opacity-85 transition hover:bg-white/15 hover:opacity-100 disabled:opacity-50">
+        <button type="button" aria-label="Sync now" title="Sync Now" onClick={refresh} disabled={refreshing || customization.navigationEditing} style={{ color: theme.onSidebar }} className="mb-2 flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl border border-white/20 bg-white/10 px-4 py-3 text-sm font-black opacity-85 transition hover:bg-white/15 hover:opacity-100 disabled:opacity-50">
           <RefreshCcw size={16} className={refreshing ? "animate-spin" : ""} />{refreshing?"Syncing…":"Sync now"}
         </button>
         {!reviewOnly && <div className="mt-2"><PortalSignOutButton /></div>}

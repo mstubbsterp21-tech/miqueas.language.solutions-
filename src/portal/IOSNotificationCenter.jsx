@@ -81,7 +81,7 @@ function NotificationItem({ notification, actions }) {
       </button>
       <div className="mls-notification-actions">
         <button type="button" onClick={() => unread ? actions.markNotificationRead?.(notification.id) : actions.markNotificationUnread?.(notification.id)} aria-label={unread ? "Mark notification as read" : "Mark notification as unread"} title={unread ? "Mark as read" : "Mark as unread"}>{unread ? <Check size={17} /> : <Bell size={17} />}</button>
-        <button type="button" onClick={() => { if (window.confirm("Clear this notification?")) actions.dismissNotification?.(notification.id); }} aria-label="Clear notification" title="Clear notification"><Trash2 size={17} /></button>
+        <button type="button" onClick={() => { if (window.confirm("Clear this notification?")) actions.dismissNotification?.(notification.id); }} aria-label="Clear notification" title="Clear Notification"><Trash2 size={17} /></button>
       </div>
     </motion.article>
   );

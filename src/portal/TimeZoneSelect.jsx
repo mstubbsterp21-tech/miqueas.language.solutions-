@@ -5,7 +5,7 @@ export default function TimeZoneSelect({ value, onChange, className = "", disabl
   return (
     <select
       aria-label={ariaLabel}
-      title="All portal dates and schedules use this time zone"
+      title="All Portal Dates and Schedules Use This Time Zone"
       disabled={disabled}
       value={selected}
       onChange={(event) => onChange?.(event.target.value)}

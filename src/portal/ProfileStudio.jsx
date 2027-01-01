@@ -1,3 +1,4 @@
+import { cityState } from "../lib/profileTerms.js";
 import { PortalDarkMode } from "./PortalDarkMode";
 import { rosterLabel } from "./documentRecords";
 import { useContext, useMemo, useRef, useState } from "react";
@@ -51,7 +52,7 @@ function fallbackHeadline(profileType, profile) {
 }
 
 function fallbackLocation(profile) {
-  return profile?.current_location || [profile?.city, profile?.state].filter(Boolean).join(", ") || profile?.country || "";
+  return cityState(profile);
 }
 
 function backgroundFor(theme) {
@@ -124,15 +125,15 @@ function sectionsFor(profileType, profile) {
     return [
       { key: "about", label: "About", icon: Building2, items: [["Industry", profile.industry], ["Primary contact", profile.primary_contact_name]] },
       { key: "contact", label: "Contact", icon: UserRound, items: [["Email", profile.email], ["Phone", profile.phone], ["Video Phone Number", profile.video_phone], ["Preferred contact", profile.preferred_contact_method]] },
-      { key: "services", label: "Request defaults", icon: BriefcaseBusiness, items: [["Default service", defaults.serviceNeeded], ["Default setting", displayRequestSetting(defaults)], ["Communication styles", defaults.communicationStyles.join(", ")], ["Hearing languages", defaults.hearingParticipantsLanguages], ["Additional considerations", defaults.additionalConsiderations.join(", ")], ["CDI / additional support", defaults.cdiOrAdditionalSupportNeeded], ["Communication & access notes", defaults.communicationNotes]] },
+      { key: "services", label: "Request Defaults", icon: BriefcaseBusiness, items: [["Default service", defaults.serviceNeeded], ["Default setting", displayRequestSetting(defaults)], ["Communication styles", defaults.communicationStyles.join(", ")], ["Hearing languages", defaults.hearingParticipantsLanguages], ["Additional considerations", defaults.additionalConsiderations.join(", ")], ["CDI / additional support", defaults.cdiOrAdditionalSupportNeeded], ["Communication & access notes", defaults.communicationNotes]] },
       { key: "billing", label: "Billing", icon: CircleDollarSign, privateSection: true, items: [["Billing email", profile.billing_email], ["Billing phone", profile.billing_phone], ["Billing notes", profile.billing_notes], ["Billing address", [profile.address_line_1, profile.address_line_2, profile.city, profile.state, profile.postal_code].filter(Boolean).join(", ")]] },
     ];
   }
   return [
     { key: "about", label: "Contact", icon: UserRound, items: [["Email",profile.email],["Phone",profile.phone],["Video phone",profile.video_phone],["Preferred contact",profile.preferred_contact_method]] },
     { key: "credentials", label: "Credentials", icon: BadgeCheck, items: [["Credentials", profile.credentials], ["State license", profile.state_license], ["License details", profile.state_license_details], ["Screening", profile.screening_status ? pretty(profile.screening_status) : ""]] },
-    { key:"practice",label:"Assignment matching",icon:Sparkles,items:[["Experience",profile.years_experience],["Modalities",profile.modalities],["Settings",profile.areas_of_experience],["Assignment preference",profile.assignment_type_preference],["VRI readiness",profile.technical_readiness_confirmed]] },
-    { key:"logistics",label:"Availability and travel",icon:MapPin,items:[["Travel willingness",profile.willing_to_travel],["Travel radius",profile.travel_radius],["Time zone",profile.availability_timezone],...["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"].map(day=>[day,profile["availability_"+day.toLowerCase()]])] },
+    { key:"practice",label:"Assignment Matching",icon:Sparkles,items:[["Experience",profile.years_experience],["Modalities",profile.modalities],["Settings",profile.areas_of_experience],["Assignment preference",profile.assignment_type_preference],["VRI readiness",profile.technical_readiness_confirmed]] },
+    { key:"logistics",label:"Availability and Travel",icon:MapPin,items:[["Travel willingness",profile.willing_to_travel],["Travel radius",profile.travel_radius],["Time zone",profile.availability_timezone],...["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"].map(day=>[day,profile["availability_"+day.toLowerCase()]])] },
     { key: "rates", label: "Rates", icon: CircleDollarSign, privateSection: true, items: [["On-site rate", profile.onsite_rate], ["VRI rate", profile.vri_rate]] },
   ];
 }
@@ -187,12 +188,11 @@ function ProfileEditor({ profileType, draft, setDraft, sections, move, toggle, s
 
           <EditorPanel theme={draft}>
             <div className={cx("grid gap-4 sm:grid-cols-2", dark && "[&_label]:text-white/90")}>
-              <Field name="Display name"><input className={INPUT} value={draft.display_name || ""} onChange={(event) => setDraft({ ...draft, display_name: event.target.value })} maxLength={120} /></Field>
+              <Field name="Display Name"><input className={INPUT} value={draft.display_name || ""} onChange={(event) => setDraft({ ...draft, display_name: event.target.value })} maxLength={120} /></Field>
             {profileType === "client" && <Field name="Headline"><input className={INPUT} value={draft.headline || ""} onChange={(event) => setDraft({ ...draft, headline: event.target.value })} maxLength={160} /></Field>}
-            {profileType === "client" && <Field name="Location"><input className={INPUT} value={draft.location_label || ""} onChange={(event) => setDraft({ ...draft, location_label: event.target.value })} /></Field>}
             {profileType === "client" && <Field name="Website"><input className={INPUT} type="url" placeholder="https://" value={draft.website_url || ""} onChange={(event) => setDraft({ ...draft, website_url: event.target.value })} /></Field>}
             </div>
-            {profileType === "client" && <div className={cx("mt-4", dark && "[&_label]:text-white/90")}><Field name="Bio"><textarea className={cx(INPUT, "min-h-28")} value={draft.bio || ""} onChange={(event) => setDraft({ ...draft, bio: event.target.value })} maxLength={2000} /></Field></div>}
+            <div className={cx("mt-4", dark && "[&_label]:text-white/90")}><Field name="Bio"><textarea className={cx(INPUT, "min-h-28")} value={draft.bio || ""} onChange={(event) => setDraft({ ...draft, bio: event.target.value })} maxLength={2000} /></Field></div>
           </EditorPanel>
 
             {profileType === "client" && <EditorPanel theme={draft}>
@@ -232,7 +232,7 @@ function ProfileEditor({ profileType, draft, setDraft, sections, move, toggle, s
   );
 }
 
-export default function ProfileStudio({ profileType, profile = {}, customization, actions, editable = false, ownerId, settings = false, onClose, documents }) {
+export default function ProfileStudio({ messageAction, profileType, profile = {}, customization, actions, editable = false, ownerId, settings = false, onClose, documents }) {
   const avatarInput = useRef(null);
   const bannerInput = useRef(null);
   const [mediaBusy, setMediaBusy] = useState("");
@@ -242,7 +242,7 @@ export default function ProfileStudio({ profileType, profile = {}, customization
     ...DEFAULTS,
     display_name: nameFor(profileType, profile, customization),
     headline: customization?.headline || fallbackHeadline(profileType, profile),
-    location_label: customization?.location_label || fallbackLocation(profile),
+    location_label: fallbackLocation(profile),
     ...customization,
     section_layout: customization?.section_layout?.length ? customization.section_layout : defaultOrder,
     section_visibility: customization?.section_visibility || {},
@@ -309,21 +309,24 @@ export default function ProfileStudio({ profileType, profile = {}, customization
             <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/5" />
           </div>
 
-          <div className="relative px-5 pb-6 sm:px-7">
-            <div className="-mt-16 flex flex-col gap-4 sm:-mt-14 sm:flex-row sm:items-end sm:justify-between">
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
-                <button type="button" disabled={!editable || Boolean(mediaBusy)} onClick={() => editable && avatarInput.current?.click()} className={cx("group relative flex h-32 w-32 shrink-0 items-center justify-center overflow-hidden border-[6px] text-3xl font-black shadow-xl disabled:cursor-default", draft.card_style === "flat" ? "rounded-xl" : "rounded-[2rem]")} style={{ color: dark ? contrast.primaryOnDark : contrast.primaryInk, backgroundColor: dark ? contrast.heroEnd : "#ffffff", borderColor: dark ? `${contrast.accentOnDark}7a` : "#ffffff" }} aria-label={customization?.avatar_url ? "Change profile photo" : "Add profile photo"}>
+          <div className="profile-identity relative px-5 pb-6 sm:px-7">
+            <div className="profile-toolbar">
+                <button type="button" disabled={!editable || Boolean(mediaBusy)} onClick={() => editable && avatarInput.current?.click()} className={cx("group relative flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden border-[6px] text-3xl font-black shadow-xl disabled:cursor-default", draft.card_style === "flat" ? "rounded-xl" : "rounded-full")} style={{ color: dark ? contrast.primaryOnDark : contrast.primaryInk, backgroundColor: dark ? contrast.heroEnd : "#ffffff", borderColor: dark ? `${contrast.accentOnDark}7a` : "#ffffff" }} aria-label={customization?.avatar_url ? "Change profile photo" : "Add profile photo"}>
                   {customization?.avatar_url ? <img src={customization.avatar_url} alt="Profile" className="h-full w-full object-cover" /> : <span style={{ backgroundColor: dark ? "rgba(255,255,255,.12)" : `${contrast.primary}14` }} className="flex h-full w-full items-center justify-center">{initials}</span>}
                   {editable && <span className="absolute inset-x-2 bottom-2 flex items-center justify-center gap-1 rounded-xl bg-black/70 px-2 py-1.5 text-[10px] font-black text-white opacity-100 transition sm:opacity-0 sm:group-hover:opacity-100"><Camera size={13} />{mediaBusy === "avatar" ? "Uploading…" : customization?.avatar_url ? "Change photo" : "Add photo"}</span>}
                 </button>
-                <div className="min-w-0 pb-1"><h1 className={cx("break-words text-2xl font-black sm:text-3xl", dark ? "text-white" : "text-slate-950")}>{nameFor(profileType, profile, draft)}</h1><p className={cx("mt-2 text-sm font-semibold", dark ? "text-white/85" : "text-slate-600")}>{(profileType === "client" && draft.headline) || fallbackHeadline(profileType, profile)}</p></div>
+              <div className="profile-actions">
+                {messageAction}
+              {actions?.openProfile && <button type="button" onClick={actions.openProfile} className={cx("inline-flex items-center justify-center gap-2 px-4 py-3 text-sm font-black shadow-lg", draft.card_style === "flat" ? "rounded-lg" : "rounded-2xl")} style={{ backgroundColor: contrast.primary, color: contrast.onPrimary }}><Pencil size={16} /> Edit Details</button>}
               </div>
-              {actions?.openProfile && <button type="button" onClick={actions.openProfile} className={cx("inline-flex items-center justify-center gap-2 px-4 py-3 text-sm font-black shadow-lg", draft.card_style === "flat" ? "rounded-lg" : "rounded-2xl")} style={{ backgroundColor: contrast.primary, color: contrast.onPrimary }}><Pencil size={16} /> Edit details</button>}
             </div>
-
-            <div className={cx("mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold", dark ? "text-white/85" : "text-slate-600")}>{profileType === "client" && draft.location_label && <span className="inline-flex items-center gap-1.5"><MapPin size={15} />{draft.location_label}</span>}{profileType === "client" && draft.website_url && <a href={draft.website_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 hover:underline"><Globe2 size={15} />Website</a>}{profileType === "client" && (draft.social_links || []).map((link) => <a key={`${link.label}-${link.url}`} href={link.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 hover:underline"><Link2 size={15} />{link.label}</a>)}</div>
-            {profileType === "client" && draft.bio && <p className={cx("mt-5 max-w-4xl whitespace-pre-wrap text-sm leading-7", dark ? "text-white/90" : "text-slate-700")}>{draft.bio}</p>}
-            <div className="mt-5"><Badge value={profileType === "client" ? profile.account_status || "active" : rosterLabel(profile, documents)} /></div>
+            <div className="mt-5 flex flex-wrap items-center gap-3">
+              <h1 className={cx("min-w-0 break-words text-2xl font-bold tracking-tight sm:text-3xl", dark ? "text-white" : "text-slate-950")}>{nameFor(profileType, profile, draft)}</h1>
+              <Badge value={profileType === "client" ? profile.account_status || "active" : rosterLabel(profile, documents)} />
+            </div>
+            {draft.bio?.trim() && <p className={cx("mt-2 max-w-prose whitespace-pre-wrap break-words text-base leading-7", dark && "text-white")}>{draft.bio}</p>}
+            {profileType === "client" && draft.headline && <p className="mt-2 text-sm font-semibold">{draft.headline}</p>}
+            <div className={cx("mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold", dark ? "text-white/85" : "text-slate-600")}>{fallbackLocation(profile) && <span className="inline-flex items-center gap-1.5"><MapPin size={15} />{fallbackLocation(profile)}</span>}{profileType === "client" && draft.website_url && <a href={draft.website_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 hover:underline"><Globe2 size={15} />Website</a>}{profileType === "client" && (draft.social_links || []).map((link) => <a key={`${link.label}-${link.url}`} href={link.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 hover:underline"><Link2 size={15} />{link.label}</a>)}</div>
           </div>
         </div>
 
@@ -331,7 +334,7 @@ export default function ProfileStudio({ profileType, profile = {}, customization
         <div className="grid gap-5 xl:grid-cols-2">{shownSections.map((section) => <SectionCard key={section.key} section={section} theme={draft} dark={dark} />)}</div>
 
         {documents && <section className={cx("rounded-xl border p-5", dark && "text-white")} style={profileSurface}>
-          <h2 className="text-lg font-bold">Your documents</h2>
+          <h2 className="text-lg font-bold">Your Documents</h2>
           <dl className="mt-3 grid gap-3 sm:grid-cols-2">{INTERPRETER_REQUIRED_DOCUMENTS.map(([type,label])=>{
             const doc=documents.find(item=>item.document_type===type);
             return <div key={type} className="flex justify-between gap-2"><dt>{label}</dt><dd><Badge value={doc?.status || "missing"}/></dd></div>

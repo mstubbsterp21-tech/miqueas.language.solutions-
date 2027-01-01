@@ -9,7 +9,7 @@ export const credentialOptions = [
 ];
 export const modalityOptions = [
   'ASL (American Sign Language)',
-  'PTASL (Pro-Tactile ASL)',
+  'PT (ProTactile)',
   'CASE (Conceptually Accurate Signed English)',
   'Trilingual (ASL, English, Spanish)',
   'MCE (Manually Coded English)',

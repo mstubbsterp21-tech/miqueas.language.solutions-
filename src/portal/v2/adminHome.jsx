@@ -26,13 +26,13 @@ export default function AdminHomeV2({ workspace, app, v2, actions }) {
 
   return (
     <div className="space-y-6">
-      <Hero title="Agency overview" text="Track assignments, people, billing, compliance, and outstanding work." actions={<><ActionButton tone="gold" onClick={() => actions.go("assignments")}>Open pipeline</ActionButton><ActionButton tone="soft" onClick={actions.openInvite}>Invite user</ActionButton></>} />
+      <Hero title="Agency Overview" text="Track assignments, people, billing, compliance, and outstanding work." actions={<><ActionButton tone="gold" onClick={() => actions.go("assignments")}>Open pipeline</ActionButton><ActionButton tone="soft" onClick={actions.openInvite}>Invite user</ActionButton></>} />
       <section aria-label="Google Workspace connection"><GmailIntegrationCard /></section>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">{metrics.map((item) => <Metric key={item.name} {...item} />)}</div>
       <div className="grid gap-5 xl:grid-cols-2">
-        <WorkflowList title="Assignment pipeline" text="Requests and active assignments that still need attention." items={active.slice(0, 7)} emptyTitle="Pipeline is clear" emptyText="New requests will appear here." renderItem={(assignment) => <AssignmentRow key={assignment.id} assignment={assignment} onOpen={actions.openAssignment} detail={`${assignment.quote_status?.replaceAll("_", " ") || "No quote"} · ${assignment.agreement_status?.replaceAll("_", " ") || "No agreement"}`} />} />
+        <WorkflowList title="Assignment Pipeline" text="Requests and active assignments that still need attention." items={active.slice(0, 7)} emptyTitle="Pipeline is clear" emptyText="New requests will appear here." renderItem={(assignment) => <AssignmentRow key={assignment.id} assignment={assignment} onOpen={actions.openAssignment} detail={`${assignment.quote_status?.replaceAll("_", " ") || "No quote"} · ${assignment.agreement_status?.replaceAll("_", " ") || "No agreement"}`} />} />
         <Card>
-          <SectionHeader title="Review queue" text="Items waiting for an admin decision." />
+          <SectionHeader title="Review Queue" text="Items waiting for an admin decision." />
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
             {[
               ["Time entries", pendingTimes.length, "finance"],

@@ -101,18 +101,18 @@ export default function DocumentRequestEmailForm({ controller }) {
           <p className="mt-1 text-xs">{recipientEmail || "No email address is saved for this recipient."}</p>
         </div>
       )}
-      <Field name="Document type">
+      <Field name="Document Type">
         <select className={INPUT} value={draft.documentType} onChange={(event) => setDraft({ ...draft, documentType: event.target.value, customDocumentType: event.target.value === "other" ? draft.customDocumentType || "" : "" })}>
           {documentOptions.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
         </select>
       </Field>
       {draft.documentType === "other" && (
-        <Field name="Other document type" required>
+        <Field name="Other Document Type" required>
           <input className={INPUT} required value={draft.customDocumentType || ""} onChange={(event) => setDraft({ ...draft, customDocumentType: event.target.value })} placeholder="Enter the document name" />
         </Field>
       )}
       <Field name="Title"><input className={INPUT} value={draft.title || ""} placeholder="Optional — defaults to the document type" onChange={(event) => setDraft({ ...draft, title: event.target.value })} /></Field>
-      <Field name="Due date"><input className={INPUT} type="date" value={draft.dueDate || ""} onChange={(event) => setDraft({ ...draft, dueDate: event.target.value })} /></Field>
+      <Field name="Due Date"><input className={INPUT} type="date" value={draft.dueDate || ""} onChange={(event) => setDraft({ ...draft, dueDate: event.target.value })} /></Field>
       <Field name="Instructions"><textarea className={cx(INPUT, "min-h-28")} value={draft.instructions || ""} onChange={(event) => setDraft({ ...draft, instructions: event.target.value })} /></Field>
       <label className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-700">
         <input type="checkbox" className="mt-1" checked={sendEmail} onChange={(event) => setDraft({ ...draft, sendEmail: event.target.checked })} />

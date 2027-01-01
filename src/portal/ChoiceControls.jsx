@@ -2,9 +2,7 @@ import { useId, useState } from "react";
 const INPUT = "mls-input w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-base font-medium text-slate-800 outline-none transition sm:text-sm focus:border-[#dd7d00] focus:ring-4 focus:ring-[#dd7d00]/10";
 const cx = (...values) => values.filter(Boolean).join(" ");
 
-const stateCodes = "AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY AS GU MP PR VI".split(" ");
-const stateNames = "Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|District of Columbia|Florida|Georgia|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New Hampshire|New Jersey|New Mexico|New York|North Carolina|North Dakota|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode Island|South Carolina|South Dakota|Tennessee|Texas|Utah|Vermont|Virginia|Washington|West Virginia|Wisconsin|Wyoming|American Samoa|Guam|Northern Mariana Islands|Puerto Rico|US Virgin Islands".split("|");
-export const STATE_OPTIONS = stateCodes.map((value, index) => ({ value, label: `${stateNames[index]} (${value})` }));
+export { STATE_OPTIONS } from "../lib/profileTerms.js";
 export const INDUSTRY_OPTIONS = ["Healthcare", "Education", "Business / Corporate", "Government", "Legal", "Nonprofit", "Community", "Hospitality / Travel", "Technology", "Individual / Personal"];
 export const LANGUAGE_OPTIONS = ["English", "Spanish", "French", "Portuguese", "Haitian Creole", "Other"];
 export const TRAVEL_OPTIONS = ["10 miles", "25 miles", "30 miles", "50 miles", "75 miles", "100 miles", "Statewide", "Negotiable"];

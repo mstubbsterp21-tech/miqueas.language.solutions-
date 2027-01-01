@@ -37,7 +37,7 @@ const clientFields = [
 ];
 
 const interpreterFields = [
-  ...applicationFields, "current_location", "education_itp", "challenging_situation_description", "comfortable_with_rates",
+  ...applicationFields, "education_itp", "challenging_situation_description", "comfortable_with_rates",
   "first_name",
   "last_name",
   "email",
@@ -165,7 +165,7 @@ function interpreterMissing(profile) {
     ["professional_liability_insurance", "Professional liability insurance status"],
   ];
   const missing = required.filter(([field]) => !present(profile[field])).map(([, label]) => label);
-  if (!present(profile.current_location) && !present(profile.city)) missing.push("Current location");
+  if (!present(profile.city)) missing.push("City");
   return missing;
 }
 

@@ -1,3 +1,4 @@
+import { normalizePT } from "./lib/profileTerms.js";
 export const INTERPRETER_REQUEST_SERVICE_OPTIONS = [
   "In-Person Interpreting",
   "Video Remote Interpreting",
@@ -21,7 +22,7 @@ export const INTERPRETER_REQUEST_SETTING_OPTIONS = [
 
 export const INTERPRETER_REQUEST_COMMUNICATION_STYLE_OPTIONS = [
   "ASL (American Sign Language)",
-  "PTASL (Pro-Tactile ASL)",
+  "PT (ProTactile)",
   "CASE (Conceptually Accurate Signed English)",
   "MCE (Manually Coded English)",
   "Cued Speech",
@@ -62,8 +63,9 @@ function optionMatch(value, options) {
 }
 
 function inferCommunicationStyles(text = "") {
+  text = normalizePT(text);
   const rules = [
-    [/\bptasl\b|pro[- ]?tactile/i, "PTASL (Pro-Tactile ASL)"],
+    [/\bptasl\b|pro[- ]?tactile/i, "PT (ProTactile)"],
     [/\bcase\b|conceptually accurate signed english/i, "CASE (Conceptually Accurate Signed English)"],
     [/\bmce\b|manually coded english/i, "MCE (Manually Coded English)"],
     [/cued speech/i, "Cued Speech"],
@@ -136,7 +138,7 @@ export function normalizeClientRequestDefaults(value = {}, client = {}) {
   const legacyDeafBlind = /deaf\s*blind|pro[- ]?tactile/i.test(legacyService);
   const legacyCdi = /certified deaf interpreter|\bcdi\b/i.test(legacyService);
 
-  const communicationStyles = cleanList(raw.communicationStyles).filter((item) => INTERPRETER_REQUEST_COMMUNICATION_STYLE_OPTIONS.includes(item));
+  const communicationStyles = cleanList(raw.communicationStyles).map(normalizePT).filter((item) => INTERPRETER_REQUEST_COMMUNICATION_STYLE_OPTIONS.includes(item));
   const considerations = cleanList(raw.additionalConsiderations).filter((item) => INTERPRETER_REQUEST_ADDITIONAL_CONSIDERATION_OPTIONS.includes(item));
 
   return {
@@ -147,7 +149,7 @@ export function normalizeClientRequestDefaults(value = {}, client = {}) {
     settingOther: raw.settingOther || settingResult.settingOther,
     communicationStyles: communicationStyles.length ? communicationStyles : [
       ...inferCommunicationStyles(legacyNotes),
-      ...(legacyDeafBlind ? ["PTASL (Pro-Tactile ASL)"] : []),
+      ...(legacyDeafBlind ? ["PT (ProTactile)"] : []),
     ].filter((item, index, list) => list.indexOf(item) === index),
     communicationStyleOther: String(raw.communicationStyleOther || ""),
     hearingParticipantsLanguages: String(raw.hearingParticipantsLanguages || ""),

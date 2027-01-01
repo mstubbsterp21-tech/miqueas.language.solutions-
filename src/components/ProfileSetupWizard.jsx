@@ -13,7 +13,7 @@ const credentialOptions = [
 
 const modalityOptions = [
   "ASL (American Sign Language)",
-  "PTASL (Pro-Tactile ASL)",
+  "PT (ProTactile)",
   "CASE (Conceptually Accurate Signed English)",
   "Trilingual (ASL, English, Spanish)",
   "MCE (Manually Coded English)",
@@ -99,7 +99,7 @@ function hasAvailability(profile) {
 
 export function profileNeedsSetup(profile = {}) {
   return !requiredMatchingFields.every((field) => {
-    if (field === "cityOrLocation") return Boolean(profile.city || profile.current_location);
+    if (field === "cityOrLocation") return Boolean(profile.city);
     if (field === "availability") return hasAvailability(profile);
     return Boolean(profile[field]);
   });
@@ -122,7 +122,7 @@ export default function ProfileSetupWizard({ profile, primaryEmail, user, palett
 
   const completion = useMemo(() => {
     const completed = requiredMatchingFields.filter((field) => {
-      if (field === "cityOrLocation") return Boolean(draft.city || draft.current_location);
+      if (field === "cityOrLocation") return Boolean(draft.city);
       if (field === "availability") return hasAvailability(draft);
       return Boolean(draft[field]);
     }).length;
@@ -214,16 +214,19 @@ export default function ProfileSetupWizard({ profile, primaryEmail, user, palett
             <div>
               <WizardHeading icon={<MapPin size={18} />} title="Where and how should MLS match you?" palette={palette} mutedText={bodyText} />
               <div className="grid gap-4 md:grid-cols-2">
-                <WizardField label="First name" name="first_name" value={draft.first_name || user?.firstName || ""} onChange={updateDraft} palette={palette} />
-                <WizardField label="Last name" name="last_name" value={draft.last_name || user?.lastName || ""} onChange={updateDraft} palette={palette} />
+                <WizardField label="First Name" name="first_name" value={draft.first_name || user?.firstName || ""} onChange={updateDraft} palette={palette} />
+                <WizardField label="Last Name" name="last_name" value={draft.last_name || user?.lastName || ""} onChange={updateDraft} palette={palette} />
                 <WizardField label="Email" value={primaryEmail || draft.email || ""} disabled palette={palette} />
                 <WizardField label="Phone" name="phone" value={draft.phone || ""} onChange={updateDraft} palette={palette} />
-                <WizardField label="Video Phone Number (optional)" name="video_phone" value={draft.video_phone || ""} onChange={updateDraft} palette={palette} />
+                <WizardField label="Video Phone Number (Optional)" name="video_phone" value={draft.video_phone || ""} onChange={updateDraft} palette={palette} />
+                <WizardField label="Address Line 1" name="address_line_1" value={draft.address_line_1 || ""} onChange={updateDraft} palette={palette} />
+                <WizardField label="Address Line 2" name="address_line_2" value={draft.address_line_2 || ""} onChange={updateDraft} palette={palette} />
+                <WizardField label="Postal Code" name="postal_code" value={draft.postal_code || ""} onChange={updateDraft} palette={palette} />
                 <WizardField label="City" name="city" value={draft.city || ""} onChange={updateDraft} palette={palette} />
                 <WizardField label="State" name="state" value={draft.state || ""} onChange={updateDraft} palette={palette} />
-                <WizardSelect label="Preferred contact method" name="preferred_contact_method" value={draft.preferred_contact_method || ""} onChange={updateDraft} options={["Email", "Phone", "Text", "Video Phone"]} palette={palette} />
+                <WizardSelect label="Preferred Contact Method" name="preferred_contact_method" value={draft.preferred_contact_method || ""} onChange={updateDraft} options={["Email", "Phone", "Text", "Video Phone"]} palette={palette} />
                 <WizardSelect label="Willing to travel?" name="willing_to_travel" value={draft.willing_to_travel || ""} onChange={updateDraft} options={["Yes", "No", "Depends on assignment"]} palette={palette} />
-                <WizardField label="Travel radius" name="travel_radius" value={draft.travel_radius || ""} onChange={updateDraft} placeholder="Example: 30 miles, statewide, negotiable" span palette={palette} />
+                <WizardField label="Travel Radius" name="travel_radius" value={draft.travel_radius || ""} onChange={updateDraft} placeholder="Example: 30 miles, statewide, negotiable" span palette={palette} />
               </div>
             </div>
           )}
@@ -233,9 +236,9 @@ export default function ProfileSetupWizard({ profile, primaryEmail, user, palett
               <WizardHeading title="What credentials and experience should MLS consider?" palette={palette} mutedText={bodyText} />
               <WizardPills label="Credentials" name="credentials" options={credentialOptions} value={draft.credentials} onToggle={toggleDraftValue} palette={palette} />
               <div className="mt-6 grid gap-4 md:grid-cols-2">
-                <WizardSelect label="Years of experience" name="years_experience" value={draft.years_experience || ""} onChange={updateDraft} options={["Less than 1 year", "1-3 years", "4-6 years", "7-10 years", "10+ years"]} palette={palette} />
+                <WizardSelect label="Years of Experience" name="years_experience" value={draft.years_experience || ""} onChange={updateDraft} options={["Less than 1 year", "1-3 years", "4-6 years", "7-10 years", "10+ years"]} palette={palette} />
                 <WizardSelect label="State license?" name="state_license" value={draft.state_license || ""} onChange={updateDraft} options={["Yes", "No", "In progress", "Not applicable"]} palette={palette} />
-                <WizardField label="State license details" name="state_license_details" value={draft.state_license_details || ""} onChange={updateDraft} placeholder="State, license number if appropriate, or status" span palette={palette} />
+                <WizardField label="State License Details" name="state_license_details" value={draft.state_license_details || ""} onChange={updateDraft} placeholder="State, license number if appropriate, or status" span palette={palette} />
               </div>
             </div>
           )}
@@ -246,9 +249,9 @@ export default function ProfileSetupWizard({ profile, primaryEmail, user, palett
               <WizardPills label="Modalities" name="modalities" options={modalityOptions} value={draft.modalities} onToggle={toggleDraftValue} palette={palette} />
               <div className="mt-6"><WizardPills label="Areas of experience" name="areas_of_experience" options={experienceOptions} value={draft.areas_of_experience} onToggle={toggleDraftValue} palette={palette} /></div>
               <div className="mt-6 grid gap-4 md:grid-cols-2">
-                <WizardSelect label="Assignment type preference" name="assignment_type_preference" value={draft.assignment_type_preference || ""} onChange={updateDraft} options={["On-site only", "VRI only", "Both", "Depends on setting"]} palette={palette} />
-                <WizardSelect label="Technical readiness for VRI" name="technical_readiness_confirmed" value={draft.technical_readiness_confirmed || ""} onChange={updateDraft} options={["Yes", "No", "Needs discussion"]} palette={palette} />
-                <WizardSelect label="Professional liability insurance" name="professional_liability_insurance" value={draft.professional_liability_insurance || ""} onChange={updateDraft} options={["Yes", "No", "In progress"]} palette={palette} />
+                <WizardSelect label="Assignment Type Preference" name="assignment_type_preference" value={draft.assignment_type_preference || ""} onChange={updateDraft} options={["On-site only", "VRI only", "Both", "Depends on setting"]} palette={palette} />
+                <WizardSelect label="Technical Readiness for VRI" name="technical_readiness_confirmed" value={draft.technical_readiness_confirmed || ""} onChange={updateDraft} options={["Yes", "No", "Needs discussion"]} palette={palette} />
+                <WizardSelect label="Professional Liability Insurance" name="professional_liability_insurance" value={draft.professional_liability_insurance || ""} onChange={updateDraft} options={["Yes", "No", "In progress"]} palette={palette} />
               </div>
             </div>
           )}

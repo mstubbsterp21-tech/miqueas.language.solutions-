@@ -5,7 +5,7 @@ import { canWriteAsRole, publicProfile } from "./portal-boundary-policy.js";
 
 const editableFields = [
   ...applicationFields, "availability_status", "availability_timezone",
-  "first_name", "last_name", "phone", "video_phone", "address_line_1", "address_line_2", "city", "state", "postal_code", "country", "current_location",
+  "first_name", "last_name", "phone", "video_phone", "address_line_1", "address_line_2", "city", "state", "postal_code", "country",
   "preferred_contact_method", "credentials", "state_license", "state_license_details", "years_experience", "education_itp",
   "modalities", "areas_of_experience", "situations_successfully_navigated", "challenging_situation_description",
   "assignment_type_preference", "willing_to_travel", "technical_readiness_confirmed", "professional_liability_insurance",

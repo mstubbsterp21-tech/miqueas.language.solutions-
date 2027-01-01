@@ -107,7 +107,7 @@ function DocumentChecklist({ assignment, documents }) {
 
   return (
     <Card className="shadow-none">
-      <SectionHeader title="Document checklist" />
+      <SectionHeader title="Document Checklist" />
       <div className="mt-5 grid gap-3 lg:grid-cols-2">
         {items.map(([label, complete, note]) => (
           <div key={label} className="flex items-start gap-3 rounded-2xl bg-slate-50 p-4">
@@ -362,10 +362,10 @@ export default function AssignmentDocumentCenter({ assignment, role }) {
                 {categories.map((category) => <option key={category} value={category}>{CATEGORY_LABELS[category]}</option>)}
               </select>
             </Field>
-            <Field name="Record date">
+            <Field name="Record Date">
               <input className={INPUT} type="date" value={draft.documentDate} onChange={(event) => setDraft({ ...draft, documentDate: event.target.value })} />
             </Field>
-            <Field name="Document title" className="md:col-span-2">
+            <Field name="Document Title" className="md:col-span-2">
               <input className={INPUT} value={draft.title} onChange={(event) => setDraft({ ...draft, title: event.target.value })} placeholder={CATEGORY_LABELS[draft.category]} />
             </Field>
 
@@ -377,7 +377,7 @@ export default function AssignmentDocumentCenter({ assignment, role }) {
                   </select>
                 </Field>
                 {draft.visibility === "specific_interpreter" && (
-                  <Field name="Assigned interpreter" required>
+                  <Field name="Assigned Interpreter" required>
                     <select className={INPUT} required value={draft.interpreterId} onChange={(event) => setDraft({ ...draft, interpreterId: event.target.value })}>
                       <option value="">Choose</option>
                       {assignedInterpreters.map((interpreter) => <option key={interpreter.id} value={interpreter.id}>{interpreter.name}</option>)}
@@ -446,7 +446,7 @@ export default function AssignmentDocumentCenter({ assignment, role }) {
 
               {role === "admin" && (
                 <div className="mt-4 grid gap-3 border-t border-slate-100 pt-4 md:grid-cols-2">
-                  <Field name="Document access">
+                  <Field name="Document Access">
                     <select className={INPUT} value={document.visibility} disabled={busyId === document.id} onChange={(event) => updateVisibility(document, event.target.value, event.target.value === "specific_interpreter" ? document.interpreter_id : null)}>
                       {VISIBILITY_OPTIONS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                     </select>
@@ -463,7 +463,7 @@ export default function AssignmentDocumentCenter({ assignment, role }) {
               )}
             </div>
           ))}
-          {!loading && !documents.length && <EmptyState icon={FolderLock} title="No assignment documents" />}
+          {!loading && !documents.length && <EmptyState icon={FolderLock} title="No Assignment Documents" />}
         </div>
       </Card>
     </div>

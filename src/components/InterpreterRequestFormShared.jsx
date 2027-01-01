@@ -177,6 +177,7 @@ export default function InterpreterRequestFormShared({
     setFormData((current) => ({
       ...current,
       [name]: value,
+      ...(portalUx && name === "emailCapture" && (!current.contactEmail || current.contactEmail === current.emailCapture) ? { contactEmail: value } : {}),
       ...(name === "serviceNeeded" ? locationServiceChange(current,value) : {}),
       ...(name === "billingSameAsPhysical" && value ? { billingAddress: current.physicalAddress } : {}),
       ...(name === "physicalAddress" && current.billingSameAsPhysical ? { billingAddress: value } : {}),
@@ -360,7 +361,7 @@ export default function InterpreterRequestFormShared({
     <div className="mx-auto max-w-5xl space-y-6" aria-busy={publicUx ? isSubmitting : undefined}>
       {publicUx && <div className="rounded-2xl border p-4" style={{ borderColor: p.border }}><div className="mb-2 flex items-center justify-between gap-3 text-sm font-bold" style={{ color: p.charcoal }}><span>Request progress</span><span>Step {step} of 7</span></div><progress aria-label="Request progress" className="mls-request-progress" value={step} max={7} /></div>}
       <div key={step} ref={publicUx || portalUx ? stepFocusRef : null} tabIndex={publicUx || portalUx ? -1 : undefined} aria-label={publicUx ? `Request step ${step} of 7` : undefined} className={publicUx ? "mls-request-step scroll-mt-56" : undefined}>
-      {step === 1 && <SectionCard step={1} title="Start Your Request" subtitle="Enter your email first so MLS can follow up if more details are needed." palette={p}>{renderInput("emailCapture", "Email Address", "email", "name@example.com")}</SectionCard>}
+      {step === 1 && <SectionCard step={1} title={portalUx ? "Client Email" : "Start Your Request"} subtitle={portalUx ? "Enter the new client’s email address." : "Enter your email first so MLS can follow up if more details are needed."} palette={p}>{renderInput("emailCapture", "Email Address", "email", "name@example.com")}</SectionCard>}
 
       {step === 2 && <SectionCard step={2} title="Contact & Billing Information" subtitle="Tell MLS who is requesting services and where billing should be directed." palette={p}>
         <div className="grid gap-5 md:grid-cols-2">{renderInput("fullName", "Full Name")}{renderInput("organizationName", "Organization / Company Name")}{renderInput("contactEmail", "Contact Email", "email")}{renderInput("phoneNumber", "Phone Number", "tel")}{renderInput("videoPhoneNumber", "Video Phone Number (optional)", "tel")}{renderSelect("preferredContact", "Preferred contact method", ["Email", "Phone", "Text", "Video Phone"])}</div>

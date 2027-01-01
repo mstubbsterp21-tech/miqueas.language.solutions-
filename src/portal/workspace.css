@@ -54,3 +54,31 @@
 @media(prefers-reduced-motion:reduce){
   .mls-portal-premium * {transition-duration:0s!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
 }
+
+/* Keep profile copy below the cover image, including long bios and names. */
+.mls-portal-premium .profile-toolbar {display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:1rem;margin-top:-3.5rem}
+.profile-toolbar .profile-actions {display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;padding-top:3.95rem}
+.mls-portal-premium .profile-actions button {display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:44px;padding:.7rem 1rem;font-size:.875rem;font-weight:650;box-shadow:none;border-radius:.75rem;white-space:nowrap}
+.profile-message button {background:var(--mls-portal-surface);color:var(--mls-portal-action-text);border:1px solid var(--mls-portal-border)}
+.profile-message button:hover {background:var(--mls-portal-hover)}
+.mls-portal-premium .match-list {padding:clamp(1rem,2vw,1.5rem);border-radius:18px;border:1px solid var(--mls-portal-border);background:var(--mls-portal-surface);color:var(--mls-portal-text);container-type:inline-size}
+.match-list h2 {font-size:1.2rem;letter-spacing:-.025em;font-weight:700}
+.match-list p {font-size:.875rem;line-height:1.55;color:var(--mls-portal-muted);margin-top:.3rem}
+.match-list li {display:flex;align-items:center;gap:.85rem;padding:1rem 0;border-bottom:1px solid var(--mls-portal-line)}
+.match-list li>div {flex:1;min-width:0;overflow-wrap:anywhere}
+.match-list li>span {display:grid;place-items:center;background:var(--mls-portal-hover);color:var(--mls-portal-action-text);border-radius:50%;width:2.25rem;height:2.25rem;font-weight:650}
+.match-list>p {margin-top:1rem}
+@container(max-width:430px){.match-list ul li {flex-direction:column;align-items:stretch}}
+@media(max-width:680px){
+  .profile-toolbar .profile-actions {padding-top:0;width:100%;align-items:stretch}
+  .profile-toolbar .profile-actions>* {flex:1 1 auto}
+  .profile-message button {width:100%}
+}
+
+.mls-portal-premium progress {accent-color:var(--mls-primary);height:.5rem;width:100%;display:block}
+@media(max-width:680px){
+  .profile-identity {display:flex;flex-direction:column}
+  .profile-identity .profile-toolbar {display:contents}
+  .profile-identity .profile-toolbar>button {margin-top:-3.5rem}
+  .profile-identity .profile-actions {order:1;margin-top:1.25rem}
+}

@@ -1,3 +1,4 @@
+import { assignmentMatches } from "./_shared/assignment-matches.js";
 import { createClient } from "@supabase/supabase-js";
 import { signedInUser } from "./_shared/ops-v2-core.js";
 
@@ -131,8 +132,8 @@ export async function loadOperations(database, user) {
 
   if (interpreter) {
     const [opportunities, bids, documents] = await Promise.all([
-      database.from("assignment_opportunities").select("id,assignment_id,status,opens_at,closes_at,notes,assignments(id,service_type,specialty,start_at,end_at,timezone,delivery_mode,city,state,deaf_participants,hearing_participants,language_preferences,team_requested,cdi_requested,required_interpreter_count,assignment_interpreters(id,status))").eq("status", "open").order("opens_at", { ascending: false }),
-      database.from("assignment_bids").select("id,opportunity_id,interpreter_id,status,bid_rate,message,created_at,updated_at,assignment_opportunities(id,assignment_id,status,opens_at,closes_at,notes,assignments(id,service_type,specialty,start_at,end_at,timezone,delivery_mode,city,state,deaf_participants,hearing_participants,language_preferences,team_requested,cdi_requested,required_interpreter_count)))").eq("interpreter_id", interpreter.id).order("created_at", { ascending: false }),
+      database.from("assignment_opportunities").select("id,assignment_id,status,opens_at,closes_at,notes,assignments(id,status,lifecycle_status,service_type,specialty,start_at,end_at,timezone,delivery_mode,city,state,deaf_participants,hearing_participants,language_preferences,team_requested,cdi_requested,required_interpreter_count,assignment_interpreters(id,status))").eq("status", "open").order("opens_at", { ascending: false }),
+      database.from("assignment_bids").select("id,opportunity_id,interpreter_id,status,bid_rate,message,created_at,updated_at,assignment_opportunities(id,assignment_id,status,opens_at,closes_at,notes,assignments(id,status,lifecycle_status,service_type,specialty,start_at,end_at,timezone,delivery_mode,city,state,deaf_participants,hearing_participants,language_preferences,team_requested,cdi_requested,required_interpreter_count)))").eq("interpreter_id", interpreter.id).order("created_at", { ascending: false }),
       database.from("interpreter_documents").select("document_type,status").eq("interpreter_id", interpreter.id),
     ]);
     for (const result of [opportunities, bids, documents]) if (result.error) throw result.error;
@@ -169,6 +170,29 @@ export async function loadOperations(database, user) {
     };
   }
 
+  const now = Date.now();
+  response.opportunities = response.opportunities.filter(item =>
+    (!item.opens_at || Date.parse(item.opens_at) <= now) &&
+    (!item.closes_at || Date.parse(item.closes_at) > now) &&
+    Date.parse(item.assignments?.start_at) > now &&
+    ![item.assignments?.status,item.assignments?.lifecycle_status].some(s=>/^(cancel|closed|completed|archived)/i.test(s))
+  );
+  if (user.isAdmin || (interpreter && response.opportunities.length)) {
+    try {
+      const ids = user.isAdmin ? null : new Set(response.opportunities.map(o=>o.assignment_id));
+      const matches = await assignmentMatches(database,ids);
+      if (user.isAdmin) response.admin.matches = matches;
+      if (interpreter) {
+        for (const item of response.opportunities) {
+          const own = matches[item.assignment_id]?.find(p=>p.id===interpreter.id);
+          if (own) item.recommendation = own.reasons;
+        }
+      }
+    } catch (error) {
+      console.error("Assignment matching unavailable",error.code || error.name);
+      response.matchingUnavailable = true;
+    }
+  }
   return response;
 }
 

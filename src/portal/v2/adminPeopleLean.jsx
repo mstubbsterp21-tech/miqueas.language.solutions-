@@ -1,3 +1,4 @@
+import { cityState } from "../../lib/profileTerms.js";
 import { rosterLabel } from "../documentRecords";
 import { useMemo, useState } from "react";
 import {
@@ -106,8 +107,7 @@ function normalize(value) {
 }
 
 function getLocation(record) {
-  const cityState = [safeText(record.city), safeText(record.state)].filter(Boolean).join(", ");
-  return cityState || safeText(record.current_location) || safeText(record.country);
+  return cityState(record) || safeText(record.country);
 }
 
 function getRate(interpreter, rateType = "either") {
@@ -499,7 +499,7 @@ export default function AdminPeopleLean({ workspace, v2, actions }) {
             <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
               {filteredClients.map((client) => <PersonCard key={client.id} icon={Building2} title={client.organization_name || client.email} subtitle={client.primary_contact_name || client.email} status={client.account_status} lines={[[getLocation(client), client.industry].filter(Boolean).join(" · "), client.email, client.phone, client.default_service_type && `${client.default_service_type} · ${client.default_delivery_mode || "Setting not set"}`]} onClick={() => actions.openClient(client)} />)}
             </div>
-          ) : <EmptyState icon={Building2} title="No clients match" action={<ActionButton tone="soft" onClick={clearClients}>Clear filters</ActionButton>} />}
+          ) : <EmptyState icon={Building2} title="No Clients Match" action={<ActionButton tone="soft" onClick={clearClients}>Clear filters</ActionButton>} />}
         </>
       ) : (
         <>
@@ -538,7 +538,7 @@ export default function AdminPeopleLean({ workspace, v2, actions }) {
                 return <PersonCard key={interpreter.id} icon={Users} title={`${interpreter.first_name || ""} ${interpreter.last_name || ""}`.trim() || interpreter.email} subtitle={getLocation(interpreter) || interpreter.email} status={rosterLabel(interpreter)} lines={[interpreter.email, interpreter.phone, interpreter.credentials && `Credentials: ${interpreter.credentials}`, interpreter.modalities && `Modalities: ${interpreter.modalities}`, interpreter.years_experience && `Experience: ${interpreter.years_experience}`, pipeline && `Onboarding: ${pretty(pipeline.stage)}`]} onClick={() => actions.openInterpreter(interpreter)} />;
               })}
             </div>
-          ) : <EmptyState icon={Users} title="No interpreters match" action={<ActionButton tone="soft" onClick={clearInterpreters}>Clear filters</ActionButton>} />}
+          ) : <EmptyState icon={Users} title="No Interpreters Match" action={<ActionButton tone="soft" onClick={clearInterpreters}>Clear filters</ActionButton>} />}
         </>
       )}
     </div>

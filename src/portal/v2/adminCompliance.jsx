@@ -219,10 +219,10 @@ export default function AdminComplianceV2({ workspace, v2, actions, saving }) {
                 {row.warning && <p className="mt-1 font-bold text-amber-800">{row.warning}</p>}
               </div>
               <div className="col-start-2 row-start-1 max-w-28 xl:col-auto xl:row-auto"><Badge value={row.status}/></div>
-              {row.file && <button type="button" aria-label={"File actions for " + row.owner + " " + row.title} title="File actions"
+              {row.file && <button type="button" aria-label={"File actions for " + row.owner + " " + row.title} title="File Actions"
                 onClick={() => setSelected(row.id)} className="col-start-2 row-start-2 grid size-11 place-items-center justify-self-end rounded-xl border border-slate-200 hover:bg-slate-100 xl:col-auto xl:row-auto"><Ellipsis size={20}/></button>}
               {row.request && cancellableRequestStatuses.has(row.request.status) &&
-                <button type="button" aria-label={"Cancel request for " + row.owner} title="Cancel request" disabled={saving} onClick={() => cancelRequest(row.request)}
+                <button type="button" aria-label={"Cancel request for " + row.owner} title="Cancel Request" disabled={saving} onClick={() => cancelRequest(row.request)}
                   className="col-start-2 row-start-2 grid size-11 place-items-center justify-self-end rounded-xl text-rose-700 hover:bg-rose-50 xl:col-auto xl:row-auto"><XCircle size={19}/></button>}
             </li>)}
         </ul>
@@ -235,7 +235,7 @@ export default function AdminComplianceV2({ workspace, v2, actions, saving }) {
           </div>}
         </div>
       </section>
-      <Modal open={Boolean(file)} close={close} title="File actions" center>
+      <Modal open={Boolean(file)} close={close} title="File Actions" center>
         {file && <div className="grid gap-3 [overflow-wrap:anywhere]">
           <div><p className="font-semibold">{file.ownerName}</p><p>{file.file_name}</p></div>
           <ActionButton icon={ExternalLink} onClick={() => { close(); actions.openDocument(file,"view",context); }}>Open</ActionButton>
@@ -244,21 +244,21 @@ export default function AdminComplianceV2({ workspace, v2, actions, saving }) {
           <ActionButton tone="danger" icon={Trash2} onClick={() => { close(); actions.removeDocument(file,context); }}>Delete</ActionButton>
         </div>}
       </Modal>
-      <Modal open={editor === "Credentials"} close={close} title="Add credential">
+      <Modal open={editor === "Credentials"} close={close} title="Add Credential">
           <form onSubmit={saveCredential} className="grid gap-4">
             <Field name="Interpreter" required><SelectField value={credential.interpreterId} onChange={(event) => setCredential({ ...credential, interpreterId: event.target.value })} options={interpreterOptions} /></Field>
-            <div className="grid gap-3 sm:grid-cols-2"><Field name="Type" required><SelectField value={credential.credentialType} onChange={(event) => setCredential({ ...credential, credentialType: event.target.value })} options={["certification", "state_license", "eipa", "insurance", "w9", "contract", "screening", "other"]} /></Field><Field name="Credential name" required group><ChoiceSelect label="Credential name" required value={credential.credentialName} options={["NIC", "CDI", "BEI", "EIPA", "State license", "Liability insurance", "W-9", "Independent contractor agreement", "Ethics screening", "Performance screening"]} onChange={(value) => setCredential((current) => ({ ...current, credentialName: value }))} /></Field></div>
+            <div className="grid gap-3 sm:grid-cols-2"><Field name="Type" required><SelectField value={credential.credentialType} onChange={(event) => setCredential({ ...credential, credentialType: event.target.value })} options={["certification", "state_license", "eipa", "insurance", "w9", "contract", "screening", "other"]} /></Field><Field name="Credential Name" required group><ChoiceSelect label="Credential name" required value={credential.credentialName} options={["NIC", "CDI", "BEI", "EIPA", "State license", "Liability insurance", "W-9", "Independent contractor agreement", "Ethics screening", "Performance screening"]} onChange={(value) => setCredential((current) => ({ ...current, credentialName: value }))} /></Field></div>
             <div className="grid gap-3 sm:grid-cols-2"><Field name="Number"><input className={INPUT} value={credential.credentialNumber} onChange={(event) => setCredential({ ...credential, credentialNumber: event.target.value })} /></Field><Field name="Issuer" group><ChoiceSelect label="Issuer" value={credential.issuer} options={["RID", "CASLI", "BEI", "EIPA", "State licensing board", "MLS", "Insurance provider"]} onChange={(value) => setCredential((current) => ({ ...current, issuer: value }))} /></Field></div>
             <div className="grid gap-3 sm:grid-cols-2"><Field name="Issued"><input className={INPUT} type="date" value={credential.issuedOn} onChange={(event) => setCredential({ ...credential, issuedOn: event.target.value })} /></Field><Field name="Expires"><input className={INPUT} type="date" value={credential.expiresOn} onChange={(event) => setCredential({ ...credential, expiresOn: event.target.value })} /></Field><Field name="Status"><SelectField value={credential.verificationStatus} onChange={(event) => setCredential({ ...credential, verificationStatus: event.target.value })} options={["pending", "verified", "rejected", "expired", "waived"]} /></Field></div>
             <Field name="Notes"><textarea className={INPUT} rows={3} value={credential.notes} onChange={(event) => setCredential({ ...credential, notes: event.target.value })} /></Field>
             <ActionButton type="submit" disabled={saving || !credential.interpreterId || !credential.credentialName}>Save credential</ActionButton>
           </form>
       </Modal>
-      <Modal open={editor === "Onboarding"} close={close} title="Update onboarding">
+      <Modal open={editor === "Onboarding"} close={close} title="Update Onboarding">
           <form onSubmit={saveOnboarding} className="grid gap-4">
             <Field name="Interpreter" required><SelectField value={onboarding.interpreterId} onChange={(event) => setOnboarding({ ...onboarding, interpreterId: event.target.value })} options={interpreterOptions} /></Field>
             <div className="grid gap-3 sm:grid-cols-2"><Field name="Stage" required><SelectField value={onboarding.stage} onChange={(event) => setOnboarding({ ...onboarding, stage: event.target.value })} options={["application", "document_review", "ethics_screening", "performance_screening", "interview", "agreement", "compliance", "approved", "active", "on_hold", "declined"]} /></Field><Field name="Status"><SelectField value={onboarding.status} onChange={(event) => setOnboarding({ ...onboarding, status: event.target.value })} options={["active", "waiting", "completed", "declined", "on_hold"]} /></Field></div>
-            <div className="grid gap-3 sm:grid-cols-2"><Field name="Reviewer"><input className={INPUT} value={onboarding.assignedReviewer} onChange={(event) => setOnboarding({ ...onboarding, assignedReviewer: event.target.value })} /></Field><Field name="Due date"><input className={INPUT} type="date" value={onboarding.dueDate} onChange={(event) => setOnboarding({ ...onboarding, dueDate: event.target.value })} /></Field><Field name="Score"><input className={INPUT} type="number" step="0.01" value={onboarding.score} onChange={(event) => setOnboarding({ ...onboarding, score: event.target.value })} /></Field></div>
+            <div className="grid gap-3 sm:grid-cols-2"><Field name="Reviewer"><input className={INPUT} value={onboarding.assignedReviewer} onChange={(event) => setOnboarding({ ...onboarding, assignedReviewer: event.target.value })} /></Field><Field name="Due Date"><input className={INPUT} type="date" value={onboarding.dueDate} onChange={(event) => setOnboarding({ ...onboarding, dueDate: event.target.value })} /></Field><Field name="Score"><input className={INPUT} type="number" step="0.01" value={onboarding.score} onChange={(event) => setOnboarding({ ...onboarding, score: event.target.value })} /></Field></div>
             <Field name="Recommendation" group><ChoiceSelect label="Recommendation" value={onboarding.recommendation} options={["Approve", "Proceed to next stage", "Additional documentation", "Additional screening", "Hold", "Decline"]} onChange={(value) => setOnboarding((current) => ({ ...current, recommendation: value }))} /></Field>
             <Field name="Notes"><textarea className={INPUT} rows={3} value={onboarding.notes} onChange={(event) => setOnboarding({ ...onboarding, notes: event.target.value })} /></Field>
             <ActionButton type="submit" disabled={saving || !onboarding.interpreterId}>Update onboarding</ActionButton>

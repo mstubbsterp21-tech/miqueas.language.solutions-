@@ -202,7 +202,7 @@ export function Card({ children, className = "", hover = false, onClick, customi
     >
       {editing && (
         <div className="mls-card-editor absolute right-2 top-2 z-30 flex max-w-[calc(100%-1rem)] items-center gap-1 rounded-2xl border border-black/10 bg-white/95 p-1.5 text-slate-700 shadow-xl backdrop-blur" onClick={(event) => event.stopPropagation()}>
-          <button type="button" aria-label="Drag card" title="Drag card" className="flex h-8 w-8 touch-none items-center justify-center rounded-xl bg-slate-100 text-slate-500 active:cursor-grabbing" onPointerDown={startDrag} onPointerMove={dragCard} onPointerUp={endDrag} onPointerCancel={endDrag} onLostPointerCapture={endDrag}><GripVertical size={16} /></button>
+          <button type="button" aria-label="Drag card" title="Drag Card" className="flex h-8 w-8 touch-none items-center justify-center rounded-xl bg-slate-100 text-slate-500 active:cursor-grabbing" onPointerDown={startDrag} onPointerMove={dragCard} onPointerUp={endDrag} onPointerCancel={endDrag} onLostPointerCapture={endDrag}><GripVertical size={16} /></button>
           {selected ? <>
             {["small", "medium", "large"].map((size) => <button key={size} type="button" onClick={() => customization.updateCard(cardId, { size })} className={cx("flex h-8 min-w-8 items-center justify-center rounded-xl px-2 text-[10px] font-black uppercase", preference.size === size ? "bg-[#721100] text-white" : "bg-slate-100 text-slate-600")} aria-label={`Make card ${size}`}>{size[0]}</button>)}
             <button type="button" onClick={cycleShape} className="flex h-8 items-center justify-center rounded-xl bg-slate-100 px-2 text-[10px] font-black uppercase text-slate-600" aria-label={`Change card shape. Current shape ${preference.shape}`} title={`Shape: ${preference.shape}`}>▢</button>
@@ -407,8 +407,8 @@ export function InstallAppButton({ compact = false, variant = "dark" }) {
   }
 
   return <>
-    <button type="button" onClick={install} className={cx("inline-flex items-center justify-center gap-2 rounded-2xl border font-black transition", variant === "light" ? "border-slate-200 bg-white text-[#721100] hover:border-[#721100]/30 hover:bg-[#fff8f2]" : "border-white/10 bg-white/5 text-white/80 hover:bg-white/10 hover:text-white", compact ? "h-10 w-10" : "w-full px-4 py-3 text-sm")} title="Install MLS app"><Smartphone size={16} />{!compact && "Install MLS app"}</button>
-    <Modal open={guideOpen} close={() => setGuideOpen(false)} title="Install MLS on iPhone or iPad" subtitle="Safari installs MLS as a standalone Home Screen app.">
+    <button type="button" onClick={install} className={cx("inline-flex items-center justify-center gap-2 rounded-2xl border font-black transition", variant === "light" ? "border-slate-200 bg-white text-[#721100] hover:border-[#721100]/30 hover:bg-[#fff8f2]" : "border-white/10 bg-white/5 text-white/80 hover:bg-white/10 hover:text-white", compact ? "h-10 w-10" : "w-full px-4 py-3 text-sm")} title="Install MLS App"><Smartphone size={16} />{!compact && "Install MLS app"}</button>
+    <Modal open={guideOpen} close={() => setGuideOpen(false)} title="Install MLS on IPhone or IPad" subtitle="Safari installs MLS as a standalone Home Screen app.">
       <ol className="space-y-3">
         {["Open this portal in Safari.", "Tap Safari’s Share button (the square with an upward arrow).", "Scroll down and tap Add to Home Screen.", "Keep the name MLS, then tap Add."].map((step, index) => <li key={step} className="flex min-w-0 gap-3 rounded-2xl border border-slate-200 bg-white p-4"><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#721100] text-sm font-black text-white">{index + 1}</span><span className="min-w-0 break-words text-sm font-bold leading-6 text-slate-700">{step}</span></li>)}
       </ol>

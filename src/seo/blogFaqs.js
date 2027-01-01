@@ -159,8 +159,8 @@ export const blogFaqs = {
       "answer": "No. The organization providing the service remains responsible for effective communication, regardless of whether it uses AI tools, remote platforms, or in-person personnel. Technology does not transfer that responsibility. If a Deaf patient, client, student, or employee does not receive meaningful access, the facility still carries the legal and operational consequences."
     },
     {
-      "question": "2. Can AI effectively translate tactile sign language or ProTactile communication?",
-      "answer": "No. Tactile sign language and ProTactile communication depend on touch, physical orientation, and real-time environmental feedback. Current camera-based AI systems are built to process visual input, not hand-to-hand contact or touch-based backchanneling. That means this modality requires human presence and cannot be replicated by an automated visual translation system."
+      "question": "2. Can AI effectively translate tactile sign language or PT (ProTactile) communication?",
+      "answer": "No. Tactile sign language and PT (ProTactile) communication depend on touch, physical orientation, and real-time environmental feedback. Current camera-based AI systems are built to process visual input, not hand-to-hand contact or touch-based backchanneling. That means this modality requires human presence and cannot be replicated by an automated visual translation system."
     },
     {
       "question": "3. How can human interpreters use AI as a tool for assignment preparation without compromising privacy?",

@@ -22,7 +22,7 @@ export default function BidModal({ controller }) {
     <Modal
       open={modal === "bid"}
       close={() => setModal("")}
-      title="Review opportunity"
+      title="Review Opportunity"
       subtitle="Client details remain private until assignment."
     >
       <div className="mb-5 rounded-[1.4rem] border border-slate-200 bg-slate-50 p-4 sm:p-5">
@@ -31,7 +31,7 @@ export default function BidModal({ controller }) {
         {bidOpportunity?.notes && <div className="mt-3 rounded-2xl bg-amber-50 p-3 text-sm leading-6 text-amber-900"><b>MLS pre-commitment note:</b> {bidOpportunity.notes}</div>}
       </div>
       <form onSubmit={submitBid} className="space-y-4">
-        <Field name="Requested hourly rate">
+        <Field name="Requested Hourly Rate">
           <input
             className={INPUT}
             type="number"

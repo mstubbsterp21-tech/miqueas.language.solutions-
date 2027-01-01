@@ -76,28 +76,15 @@ export default function ProfileMessageShortcut({
   }
 
   return (
-    <section className="flex flex-col items-end">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        {!selfService && <div className="flex items-start gap-3">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#721100]/10 text-[#721100]">
-            <MessageSquare size={20} />
-          </span>
-          <div>
-            <h3 className="font-black text-slate-950">{label}</h3>
-            {unavailable && <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-500">Portal account not active</p>}
-          </div>
-        </div>}
-        <button
-          type="button"
-          onClick={openThread}
-          disabled={busy || unavailable}
-          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-2xl bg-[#721100] px-4 py-3 text-sm font-black text-white transition hover:bg-[#5d0e00] disabled:cursor-not-allowed disabled:opacity-50"
-        >
+    <div className="profile-message">
+      {unavailable ? <p className="text-sm">Messaging unavailable until activation</p> : (
+        <button type="button" onClick={openThread} disabled={busy}
+          aria-label={selfService ? "Message MLS" : "Send Message to " + label}>
           {busy ? <Loader2 size={16} className="animate-spin" /> : <MessageSquare size={16} />}
-          {busy ? "Opening…" : selfService ? "Message MLS" : "Send message"}
+          {busy ? "Opening…" : selfService ? "Message MLS" : "Send Message"}
         </button>
-      </div>
-      {error && <p className="mt-4 flex items-start gap-2 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-bold leading-6 text-rose-800"><AlertCircle size={17} className="mt-0.5 shrink-0" />{error}</p>}
-    </section>
+      )}
+      {error && <p role="alert" className="mt-2 flex max-w-xs gap-2 text-sm"><AlertCircle size={17}/>{error}</p>}
+    </div>
   );
 }

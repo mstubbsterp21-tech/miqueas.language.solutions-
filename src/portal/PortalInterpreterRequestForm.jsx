@@ -153,7 +153,12 @@ export default function PortalInterpreterRequestForm({
   const initialValues = suppliedInitialValues || initialValuesFromClient(client || {});
 
   async function submit(request) {
-    const assignment = portalAssignmentFromRequest(request, source);
+    const values = { ...request };
+    if (existingClient && source.startsWith("admin_")) {
+      delete values.videoPhoneNumber;
+      delete values.preferredContact;
+    }
+    const assignment = portalAssignmentFromRequest(values, source);
     await onSubmit(assignment, request);
     saveDraft?.(null);
     onDirty?.(false);
@@ -169,5 +174,5 @@ export default function PortalInterpreterRequestForm({
 
   return <div onChangeCapture={()=>onDirty?.(true)}>{existingClient
     ? <ExistingClientInterpreterRequestForm {...props} savedDraft={savedDraft} saveDraft={saveDraft} />
-    : <InterpreterRequestFormShared {...props} portalUx />}</div>;
+    : <InterpreterRequestFormShared {...props} publicUx portalUx />}</div>;
 }

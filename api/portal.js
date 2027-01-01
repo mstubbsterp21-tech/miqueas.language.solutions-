@@ -24,7 +24,7 @@ const portalTimeZones = new Set([
 
 const allowedInterpreterProfileFields = [
   ...applicationFields, "education_itp", "challenging_situation_description", "comfortable_with_rates",
-  "first_name", "last_name", "email", "phone", "video_phone", "city", "state", "current_location",
+  "first_name", "last_name", "email", "phone", "video_phone", "address_line_1", "address_line_2", "city", "state", "postal_code", "country",
   "preferred_contact_method", "credentials", "state_license", "state_license_details",
   "years_experience", "modalities", "areas_of_experience", "assignment_type_preference",
   "willing_to_travel", "technical_readiness_confirmed", "professional_liability_insurance",

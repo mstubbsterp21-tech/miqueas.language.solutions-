@@ -1,3 +1,4 @@
+import { normalizePT, stateCode } from "../../src/lib/profileTerms.js";
 import crypto from "node:crypto";
 import { publicProfile } from "./portal-boundary-policy.js";
 import { validApplicationLink, normalizeProfileChoices } from "../../src/lib/interpreterNetworkOptions.js";
@@ -137,9 +138,8 @@ export function mappedPrefill(headers, row) {
     email: String(data["Email Address"] || "").trim().toLowerCase(),
     phone: data["Phone Number"] || "",
     video_phone: data["Video Phone Number"] || "",
-    current_location: location,
     city: locationParts[0] || "",
-    state: locationParts[1] || "",
+    state: stateCode(locationParts[1]),
     postal_code: locationParts[2] || "",
     preferred_contact_method: data["Preferred Method of Contact"] || "",
     credentials: [data["Credentials"], data["Other Credential"] ? `Other: ${data["Other Credential"]}` : ""].filter(Boolean).join(", "),
@@ -147,7 +147,7 @@ export function mappedPrefill(headers, row) {
     state_license_details: data["State License Details"] || "",
     years_experience: data["Years Experience"] || "",
     education_itp: data["Education / ITP"] || "",
-    modalities: [data["Primary Modalities"], data["Other Modality"]].filter(Boolean).join(", "),
+    modalities: normalizePT([data["Primary Modalities"], data["Other Modality"]].filter(Boolean).join(", ")),
     areas_of_experience: data["Areas Of Experience"] || "",
     situations_successfully_navigated: data["Situations Successfully Navigated"] || "",
     challenging_situation_description: data["Challenging Situation Description"] || "",
@@ -185,7 +185,7 @@ async function persistPrefill(db, user, prefill, targetProfile = null) {
   if (current.error) throw current.error;
   const existing = current.data || {};
   const fillable = [
-    "first_name", "last_name", "phone", "video_phone", "current_location", "city", "state", "postal_code", "preferred_contact_method",
+    "first_name", "last_name", "phone", "video_phone", "city", "state", "postal_code", "preferred_contact_method",
     "credentials", "state_license", "state_license_details", "years_experience", "education_itp", "modalities", "areas_of_experience",
     "situations_successfully_navigated", "challenging_situation_description", "assignment_type_preference", "willing_to_travel",
     "technical_readiness_confirmed", "professional_liability_insurance", "comfortable_with_rates", "travel_radius",

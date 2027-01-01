@@ -19,7 +19,7 @@ const initialFormData = {
   emailAddress: '',
   phoneNumber: '',
   videoPhoneNumber: '',
-  currentLocation: '',
+  city: '', state: '', postalCode: '',
   preferredMethodOfContact: [],
 
   credentials: [],
@@ -68,7 +68,7 @@ const credentialOptions = [
 ];
 const modalityOptions = [
   'ASL (American Sign Language)',
-  'PTASL (Pro-Tactile ASL)',
+  'PT (ProTactile)',
   'CASE (Conceptually Accurate Signed English)',
   'Trilingual (ASL, English, Spanish)',
   'MCE (Manually Coded English)',
@@ -238,7 +238,7 @@ export default function InterpreterNetworkForm({ palette = defaultPalette }) {
       }
       if (!formData.phoneNumber.trim()) nextErrors.phoneNumber = 'Phone number is required.';
       if (videoPhoneError(formData.videoPhoneNumber)) nextErrors.videoPhoneNumber = videoPhoneError(formData.videoPhoneNumber);
-      if (!formData.currentLocation.trim()) nextErrors.currentLocation = 'Current location is required.';
+      for (const key of ['city','state','postalCode']) if (!formData[key]?.trim()) nextErrors[key] = 'Required.';
       if (formData.preferredMethodOfContact.length === 0) {
         nextErrors.preferredMethodOfContact = 'Select at least one preferred contact method.';
       }
@@ -334,6 +334,8 @@ export default function InterpreterNetworkForm({ palette = defaultPalette }) {
       const encodedData = new URLSearchParams();
       const payload = {
         ...normalizeContactNumbers(formData),
+        // The existing Sheets receiver stores these three address components in one column.
+        currentLocation: [formData.city, formData.state, formData.postalCode].join(', '),
         preferredMethodOfContact: preferredContactJoined,
         credentials: formatJoined(formData.credentials, formData.otherCredential),
         primaryModalities: formatJoined(formData.primaryModalities, formData.otherModality),
@@ -459,9 +461,13 @@ export default function InterpreterNetworkForm({ palette = defaultPalette }) {
                 <ErrorText errors={errors} name="videoPhoneNumber" />
               </div>
               <div className="md:col-span-2">
-                <label htmlFor="currentLocation" className={labelClass}>Current Location *</label>
-                <input id="currentLocation" type="text" value={formData.currentLocation} onChange={(e) => setField('currentLocation', e.target.value)} className={inputClass} placeholder="City, State, USA" />
-                <ErrorText errors={errors} name="currentLocation" />
+                <div className="grid gap-3 sm:grid-cols-3">
+                  {[['city','City','address-level2'],['state','State / Province','address-level1'],['postalCode','Postal Code','postal-code']].map(([key,label,autocomplete])=><div key={key}>
+                    <label htmlFor={key} className={labelClass}>{label} *</label>
+                    <input id={key} type="text" autoComplete={autocomplete} value={formData[key] || ''} onChange={e=>setField(key,e.target.value)} className={inputClass} aria-invalid={Boolean(errors[key])} />
+                    <ErrorText errors={errors} name={key} />
+                  </div>)}
+                </div>
               </div>
               <div className="md:col-span-2">
                 <label className={labelClass}>Preferred Method of Contact *</label>
@@ -720,7 +726,7 @@ export default function InterpreterNetworkForm({ palette = defaultPalette }) {
                 <div className="grid gap-3 md:grid-cols-2">
                   <p><span className="font-semibold">Name:</span> {formData.fullName || '—'}</p>
                   <p><span className="font-semibold">Email:</span> {formData.emailAddress || '—'}</p>
-                  <p><span className="font-semibold">Location:</span> {formData.currentLocation || '—'}</p>
+                  <p><span className="font-semibold">Address:</span> {[formData.city,formData.state,formData.postalCode].join(', ') || '—'}</p>
                   <p><span className="font-semibold">Assignment Type:</span> {formData.assignmentTypePreference || '—'}</p>
                   <p><span className="font-semibold">Credentials:</span> {formatJoined(formData.credentials, formData.otherCredential) || '—'}</p>
                   <p><span className="font-semibold">Areas of Experience:</span> {formData.areasOfExperience.join(', ') || '—'}</p>

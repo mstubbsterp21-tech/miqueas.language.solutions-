@@ -51,7 +51,7 @@ export function hasAvailability(profile = {}) {
 }
 
 export function isProfileSetupFieldComplete(profile = {}, field) {
-  if (field === "cityOrLocation") return Boolean(profile.city || profile.current_location);
+  if (field === "cityOrLocation") return Boolean(profile.city);
   if (field === "availability") return hasAvailability(profile);
   return Boolean(profile[field]);
 }

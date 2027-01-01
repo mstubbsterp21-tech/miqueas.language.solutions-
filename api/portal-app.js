@@ -234,7 +234,7 @@ async function assignmentAccess(db, user, assignmentId) {
 }
 
 async function loadAssignments(db, user) {
-  const adminSelect = "*, clients(id,clerk_user_id,organization_name,primary_contact_name,email), assignment_interpreters(*, interpreters(id,clerk_user_id,first_name,last_name,email,credentials,modalities,current_location,city,state))";
+  const adminSelect = "*, clients(id,clerk_user_id,organization_name,primary_contact_name,email), assignment_interpreters(*, interpreters(id,clerk_user_id,first_name,last_name,email,credentials,modalities,city,state))";
   if (user.isAdmin) {
     const result = await db.from("assignments").select(adminSelect).order("start_at", { ascending: false });
     if (result.error) throw result.error;
@@ -258,7 +258,7 @@ async function loadAssignments(db, user) {
   if (links.error) throw links.error;
   return (links.data || []).map((link) => ({
     ...(link.assignments || {}),
-    assignment_interpreters: [{ ...Object.fromEntries(INTERPRETER_OWN_STAFFING_FIELDS.map((field) => [field, link[field]])), interpreters: { id: interpreter.id, first_name: interpreter.first_name, last_name: interpreter.last_name, email: interpreter.email, credentials: interpreter.credentials, modalities: interpreter.modalities, current_location: interpreter.current_location, city: interpreter.city, state: interpreter.state } }],
+    assignment_interpreters: [{ ...Object.fromEntries(INTERPRETER_OWN_STAFFING_FIELDS.map((field) => [field, link[field]])), interpreters: { id: interpreter.id, first_name: interpreter.first_name, last_name: interpreter.last_name, email: interpreter.email, credentials: interpreter.credentials, modalities: interpreter.modalities, city: interpreter.city, state: interpreter.state } }],
   }));
 }
 

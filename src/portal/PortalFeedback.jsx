@@ -72,7 +72,7 @@ export default function PortalFeedback({ role, saving = false, submit, onMessage
             </div>
           </fieldset>
 
-          <Field name="Portal area" required>
+          <Field name="Portal Area" required>
             <select disabled={busy}
               required
               value={draft.category}
@@ -84,7 +84,7 @@ export default function PortalFeedback({ role, saving = false, submit, onMessage
             </select>
           </Field>
 
-          <Field name="Your feedback" required help={`${length < 10 ? (10 - length) + " more characters needed · " : ""}${draft.comments.length}/4000`}>
+          <Field name="Your Feedback" required help={`${length < 10 ? (10 - length) + " more characters needed · " : ""}${draft.comments.length}/4000`}>
             <textarea disabled={busy}
               required
               minLength={10}
