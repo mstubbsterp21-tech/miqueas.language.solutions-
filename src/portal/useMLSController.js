@@ -99,7 +99,7 @@ export default function useMLSController() {
     try {
       const result = await api.app("submitPortalFeedback", "POST", payload);
       if (result.delivery?.sent && result.delivery?.filed) {
-        flash("Feedback submitted and filed with MLS. Thank you.");
+        return result;
       } else if (result.delivery?.sent) {
         flash("Feedback submitted and emailed to MLS. Gmail filing is pending.");
       } else {

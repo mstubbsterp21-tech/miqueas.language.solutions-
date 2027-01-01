@@ -580,7 +580,7 @@ html:has(.mls-modal-surface[role=dialog]) {overflow:hidden}
 .mls-portal-premium button:active:not(:disabled) {translate:0 1px}
 @media(min-width:1024px){
   .mls-portal-premium .mls-portal-frame[data-collapsed=true] {grid-template-columns:76px minmax(0,1fr)}
-  .mls-portal-frame[data-collapsed=true] .mls-portal-sidebar :is(.mls-sidebar-brand,.mls-side-link>span,.mls-sidebar-navigation+div) {display:none}
+  .mls-portal-frame[data-collapsed=true] .mls-portal-sidebar :is(.mls-sidebar-brand,.mls-side-link>span) {display:none}
   .mls-portal-frame[data-collapsed=true] .mls-side-link {justify-content:center}
   .mls-portal-frame[data-collapsed=true] .mls-sidebar-navigation {padding-top:1.5rem}
   .mls-portal-premium .mls-side-link:is([data-nav-key=feedback],[data-nav-key=profile]) {margin-top:.8rem}

@@ -130,7 +130,7 @@ function AdminHome({ workspace, app, v2, actions, layout }) {
   const statusText = queue.length ? `${queue.length} priority item${queue.length === 1 ? " needs" : "s need"} a decision.` : "All operational queues are clear.";
 
   const sections = {
-    hero: <Hero title={workspace.user?.firstName ? `Welcome back, ${workspace.user.firstName}` : "Operations overview"} text={statusText} actions={<><NewAssignmentControl clients={workspace.admin?.clients || []} actions={actions} /><Action onClick={() => actions.go("communications")}>Communications</Action></>} />,
+    hero: <Hero title={workspace.user?.firstName ? `Welcome back, ${workspace.user.firstName}` : "Operations overview"} text={statusText} actions={<NewAssignmentControl clients={workspace.admin?.clients || []} actions={actions} />} />,
     metrics: <div className="mls-home-metrics grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <Metric icon={Users} name="Need staffing" value={unstaffed.length} note="Incomplete service teams" color="#be123c" onClick={() => actions.go("assignments")} />
       <Metric icon={CircleDollarSign} name="Financial reviews" value={financeReviews} note="Time and expenses submitted" color="#1d4ed8" onClick={() => actions.go("finance")} />
@@ -212,16 +212,16 @@ function InterpreterHome({ workspace, operations, app, v2, actions, identityName
     ...(docs.length ? [{ icon: FileWarning, title: `Upload ${docs.length} requested document${docs.length === 1 ? "" : "s"}`, text: "Open Documents to send the requested files securely.", badge: "requested", onClick: () => actions.go("documents"), tone: "gold" }] : []),
     ...(missingRequiredDocuments.length ? [{ icon: FileWarning, title: `${missingRequiredDocuments.length} required document${missingRequiredDocuments.length === 1 ? "" : "s"} missing`, text: "Complete Required Documents to receive broadcasts and recommended opportunities.", badge: "required", onClick: () => actions.go("documents"), tone: "rose" }] : []),
     ...(completedNeedingTime.length ? [{ icon: CircleDollarSign, title: `${completedNeedingTime.length} service closeout${completedNeedingTime.length === 1 ? "" : "s"} need actual time`, text: "Submit time and any approved expenses so MLS can complete billing and prepare your payment.", badge: "time_submitted", onClick: () => actions.go("payments"), tone: "rose" }] : []),
-    ...expiring.slice(0, 2).map((item) => ({ icon: FileWarning, title: `${item.credential_type || "Credential"} expires soon`, text: `Expires ${item.expires_on}.`, badge: "overdue", onClick: () => actions.go("documents"), tone: "rose" })),
+    ...expiring.slice(0, 2).map((item) => ({ icon: FileWarning, title: `${item.credential_type || "Credential"} expires soon`, text: `Expires ${item.expires_on}.`, badge: new Date(item.expires_on).getTime() < SNAPSHOT_NOW ? "expired" : "expiring_soon", onClick: () => actions.go("documents"), tone: "rose" })),
   ];
   const nextAssignment = upcoming[0];
 
   const sections = {
-    hero: <Hero title={`Welcome back${firstName ? `, ${firstName}` : ""}`} text={tasks.length ? <button type="button" onClick={tasks[0].onClick} className="text-left underline underline-offset-4">{tasks.length} readiness task{tasks.length === 1 ? " needs" : "s need"} attention.</button> : "You’re assignment-ready."} actions={<><Action tone="gold" onClick={() => actions.go("work")}>Browse work</Action><Action onClick={() => actions.go("schedule")}>Update availability</Action></>} />,
+    hero: <Hero title={`Welcome back${firstName ? `, ${firstName}` : ""}`} text={tasks.length ? <button type="button" onClick={tasks[0].onClick} className="text-left underline underline-offset-4">{tasks.length} readiness task{tasks.length === 1 ? " needs" : "s need"} attention.</button> : "No outstanding tasks."} actions={<><Action tone="gold" onClick={() => actions.go("work")}>Browse work</Action><Action onClick={() => actions.go("schedule")}>Update availability</Action></>} />,
     metrics: <div className="mls-home-metrics grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <Metric icon={CalendarDays} name="Assigned work" value={upcoming.length} note={nextAssignment ? `Next: ${formatDate(nextAssignment.start_at, { month: "short", day: "numeric" })}` : "No upcoming assignments"} onClick={() => actions.go("work")} />
       <Metric icon={Sparkles} name="Recommended" value={opportunities.length} note="Open assignments matched to you" color="#4338ca" onClick={() => actions.go("work")} />
-      <Metric icon={ClipboardCheck} name="Readiness tasks" value={tasks.length} note={tasks.length ? "Open the next item needing attention" : "You’re assignment-ready"} color={tasks.length ? "#be123c" : "#15803d"} onClick={tasks.length ? tasks[0].onClick : undefined} />
+      <Metric icon={ClipboardCheck} name="Readiness tasks" value={tasks.length} note={tasks.length ? "Open the next item needing attention" : "Up to date"} color={tasks.length ? "#be123c" : "#15803d"} onClick={tasks.length ? tasks[0].onClick : undefined} />
       <Metric icon={CircleDollarSign} name="Payment activity" value={formatMoney(payments.reduce((sum,payment)=>sum+Number(payment.contractor_payment_amount || 0),0))} note={`${payments.length} pending payments`} color="#15803d" onClick={() => actions.go("payments")} />
     </div>,
     widgets: layout?.enabled_widgets?.length ? <PortalWidgets layout={layout} /> : null,

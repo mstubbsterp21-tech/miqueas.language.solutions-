@@ -50,3 +50,23 @@ export function normalizeWorkspaceDocumentRecords(workspace) {
     interpreter: normalizeWorkspaceView(workspace.interpreter),
   };
 }
+
+export const INTERPRETER_REQUIRED_DOCUMENTS = [
+  ["resume", "Résumé"],
+  ["w9", "W-9"],
+  ["credential_proof", "Credentials"],
+  ["liability_insurance", "Liability insurance"],
+  ["ic_agreement", "IC Agreement"],
+];
+
+// Roster decisions stay manual. Only derive the paperwork label from uploads.
+export function rosterLabel(profile, documents = profile?.interpreter_documents) {
+  const status = profile?.roster_status || "pending_profile";
+  if (!["pending_documentation", "pending_documents"].includes(status) || !Array.isArray(documents)) return status;
+  const latest = newestRecordsByDocumentType(documents);
+  const required = INTERPRETER_REQUIRED_DOCUMENTS.map(([type]) => latest.find(doc => doc.document_type === type));
+  if (required.every(isSubmittedDocument)) {
+    return required.every(doc => doc.status === "approved") ? "documents_approved" : "documents_received";
+  }
+  return required.some(doc => doc?.status === "rejected") ? "replacement_needed" : "pending_documents";
+}

@@ -23,13 +23,8 @@ export const CLIENT_DOCUMENTS = [
   ["other", "Other document"],
 ];
 
-export const INTERPRETER_REQUIRED_DOCUMENTS = [
-  ["resume", "Résumé"],
-  ["w9", "W-9"],
-  ["credential_proof", "Credentials"],
-  ["liability_insurance", "Liability insurance"],
-  ["ic_agreement", "IC Agreement"],
-];
+import { INTERPRETER_REQUIRED_DOCUMENTS } from "./documentRecords";
+export { INTERPRETER_REQUIRED_DOCUMENTS };
 
 export const INTERPRETER_OPTIONAL_DOCUMENTS = [
   ["state_license", "State license"],

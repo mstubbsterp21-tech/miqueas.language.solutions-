@@ -1,3 +1,4 @@
+import { rosterLabel } from "../documentRecords";
 import { useMemo, useState } from "react";
 import {
   ArrowDownAZ,
@@ -242,7 +243,7 @@ function OptionGroup({ label, options, values, onToggle, format = (value) => val
 
 function DirectoryTabs({ active, setActive, clients, interpreters }) {
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
+    <div className="grid gap-2 grid-cols-2">
       <button type="button" aria-pressed={active === "clients"} onClick={() => setActive("clients")} className={cx("mls-directory-tab flex min-w-0 items-center justify-between gap-3 rounded-[1.4rem] border p-4 text-left transition", active === "clients" ? "border-[#dd7d00] bg-[#fff8ec] shadow-lg" : "border-slate-200 bg-white hover:border-[#dd7d00]/40")}>
         <span className="flex min-w-0 items-center gap-3"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#721100]/10 text-[#721100]"><Building2 size={18} /></span><span className="min-w-0"><span className="block font-black text-slate-950">Clients</span></span></span>
         <span className="text-2xl font-black text-[#721100]">{clients}</span>
@@ -294,8 +295,8 @@ function directoryColumns(kind, open, onboarding) {
     text("vri_rate", "VRI rate", 115, (row) => row.vri_rate, { align: "end" }),
   ];
   const status = {
-    key: "status", value: row=>row.account_status || row.roster_status, label: "Status", width: 180,
-    render: (row) => <div className="mls-table-status"><Badge value={kind === "clients" ? row.account_status || "active" : row.roster_status || "pending_profile"} />{kind === "interpreters" && onboarding.get(row.id) && <span className="mls-table-value mls-table-secondary" title={pretty(onboarding.get(row.id).stage)}>{pretty(onboarding.get(row.id).stage)}</span>}</div>,
+    key: "status", value: row=>row.account_status || rosterLabel(row), label: "Status", width: 180,
+    render: (row) => <div className="mls-table-status"><Badge value={kind === "clients" ? row.account_status || "active" : rosterLabel(row)} />{kind === "interpreters" && onboarding.get(row.id) && <span className="mls-table-value mls-table-secondary" title={pretty(onboarding.get(row.id).stage)}>{pretty(onboarding.get(row.id).stage)}</span>}</div>,
   };
   return [identity, status, ...detail, {
     key: "actions", label: "Actions", width: 108, required: true, pinned: "end",
@@ -336,7 +337,7 @@ export default function AdminPeopleLean({ workspace, v2, actions }) {
   }), [clients]);
 
   const interpreterOptions = useMemo(() => ({
-    statuses: optionsWithSaved(INTERPRETER_STATUS_OPTIONS, interpreters.map((item) => item.roster_status || "pending_profile")),
+    statuses: optionsWithSaved(INTERPRETER_STATUS_OPTIONS, interpreters.map((item) => rosterLabel(item))),
     assignmentPreferences: optionsWithSaved(ASSIGNMENT_PREFERENCE_OPTIONS, interpreters.map((item) => item.assignment_type_preference)),
   }), [interpreters]);
 
@@ -414,7 +415,7 @@ export default function AdminPeopleLean({ workspace, v2, actions }) {
           interpreter.years_experience,
           interpreter.assignment_type_preference,
           availability,
-          interpreter.roster_status,
+          rosterLabel(interpreter),
           interpreter.onsite_rate,
           interpreter.vri_rate,
         ].map(safeText).join(" ").toLowerCase();
@@ -424,7 +425,7 @@ export default function AdminPeopleLean({ workspace, v2, actions }) {
           matchesAll(interpreter.modalities, interpreterFilters.modalities) &&
           matchesAll(interpreter.areas_of_experience, interpreterFilters.settings) &&
           matchesAny(interpreter.years_experience, interpreterFilters.experience) &&
-          matchesAny(interpreter.roster_status || "pending_profile", interpreterFilters.statuses) &&
+          matchesAny(rosterLabel(interpreter), interpreterFilters.statuses) &&
           matchesAny(interpreter.assignment_type_preference, interpreterFilters.assignmentPreferences) &&
           matchesAvailability(interpreter, interpreterFilters.availabilityDays, interpreterFilters.availabilityBlocks) &&
           (min == null || (rate != null && rate >= min)) &&
@@ -437,7 +438,7 @@ export default function AdminPeopleLean({ workspace, v2, actions }) {
           last_name: [a.last_name, b.last_name],
           location: [getLocation(a), getLocation(b)],
           experience: [EXPERIENCE_OPTIONS.indexOf(safeText(a.years_experience)), EXPERIENCE_OPTIONS.indexOf(safeText(b.years_experience))],
-          status: [a.roster_status || "pending_profile", b.roster_status || "pending_profile"],
+          status: [rosterLabel(a), rosterLabel(b)],
           rate: [getRate(a, interpreterFilters.rateType) ?? Number.POSITIVE_INFINITY, getRate(b, interpreterFilters.rateType) ?? Number.POSITIVE_INFINITY],
         }[interpreterSort] || [a.last_name, b.last_name];
         const result = typeof values[0] === "number" && typeof values[1] === "number" ? values[0] - values[1] : safeText(values[0]).localeCompare(safeText(values[1]));
@@ -490,7 +491,7 @@ export default function AdminPeopleLean({ workspace, v2, actions }) {
               <OptionGroup label="Default setting" options={clientOptions.deliveryModes} values={clientFilters.deliveryModes} onToggle={(value) => toggleSelection(setClientFilters, "deliveryModes", value)} />
             </div>}
             <div className="mls-directory-results mt-4 flex flex-col gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:items-center sm:justify-between">
-              <p className="flex items-center gap-2 text-sm font-bold text-slate-500"><SlidersHorizontal size={16} /> Showing {filteredClients.length} of {clients.length} clients</p>
+              {filteredClients.length < clients.length && <p className="flex items-center gap-2 text-sm font-bold text-slate-500"><SlidersHorizontal size={16} /> Showing {filteredClients.length} of {clients.length} clients</p>}
               <div className="mls-directory-tools"><SortControl value={clientSort} direction={clientDirection} options={CLIENT_SORT_OPTIONS} setValue={setClientSort} setDirection={setClientDirection} />{(clientQuery || filterCount(clientFilters, EMPTY_CLIENT_FILTERS) || clientSort !== "organization" || clientDirection !== "asc") ? <ActionButton tone="soft" icon={X} onClick={clearClients}>Clear</ActionButton> : null}</div>
             </div>
           </Card>
@@ -526,7 +527,7 @@ export default function AdminPeopleLean({ workspace, v2, actions }) {
               <label className="text-xs font-black uppercase tracking-[.1em] text-slate-500">Maximum rate<input type="number" min="0" className={cx(INPUT, "mt-2 normal-case tracking-normal")} value={interpreterFilters.maxRate} onChange={(event) => setInterpreterFilters({ ...interpreterFilters, maxRate: event.target.value })} /></label>
             </div></div>}
             <div className="mls-directory-results mt-4 flex flex-col gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:items-center sm:justify-between">
-              <p className="flex items-center gap-2 text-sm font-bold text-slate-500"><SlidersHorizontal size={16} /> Showing {filteredInterpreters.length} of {interpreters.length} interpreters</p>
+              {filteredInterpreters.length < interpreters.length && <p className="flex items-center gap-2 text-sm font-bold text-slate-500"><SlidersHorizontal size={16} /> Showing {filteredInterpreters.length} of {interpreters.length} interpreters</p>}
               <div className="mls-directory-tools"><SortControl value={interpreterSort} direction={interpreterDirection} options={INTERPRETER_SORT_OPTIONS} setValue={setInterpreterSort} setDirection={setInterpreterDirection} />{(interpreterQuery || filterCount(interpreterFilters, EMPTY_INTERPRETER_FILTERS) || interpreterSort !== "last_name" || interpreterDirection !== "asc") ? <ActionButton tone="soft" icon={X} onClick={clearInterpreters}>Clear</ActionButton> : null}</div>
             </div>
           </Card>
@@ -534,7 +535,7 @@ export default function AdminPeopleLean({ workspace, v2, actions }) {
             <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
               {filteredInterpreters.map((interpreter) => {
                 const pipeline = onboarding.get(interpreter.id);
-                return <PersonCard key={interpreter.id} icon={Users} title={`${interpreter.first_name || ""} ${interpreter.last_name || ""}`.trim() || interpreter.email} subtitle={getLocation(interpreter) || interpreter.email} status={interpreter.roster_status} lines={[interpreter.email, interpreter.phone, interpreter.credentials && `Credentials: ${interpreter.credentials}`, interpreter.modalities && `Modalities: ${interpreter.modalities}`, interpreter.years_experience && `Experience: ${interpreter.years_experience}`, pipeline && `Onboarding: ${pretty(pipeline.stage)}`]} onClick={() => actions.openInterpreter(interpreter)} />;
+                return <PersonCard key={interpreter.id} icon={Users} title={`${interpreter.first_name || ""} ${interpreter.last_name || ""}`.trim() || interpreter.email} subtitle={getLocation(interpreter) || interpreter.email} status={rosterLabel(interpreter)} lines={[interpreter.email, interpreter.phone, interpreter.credentials && `Credentials: ${interpreter.credentials}`, interpreter.modalities && `Modalities: ${interpreter.modalities}`, interpreter.years_experience && `Experience: ${interpreter.years_experience}`, pipeline && `Onboarding: ${pretty(pipeline.stage)}`]} onClick={() => actions.openInterpreter(interpreter)} />;
               })}
             </div>
           ) : <EmptyState icon={Users} title="No interpreters match" action={<ActionButton tone="soft" onClick={clearInterpreters}>Clear filters</ActionButton>} />}

@@ -1,3 +1,4 @@
+import { rosterLabel } from "./documentRecords";
 import PhoneInput from "../components/PhoneInput";
 import { ChoiceChecklist, ChoiceSelect, ChoiceRadio, STATE_OPTIONS, TRAVEL_OPTIONS } from "./ChoiceControls";
 import { useState } from "react";
@@ -5,7 +6,7 @@ import { useSession } from "@clerk/clerk-react";
 import { contactOptions, assignmentOptions, yesNoOptions, profileAvailabilityBlocks, normalizeProfileChoices } from "../lib/interpreterNetworkOptions.js";
 import { Loader2, LockKeyhole, Save } from "lucide-react";
 import { CREDENTIAL_OPTIONS, MODALITY_OPTIONS, SETTING_OPTIONS, EXPERIENCE_OPTIONS } from "./forms";
-import { Field, INPUT, cx } from "./ui";
+import { Field, INPUT, cx, pretty } from "./ui";
 
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
@@ -80,7 +81,7 @@ export default function SecureInterpreterProfileForm({ draft, setDraft, submit, 
 
     <section className="rounded-[1.5rem] border border-amber-200 bg-amber-50 p-5"><div className="flex items-start gap-3"><LockKeyhole className="mt-0.5 shrink-0 text-amber-700" size={18} /><div><p className="font-black text-amber-950">Contracted rates</p><p className="mt-1 text-xs leading-5 text-amber-800">Rates can only be changed by MLS because changes require review and renegotiation of contract terms.</p></div></div><div className="mt-4 grid gap-4 md:grid-cols-2"><Field name="On-site rate"><input className={INPUT} disabled={!admin} value={draft.onsite_rate || ""} onChange={set("onsite_rate")} placeholder="Not set" /></Field><Field name="VRI rate"><input className={INPUT} disabled={!admin} value={draft.vri_rate || ""} onChange={set("vri_rate")} placeholder="Not set" /></Field></div></section>
 
-    {admin && <Section title="MLS controls"><Field name="Roster status"><select className={INPUT} value={draft.roster_status || "pending_profile"} onChange={set("roster_status")}><option value="pending_profile">Pending profile</option><option value="pending_documents">Pending documents</option><option value="pending_screening">Pending screening</option><option value="active">Active</option><option value="inactive">Inactive</option><option value="removed">Removed</option></select></Field><Field name="Admin notes" className="md:col-span-2"><textarea className={cx(INPUT, "min-h-28")} value={draft.admin_notes || ""} onChange={set("admin_notes")} /></Field></Section>}
+    {admin && <Section title="MLS controls"><Field name="Roster status"><select className={INPUT} value={draft.roster_status || "pending_profile"} onChange={set("roster_status")}><option value="pending_profile">Pending profile</option>{draft.roster_status === "pending_documentation" && <option value="pending_documentation">{pretty(rosterLabel(draft))}</option>}<option value="pending_documents">{draft.roster_status === "pending_documents" ? pretty(rosterLabel(draft)) : "Pending documents"}</option><option value="pending_screening">Pending screening</option><option value="active">Active</option><option value="inactive">Inactive</option><option value="removed">Removed</option></select></Field><Field name="Admin notes" className="md:col-span-2"><textarea className={cx(INPUT, "min-h-28")} value={draft.admin_notes || ""} onChange={set("admin_notes")} /></Field></Section>}
 
     <button type="submit" disabled={saving || importing} className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#721100] px-5 py-3 text-sm font-black text-white disabled:opacity-60">{saving ? <Loader2 className="animate-spin" size={16} /> : <Save size={16} />}Save changes</button>
   </form>;

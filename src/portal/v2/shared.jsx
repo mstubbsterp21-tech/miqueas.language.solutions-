@@ -1,6 +1,6 @@
 import { QuietSkeleton } from "../../components/PortalEntryFrame";
 import { useEffect, useState } from "react";
-import { ArrowRight, CalendarDays, ExternalLink, Loader2 } from "lucide-react";
+import { ArrowRight, CalendarDays, ExternalLink } from "lucide-react";
 import { Badge, Card, EmptyState, INPUT, SectionHeader, cx, formatDate, formatMoney, pretty } from "../ui";
 
 const PORTAL_CLOCK_INTERVAL_MS = 60_000;
@@ -24,7 +24,7 @@ export function ActionButton({ children, onClick, type = "button", tone = "prima
   };
   return (
     <button type={type} onClick={onClick} disabled={disabled} className={cx("mls-action-button inline-flex min-h-11 min-w-0 max-w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-center text-sm font-semibold leading-5 transition disabled:cursor-not-allowed disabled:opacity-50", styles[tone])}>
-      {disabled ? <Loader2 size={16} className="animate-spin" /> : Icon ? <Icon size={16} /> : null}
+      {Icon ? <Icon size={16} /> : null}
       {children}
     </button>
   );

@@ -120,14 +120,14 @@ export default function MLSWebAppHub() {
 
   return <>
     <PortalRealtimeBridge topic={v2.data?.realtimeTopic} refresh={refreshAll} />
-    <AppShell searchData={{workspace,app,actions:combinedActions}} role={role} section={activeSection} setSection={setSection} user={workspace.user} personalization={personalization} accountName={signedInName} layout={app.layout} unread={app.unreadCount || 0} navBadges={navBadges} refreshing={refreshing || v2.loading} refresh={refreshAll} timeZone={workspace.preferences?.timeZone} onTimeZoneChange={actions.saveTimeZone} savingTimeZone={savingTimeZone} overlays={<><ProfileModals controller={controller} v2={v2.data} profileActions={combinedActions} /><WorkflowModals controller={controller} actions={combinedActions} /><BidModal controller={controller} /></>}>
+    <AppShell searchData={{workspace,app,actions:combinedActions}} role={role} section={activeSection} setSection={setSection} user={workspace.user} personalization={personalization} accountName={signedInName} layout={app.layout} unread={app.unreadCount || 0} navBadges={navBadges} refreshing={refreshing || v2.loading} refresh={refreshAll} timeZone={workspace.preferences?.timeZone} onTimeZoneChange={actions.saveTimeZone} savingTimeZone={savingTimeZone} overlays={<><ProfileModals controller={{ ...controller, workspace }} v2={v2.data} profileActions={combinedActions} /><WorkflowModals controller={controller} actions={combinedActions} /><BidModal controller={controller} /></>}>
       {message && <Toast message={message} dismiss={() => setMessage("")} />}
       {error && <Toast message={error} type="error" dismiss={() => setError("")} />}
       {v2.message && <Toast message={v2.message} dismiss={() => v2.setMessage("")} />}
       {v2.error && <Toast message={v2.error} type="error" dismiss={() => v2.setError("")} />}
 
       {activeSection === "home" && <PortalHomeSnapshot role={role} workspace={workspace} operations={operations} app={app} v2={v2.data} actions={combinedActions} layout={app.layout} identityName={signedInName || personalization?.display_name} />}
-      {activeSection === "feedback" && <PortalFeedback role={role} saving={saving} submit={actions.submitPortalFeedback} />}
+      {activeSection === "feedback" && <PortalFeedback onMessage={() => setSection("communications")} role={role} saving={saving} submit={actions.submitPortalFeedback} />}
       {activeSection === "settings" && <PortalSettings actions={combinedActions} workspace={workspace} role={role} layout={app.layout} saveLayout={actions.savePortalLayout} timeZone={workspace.preferences?.timeZone} onTimeZoneChange={actions.saveTimeZone} savingTimeZone={savingTimeZone} v2={v2.data} onNavigate={setSection} />}
 
       {role === "admin" && !["home", "feedback", "settings", "notifications"].includes(activeSection) && <AdminV2Workspace section={activeSection} workspace={workspace} operations={operations} app={app} v2={v2.data} loading={v2.loading} saving={v2.saving} actions={combinedActions} />}

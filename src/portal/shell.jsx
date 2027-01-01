@@ -201,6 +201,15 @@ function AppShellContent({ searchData, role, section, setSection, user, personal
   const cardSize = customization.pagePreference?.size || "medium";
   const cardShape = customization.pagePreference?.shape || "soft";
 
+  const lastPage = useRef(section);
+  useEffect(() => {
+    if (lastPage.current === section) return;
+    lastPage.current = section;
+    window.scrollTo({ top: 0, behavior: "instant" });
+    const frame = requestAnimationFrame(() => document.getElementById("mls-workspace-content")?.focus({ preventScroll: true }));
+    return () => cancelAnimationFrame(frame);
+  }, [section]);
+
   const navigate = (value) => {
     if (customization.navigationEditing || customization.cardEditing) return;
     setSection(value);
@@ -237,7 +246,7 @@ function AppShellContent({ searchData, role, section, setSection, user, personal
         {navigation.map((item) => <NavButton key={item[0]} item={item} active={section === item[0]} onClick={navigate} accent={accent} accentInk={theme.accentInk} onAccent={theme.onAccent} onSidebar={theme.onSidebar} badge={navBadges[item[0]] || 0} editing={customization.navigationEditing} onLongPress={() => startNavigationEditing(false)} onMove={customization.moveNavigation} onCommit={customization.commitNavigation} />)}
       </nav>
       <div className="mls-session-actions border-t border-white/10 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-        <button type="button" onClick={refresh} disabled={refreshing || customization.navigationEditing} style={{ color: theme.onSidebar }} className="mb-2 flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl border border-white/20 bg-white/10 px-4 py-3 text-sm font-black opacity-85 transition hover:bg-white/15 hover:opacity-100 disabled:opacity-50">
+        <button type="button" aria-label="Sync now" title="Sync now" onClick={refresh} disabled={refreshing || customization.navigationEditing} style={{ color: theme.onSidebar }} className="mb-2 flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl border border-white/20 bg-white/10 px-4 py-3 text-sm font-black opacity-85 transition hover:bg-white/15 hover:opacity-100 disabled:opacity-50">
           <RefreshCcw size={16} className={refreshing ? "animate-spin" : ""} />{refreshing?"Syncing…":"Sync now"}
         </button>
         {!reviewOnly && <div className="mt-2"><PortalSignOutButton /></div>}
@@ -267,10 +276,10 @@ function AppShellContent({ searchData, role, section, setSection, user, personal
             <div className="flex items-center gap-2 sm:gap-3">
               <button type="button" onClick={(event) => { drawerTriggerRef.current = event.currentTarget; setMobileOpen(true); }} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl lg:hidden" style={{ backgroundColor: theme.sidebar, color: theme.onSidebar }} aria-label="Open navigation" aria-expanded={mobileOpen}><Menu size={20} /></button>
               <button type="button" className="hidden lg:grid place-items-center size-11 shrink-0" aria-label={collapsed?"Expand sidebar":"Collapse sidebar"} aria-expanded={!collapsed} onClick={()=>setCollapsed(!collapsed)}><PanelLeft size={19}/></button>
-              <div className="mls-header-location min-w-0 flex-1"><p className="mls-header-role">{section==="home"?pretty(role)+" portal":<button type="button" onClick={()=>navigate("home")} aria-label="Back to home">Home ›</button>}</p><p className="mls-header-title truncate">{active?.[1] || "MLS"}</p></div>
+              <div className="mls-header-location min-w-0 flex-1"><span className="mls-header-title">{active?.[1] || "MLS"}</span><span className="workspace-name">{pretty(role)} portal</span></div>
               <button type="button" className="desk-search" aria-label="Search workspace" onClick={()=>setSearching(true)}><Search size={18}/><span className="hidden xl:inline">Search workspace</span></button>
               <span className="hidden md:inline text-sm" title={selectedTimeZone}><Clock3 size={15} className="inline mr-1"/>{timeZoneAbbreviation(selectedTimeZone)}</span>
-              <div className="hidden rounded-xl md:block" style={{ backgroundColor: theme.sidebar }}>{avatar}</div>
+              <div className="header-avatar hidden rounded-xl md:block" style={{ backgroundColor: theme.sidebar }}>{avatar}</div>
               <button type="button" onClick={toggleNotifications} aria-pressed={section === "notifications"} style={{ color: theme.primaryInk }} className="mls-header-control relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border bg-white" aria-label={section === "notifications" ? "Close notifications" : "Open notifications"} title={section === "notifications" ? "Close notifications" : "Notifications"}>
                 {section === "notifications" ? <X size={19} /> : <Bell size={19} />}
                 {unread > 0 && <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[9px] font-black" style={{ backgroundColor: accent, color: theme.onAccent }}>{unread > 99 ? "99+" : unread}</span>}
@@ -280,7 +289,7 @@ function AppShellContent({ searchData, role, section, setSection, user, personal
           {updateAvailable && <div className="mls-release-notice" role="status"><span>A new MLS Portal version is available. Save any unfinished work before reloading.</span><button type="button" onClick={() => window.location.reload()}>Reload portal</button></div>}
           <main id="mls-workspace-content" tabIndex={-1} data-card-size={cardSize} data-card-shape={cardShape} className="mls-portal-content relative min-w-0 max-w-full p-3 sm:p-4 md:p-6 lg:p-7">
             <AnimatePresence mode="wait">
-              <motion.div key={`${role}-${section}`} initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.14 }}>{children}</motion.div>
+              <motion.div key={`${role}-${section}`} initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: reducedMotion ? 0 : 0.1 }}>{children}</motion.div>
             </AnimatePresence>
           </main>
         </div>

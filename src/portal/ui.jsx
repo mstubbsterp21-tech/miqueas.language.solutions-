@@ -34,6 +34,9 @@ export const parseRate = (value) => {
 };
 
 const badgeStyles = {
+  documents_received: "border-emerald-200 bg-emerald-50 text-emerald-800",
+  documents_approved: "border-emerald-200 bg-emerald-50 text-emerald-800",
+  replacement_needed: "border-amber-200 bg-amber-50 text-amber-900",
   active: "border-emerald-200 bg-emerald-50 text-emerald-800",
   assigned: "border-blue-200 bg-blue-50 text-blue-800",
   accepted: "border-emerald-200 bg-emerald-50 text-emerald-800",
@@ -326,13 +329,13 @@ export function DocumentCard({ type, title, document, request, busy, upload, ope
       {document && (
         <div className="mt-4 rounded-2xl bg-slate-50 px-4 py-3">
           <p className="break-words text-sm font-bold text-slate-700">{document.file_name}</p>
-          <p className="mt-1 text-xs text-slate-400">{pretty(document.status || "uploaded")} · {formatDate(document.uploaded_at)}</p>
+          <p className="mt-1 text-xs text-slate-400">{pretty(document.status || "uploaded")}{document.uploaded_at && " · " + formatDate(document.uploaded_at)}</p>
         </div>
       )}
 
       {!readOnly && (
         <div
-          className="mt-4 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-4 text-center"
+          className={document ? "mt-2 text-left" : "mt-4 rounded-xl border border-dashed border-slate-300 p-4 text-center"}
           onDragOver={(event) => event.preventDefault()}
           onDrop={(event) => {
             event.preventDefault();
@@ -353,7 +356,7 @@ export function DocumentCard({ type, title, document, request, busy, upload, ope
             {busy === type ? <Loader2 className="animate-spin" size={16} /> : <UploadCloud size={16} />}
             {document ? "Replace file" : "Choose or drop a file"}
           </button>
-          <p className="mt-1 text-[11px] text-slate-400">PDF, Word, PNG, or JPG · 15 MB max</p>
+          {!document && <p className="mt-1 text-xs text-slate-500">PDF, Word, PNG or JPG up to 15 MB</p>}
         </div>
       )}
 

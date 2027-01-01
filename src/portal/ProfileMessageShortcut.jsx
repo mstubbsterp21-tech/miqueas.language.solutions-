@@ -76,17 +76,17 @@ export default function ProfileMessageShortcut({
   }
 
   return (
-    <section className="rounded-[1.5rem] border border-[#721100]/15 bg-white p-4 shadow-sm sm:p-5">
+    <section className="flex flex-col items-end">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-start gap-3">
+        {!selfService && <div className="flex items-start gap-3">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#721100]/10 text-[#721100]">
             <MessageSquare size={20} />
           </span>
           <div>
-            <h3 className="font-black text-slate-950">{selfService ? "Message MLS" : `Message ${label}`}</h3>
+            <h3 className="font-black text-slate-950">{label}</h3>
             {unavailable && <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-500">Portal account not active</p>}
           </div>
-        </div>
+        </div>}
         <button
           type="button"
           onClick={openThread}

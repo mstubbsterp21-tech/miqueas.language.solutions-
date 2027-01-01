@@ -119,15 +119,15 @@ export default function IOSNotificationCenter({ app, actions = {} }) {
   return (
     <section className="mls-notifications">
       <header className="mls-notification-header">
-        <div><h1>Notifications</h1><p>{unreadCount ? `${unreadCount} unread` : "You’re all caught up."}</p></div>
+        <div><h1>Notifications</h1></div>
         <div className="mls-notification-actions">
           {unreadCount > 0 && <button type="button" onClick={() => actions.markNotificationRead?.()}><CheckCheck size={16} /> Mark all read</button>}
           {notifications.length > 0 && <button type="button" onClick={clearAll}><Trash2 size={16} /> Clear all</button>}
         </div>
       </header>
-      <div className="mls-notification-tabs" aria-label="Filter notifications">
+      {notifications.length > 0 && <div className="mls-notification-tabs" aria-label="Filter notifications">
         {[["all", `All (${notifications.length})`], ["unread", `Unread (${unreadCount})`]].map(([value, label]) => <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)}>{label}</button>)}
-      </div>
+      </div>}
       <div className="mls-notification-list">
         {groups.map(([name, items]) => {
           const isCollapsed = Boolean(collapsed[name]);
@@ -139,7 +139,7 @@ export default function IOSNotificationCenter({ app, actions = {} }) {
             <AnimatePresence initial={false}>{!isCollapsed && <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="mls-notification-group-items">{items.map((notification) => <NotificationItem key={notification.id} notification={notification} actions={actions} />)}</motion.div>}</AnimatePresence>
           </section>;
         })}
-        {!groups.length && <div className="mls-notification-empty"><Bell size={28} /><h2>{filter === "unread" ? "No unread notifications" : "No notifications"}</h2><p>Updates to your workspace will appear here.</p></div>}
+        {!groups.length && <div className="mls-notification-empty"><Bell size={28} /><h2>{notifications.length && filter === "unread" ? "No unread notifications" : "No notifications"}</h2><p>Updates to your workspace will appear here.</p></div>}
       </div>
     </section>
   );

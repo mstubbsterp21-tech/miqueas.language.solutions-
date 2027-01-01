@@ -1,3 +1,4 @@
+import { rosterLabel } from "./documentRecords";
 import { useMemo, useRef, useState } from "react";
 import {
   BadgeCheck, BriefcaseBusiness, Building2, Camera, ChevronDown, ChevronUp,
@@ -320,7 +321,7 @@ export default function ProfileStudio({ profileType, profile = {}, customization
 
             <div className={cx("mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold", dark ? "text-white/85" : "text-slate-600")}>{profileType === "client" && draft.location_label && <span className="inline-flex items-center gap-1.5"><MapPin size={15} />{draft.location_label}</span>}{profileType === "client" && draft.website_url && <a href={draft.website_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 hover:underline"><Globe2 size={15} />Website</a>}{profileType === "client" && (draft.social_links || []).map((link) => <a key={`${link.label}-${link.url}`} href={link.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 hover:underline"><Link2 size={15} />{link.label}</a>)}</div>
             {profileType === "client" && draft.bio && <p className={cx("mt-5 max-w-4xl whitespace-pre-wrap text-sm leading-7", dark ? "text-white/90" : "text-slate-700")}>{draft.bio}</p>}
-            <div className="mt-5"><Badge value={profileType === "client" ? profile.account_status || "active" : profile.roster_status || "pending_profile"} /></div>
+            <div className="mt-5"><Badge value={profileType === "client" ? profile.account_status || "active" : rosterLabel(profile, documents)} /></div>
           </div>
         </div>
 

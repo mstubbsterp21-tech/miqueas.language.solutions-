@@ -14,7 +14,6 @@ import {
   MessageSquare,
   Paperclip,
   Pencil,
-  Plus,
   Send,
   Trash2,
   Undo2,
@@ -732,7 +731,7 @@ export default function CommunicationsCenter({ workspace, onRefresh, assignments
       <Modal center open={Boolean(preview)} title={preview?.name} close={()=>setPreview(null)}>{preview && <img className="max-h-[70vh] mx-auto object-contain" src={preview.url} alt={preview.name} referrerPolicy="no-referrer"/>}</Modal>
       <Hero
         title="Communications"
-        actions={data?.role === "admin" ? (
+        actions={data?.role === "admin" && !(tab === "announcements" && showAnnouncementComposer) ? (
           <Button tone="gold" icon={Megaphone} onClick={() => { setShowAnnouncementComposer(true); setTab("announcements"); }}>
             New announcement
           </Button>
@@ -740,7 +739,7 @@ export default function CommunicationsCenter({ workspace, onRefresh, assignments
       />
 
       {error && (
-        <div className="flex items-start gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm font-bold text-rose-800">
+        <div role="alert" className="flex items-start gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm font-bold text-rose-800">
           <AlertCircle size={18} className="mt-0.5 shrink-0" />
           <span className="flex-1">{error}</span><button type="button" onClick={() => load()} className="shrink-0 underline">Retry</button>
         </div>
@@ -750,7 +749,7 @@ export default function CommunicationsCenter({ workspace, onRefresh, assignments
       <div className="mls-hide-scrollbar flex max-w-full overflow-x-auto rounded-2xl border border-slate-200 bg-white p-1 shadow-sm sm:inline-flex">
         <button
           type="button"
-          onClick={() => setTab("messages")}
+          aria-pressed={tab === "messages"} onClick={() => setTab("messages")}
           className={cx("inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-black", tab === "messages" ? "bg-[#721100] text-white" : "text-slate-500")}
         >
           <MessageSquare size={16} />
@@ -758,7 +757,7 @@ export default function CommunicationsCenter({ workspace, onRefresh, assignments
         </button>
         <button
           type="button"
-          onClick={() => setTab("announcements")}
+          aria-pressed={tab === "announcements"} onClick={() => setTab("announcements")}
           className={cx("relative inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-black", tab === "announcements" ? "bg-[#721100] text-white" : "text-slate-500")}
         >
           <Megaphone size={16} />
@@ -769,19 +768,17 @@ export default function CommunicationsCenter({ workspace, onRefresh, assignments
 
       {tab === "messages" ? (
         <Card className="overflow-hidden p-0 md:p-0">
-          <div className="grid min-h-[calc(100dvh-11rem)] lg:min-h-[650px] lg:grid-cols-[340px_minmax(0,1fr)]">
+          <div className={cx("grid", conversations.length > 0 && "min-h-[calc(100dvh-11rem)] lg:min-h-[650px] lg:grid-cols-[340px_minmax(0,1fr)]")}>
             <aside className={cx("border-b border-slate-200 bg-slate-50 p-3 sm:p-4 lg:block lg:border-b-0 lg:border-r", selectedConversation ? "hidden" : "block")}>
               <div className="flex items-center justify-between gap-3">
-                <SectionHeader
-                  title="Messages"
-                />
+
                 <button
                   type="button"
                   onClick={() => setShowConversationComposer((value) => !value)}
-                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#721100] text-white"
-                  aria-label="New conversation"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#721100] px-4 text-sm font-semibold text-white"
+                  aria-expanded={showConversationComposer}
                 >
-                  <UserPlus size={18} />
+                  <UserPlus size={18} /> {showConversationComposer ? "Close composer" : "New conversation"}
                 </button>
               </div>
 
@@ -854,11 +851,11 @@ export default function CommunicationsCenter({ workspace, onRefresh, assignments
                     </button>
                   );
                 })}
-                {!matchingThreads.length && <EmptyState icon={Users} title="No conversations" />}
+                {!matchingThreads.length && <EmptyState icon={Users} title={search.trim() ? "No matching conversations" : "No conversations yet"} />}
               </div>
             </aside>
 
-            <section className={cx("min-h-0 min-w-0 flex-col", selectedConversation ? "flex" : "hidden lg:flex")}>
+            <section className={cx("min-h-0 min-w-0 flex-col", selectedConversation ? "flex" : conversations.length ? "hidden lg:flex" : "hidden")}>
               {selectedConversation ? (
                 <>
                   <header className="border-b border-slate-200 bg-white p-4 sm:p-5">
@@ -1067,12 +1064,6 @@ export default function CommunicationsCenter({ workspace, onRefresh, assignments
                 </div>
               </form>
             </Card>
-          )}
-
-          {data?.role === "admin" && !showAnnouncementComposer && (
-            <div className="flex justify-end">
-              <Button tone="gold" icon={Plus} onClick={() => setShowAnnouncementComposer(true)}>New announcement</Button>
-            </div>
           )}
 
           {(data?.announcements || []).map((item) => (

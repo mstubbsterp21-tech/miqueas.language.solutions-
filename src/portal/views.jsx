@@ -98,7 +98,7 @@ function DocumentsPanel({ audience, view, busyDoc, upload, open, remove, admin =
     <div className="space-y-5">
       <Card>
         <SectionHeader title="Required documents" />
-        {<div className="mt-5 rounded-2xl border border-amber-200 bg-amber-50 p-4"><p className="font-black text-amber-950">{uploadedRequired} of {INTERPRETER_REQUIRED_DOCUMENTS.length} required documents uploaded</p><p className="mt-1 text-xs leading-5 text-amber-800">Résumé, W-9, Credentials, Liability Insurance, and IC Agreement are required.</p></div>}
+        <p role="status" className="mt-3 text-sm font-semibold">{uploadedRequired === INTERPRETER_REQUIRED_DOCUMENTS.length ? "All required files received" : uploadedRequired + " of " + INTERPRETER_REQUIRED_DOCUMENTS.length + " received"}</p>
         <div className="mt-6 grid gap-4 lg:grid-cols-2">{INTERPRETER_REQUIRED_DOCUMENTS.map(([type, title]) => <DocumentCard key={type} type={type} title={title} document={documents[type]} request={requests[type]} busy={busyDoc} upload={upload} open={open} remove={remove} readOnly={!upload} />)}</div>
       </Card>
       <Card>

@@ -240,6 +240,7 @@ function Schedule({ workspace, app, v2, actions, saving }) {
   const [weekly, setWeekly] = useState(() => parseWeekly(availability, profile));
   const [unavailable, setUnavailable] = useState(emptyUnavailable);
   const timeZone = workspace.preferences?.timeZone || getPortalTimeZone(profile.availability_timezone);
+  const invalidPeriod = unavailable.startAt && unavailable.endAt && unavailable.endAt <= unavailable.startAt;
   const zone = timeZoneAbbreviation(timeZone);
   const oneTime = availability.filter((item) => !weeklyRule(item));
 
@@ -260,13 +261,18 @@ function Schedule({ workspace, app, v2, actions, saving }) {
 
   async function saveUnavailable(event) {
     event.preventDefault();
-    await actions.saveAvailability({
+    if (saving || invalidPeriod || !unavailable.startAt || !unavailable.endAt) return;
+    try {
+      await actions.saveAvailability({
       ...unavailable,
       startAt: zonedDateTimeToUtc(unavailable.startAt, timeZone),
       endAt: zonedDateTimeToUtc(unavailable.endAt, timeZone),
       recurrenceRule: unavailable.recurrenceRule || `X-MLS-TZID=${timeZone}`,
     });
-    setUnavailable(emptyUnavailable);
+      setUnavailable(emptyUnavailable);
+    } catch {
+      // The operations controller reports the error. Keep the draft for retry.
+    }
   }
 
   function editUnavailable(item) {
@@ -285,7 +291,7 @@ function Schedule({ workspace, app, v2, actions, saving }) {
     <div className="space-y-6">
       <Card>
         <SectionHeader title="Weekly availability" text={timeZoneLabel(timeZone)} />
-        <div className="mt-5 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-900"><strong>Unavailable takes priority</strong> and suppresses overlapping opportunity emails.</div>
+        <p className="mt-3 text-sm">Mark a time unavailable to stop opportunity emails for that period.</p>
         <div className="mt-5 grid gap-4 lg:hidden sm:grid-cols-2">
           {DAYS.map((day, weekday) => (
             <section key={day} className="rounded-[1.35rem] border border-slate-200 bg-slate-50 p-3">
@@ -313,7 +319,7 @@ function Schedule({ workspace, app, v2, actions, saving }) {
         <div className="mt-6 flex justify-end"><div className="w-full sm:w-auto"><ActionButton onClick={saveWeekly} disabled={saving}>Save weekly availability</ActionButton></div></div>
       </Card>
       <div className="grid gap-5 xl:grid-cols-[.8fr_1.2fr]">
-        <div id="unavailable-period-form"><Card><SectionHeader title={unavailable.availabilityId ? "Edit unavailable period" : "Add unavailable period"} text={timeZoneLabel(timeZone)} /><form onSubmit={saveUnavailable} className="mt-6 grid gap-4"><Field name={`Start · ${zone}`} required><input className={INPUT} type="datetime-local" value={unavailable.startAt} onChange={(event) => setUnavailable({ ...unavailable, startAt: event.target.value })} /></Field><Field name={`End · ${zone}`} required><input className={INPUT} type="datetime-local" value={unavailable.endAt} onChange={(event) => setUnavailable({ ...unavailable, endAt: event.target.value })} /></Field><Field name="Notes"><textarea className={INPUT} rows={3} value={unavailable.notes} onChange={(event) => setUnavailable({ ...unavailable, notes: event.target.value })} /></Field><div className="flex flex-wrap gap-2"><ActionButton type="submit" disabled={saving || !unavailable.startAt || !unavailable.endAt}>{unavailable.availabilityId ? "Update period" : "Save period"}</ActionButton>{unavailable.availabilityId && <button type="button" onClick={() => setUnavailable(emptyUnavailable)} className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-black text-slate-600"><X size={15} />Cancel</button>}</div></form></Card></div>
+        <div id="unavailable-period-form"><Card><SectionHeader title={unavailable.availabilityId ? "Edit unavailable period" : "Add unavailable period"} text={timeZoneLabel(timeZone)} /><form onSubmit={saveUnavailable} className="mt-6 grid gap-4"><Field name={`Start · ${zone}`} required><input className={INPUT} type="datetime-local" required value={unavailable.startAt} onChange={(event) => setUnavailable({ ...unavailable, startAt: event.target.value })} /></Field><Field name={`End · ${zone}`} required><input className={INPUT} type="datetime-local" required aria-invalid={Boolean(invalidPeriod)} value={unavailable.endAt} onChange={(event) => setUnavailable({ ...unavailable, endAt: event.target.value })} /></Field>{invalidPeriod && <p role="alert" className="text-sm font-semibold">Choose an end time after the start time.</p>}<Field name="Notes"><textarea className={INPUT} rows={3} value={unavailable.notes} onChange={(event) => setUnavailable({ ...unavailable, notes: event.target.value })} /></Field><div className="flex flex-wrap gap-2"><ActionButton type="submit" disabled={saving || Boolean(invalidPeriod) || !unavailable.startAt || !unavailable.endAt}>{unavailable.availabilityId ? "Update period" : "Save period"}</ActionButton>{unavailable.availabilityId && <button type="button" onClick={() => setUnavailable(emptyUnavailable)} className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-black text-slate-600"><X size={15} />Cancel</button>}</div></form></Card></div>
         <Card><SectionHeader title="Availability overview" /><div className="mt-5 space-y-3">{oneTime.map((item) => <div key={item.id} className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3 rounded-2xl bg-slate-50 p-4 sm:grid-cols-[auto_minmax(0,1fr)_auto]"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-rose-100 text-rose-700"><MapPin size={17} /></span><div className="min-w-0"><p className="font-black">{formatDate(item.start_at)} – {formatDate(item.end_at)}</p><p className="mt-1 text-xs text-slate-500">{item.notes || "Unavailable"}</p></div><div className="col-start-2 flex flex-wrap items-center gap-3 sm:col-auto sm:flex-col sm:items-end"><Badge value={item.availability_type} /><div className="flex gap-3"><button type="button" onClick={() => editUnavailable(item)} className="inline-flex items-center gap-1 text-xs font-black text-[#721100]"><Pencil size={13} />Edit</button><button type="button" onClick={() => actions.deleteAvailability(item.id)} className="text-xs font-black text-rose-600">Delete</button></div></div></div>)}{assignments.map((item) => <AssignmentRow key={item.id} assignment={item} onOpen={actions.openAssignment} />)}{!oneTime.length && !assignments.length && <EmptyState icon={CalendarDays} title="No availability entries" />}</div></Card>
       </div>
     </div>

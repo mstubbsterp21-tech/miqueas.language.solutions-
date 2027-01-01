@@ -40,7 +40,7 @@ export default function AuthStatus({ palette }) {
 export function PortalSignOutButton() {
   return (
     <SignOutButton redirectUrl="/login">
-      <button type="button" className="mls-signout">
+      <button type="button" aria-label="Sign out" title="Sign out" className="mls-signout">
         <LogOut size={16}/> Sign out
       </button>
     </SignOutButton>

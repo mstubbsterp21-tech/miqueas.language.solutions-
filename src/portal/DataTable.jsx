@@ -32,14 +32,19 @@ export function DataTable({ label, rows, columns, onOpen, owner, rowKey = (row) 
   }
   const visible = columns.filter(column=>column.required || !hidden.includes(column.key)).map(column=>({...column,width:widths[column.key] || column.width}));
   const chosen = rows.filter(row=>selected.includes(rowKey(row)));
-  const sorted = onlySelected ? chosen : [...rows];
+  const sorted = onlySelected ? [...chosen] : [...rows];
   const column = columns.find(c=>c.key===sort.key);
   if (column?.value) sorted.sort((a,b)=>{
     const x=column.value(a) ?? "", y=column.value(b) ?? "";
     return (sort.desc?-1:1)*(typeof x === "number" && typeof y === "number" ? x-y : String(x).localeCompare(String(y), "en", {numeric:true,sensitivity:"base"}));
   });
   const changeSort = key=>{setSort({key,desc:sort.key===key && !sort.desc});go(0)};
-  const toggle = row=>setSelected(prev=>prev.includes(rowKey(row))?prev.filter(id=>id!==rowKey(row)):[...prev,rowKey(row)]);
+  function toggle(row) {
+    const key = rowKey(row);
+    const removing = selected.includes(key);
+    if (onlySelected && removing && chosen.length === 1) setOnlySelected(false);
+    setSelected(removing ? selected.filter(id => id !== key) : [...selected, key]);
+  }
   const tableWidth = visible.reduce((sum, column) => sum + column.width, 0);
   const pages = Math.max(1, Math.ceil(sorted.length / pageSize));
   const page = position.rows === rows ? Math.min(position.page, pages - 1) : 0;
@@ -56,18 +61,19 @@ export function DataTable({ label, rows, columns, onOpen, owner, rowKey = (row) 
       <div className="mls-table-toolbar">
         <div className="mls-table-count" aria-live="polite"><strong>{sorted.length.toLocaleString()}</strong> {sorted.length === 1 ? "record" : "records"}</div>
         <div className="mls-table-controls">
-          <button type="button" className="mls-table-control" aria-pressed={compact} onClick={()=>setCompact(!compact)}>Compact</button>
-          {owner && <><button type="button" className="mls-table-control" onClick={()=>preferences(true)}>Save view</button><button type="button" className="mls-table-control" onClick={()=>preferences(false)}>Load view</button></>}
-          <button type="button" className="mls-table-control" aria-expanded={showColumns} aria-controls={id} onClick={() => setShowColumns((value) => !value)}><Columns3 size={16} /> Columns{hidden.length ? ` (${visible.length})` : ""}</button>
-        </div>
-      </div>
-      {notice && <p role="status" className="text-sm">{notice}</p>}
       <div className="desk-options">
-        <button type="button" onClick={()=>setSelected([...new Set([...selected,...records.map(rowKey)])])}>Select page</button>
+        {records.length > 1 && !onlySelected && <button type="button" onClick={()=>setSelected([...new Set([...selected,...records.map(rowKey)])])}>Select page</button>}
         {(selected.length>0 || onlySelected) && <><button type="button" aria-pressed={onlySelected} onClick={()=>{setOnlySelected(!onlySelected);go(0)}}>{onlySelected?"Show all rows":"Review selected ("+chosen.length+")"}</button>
         <button type="button" onClick={()=>{setOnlySelected(false);setSelected([])}}>Clear selection</button></>}
       </div>
+          <button type="button" className="mls-table-control" aria-expanded={showColumns} aria-controls={id} onClick={() => setShowColumns((value) => !value)}><Columns3 size={16} /> View{hidden.length ? ` (${visible.length})` : ""}</button>
+        </div>
+      </div>
+      {notice && <p role="status" className="text-sm">{notice}</p>}
       {showColumns && <div className="mls-table-column-panel" id={id}>
+        <div className="mls-table-controls">          <button type="button" className="mls-table-control" aria-pressed={compact} onClick={()=>setCompact(!compact)}>Compact</button>
+          {owner && <><button type="button" className="mls-table-control" onClick={()=>preferences(true)}>Save view</button><button type="button" className="mls-table-control" onClick={()=>preferences(false)}>Load view</button></>}
+</div>
         <div className="mls-table-column-heading"><strong>Visible columns</strong><button type="button" className="mls-table-link" onClick={() => setHidden([])}>Show all</button></div>
         <div className="mls-table-column-options">{columns.filter((column) => !column.required).map((column) => <label key={column.key}><input type="checkbox" checked={!hidden.includes(column.key)} onChange={() => toggleColumn(column.key)} />{column.label}</label>)}</div>
         <details><summary>Column widths</summary><div className="mls-table-column-options">{visible.map(c=><label key={c.key}>{c.label}<input type="range" min="108" max="520" step="4" value={c.width} onChange={e=>setWidths({...widths,[c.key]:Number(e.target.value)})}/></label>)}</div></details>
@@ -86,7 +92,7 @@ export function DataTable({ label, rows, columns, onOpen, owner, rowKey = (row) 
           })}</tr>)}</tbody>
         </table>
       </div>
-      <div className="mls-table-footer">
+      {sorted.length > pageSizes[0] && <div className="mls-table-footer">
         <span aria-live="polite">{sorted.length ? `${start + 1}–${Math.min(start + pageSize, sorted.length)} of ${sorted.length}` : "0 records"}</span>
         <div className="mls-table-controls">
           <label className="mls-table-page-size">Rows <select aria-label="Rows per page" value={pageSize} onChange={(event) => { setPageSize(Number(event.target.value)); go(0); }}>{pageSizes.map((size) => <option key={size}>{size}</option>)}</select></label>
@@ -94,7 +100,7 @@ export function DataTable({ label, rows, columns, onOpen, owner, rowKey = (row) 
           <span className="mls-table-page-number" aria-live="polite">{page + 1} / {pages}</span>
           <button type="button" className="mls-table-control mls-table-page" aria-label="Next page" disabled={page + 1 >= pages} onClick={() => go(page + 1)}><ArrowRight size={16} /></button>
         </div>
-      </div>
+      </div>}
     </section>
   );
 }
