@@ -1,5 +1,6 @@
+import { PortalDarkMode } from "./PortalDarkMode";
 import { rosterLabel } from "./documentRecords";
-import { useMemo, useRef, useState } from "react";
+import { useContext, useMemo, useRef, useState } from "react";
 import {
   BadgeCheck, BriefcaseBusiness, Building2, Camera, ChevronDown, ChevronUp,
   CircleDollarSign, Eye, EyeOff, Globe2, GripVertical, Image, Link2, MapPin,
@@ -137,13 +138,13 @@ function sectionsFor(profileType, profile) {
 }
 
 function EditorPanel({ children, theme }) {
-  const dark = theme.background_style === "dark";
+  const dark = useContext(PortalDarkMode) || theme.background_style === "dark";
   return <div className={cx("border p-4 sm:p-5", cardClasses(theme.card_style))} style={surfaceFor(theme, dark)}>{children}</div>;
 }
 
 function ProfileEditor({ profileType, draft, setDraft, sections, move, toggle, save, cancel, saving, uploadMedia, removeMedia, customization }) {
   const [newLink, setNewLink] = useState({ label: "", url: "" });
-  const dark = draft.background_style === "dark";
+  const dark = useContext(PortalDarkMode) || draft.background_style === "dark";
   const contrast = portalThemeTokens(draft);
   const addLink = () => {
     if (!newLink.label.trim() || !newLink.url.trim()) return;
@@ -252,6 +253,7 @@ export default function ProfileStudio({ profileType, profile = {}, customization
   const [editingDraft, setDraft] = useState(merged);
 
   const draft = settings ? editingDraft : merged;
+  const viewerDark = useContext(PortalDarkMode);
 
   const orderedSections = useMemo(() => {
     const map = new Map(baseSections.map((section) => [section.key, section]));
@@ -287,8 +289,8 @@ export default function ProfileStudio({ profileType, profile = {}, customization
     {failure && <p role="alert">{failure}</p>}
     <ProfileEditor profileType={profileType} draft={draft} setDraft={setDraft} sections={orderedSections} move={move} toggle={toggle} save={save} cancel={onClose} saving={saving || Boolean(mediaBusy)} uploadMedia={uploadMedia} removeMedia={removeMedia} customization={customization}/>
   </>;
-  const background = backgroundFor(draft);
-  const dark = draft.background_style === "dark";
+  const dark = viewerDark || draft.background_style === "dark";
+  const background = backgroundFor(viewerDark ? { ...draft, background_style: "dark" } : draft);
   const contrast = portalThemeTokens(draft);
   const shownSections = orderedSections.filter((section) => draft.section_visibility?.[section.key] !== false && section.items.some(([, value]) => hasValue(value)));
   const initials = nameFor(profileType, profile, draft).split(/\s+/).map((part) => part[0]).join("").slice(0, 2).toUpperCase() || "M";
@@ -328,7 +330,7 @@ export default function ProfileStudio({ profileType, profile = {}, customization
 
         <div className="grid gap-5 xl:grid-cols-2">{shownSections.map((section) => <SectionCard key={section.key} section={section} theme={draft} dark={dark} />)}</div>
 
-        {documents && <section className="rounded-xl border p-5" style={profileSurface}>
+        {documents && <section className={cx("rounded-xl border p-5", dark && "text-white")} style={profileSurface}>
           <h2 className="text-lg font-bold">Your documents</h2>
           <dl className="mt-3 grid gap-3 sm:grid-cols-2">{INTERPRETER_REQUIRED_DOCUMENTS.map(([type,label])=>{
             const doc=documents.find(item=>item.document_type===type);

@@ -1,3 +1,4 @@
+import { PortalDarkMode } from "./PortalDarkMode";
 import { useEffect, useMemo, useRef, useState } from "react";
 import "./portalStyles";
 import { WorkspaceSearch } from "./WorkspaceTools";
@@ -256,6 +257,7 @@ function AppShellContent({ searchData, role, section, setSection, user, personal
 
   return (
     <MotionConfig reducedMotion={reducedMotion ? "always" : "user"}>
+    <PortalDarkMode.Provider value={dark}>
     <div
       className={cx("mls-portal-theme mls-portal-premium min-h-[100dvh] overflow-x-hidden text-slate-900", dark && "mls-dark-theme")}
       data-portal-design="2026-12-31"
@@ -317,6 +319,7 @@ function AppShellContent({ searchData, role, section, setSection, user, personal
 
       {customization.cardEditing && <div className="mls-card-edit-toolbar fixed inset-x-3 z-[100] mx-auto flex max-w-xl items-center justify-between gap-3 rounded-2xl border border-black/10 bg-white/95 p-3 text-slate-800 shadow-2xl backdrop-blur-xl" style={{ bottom: "calc(5.8rem + env(safe-area-inset-bottom))" }}><div className="min-w-0"><p className="truncate text-sm font-black">Editing page cards</p><p className="truncate text-[10px] text-slate-500">Drag the grip. Tap S, M, or L to resize.</p>{customization.saveError && <p className="mt-1 truncate text-[10px] font-bold text-rose-700">{customization.saveError}</p>}</div><button type="button" onClick={customization.stopCardEditing} className="inline-flex min-h-10 shrink-0 items-center gap-1 rounded-xl bg-[#721100] px-4 text-xs font-black text-white"><Check size={14} />{customization.saving ? "Saving…" : "Done"}</button></div>}
     </div>
+    </PortalDarkMode.Provider>
     </MotionConfig>
   );
 }
