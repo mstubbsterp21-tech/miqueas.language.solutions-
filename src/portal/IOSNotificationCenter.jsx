@@ -11,7 +11,6 @@ const categoryDetails = {
   assignment: { label: "Assignment", Icon: CalendarDays, iconClass: "bg-blue-500 text-white" },
   document: { label: "Document", Icon: FileText, iconClass: "bg-amber-500 text-white" },
   message: { label: "Message", Icon: MessageSquare, iconClass: "bg-emerald-500 text-white" },
-  training: { label: "Training", Icon: GraduationCap, iconClass: "bg-violet-500 text-white" },
   payment: { label: "Billing", Icon: CircleDollarSign, iconClass: "bg-teal-500 text-white" },
   compliance: { label: "Compliance", Icon: ShieldCheck, iconClass: "bg-rose-500 text-white" },
   email: { label: "Email", Icon: Mail, iconClass: "bg-sky-500 text-white" },

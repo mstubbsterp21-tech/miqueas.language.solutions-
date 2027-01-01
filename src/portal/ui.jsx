@@ -1,3 +1,4 @@
+import { isSubmittedDocument } from "./documentRecords";
 import { createPortal } from "react-dom";
 import { isValidElement, useEffect, useId, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -112,7 +113,7 @@ export function Card({ children, className = "", hover = false, onClick, customi
   const editing = customizable && customization.cardEditing;
   const longPress = useLongPress(() => {
     if (!cardRef.current?.closest(".mls-modal-surface")) customization?.startCardEditing(cardId);
-  }, { disabled: !customizable || editing });
+  }, { disabled: true });
   const Element = onClick ? motion.button : motion.div;
 
   const startDrag = (event) => {
@@ -310,9 +311,9 @@ export function DocumentCard({ type, title, document, request, busy, upload, ope
         <div className="flex min-w-0 gap-3">
           <span className={cx(
             "flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl",
-            document ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-500",
+            isSubmittedDocument(document) ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-500",
           )}>
-            {document ? <FileCheck2 size={20} /> : <FileText size={20} />}
+            {isSubmittedDocument(document) ? <FileCheck2 size={20} /> : <FileText size={20} />}
           </span>
           <div className="min-w-0">
             <h3 className="font-black text-slate-900">{request?.title || title}</h3>
@@ -324,8 +325,8 @@ export function DocumentCard({ type, title, document, request, busy, upload, ope
 
       {document && (
         <div className="mt-4 rounded-2xl bg-slate-50 px-4 py-3">
-          <p className="truncate text-sm font-bold text-slate-700">{document.file_name}</p>
-          <p className="mt-1 text-xs text-slate-400">Uploaded {formatDate(document.uploaded_at)}</p>
+          <p className="break-words text-sm font-bold text-slate-700">{document.file_name}</p>
+          <p className="mt-1 text-xs text-slate-400">{pretty(document.status || "uploaded")} · {formatDate(document.uploaded_at)}</p>
         </div>
       )}
 
@@ -358,7 +359,7 @@ export function DocumentCard({ type, title, document, request, busy, upload, ope
 
       {document && (
         <div className="mt-4 flex flex-wrap gap-2">
-          <button type="button" onClick={() => open?.(document)} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-xs font-black text-slate-600">
+          <button type="button" disabled={!open} onClick={() => open?.(document)} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-xs font-black text-slate-600">
             <Download size={14} /> Open
           </button>
           {!readOnly && (

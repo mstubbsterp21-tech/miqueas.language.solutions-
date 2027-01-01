@@ -8,7 +8,7 @@ const layoutKeys = {
     home: ["hero", "metrics", "widgets", "action_queue", "next_service", "upcoming_services", "announcements"],
   },
   interpreter: {
-    nav: ["home", "work", "payments", "communications", "schedule", "documents", "learning", "feedback", "profile", "settings"],
+    nav: ["home", "work", "payments", "communications", "schedule", "documents", "feedback", "profile", "settings"],
     home: ["hero", "metrics", "widgets", "next_work", "recommended", "readiness", "schedule", "announcements"],
   },
 };

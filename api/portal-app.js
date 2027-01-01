@@ -289,9 +289,9 @@ export async function loadApp(db, user) {
 }
 
 const layoutKeys = {
-  admin: { nav: ["home", "assignments", "communications", "people", "finance", "compliance", "reports", "feedback", "profile", "settings"], home: ["hero", "metrics", "widgets", "decision_queue", "staffed_schedule", "announcements"] },
-  client: { nav: ["home", "requests", "assignments", "communications", "billing", "documents", "feedback", "profile"], home: ["hero", "metrics", "widgets", "action_queue", "upcoming_services", "announcements"] },
-  interpreter: { nav: ["home", "work", "payments", "communications", "schedule", "documents", "learning", "feedback", "profile"], home: ["hero", "metrics", "widgets", "recommended", "readiness", "schedule", "announcements"] },
+  admin: { nav: ["home", "assignments", "communications", "people", "finance", "compliance", "reports", "feedback", "profile", "settings"], home: ["hero", "metrics", "widgets", "decision_queue", "staffed_schedule", "priority_services", "announcements"] },
+  client: { nav: ["home", "requests", "assignments", "communications", "billing", "documents", "feedback", "profile", "settings"], home: ["hero", "metrics", "widgets", "action_queue", "next_service", "upcoming_services", "announcements"] },
+  interpreter: { nav: ["home", "work", "payments", "communications", "schedule", "documents", "feedback", "profile", "settings"], home: ["hero", "metrics", "widgets", "next_work", "recommended", "readiness", "schedule", "announcements"] },
 };
 
 const widgetKeys = ["clock", "weather", "map", "news"];
@@ -643,6 +643,20 @@ export default async function handler(req, res) {
 
     if (action === "loadApp") return send(res, 200, await loadApp(db, user));
     if (action === "widgetData") {
+      if (req.query?.type === "area") {
+        res.setHeader("Cache-Control","private, no-store");
+        const latitude = Number(req.headers["x-vercel-ip-latitude"] || NaN);
+        const longitude = Number(req.headers["x-vercel-ip-longitude"] || NaN);
+        const zone = req.headers["x-vercel-ip-timezone"];
+        let timeZone = null;
+        if (zone) {
+          try { timeZone = new Intl.DateTimeFormat("en",{timeZone:zone}).resolvedOptions().timeZone; }
+          catch { /* The widget falls back to the device time zone. */ }
+        }
+        const location = Math.abs(latitude)<=90 && Math.abs(longitude)<=180
+          ? {latitude:Number(latitude.toFixed(2)), longitude:Number(longitude.toFixed(2))} : null;
+        return send(res,200,{location,timeZone});
+      }
       const result = await widgetData(req.query || {});
       if (result.cache) res.setHeader("Cache-Control", result.cache);
       return send(res, result.status, result.payload);

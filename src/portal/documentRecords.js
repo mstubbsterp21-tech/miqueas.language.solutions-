@@ -1,3 +1,7 @@
+export function isSubmittedDocument(doc) {
+  return Boolean(doc && ["uploaded","approved"].includes(doc.status));
+}
+
 function recordTimestamp(record) {
   const value = record?.updated_at || record?.uploaded_at || record?.created_at || "";
   const timestamp = new Date(value).getTime();
@@ -35,6 +39,13 @@ export function normalizeWorkspaceDocumentRecords(workspace) {
   if (!workspace) return workspace;
   return {
     ...workspace,
+    admin: workspace.admin && {
+      ...workspace.admin,
+      interpreters: (workspace.admin.interpreters || []).filter(row=>row.roster_status!=="removed").map(row=>({
+        ...row, interpreter_documents: newestRecordsByDocumentType(row.interpreter_documents || [])
+      })),
+      clients: (workspace.admin.clients || []).map(row=>({...row,client_documents:newestRecordsByDocumentType(row.client_documents || [])})),
+    },
     client: normalizeWorkspaceView(workspace.client),
     interpreter: normalizeWorkspaceView(workspace.interpreter),
   };

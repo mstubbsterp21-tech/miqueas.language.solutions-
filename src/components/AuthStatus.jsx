@@ -1,3 +1,4 @@
+import { LogOut } from "lucide-react";
 import { SignedIn, SignOutButton, UserButton } from "@clerk/clerk-react";
 import { Link } from "react-router-dom";
 
@@ -39,8 +40,8 @@ export default function AuthStatus({ palette }) {
 export function PortalSignOutButton() {
   return (
     <SignOutButton redirectUrl="/login">
-      <button type="button" className="rounded-2xl border border-white/15 bg-white/10 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-white/15">
-        Sign out
+      <button type="button" className="mls-signout">
+        <LogOut size={16}/> Sign out
       </button>
     </SignOutButton>
   );

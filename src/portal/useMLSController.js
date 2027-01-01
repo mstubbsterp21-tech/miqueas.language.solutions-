@@ -43,7 +43,6 @@ export default function useMLSController() {
   const [feedbackDraft, setFeedbackDraft] = useState(EMPTY_FEEDBACK);
   const [inviteDraft, setInviteDraft] = useState(EMPTY_INVITE);
   const [documentRequestDraft, setDocumentRequestDraft] = useState(EMPTY_DOCUMENT_REQUEST);
-  const [courseDraft, setCourseDraft] = useState(EMPTY_COURSE);
   const [opportunityDraft, setOpportunityDraft] = useState(EMPTY_OPPORTUNITY);
   const [bidDraft, setBidDraft] = useState(EMPTY_BID);
   const [bidOpportunity, setBidOpportunity] = useState(null);
@@ -83,7 +82,7 @@ export default function useMLSController() {
   async function savePortalLayout(payload) {
     setSaving(true);
     try {
-      const result = await api.app("savePortalLayout", "POST", payload);
+      const result = await api.operationsV2("savePortalLayoutV2", "POST", payload);
       setApp((current) => ({ ...current, layout: result.layout }));
       flash("Portal layout saved.");
       return result;
@@ -289,22 +288,6 @@ export default function useMLSController() {
     }
   }
 
-  async function saveCourse(event) {
-    event.preventDefault();
-    setSaving(true);
-    try {
-      await api.operations("adminSaveCourse", "POST", courseDraft);
-      setCourseDraft(EMPTY_COURSE);
-      setModal("");
-      flash("Training course saved.");
-      await load(true);
-    } catch (courseError) {
-      fail(courseError);
-    } finally {
-      setSaving(false);
-    }
-  }
-
   async function publishOpportunity(event) {
     event.preventDefault();
     setSaving(true);
@@ -345,17 +328,7 @@ export default function useMLSController() {
     }
   }
 
-  async function progressCourse(course, percent) {
-    try {
-      await api.operations("updateTraining", "POST", { courseId: course.id, progressPercent: percent });
-      flash(percent === 100 ? "Course marked complete." : "Course progress reset.");
-      await load(true);
-    } catch (trainingError) {
-      fail(trainingError);
-    }
-  }
-
-  async function uploadDocument(type, file, replaceDocumentId = null) {
+  async function uploadDocument(type, file, replaceDocumentId = null, {documentLabel} = {}) {
     if (!file) return;
     const audienceType = role === "client" ? "client" : "interpreter";
     const owner = audienceType === "client" ? workspace?.client?.profile : workspace?.interpreter?.profile;
@@ -369,7 +342,7 @@ export default function useMLSController() {
       if (result.error) throw result.error;
       await api.core("recordUpload", "POST", {
         audienceType, ownerId: owner.id, documentType: type, fileName: file.name,
-        storagePath: signed.path, replaceDocumentId,
+        storagePath: signed.path, replaceDocumentId, documentLabel,
       });
       flash(replaceDocumentId ? "Document replaced." : "Document uploaded.");
       await load(true);
@@ -380,9 +353,9 @@ export default function useMLSController() {
     }
   }
 
-  async function openDocument(document) {
-    const audienceType = role === "client" ? "client" : "interpreter";
-    const ownerId = audienceType === "client" ? workspace?.client?.profile?.id : workspace?.interpreter?.profile?.id;
+  async function openDocument(document, type, id) {
+    const audienceType = role==="admin" && id ? type : role === "client" ? "client" : "interpreter";
+    const ownerId = role==="admin" && id ? id : audienceType === "client" ? workspace?.client?.profile?.id : workspace?.interpreter?.profile?.id;
     try {
       const result = await api.core("createDocumentOpenLink", "POST", { audienceType, ownerId, documentId: document.id });
       window.open(result.url, "_blank", "noopener,noreferrer");
@@ -570,14 +543,12 @@ export default function useMLSController() {
     openFeedback: () => setModal("feedback"),
     openInvite: () => setModal("invite"),
     openDocumentRequest: () => setModal("documentRequest"),
-    openCourse: () => setModal("course"),
     openOpportunity: () => setModal("opportunity"),
     openAssignment,
     openClient: (record) => openAccount("client", record),
     openInterpreter: (record) => openAccount("interpreter", record),
     editAccount,
     requestAccountDocument,
-    progressCourse,
     submitBid: (opportunity) => { setBidOpportunity(opportunity); setBidDraft(EMPTY_BID); setModal("bid"); },
     acceptBid,
     sendMessage,
@@ -603,10 +574,10 @@ export default function useMLSController() {
     load, modal, setModal, profileType, clientDraft, setClientDraft,
     interpreterDraft, setInterpreterDraft, assignmentDraft, setAssignmentDraft,
     feedbackDraft, setFeedbackDraft, inviteDraft, setInviteDraft,
-    documentRequestDraft, setDocumentRequestDraft, courseDraft, setCourseDraft,
+    documentRequestDraft, setDocumentRequestDraft, 
     opportunityDraft, setOpportunityDraft, bidDraft, setBidDraft, bidOpportunity,
     selectedAssignment, requestTemplateAssignment, accountType, accountRecord, actions,
     saveProfile, submitAssignment, submitFeedback, inviteUser, createDocumentRequest,
-    saveCourse, publishOpportunity, submitBid,
+    publishOpportunity, submitBid,
   };
 }

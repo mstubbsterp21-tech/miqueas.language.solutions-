@@ -437,7 +437,7 @@ function CardCustomizationState({ role, section, layout, children, session }) {
   const previousSectionRef = useRef(section);
 
   useEffect(() => {
-    const identity = `${session?.user?.id || session?.id || "anonymous"}:${role}`;
+    const identity = JSON.stringify([session?.user?.id || session?.id,role,layout?.nav_order,layout?.tab_card_preferences]);
     if (!layout || hydrationKeyRef.current === identity) return;
     const nextPreferences = normalizePreferences(layout?.tab_card_preferences);
     const nextNavOrder = Array.isArray(layout?.nav_order) ? layout.nav_order : [];

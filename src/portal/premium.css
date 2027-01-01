@@ -612,3 +612,20 @@ html:has(.mls-modal-surface[role=dialog]) {overflow:hidden}
 .mls-portal-premium .mls-header-role button {font-weight:650;color:var(--desk-ink)}
 .mls-portal-premium .mls-modal-surface :is(h2,.desk-result) {color:var(--mls-portal-text)}
 .mls-portal-premium.mls-dark-theme .desk-date {color:#58443a;background:#faf8f6;border-radius:.6rem}
+
+.mls-portal-premium .mls-session-actions {display:grid;gap:.3rem;padding:.85rem}
+.mls-session-actions>div {margin:0}
+.mls-session-actions button {display:flex;width:100%;align-items:center;justify-content:flex-start;gap:.8rem;min-height:44px;padding:.65rem .85rem;margin:0;border:0;border-radius:.7rem;background:transparent;color:inherit;font-size:.89rem;font-weight:550;opacity:1}
+.mls-session-actions>button {background:color-mix(in srgb,currentColor 9%,transparent)}
+.mls-session-actions button:hover {background:color-mix(in srgb,currentColor 16%,transparent)}
+.mls-portal-theme .mls-portal-logo:focus-visible {outline-offset:3px}
+.mls-portal-theme .mls-settings-tabs {display:flex;flex-wrap:wrap;padding:.35rem;background:var(--mls-portal-subtle);border-radius:.85rem;gap:.3rem}
+.mls-settings-tabs button {flex:1;min-height:44px;border-radius:.65rem;padding:.45rem .8rem;font-weight:600}
+.mls-settings-tabs button[aria-pressed=true] {background:var(--mls-primary);color:var(--mls-on-primary)}
+.mls-portal-premium[data-card-style=flat] main .mls-card {box-shadow:none!important;border-radius:.4rem!important}
+.mls-portal-premium[data-card-style=glass] main .mls-card {background:color-mix(in srgb,var(--mls-portal-surface) 88%,transparent)!important;backdrop-filter:blur(14px)}
+.mls-portal-premium .mls-table-scroll tbody :is(td,th),.mls-portal-premium .mls-table-scroll .mls-table-value {white-space:normal;overflow-wrap:anywhere;text-overflow:clip}
+.mls-portal-theme .mls-a11y-trigger {right:1rem;bottom:1rem;padding:.35rem;min-height:44px;border-radius:50%}
+.mls-portal-theme .mls-a11y-trigger>span:nth-child(2) {display:none}
+.mls-portal-theme:has(.mls-modal-surface) .mls-a11y-trigger {visibility:hidden}
+@media(max-width:1023px){.mls-portal-theme .mls-a11y-trigger{bottom:calc(6.25rem + env(safe-area-inset-bottom));right:.55rem}}

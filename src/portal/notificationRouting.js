@@ -34,7 +34,6 @@ export function notificationSection(role, notification = {}) {
   }
 
   if (role === "interpreter") {
-    if (/training|learning|course/.test(signal)) return "learning";
     if (/availability|schedule|calendar/.test(signal)) return "schedule";
     if (/document|credential|compliance|onboarding/.test(signal)) return "documents";
     if (/payment|expense|invoice|time entry/.test(signal)) return "payments";

@@ -10,10 +10,11 @@ import {
   UserRound,
 } from "lucide-react";
 import GmailIntegrationCard from "./GmailIntegrationCard";
+import ProfileStudio from "./ProfileStudio";
 import LayoutCustomizer from "./LayoutCustomizer";
 import PushNotificationButton from "./PushNotificationButton";
 import TimeZoneSelect from "./TimeZoneSelect";
-import { Badge, Card, Hero, InstallAppButton, SectionHeader } from "./ui";
+import { Badge, Modal, Card, Hero, InstallAppButton, SectionHeader } from "./ui";
 import { getPortalTimeZone } from "./timezones";
 
 function SettingsButton({ children, onClick }) {
@@ -24,8 +25,12 @@ function SettingsCard({ icon: Icon, title, children }) {
   return <Card><span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#721100]/10 text-[#721100]"><Icon size={21} /></span><h2 className="mt-5 text-xl font-black text-slate-950">{title}</h2><div className="mt-4">{children}</div></Card>;
 }
 
-export default function PortalSettings({ role, layout, saveLayout, timeZone, onTimeZoneChange, savingTimeZone = false, v2, onNavigate }) {
+export default function PortalSettings({ role, layout, saveLayout, timeZone, onTimeZoneChange, savingTimeZone = false, v2, actions, workspace }) {
   const [customizing, setCustomizing] = useState(false);
+  const [appearance,setAppearance] = useState(false);
+  const profileType=role==="client"?"client":"interpreter";
+  const profile=(role==="admin" ? v2?.personalInterpreter : null) || workspace?.[profileType]?.profile || {first_name:workspace?.user?.firstName,last_name:workspace?.user?.lastName,email:workspace?.user?.email};
+  const customization=role==="admin"?v2?.personalProfileCustomization:v2?.profileCustomization;
   const integrations = new Map((v2?.integrations || []).map((item) => [item.integration_key, item]));
   const adminConnections = [
     ["found", Landmark, "Found Business Banking", "active"],
@@ -36,18 +41,25 @@ export default function PortalSettings({ role, layout, saveLayout, timeZone, onT
   return <div className="space-y-6">
     <Hero title="Settings" />
     <div className="grid gap-5 xl:grid-cols-2">
-      <SettingsCard icon={LayoutPanelTop} title="Customization">
+      <SettingsCard icon={LayoutPanelTop} title="Workspace layout">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm leading-6 text-slate-600">Home sections, widgets, navigation, and card layout.</p>
-          <SettingsButton onClick={() => setCustomizing(true)}>Customize portal</SettingsButton>
+          <SettingsButton onClick={() => setCustomizing(true)}>Edit layout</SettingsButton>
         </div>
       </SettingsCard>
 
+      <SettingsCard icon={role === "client" ? Building2 : UserRound} title="Portal appearance">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm leading-6 text-slate-600">Colors, background, card style, profile photos and sections.</p>
+          <SettingsButton onClick={() => setAppearance(true)}>Edit appearance</SettingsButton>
+        </div>
+      </SettingsCard>
       <SettingsCard icon={MapPinned} title="Time & location">
         <label className="block text-sm font-black text-slate-700">
           Schedule time zone
           <TimeZoneSelect value={timeZone || getPortalTimeZone()} onChange={onTimeZoneChange} disabled={savingTimeZone} className="mt-2 w-full" />
         </label>
+        <p className="mt-3 text-sm">Clock, weather and maps use your approximate IP location. Your schedule keeps the time zone you select here.</p>
       </SettingsCard>
 
       <SettingsCard icon={Bell} title="Notifications & app">
@@ -57,12 +69,7 @@ export default function PortalSettings({ role, layout, saveLayout, timeZone, onT
         </div>
       </SettingsCard>
 
-      <SettingsCard icon={role === "client" ? Building2 : UserRound} title="Profile & appearance">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm leading-6 text-slate-600">Account details, color scheme, background, and profile cards.</p>
-          <SettingsButton onClick={() => onNavigate?.("profile")}>Profile & colors</SettingsButton>
-        </div>
-      </SettingsCard>
+
     </div>
 
     {role === "admin" && <>
@@ -80,6 +87,9 @@ export default function PortalSettings({ role, layout, saveLayout, timeZone, onT
       </div>
     </Card>
 
+    <Modal wide open={appearance} close={()=>setAppearance(false)} title="Portal appearance">
+      {appearance && <ProfileStudio profileType={profileType} profile={profile} customization={customization} actions={actions} ownerId={profile.id} settings onClose={()=>setAppearance(false)}/>}
+    </Modal>
     <LayoutCustomizer open={customizing} close={() => setCustomizing(false)} role={role} layout={layout} save={saveLayout} />
   </div>;
 }

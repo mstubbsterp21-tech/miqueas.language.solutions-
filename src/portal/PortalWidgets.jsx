@@ -9,7 +9,7 @@ import {
 import { formatBlogDate, getPublishedBlogPosts } from "../content/blogPostsLive";
 import { Card, SectionHeader } from "./ui";
 import { PORTAL_WIDGETS } from "./LayoutCustomizer";
-import { getPortalTimeZone, timeZoneLabel } from "./timezones";
+
 import { openStreetMapEmbedUrl } from "./widgetMaps";
 
 const WEATHER_LABELS = {
@@ -51,7 +51,7 @@ async function widgetRequest(session, params) {
 }
 
 function LocationButton({ loading, request }) {
-  return <button type="button" onClick={request} disabled={loading} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl bg-[#721100] px-4 text-sm font-black text-white disabled:opacity-50">{loading ? <Loader2 size={16} className="animate-spin" /> : <LocateFixed size={16} />}Use current location</button>;
+  return <button type="button" onClick={request} disabled={loading} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl bg-[#721100] px-4 text-sm font-black text-white disabled:opacity-50">{loading ? <Loader2 size={16} className="animate-spin" /> : <LocateFixed size={16} />}{loading?"Finding your area…":"Retry location"}</button>;
 }
 
 function ClockWidget({ now, timeZone }) {
@@ -73,7 +73,7 @@ function ClockWidget({ now, timeZone }) {
   const dayProgress = Math.min(100, Math.max(0, (secondsToday / 86400) * 100));
   const hoursRemaining = Math.max(0, 24 - secondsToday / 3600);
   const quarter = Math.ceil(part("month") / 3);
-  return <Card className="overflow-hidden"><SectionHeader title="Date & Time" text={timeZoneLabel(timeZone)} /><div className="relative mt-5 overflow-hidden rounded-[1.6rem] bg-gradient-to-br from-[#721100] via-[#98200d] to-[#dd7d00] p-5 text-white sm:p-6"><span className="absolute -right-8 -top-10 h-36 w-36 rounded-full bg-white/10" /><span className="absolute -bottom-12 left-16 h-32 w-32 rounded-full bg-[#f7c876]/20" /><div className="relative flex items-center gap-4 sm:gap-5"><div className="w-20 shrink-0 overflow-hidden rounded-2xl bg-white text-center shadow-xl sm:w-24"><p className="bg-[#24130e] py-1.5 text-[10px] font-black uppercase tracking-[.18em] text-[#f6b34c] sm:py-2">{month}</p><p className="py-2 text-3xl font-black text-[#721100] sm:py-3 sm:text-4xl">{day}</p></div><div className="min-w-0"><div className="flex items-center gap-2 text-white/65"><Clock3 size={15} /><span className="text-[10px] font-black uppercase tracking-[.16em]">Local time</span></div><p className="mt-1 break-words text-2xl font-black sm:text-3xl">{time}</p><p className="mt-1 text-sm font-bold text-white/75">{weekday}</p></div></div><div className="relative mt-5"><div className="flex items-center justify-between gap-3 text-[10px] font-black uppercase tracking-[.12em] text-white/70"><span className="inline-flex items-center gap-1.5"><Timer size={13} />Day progress</span><span>{Math.round(dayProgress)}% · {hoursRemaining.toFixed(1)}h remaining</span></div><div className="mt-2 h-2 overflow-hidden rounded-full bg-black/20"><div className="h-full rounded-full bg-[#f6b34c] transition-[width] duration-500" style={{ width: `${dayProgress}%` }} /></div></div></div><div className="mt-4 grid grid-cols-3 gap-2"><div className="rounded-2xl bg-slate-50 p-3"><CalendarDays size={16} className="text-[#dd7d00]" /><p className="mt-2 text-[10px] font-black uppercase tracking-[.1em] text-slate-400">Week</p><p className="mt-1 text-lg font-black text-slate-900">{weekNumber}</p></div><div className="rounded-2xl bg-slate-50 p-3"><Gauge size={16} className="text-[#dd7d00]" /><p className="mt-2 text-[10px] font-black uppercase tracking-[.1em] text-slate-400">Day of year</p><p className="mt-1 text-lg font-black text-slate-900">{dayOfYear}</p></div><div className="rounded-2xl bg-slate-50 p-3"><Globe2 size={16} className="text-[#dd7d00]" /><p className="mt-2 text-[10px] font-black uppercase tracking-[.1em] text-slate-400">Quarter</p><p className="mt-1 text-lg font-black text-slate-900">Q{quarter}</p></div></div><p className="mt-4 flex items-center gap-2 text-xs font-bold text-slate-500"><CalendarDays size={14} className="text-[#dd7d00]" />{date}</p></Card>;
+  return <Card className="overflow-hidden"><SectionHeader title="Date & Time" text={timeZone.replaceAll("_"," ")} /><div className="relative mt-5 overflow-hidden rounded-[1.6rem] bg-gradient-to-br from-[#721100] via-[#98200d] to-[#dd7d00] p-5 text-white sm:p-6"><span className="absolute -right-8 -top-10 h-36 w-36 rounded-full bg-white/10" /><span className="absolute -bottom-12 left-16 h-32 w-32 rounded-full bg-[#f7c876]/20" /><div className="relative flex items-center gap-4 sm:gap-5"><div className="w-20 shrink-0 overflow-hidden rounded-2xl bg-white text-center shadow-xl sm:w-24"><p className="bg-[#24130e] py-1.5 text-[10px] font-black uppercase tracking-[.18em] text-[#f6b34c] sm:py-2">{month}</p><p className="py-2 text-3xl font-black text-[#721100] sm:py-3 sm:text-4xl">{day}</p></div><div className="min-w-0"><div className="flex items-center gap-2 text-white/65"><Clock3 size={15} /><span className="text-[10px] font-black uppercase tracking-[.16em]">Local time</span></div><p className="mt-1 break-words text-2xl font-black sm:text-3xl">{time}</p><p className="mt-1 text-sm font-bold text-white/75">{weekday}</p></div></div><div className="relative mt-5"><div className="flex items-center justify-between gap-3 text-[10px] font-black uppercase tracking-[.12em] text-white/70"><span className="inline-flex items-center gap-1.5"><Timer size={13} />Day progress</span><span>{Math.round(dayProgress)}% · {hoursRemaining.toFixed(1)}h remaining</span></div><div className="mt-2 h-2 overflow-hidden rounded-full bg-black/20"><div className="h-full rounded-full bg-[#f6b34c] transition-[width] duration-500" style={{ width: `${dayProgress}%` }} /></div></div></div><div className="mt-4 grid grid-cols-3 gap-2"><div className="rounded-2xl bg-slate-50 p-3"><CalendarDays size={16} className="text-[#dd7d00]" /><p className="mt-2 text-[10px] font-black uppercase tracking-[.1em] text-slate-400">Week</p><p className="mt-1 text-lg font-black text-slate-900">{weekNumber}</p></div><div className="rounded-2xl bg-slate-50 p-3"><Gauge size={16} className="text-[#dd7d00]" /><p className="mt-2 text-[10px] font-black uppercase tracking-[.1em] text-slate-400">Day of year</p><p className="mt-1 text-lg font-black text-slate-900">{dayOfYear}</p></div><div className="rounded-2xl bg-slate-50 p-3"><Globe2 size={16} className="text-[#dd7d00]" /><p className="mt-2 text-[10px] font-black uppercase tracking-[.1em] text-slate-400">Quarter</p><p className="mt-1 text-lg font-black text-slate-900">Q{quarter}</p></div></div><p className="mt-4 flex items-center gap-2 text-xs font-bold text-slate-500"><CalendarDays size={14} className="text-[#dd7d00]" />{date}</p></Card>;
 }
 
 function WeatherWidget({ weather, error, loading, requestLocation, refresh }) {
@@ -90,10 +90,10 @@ function WeatherWidget({ weather, error, loading, requestLocation, refresh }) {
 }
 
 function MapWidget({ location, error, loading, requestLocation }) {
-  const appleUrl = location ? `https://maps.apple.com/?ll=${location.latitude},${location.longitude}&q=Current%20Location` : "";
+  const appleUrl = location ? `https://maps.apple.com/?ll=${location.latitude},${location.longitude}&q=Approximate%20area` : "";
   const googleUrl = location ? `https://www.google.com/maps/search/?api=1&query=${location.latitude},${location.longitude}` : "";
   const embedUrl = openStreetMapEmbedUrl(location);
-  return <Card><SectionHeader title="Map" />{location ? <div className="mt-5"><div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-100"><iframe key={embedUrl} src={embedUrl} title="Map centered on your current location" loading="lazy" referrerPolicy="no-referrer" allowFullScreen className="h-72 w-full border-0" /></div><div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-slate-50 p-3"><div className="flex min-w-0 items-center gap-3"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700"><MapPinned size={18} /></span><div className="min-w-0"><p className="text-sm font-black">Current location</p><p className="mt-0.5 break-all text-xs text-slate-500">{location.latitude.toFixed(4)}, {location.longitude.toFixed(4)}</p></div></div><button type="button" onClick={requestLocation} disabled={loading} className="inline-flex min-h-10 items-center gap-2 rounded-xl px-3 text-xs font-black text-[#721100] disabled:opacity-50">{loading ? <Loader2 size={14} className="animate-spin" /> : <LocateFixed size={14} />}Refresh location</button></div><div className="mt-3 grid gap-2 sm:grid-cols-2"><a href={appleUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl bg-[#721100] px-4 text-sm font-black text-white">Open in Apple Maps <ExternalLink size={14} /></a><a href={googleUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 text-sm font-black text-[#721100]">Open in Google Maps <ExternalLink size={14} /></a></div>{error && <p className="mt-3 text-xs font-bold leading-5 text-rose-700">{error}</p>}</div> : <div className="mt-5"><LocationButton loading={loading} request={requestLocation} />{error && <p className="mt-3 text-xs font-bold leading-5 text-rose-700">{error}</p>}</div>}</Card>;
+  return <Card><SectionHeader title="Map" />{location ? <div className="mt-5"><div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-100"><iframe key={embedUrl} src={embedUrl} title="Map centered on your approximate area" loading="lazy" referrerPolicy="no-referrer" allowFullScreen className="h-72 w-full border-0" /></div><div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-slate-50 p-3"><div className="flex min-w-0 items-center gap-3"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700"><MapPinned size={18} /></span><div className="min-w-0"><p className="text-sm font-black">Approximate area</p><p className="mt-0.5 break-all text-xs text-slate-500">{location.latitude.toFixed(2)}, {location.longitude.toFixed(2)}</p></div></div><button type="button" onClick={requestLocation} disabled={loading} className="inline-flex min-h-10 items-center gap-2 rounded-xl px-3 text-xs font-black text-[#721100] disabled:opacity-50">{loading ? <Loader2 size={14} className="animate-spin" /> : <LocateFixed size={14} />}Refresh location</button></div><div className="mt-3 grid gap-2 sm:grid-cols-2"><a href={appleUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl bg-[#721100] px-4 text-sm font-black text-white">Open in Apple Maps <ExternalLink size={14} /></a><a href={googleUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 text-sm font-black text-[#721100]">Open in Google Maps <ExternalLink size={14} /></a></div>{error && <p className="mt-3 text-xs font-bold leading-5 text-rose-700">{error}</p>}</div> : <div className="mt-5"><LocationButton loading={loading} request={requestLocation} />{error && <p className="mt-3 text-xs font-bold leading-5 text-rose-700">{error}</p>}</div>}</Card>;
 }
 
 function firstBlogImage(html = "") {
@@ -119,7 +119,8 @@ export default function PortalWidgets({ layout }) {
   const [locationLoading, setLocationLoading] = useState(false);
   const [weatherLoading, setWeatherLoading] = useState(false);
   const [locationError, setLocationError] = useState("");
-  const timeZone = getPortalTimeZone();
+  const [zone,setZone] = useState(null);
+  const timeZone = zone || Intl.DateTimeFormat().resolvedOptions().timeZone;
 
   useEffect(() => { const timer = window.setInterval(() => setNow(new Date()), 1000); return () => window.clearInterval(timer); }, []);
   const loadWeather = useCallback(async (coords) => {
@@ -129,15 +130,32 @@ export default function PortalWidgets({ layout }) {
     catch (error) { setLocationError(error.message); }
     finally { setWeatherLoading(false); }
   }, [session]);
-  const requestLocation = useCallback(() => {
-    if (!navigator.geolocation) return setLocationError("Location is not supported on this device.");
-    setLocationLoading(true); setLocationError("");
-    navigator.geolocation.getCurrentPosition(async ({ coords }) => {
-      const next = { latitude: coords.latitude, longitude: coords.longitude };
-      setLocation(next); setLocationLoading(false);
-      if (enabled.has("weather")) await loadWeather(next);
-    }, (error) => { setLocationLoading(false); setLocationError(error.code === 1 ? "Location permission was not granted. Enable Location for this site in your browser settings." : "Your current location could not be determined."); }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 300000 });
-  }, [enabled, loadWeather]);
+  const [attempt,retry] = useState(0);
+  const requestLocation = () => retry(value=>value+1);
+  const needsArea = enabled.has("clock") || enabled.has("weather") || enabled.has("map");
+  const needsWeather = enabled.has("weather");
+  useEffect(()=>{
+    if (!session || !needsArea) return;
+    let active=true;
+    async function refreshArea(){
+      setLocationLoading(true);
+      setLocationError("");
+      try {
+        const area = await widgetRequest(session,{type:"area"});
+        if(!active) return;
+        setZone(area.timeZone);
+        setLocation(area.location);
+        if (!area.location) {
+          setWeather(null);
+          setLocationError("Your network did not provide an approximate location.");
+        } else if(needsWeather) await loadWeather(area.location);
+      } catch(error) { if(active) setLocationError(error.message); }
+      finally { if(active) setLocationLoading(false); }
+    }
+    refreshArea();
+    const timer=setInterval(refreshArea,900000);
+    return ()=>{active=false;clearInterval(timer)};
+  },[attempt,session,needsArea,needsWeather,loadWeather]);
   if (!order.length) return null;
   const widgets = {
     clock: <ClockWidget now={now} timeZone={timeZone} />,

@@ -252,23 +252,6 @@ export function DocumentRequestForm({ draft, setDraft, workspace, submit, saving
   );
 }
 
-export function CourseForm({ draft, setDraft, submit, saving }) {
-  return (
-    <form onSubmit={submit} className="space-y-4">
-      <Field name="Course title" required><input className={INPUT} required value={draft.title || ""} onChange={(event) => setDraft({ ...draft, title: event.target.value })} /></Field>
-      <Field name="Category" group><ChoiceSelect label="Category" options={["Ethics", "Professional development", "Interpreting skills", "Medical", "Education", "Technology", "Business", "MLS orientation"]} value={draft.category} onChange={(value) => setDraft((current) => ({ ...current, category: value }))} /></Field>
-      <Field name="Description"><textarea className={cx(INPUT, "min-h-28")} value={draft.description || ""} onChange={(event) => setDraft({ ...draft, description: event.target.value })} /></Field>
-      <Field name="Content URL"><input className={INPUT} type="url" value={draft.contentUrl || ""} onChange={(event) => setDraft({ ...draft, contentUrl: event.target.value })} /></Field>
-      <div className="grid gap-4 md:grid-cols-2">
-        <Field name="Duration in minutes"><input className={INPUT} type="number" min="0" value={draft.durationMinutes || ""} onChange={(event) => setDraft({ ...draft, durationMinutes: event.target.value })} /></Field>
-        <Field name="Sort order"><input className={INPUT} type="number" value={draft.sortOrder || 0} onChange={(event) => setDraft({ ...draft, sortOrder: event.target.value })} /></Field>
-      </div>
-      <label className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 text-sm font-bold text-slate-700"><input type="checkbox" checked={draft.isPublished !== false} onChange={(event) => setDraft({ ...draft, isPublished: event.target.checked })} /> Published for interpreters</label>
-      <SaveButton saving={saving} label="Save course" />
-    </form>
-  );
-}
-
 export function OpportunityForm({ draft, setDraft, assignments, submit, saving }) {
   const zone = timeZoneAbbreviation(getPortalTimeZone());
   return (

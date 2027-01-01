@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 import {
-  CourseForm, FeedbackForm,
+  FeedbackForm,
   InviteUserForm,
 } from "./forms";
 import DocumentRequestEmailForm from "./DocumentRequestEmailForm";
@@ -12,10 +12,8 @@ export default function WorkflowModals({ controller, actions }) {
   const {
     modal, setModal,
     feedbackDraft, setFeedbackDraft, inviteDraft, setInviteDraft,
-    courseDraft, setCourseDraft,
     app, workspace, saving, requestTemplateAssignment,
     submitFeedback, inviteUser,
-    saveCourse,
   } = controller;
   const client = workspace?.client?.profile || null;
 
@@ -43,9 +41,6 @@ export default function WorkflowModals({ controller, actions }) {
         <DocumentRequestEmailForm controller={controller} />
       </Modal>
 
-      <Modal open={modal === "course"} close={() => setModal("")} title="Training course">
-        <CourseForm draft={courseDraft} setDraft={setCourseDraft} submit={saveCourse} saving={saving} />
-      </Modal>
 
       <Modal open={modal === "opportunity"} close={() => setModal("")} title="Publish assignment opportunity">
         <OpportunityEmailForm controller={controller} />

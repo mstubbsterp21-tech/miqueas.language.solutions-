@@ -127,21 +127,15 @@ async function adminDeleteProfile(database, user, payload) {
 
 export async function loadOperations(database, user) {
   const [interpreter, client] = await Promise.all([interpreterFor(database, user), clientFor(database, user)]);
-  const response = { training: [], opportunities: [], bids: [], feedback: [], admin: null };
+  const response = { opportunities: [], bids: [], feedback: [], admin: null };
 
   if (interpreter) {
-    const [courses, opportunities, bids, documents] = await Promise.all([
-      database.from("training_courses").select("*, training_progress(*)").eq("is_published", true).order("sort_order"),
+    const [opportunities, bids, documents] = await Promise.all([
       database.from("assignment_opportunities").select("id,assignment_id,status,opens_at,closes_at,notes,assignments(id,service_type,specialty,start_at,end_at,timezone,delivery_mode,city,state,deaf_participants,hearing_participants,language_preferences,team_requested,cdi_requested,required_interpreter_count,assignment_interpreters(id,status))").eq("status", "open").order("opens_at", { ascending: false }),
       database.from("assignment_bids").select("id,opportunity_id,interpreter_id,status,bid_rate,message,created_at,updated_at,assignment_opportunities(id,assignment_id,status,opens_at,closes_at,notes,assignments(id,service_type,specialty,start_at,end_at,timezone,delivery_mode,city,state,deaf_participants,hearing_participants,language_preferences,team_requested,cdi_requested,required_interpreter_count)))").eq("interpreter_id", interpreter.id).order("created_at", { ascending: false }),
       database.from("interpreter_documents").select("document_type,status").eq("interpreter_id", interpreter.id),
     ]);
-    for (const result of [courses, opportunities, bids, documents]) if (result.error) throw result.error;
-    response.training = (courses.data || []).map((course) => ({
-      ...course,
-      progress: (course.training_progress || []).find((x) => x.interpreter_id === interpreter.id) || null,
-      training_progress: undefined,
-    }));
+    for (const result of [opportunities, bids, documents]) if (result.error) throw result.error;
     const requiredDocumentTypes = ["resume", "w9", "credential_proof", "liability_insurance", "ic_agreement"];
     const uploadedTypes = new Set((documents.data || []).filter((item) => ["uploaded", "approved"].includes(item.status)).map((item) => item.document_type));
     const missingRequiredDocuments = requiredDocumentTypes.filter((type) => !uploadedTypes.has(type));
@@ -162,17 +156,13 @@ export async function loadOperations(database, user) {
   }
 
   if (user.isAdmin) {
-    const [courses, progress, opportunities, bids, feedback] = await Promise.all([
-      database.from("training_courses").select("*").order("sort_order"),
-      database.from("training_progress").select("*, interpreters(first_name,last_name,email), training_courses(title)").order("updated_at", { ascending: false }),
+    const [opportunities, bids, feedback] = await Promise.all([
       database.from("assignment_opportunities").select("*, assignments(*, clients(organization_name,email))").order("created_at", { ascending: false }),
       database.from("assignment_bids").select("*, interpreters(first_name,last_name,email), assignment_opportunities(*, assignments(service_type,start_at,delivery_mode))").order("created_at", { ascending: false }),
       database.from("client_feedback").select("*, clients(organization_name,email), assignments(service_type,start_at)").order("created_at", { ascending: false }),
     ]);
-    for (const result of [courses, progress, opportunities, bids, feedback]) if (result.error) throw result.error;
+    for (const result of [opportunities, bids, feedback]) if (result.error) throw result.error;
     response.admin = {
-      courses: courses.data || [],
-      progress: progress.data || [],
       opportunities: opportunities.data || [],
       bids: bids.data || [],
       feedback: feedback.data || [],
@@ -180,23 +170,6 @@ export async function loadOperations(database, user) {
   }
 
   return response;
-}
-
-async function updateTraining(database, user, payload) {
-  const interpreter = await interpreterFor(database, user);
-  if (!interpreter) return { status: 403, payload: { error: "Interpreter profile required." } };
-  const percent = Math.max(0, Math.min(100, Number(payload.progressPercent || 0)));
-  const status = percent >= 100 ? "completed" : percent > 0 ? "in_progress" : "not_started";
-  const result = await database.from("training_progress").upsert({
-    course_id: payload.courseId,
-    interpreter_id: interpreter.id,
-    progress_percent: percent,
-    status,
-    completed_at: status === "completed" ? new Date().toISOString() : null,
-    updated_at: new Date().toISOString(),
-  }, { onConflict: "course_id,interpreter_id" }).select().single();
-  if (result.error) throw result.error;
-  return { status: 200, payload: { progress: result.data } };
 }
 
 async function submitBid(database, user, payload) {
@@ -250,27 +223,6 @@ async function submitFeedback(database, user, payload) {
   return { status: 201, payload: { feedback: result.data } };
 }
 
-async function adminSaveCourse(database, user, payload) {
-  if (!user.isAdmin) return { status: 403, payload: { error: "Admin access required." } };
-  const values = {
-    title: String(payload.title || "").trim(),
-    description: payload.description || null,
-    category: payload.category || "Professional Development",
-    content_url: payload.contentUrl || null,
-    duration_minutes: payload.durationMinutes ? Number(payload.durationMinutes) : null,
-    is_published: payload.isPublished !== false,
-    sort_order: Number(payload.sortOrder || 0),
-    updated_at: new Date().toISOString(),
-  };
-  if (!values.title) return { status: 400, payload: { error: "Course title is required." } };
-  const query = payload.courseId
-    ? database.from("training_courses").update(values).eq("id", payload.courseId)
-    : database.from("training_courses").insert(values);
-  const result = await query.select().single();
-  if (result.error) throw result.error;
-  return { status: 200, payload: { course: result.data } };
-}
-
 async function adminPublishOpportunity(database, user, payload) {
   if (!user.isAdmin) return { status: 403, payload: { error: "Admin access required." } };
   if (!payload.assignmentId) return { status: 400, payload: { error: "Assignment is required." } };
@@ -304,10 +256,8 @@ export default async function handler(req, res) {
     const payload = body(req);
     let result;
     if (action === "loadOperations") return send(res, 200, await loadOperations(database, user));
-    if (action === "updateTraining") result = await updateTraining(database, user, payload);
-    else if (action === "submitBid") result = await submitBid(database, user, payload);
+    if (action === "submitBid") result = await submitBid(database, user, payload);
     else if (action === "submitFeedback") result = await submitFeedback(database, user, payload);
-    else if (action === "adminSaveCourse") result = await adminSaveCourse(database, user, payload);
     else if (action === "adminPublishOpportunity") result = await adminPublishOpportunity(database, user, payload);
     else if (action === "adminUpdateBid") result = await adminUpdateBid(database, user, payload);
     else if (action === "adminDeleteProfile") result = await adminDeleteProfile(database, user, payload);

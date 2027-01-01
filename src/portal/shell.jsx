@@ -13,7 +13,7 @@ import { PortalSignOutButton } from "../components/AuthStatus";
 import logo from "../logo.png";
 import { CardCustomizationProvider, useCardCustomization, useLongPress } from "./CardCustomization";
 import { cx, pretty } from "./ui";
-import TimeZoneSelect from "./TimeZoneSelect";
+import AccessibilityTools from "../components/AccessibilityTools";
 import { orderedLayoutKeys } from "./LayoutCustomizer";
 import { getPortalTimeZone, timeZoneAbbreviation } from "./timezones";
 import { portalThemeTokens, portalThemeVariables } from "./themeContrast";
@@ -21,7 +21,7 @@ import { portalThemeTokens, portalThemeVariables } from "./themeContrast";
 const roleNavigation = {
   admin: [["home", "Home", LayoutDashboard], ["assignments", "Operations", ClipboardCheck], ["communications", "Communications", MessageSquare], ["people", "People", Users], ["finance", "Billing & Pay", CircleDollarSign], ["compliance", "Compliance", ShieldCheck], ["reports", "Reports", BarChart3], ["feedback", "Feedback", Lightbulb], ["profile", "My Profile", UserRound], ["settings", "Settings", Settings2]],
   client: [["home", "Home", LayoutDashboard], ["requests", "Requests", ClipboardCheck], ["assignments", "Services", CalendarDays], ["communications", "Communications", MessageSquare], ["billing", "Billing", CircleDollarSign], ["documents", "Documents", FileText], ["feedback", "Feedback", Lightbulb], ["profile", "Profile", Building2], ["settings", "Settings", Settings2]],
-  interpreter: [["home", "Home", LayoutDashboard], ["work", "Work", ClipboardCheck], ["payments", "Time & Pay", CircleDollarSign], ["communications", "Communications", MessageSquare], ["schedule", "Availability", CalendarDays], ["documents", "Documents", FileText], ["learning", "Learning", BookOpen], ["feedback", "Feedback", Lightbulb], ["profile", "My Profile", UserRound], ["settings", "Settings", Settings2]],
+  interpreter: [["home", "Home", LayoutDashboard], ["work", "Work", ClipboardCheck], ["payments", "Time & Pay", CircleDollarSign], ["communications", "Communications", MessageSquare], ["schedule", "Availability", CalendarDays], ["documents", "Documents", FileText], ["feedback", "Feedback", Lightbulb], ["profile", "My Profile", UserRound], ["settings", "Settings", Settings2]],
 };
 
 function BadgeCount({ value, active, accent, onAccent }) {
@@ -41,7 +41,7 @@ function NavButton({ item, active, onClick, accent, accentInk, onAccent, onSideb
   const buttonRef = useRef(null);
   const pointerRef = useRef(null);
   const lastTargetRef = useRef("");
-  const longPress = useLongPress(onLongPress, { disabled: editing });
+  const longPress = useLongPress(onLongPress, { disabled: true });
 
   const startDrag = (event) => {
     if (!editing || event.button > 0) return;
@@ -107,7 +107,7 @@ function NavButton({ item, active, onClick, accent, accentInk, onAccent, onSideb
 
 function MobileNavButton({ item, active, badge, primary, accent, onPrimary, onAccent, onClick, onLongPress }) {
   const [value, label, Icon] = item;
-  const longPress = useLongPress(onLongPress);
+  const longPress = useLongPress(onLongPress, { disabled:true });
   const activate = (event) => {
     if (longPress.consumeTriggered()) {
       event.preventDefault();
@@ -133,15 +133,7 @@ function pageBackground(personalization, theme, dark) {
   return "linear-gradient(155deg, #fbf8f4 0%, #f5f0eb 100%)";
 }
 
-function AppShellContent({ searchData, role, section, setSection, user, personalization, accountName, unread = 0, navBadges = {}, refreshing, refresh, timeZone, onTimeZoneChange, savingTimeZone = false, children, overlays, reviewOnly = false }) {
-  const [largeText,setLargeText] = useState(false);
-  useEffect(()=>{
-    if(!largeText) return;
-    const root=document.documentElement;
-    const prior=root.style.fontSize;
-    root.style.fontSize="120%";
-    return ()=>{root.style.fontSize=prior};
-  },[largeText]);
+function AppShellContent({ searchData, role, section, setSection, user, personalization, accountName, unread = 0, navBadges = {}, refreshing, refresh, timeZone, children, overlays, reviewOnly = false }) {
   const [collapsed,setCollapsed] = useState(false);
   const [searching,setSearching] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -231,7 +223,7 @@ function AppShellContent({ searchData, role, section, setSection, user, personal
   const sidebar = (
     <>
       <div className="mls-sidebar-brand border-b border-white/10 p-4 sm:p-5">
-        <div className="mls-portal-logo"><img src={logo} alt="Miqueas Language Solutions" className="object-contain" /></div>
+        <a href="/" aria-label="Visit the MLS website" className="mls-portal-logo"><img src={logo} alt="Miqueas Language Solutions" className="object-contain" /></a>
         <div className="mls-sidebar-account mt-4 flex items-center gap-3">
           {avatar}
           <div className="min-w-0">
@@ -244,9 +236,9 @@ function AppShellContent({ searchData, role, section, setSection, user, personal
       <nav aria-label="Workspace navigation" className="mls-sidebar-navigation flex-1 space-y-1 overflow-y-auto p-3">
         {navigation.map((item) => <NavButton key={item[0]} item={item} active={section === item[0]} onClick={navigate} accent={accent} accentInk={theme.accentInk} onAccent={theme.onAccent} onSidebar={theme.onSidebar} badge={navBadges[item[0]] || 0} editing={customization.navigationEditing} onLongPress={() => startNavigationEditing(false)} onMove={customization.moveNavigation} onCommit={customization.commitNavigation} />)}
       </nav>
-      <div className="border-t border-white/10 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+      <div className="mls-session-actions border-t border-white/10 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
         <button type="button" onClick={refresh} disabled={refreshing || customization.navigationEditing} style={{ color: theme.onSidebar }} className="mb-2 flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl border border-white/20 bg-white/10 px-4 py-3 text-sm font-black opacity-85 transition hover:bg-white/15 hover:opacity-100 disabled:opacity-50">
-          <RefreshCcw size={16} className={refreshing ? "animate-spin" : ""} />Sync now
+          <RefreshCcw size={16} className={refreshing ? "animate-spin" : ""} />{refreshing?"Syncing…":"Sync now"}
         </button>
         {!reviewOnly && <div className="mt-2"><PortalSignOutButton /></div>}
       </div>
@@ -277,14 +269,7 @@ function AppShellContent({ searchData, role, section, setSection, user, personal
               <button type="button" className="hidden lg:grid place-items-center size-11 shrink-0" aria-label={collapsed?"Expand sidebar":"Collapse sidebar"} aria-expanded={!collapsed} onClick={()=>setCollapsed(!collapsed)}><PanelLeft size={19}/></button>
               <div className="mls-header-location min-w-0 flex-1"><p className="mls-header-role">{section==="home"?pretty(role)+" portal":<button type="button" onClick={()=>navigate("home")} aria-label="Back to home">Home ›</button>}</p><p className="mls-header-title truncate">{active?.[1] || "MLS"}</p></div>
               <button type="button" className="desk-search" aria-label="Search workspace" onClick={()=>setSearching(true)}><Search size={18}/><span className="hidden xl:inline">Search workspace</span></button>
-              <div className="mls-header-control ml-auto flex shrink-0 items-center gap-1.5 rounded-xl border bg-white p-1.5 sm:gap-2">
-                <Clock3 size={16} className="ml-1 shrink-0" style={{ color: theme.primaryInk }} />
-                <span className="relative whitespace-nowrap px-1 text-[10px] font-black text-slate-500 sm:hidden">
-                  {timeZoneAbbreviation(selectedTimeZone)}
-                  <TimeZoneSelect value={selectedTimeZone} onChange={onTimeZoneChange} disabled={savingTimeZone} className="absolute inset-0 h-full opacity-0" />
-                </span>
-                <TimeZoneSelect value={selectedTimeZone} onChange={onTimeZoneChange} disabled={savingTimeZone} className="hidden w-[170px] border-0 p-2 shadow-none sm:block xl:w-[230px]" />
-              </div>
+              <span className="hidden md:inline text-sm" title={selectedTimeZone}><Clock3 size={15} className="inline mr-1"/>{timeZoneAbbreviation(selectedTimeZone)}</span>
               <div className="hidden rounded-xl md:block" style={{ backgroundColor: theme.sidebar }}>{avatar}</div>
               <button type="button" onClick={toggleNotifications} aria-pressed={section === "notifications"} style={{ color: theme.primaryInk }} className="mls-header-control relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border bg-white" aria-label={section === "notifications" ? "Close notifications" : "Open notifications"} title={section === "notifications" ? "Close notifications" : "Notifications"}>
                 {section === "notifications" ? <X size={19} /> : <Bell size={19} />}
@@ -317,7 +302,8 @@ function AppShellContent({ searchData, role, section, setSection, user, personal
         <button type="button" aria-label="More navigation" aria-expanded={mobileOpen} onClick={(event) => { drawerTriggerRef.current = event.currentTarget; setMobileOpen(true); }} className={cx("mls-mobile-more relative flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5", section !== "notifications" && !mobileNavigation.some((item) => item[0] === section) && "mls-mobile-more-active")}><Menu size={20} /><span className="w-full truncate text-center text-[10px] font-bold leading-tight">More</span></button>
       </nav>
 
-      <WorkspaceSearch largeText={largeText} setLargeText={setLargeText} open={searching} setOpen={setSearching} navigation={navigation} navigate={navigate} role={role} data={searchData}/>
+      <AccessibilityTools />
+      <WorkspaceSearch open={searching} setOpen={setSearching} navigation={navigation} navigate={navigate} role={role} data={searchData}/>
       {overlays}
 
       {customization.cardEditing && <div className="mls-card-edit-toolbar fixed inset-x-3 z-[100] mx-auto flex max-w-xl items-center justify-between gap-3 rounded-2xl border border-black/10 bg-white/95 p-3 text-slate-800 shadow-2xl backdrop-blur-xl" style={{ bottom: "calc(5.8rem + env(safe-area-inset-bottom))" }}><div className="min-w-0"><p className="truncate text-sm font-black">Editing page cards</p><p className="truncate text-[10px] text-slate-500">Drag the grip. Tap S, M, or L to resize.</p>{customization.saveError && <p className="mt-1 truncate text-[10px] font-bold text-rose-700">{customization.saveError}</p>}</div><button type="button" onClick={customization.stopCardEditing} className="inline-flex min-h-10 shrink-0 items-center gap-1 rounded-xl bg-[#721100] px-4 text-xs font-black text-white"><Check size={14} />{customization.saving ? "Saving…" : "Done"}</button></div>}

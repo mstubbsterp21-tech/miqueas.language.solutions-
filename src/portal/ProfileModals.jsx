@@ -23,6 +23,7 @@ export default function ProfileModals({ controller, v2, profileActions }) {
   const accountCustomization = (v2?.profileCustomizations || []).find((item) => (
     accountType === "client" ? item.client_id === accountRecord?.id : item.interpreter_id === accountRecord?.id
   ));
+  const currentRecord = (accountType==="client" ? workspace?.admin?.clients : workspace?.admin?.interpreters)?.find(row=>row.id===accountRecord?.id) || accountRecord;
   const accountProfileActions = {
     ...combinedActions,
     openProfile: () => accountRecord && actions.editAccount(accountType, accountRecord),
@@ -55,7 +56,7 @@ export default function ProfileModals({ controller, v2, profileActions }) {
       <div className="space-y-6">
         {role === "admin" && accountRecord?.id && <ProfileMessageShortcut profileType={accountType || "interpreter"} profile={accountRecord} targetClerkUserId={accountRecord.clerk_user_id || ""} onNavigate={() => { setModal(""); setSection("communications"); }} />}
         <ProfileStudio profileType={accountType || "interpreter"} profile={accountRecord || {}} customization={accountCustomization} actions={accountProfileActions} ownerId={accountRecord?.id} />
-        <AccountDetail type={accountType} record={accountRecord} workspace={workspace} actions={actions} busyDoc={busyDoc} />
+        <AccountDetail type={accountType} record={currentRecord} workspace={workspace} actions={actions} busyDoc={busyDoc} />
         {role === "admin" && accountRecord?.id && <section className="rounded-[1.5rem] border border-rose-200 bg-rose-50 p-5 sm:p-6"><div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"><div className="flex items-start gap-3"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-rose-100 text-rose-700"><AlertTriangle size={20} /></span><div><h3 className="font-black text-rose-950">Delete profile</h3><p className="mt-1 max-w-2xl text-sm leading-6 text-rose-800">Permanently removes profiles that have no assignment, payment, bid, time, expense, or feedback history. Profiles with records must be marked inactive instead.</p></div></div><button type="button" onClick={deleteAccountProfile} disabled={deletingProfile} className="inline-flex shrink-0 items-center justify-center gap-2 rounded-2xl bg-rose-700 px-4 py-3 text-sm font-black text-white transition hover:bg-rose-800 disabled:cursor-not-allowed disabled:opacity-60">{deletingProfile ? <Loader2 size={16} className="animate-spin" /> : <Trash2 size={16} />}Delete {accountType} profile</button></div>{deleteError && <p className="mt-4 rounded-2xl border border-rose-200 bg-white px-4 py-3 text-sm font-bold leading-6 text-rose-800">{deleteError}</p>}</section>}
       </div>
     </Modal>

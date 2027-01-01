@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import {
   BadgeCheck, BriefcaseBusiness, Building2, Camera, ChevronDown, ChevronUp,
   CircleDollarSign, Eye, EyeOff, Globe2, GripVertical, Image, Link2, MapPin,
   Palette, Pencil, Plus, Save, Settings2, ShieldCheck, Sparkles, Trash2,
-  Upload, UserRound, X,
+  Upload, UserRound,
 } from "lucide-react";
+import { INTERPRETER_REQUIRED_DOCUMENTS } from "./forms";
 import { displayRequestSetting, requestDefaultsFromClient } from "../requestFormConfig";
 import { Badge, Field, INPUT, cx, pretty } from "./ui";
 import { normalizeHex, portalThemeTokens, readableText } from "./themeContrast";
@@ -126,13 +127,11 @@ function sectionsFor(profileType, profile) {
     ];
   }
   return [
-    { key: "about", label: "About", icon: UserRound, items: [["Experience", profile.years_experience], ["Preferred contact", profile.preferred_contact_method]] },
+    { key: "about", label: "Contact", icon: UserRound, items: [["Email",profile.email],["Phone",profile.phone],["Video phone",profile.video_phone],["Preferred contact",profile.preferred_contact_method]] },
     { key: "credentials", label: "Credentials", icon: BadgeCheck, items: [["Credentials", profile.credentials], ["State license", profile.state_license], ["License details", profile.state_license_details], ["Screening", profile.screening_status ? pretty(profile.screening_status) : ""]] },
-    { key: "practice", label: "Practice areas", icon: Sparkles, items: [["Modalities", profile.modalities], ["Settings", profile.areas_of_experience], ["Assignment preference", profile.assignment_type_preference], ["Education / ITP", profile.education_itp], ["Interpreter evaluator", profile.is_interpreter_evaluator], ["Evaluation services interest", profile.interpreter_evaluation_services_interest]] },
-    { key: "logistics", label: "Availability and travel", icon: MapPin, items: [["Travel willingness", profile.willing_to_travel], ["Travel radius", profile.travel_radius], ["Time zone", profile.availability_timezone]] },
-    { key: "application", label: "Network application", icon: BadgeCheck, privateSection: true, items: [["Challenging situation", profile.challenging_situation_description], ["Evaluator experience", profile.interpreter_evaluator_experience], ["Independent contracting", profile.open_to_independent_contractor], ["Résumé link", profile.resume_link], ["Certifications / licenses link", profile.certifications_link], ["Work sample link", profile.work_sample_link], ["Certification", profile.certification_agreement]] },
-    { key: "rates", label: "Rates", icon: CircleDollarSign, privateSection: true, items: [["On-site rate", profile.onsite_rate], ["VRI rate", profile.vri_rate], ["Rate acknowledgment", profile.comfortable_with_rates]] },
-    { key: "compliance", label: "Compliance", icon: ShieldCheck, privateSection: true, items: [["Professional liability insurance", profile.professional_liability_insurance], ["Insurance status", profile.insurance_status ? pretty(profile.insurance_status) : ""], ["W-9 status", profile.w9_status ? pretty(profile.w9_status) : ""], ["Technical readiness", profile.technical_readiness_confirmed]] },
+    { key:"practice",label:"Assignment matching",icon:Sparkles,items:[["Experience",profile.years_experience],["Modalities",profile.modalities],["Settings",profile.areas_of_experience],["Assignment preference",profile.assignment_type_preference],["VRI readiness",profile.technical_readiness_confirmed]] },
+    { key:"logistics",label:"Availability and travel",icon:MapPin,items:[["Travel willingness",profile.willing_to_travel],["Travel radius",profile.travel_radius],["Time zone",profile.availability_timezone],...["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"].map(day=>[day,profile["availability_"+day.toLowerCase()]])] },
+    { key: "rates", label: "Rates", icon: CircleDollarSign, privateSection: true, items: [["On-site rate", profile.onsite_rate], ["VRI rate", profile.vri_rate]] },
   ];
 }
 
@@ -141,7 +140,7 @@ function EditorPanel({ children, theme }) {
   return <div className={cx("border p-4 sm:p-5", cardClasses(theme.card_style))} style={surfaceFor(theme, dark)}>{children}</div>;
 }
 
-function ProfileEditor({ draft, setDraft, sections, move, toggle, save, cancel, saving, uploadMedia, removeMedia, customization }) {
+function ProfileEditor({ profileType, draft, setDraft, sections, move, toggle, save, cancel, saving, uploadMedia, removeMedia, customization }) {
   const [newLink, setNewLink] = useState({ label: "", url: "" });
   const dark = draft.background_style === "dark";
   const contrast = portalThemeTokens(draft);
@@ -153,29 +152,19 @@ function ProfileEditor({ draft, setDraft, sections, move, toggle, save, cancel, 
 
   return (
     <div className={cx("overflow-hidden border", cardClasses(draft.card_style))} style={surfaceFor(draft, dark)}>
-      <div className="flex items-center justify-between border-b px-5 py-4" style={{ background: `linear-gradient(120deg, ${contrast.heroEnd}, ${contrast.heroStart})`, borderColor: `${contrast.accentOnDark}66`, color: contrast.onHero }}>
-        <h2 className="text-xl font-black">Customize profile</h2>
-        <button type="button" onClick={cancel} className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10"><X size={18} /></button>
-      </div>
+
+
+
+
 
       <div className="grid gap-5 p-3 sm:p-5 xl:grid-cols-[1.05fr_.95fr]">
         <div className="space-y-5">
-          <EditorPanel theme={draft}>
-            <div className={cx("grid gap-4 sm:grid-cols-2", dark && "[&_label]:text-white/90")}>
-              <Field name="Display name"><input className={INPUT} value={draft.display_name || ""} onChange={(event) => setDraft({ ...draft, display_name: event.target.value })} maxLength={120} /></Field>
-              <Field name="Headline"><input className={INPUT} value={draft.headline || ""} onChange={(event) => setDraft({ ...draft, headline: event.target.value })} maxLength={160} /></Field>
-              <Field name="Location"><input className={INPUT} value={draft.location_label || ""} onChange={(event) => setDraft({ ...draft, location_label: event.target.value })} /></Field>
-              <Field name="Website"><input className={INPUT} type="url" placeholder="https://" value={draft.website_url || ""} onChange={(event) => setDraft({ ...draft, website_url: event.target.value })} /></Field>
-            </div>
-            <div className={cx("mt-4", dark && "[&_label]:text-white/90")}><Field name="Bio"><textarea className={cx(INPUT, "min-h-28")} value={draft.bio || ""} onChange={(event) => setDraft({ ...draft, bio: event.target.value })} maxLength={2000} /></Field></div>
-          </EditorPanel>
-
           <EditorPanel theme={draft}>
             <div className="flex items-center gap-3"><Palette size={18} style={{ color: dark ? contrast.accentOnDark : contrast.accentInk }} /><h3 className={cx("font-black", dark ? "text-white" : "text-slate-950")}>Appearance</h3></div>
             <div className={cx("mt-4 flex items-start gap-3 rounded-2xl border p-4", dark ? "border-emerald-300/25 bg-emerald-300/10 text-emerald-50" : "border-emerald-200 bg-emerald-50 text-emerald-900")}><ShieldCheck size={19} className="mt-0.5 shrink-0" /><div><p className="text-sm font-black">Automatic contrast protection</p><p className={cx("mt-1 text-xs leading-5", dark ? "text-emerald-50/85" : "text-emerald-800")}>Text, buttons, navigation, and glass surfaces adjust automatically to stay readable.</p></div></div>
             <div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-6">
               {THEMES.map(([name, primary, secondary, accent]) => (
-                <button key={name} type="button" aria-pressed={draft.theme_primary === primary && draft.theme_secondary === secondary && draft.theme_accent === accent} onClick={() => setDraft({ ...draft, theme_primary: primary, theme_secondary: secondary, theme_accent: accent })} className={cx("border p-2 text-center text-[10px] font-black transition", draft.card_style === "flat" ? "rounded-lg" : "rounded-2xl", draft.theme_primary === primary && draft.theme_secondary === secondary && draft.theme_accent === accent ? "border-[#721100] ring-2 ring-[#721100]/20" : dark ? "border-white/25 bg-white/10 text-white/90" : "border-slate-200 bg-white text-slate-700")}>
+                <button key={name} type="button" aria-label={name} aria-pressed={draft.theme_primary === primary && draft.theme_secondary === secondary && draft.theme_accent === accent} onClick={() => setDraft({ ...draft, theme_primary: primary, theme_secondary: secondary, theme_accent: accent })} className={cx("border p-2 text-center text-[10px] font-black transition", draft.card_style === "flat" ? "rounded-lg" : "rounded-2xl", draft.theme_primary === primary && draft.theme_secondary === secondary && draft.theme_accent === accent ? "border-[#721100] ring-2 ring-[#721100]/20" : dark ? "border-white/25 bg-white/10 text-white/90" : "border-slate-200 bg-white text-slate-700")}>
                   <span className="mx-auto flex h-8 overflow-hidden rounded-xl"><span className="flex flex-1 items-center justify-center text-[9px] font-black" style={{ backgroundColor: primary, color: readableText(primary) }}>Aa</span><span className="flex-1" style={{ backgroundColor: secondary }} /><span className="flex flex-1 items-center justify-center text-[9px] font-black" style={{ backgroundColor: accent, color: readableText(accent) }}>Aa</span></span>
                   <span className="mt-1 block">{name}</span>
                 </button>
@@ -195,10 +184,20 @@ function ProfileEditor({ draft, setDraft, sections, move, toggle, save, cancel, 
           </EditorPanel>
 
           <EditorPanel theme={draft}>
+            <div className={cx("grid gap-4 sm:grid-cols-2", dark && "[&_label]:text-white/90")}>
+              <Field name="Display name"><input className={INPUT} value={draft.display_name || ""} onChange={(event) => setDraft({ ...draft, display_name: event.target.value })} maxLength={120} /></Field>
+            {profileType === "client" && <Field name="Headline"><input className={INPUT} value={draft.headline || ""} onChange={(event) => setDraft({ ...draft, headline: event.target.value })} maxLength={160} /></Field>}
+            {profileType === "client" && <Field name="Location"><input className={INPUT} value={draft.location_label || ""} onChange={(event) => setDraft({ ...draft, location_label: event.target.value })} /></Field>}
+            {profileType === "client" && <Field name="Website"><input className={INPUT} type="url" placeholder="https://" value={draft.website_url || ""} onChange={(event) => setDraft({ ...draft, website_url: event.target.value })} /></Field>}
+            </div>
+            {profileType === "client" && <div className={cx("mt-4", dark && "[&_label]:text-white/90")}><Field name="Bio"><textarea className={cx(INPUT, "min-h-28")} value={draft.bio || ""} onChange={(event) => setDraft({ ...draft, bio: event.target.value })} maxLength={2000} /></Field></div>}
+          </EditorPanel>
+
+            {profileType === "client" && <EditorPanel theme={draft}>
             <h3 className={cx("font-black", dark ? "text-white" : "text-slate-950")}>Links</h3>
             <div className="mt-3 space-y-2">{(draft.social_links || []).map((link, index) => <div key={`${link.label}-${index}`} className={cx("flex items-center gap-2 p-3", draft.card_style === "flat" ? "rounded-lg" : "rounded-2xl")} style={{ backgroundColor: dark ? "rgba(255,255,255,.12)" : "rgba(255,255,255,.92)" }}><Link2 size={15} style={{ color: dark ? contrast.accentOnDark : contrast.accentInk }} /><div className="min-w-0 flex-1"><p className={cx("truncate text-sm font-black", dark ? "text-white" : "text-slate-900")}>{link.label}</p><p className={cx("truncate text-xs", dark ? "text-white/80" : "text-slate-500")}>{link.url}</p></div><button type="button" onClick={() => setDraft({ ...draft, social_links: draft.social_links.filter((_, itemIndex) => itemIndex !== index) })} className="text-rose-500"><Trash2 size={16} /></button></div>)}</div>
             <div className="mt-3 grid gap-2 sm:grid-cols-[.6fr_1fr_auto]"><input className={INPUT} placeholder="Label" value={newLink.label} onChange={(event) => setNewLink({ ...newLink, label: event.target.value })} /><input className={INPUT} placeholder="https://" value={newLink.url} onChange={(event) => setNewLink({ ...newLink, url: event.target.value })} /><button type="button" onClick={addLink} className="flex items-center justify-center rounded-2xl px-4" style={{ backgroundColor: contrast.primary, color: contrast.onPrimary }}><Plus size={17} /></button></div>
-          </EditorPanel>
+          </EditorPanel>}
         </div>
 
         <div className="space-y-5">
@@ -221,7 +220,7 @@ function ProfileEditor({ draft, setDraft, sections, move, toggle, save, cancel, 
             </div>
           </EditorPanel>
 
-          <div className={cx("mls-mobile-sticky-actions sticky flex gap-3 border p-3 backdrop-blur-xl", cardClasses(draft.card_style))} style={surfaceFor(draft, dark)}>
+          <div className={cx("sticky bottom-0 flex gap-3 border p-3 backdrop-blur-xl", cardClasses(draft.card_style))} style={surfaceFor(draft, dark)}>
             <button type="button" onClick={cancel} className={cx("flex flex-1 items-center justify-center border px-4 py-3 text-sm font-black", draft.card_style === "flat" ? "rounded-lg" : "rounded-2xl", dark ? "border-white/35 text-white/90" : "border-slate-200 text-slate-700")}>Cancel</button>
             <button type="button" onClick={save} disabled={saving} className={cx("flex flex-1 items-center justify-center gap-2 px-4 py-3 text-sm font-black disabled:opacity-50", draft.card_style === "flat" ? "rounded-lg" : "rounded-2xl")} style={{ backgroundColor: contrast.primary, color: contrast.onPrimary }}><Save size={16} /> Save</button>
           </div>
@@ -231,7 +230,7 @@ function ProfileEditor({ draft, setDraft, sections, move, toggle, save, cancel, 
   );
 }
 
-export default function ProfileStudio({ profileType, profile = {}, customization, actions, editable = true, ownerId }) {
+export default function ProfileStudio({ profileType, profile = {}, customization, actions, editable = false, ownerId, settings = false, onClose, documents }) {
   const avatarInput = useRef(null);
   const bannerInput = useRef(null);
   const [mediaBusy, setMediaBusy] = useState("");
@@ -247,14 +246,15 @@ export default function ProfileStudio({ profileType, profile = {}, customization
     section_visibility: customization?.section_visibility || {},
     social_links: customization?.social_links || [],
   }), [customization, defaultOrder, profile, profileType]);
-  const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState(merged);
+  const [saving,setSaving] = useState(false);
+  const [failure,setFailure] = useState("");
+  const [editingDraft, setDraft] = useState(merged);
 
-  useEffect(() => setDraft(merged), [merged]);
+  const draft = settings ? editingDraft : merged;
 
   const orderedSections = useMemo(() => {
     const map = new Map(baseSections.map((section) => [section.key, section]));
-    const ordered = (draft.section_layout || defaultOrder).map((key) => map.get(key)).filter(Boolean);
+    const ordered = [...new Set(draft.section_layout || defaultOrder)].map((key) => map.get(key)).filter(Boolean);
     baseSections.forEach((section) => { if (!ordered.some((item) => item.key === section.key)) ordered.push(section); });
     return ordered;
   }, [baseSections, defaultOrder, draft.section_layout]);
@@ -269,8 +269,10 @@ export default function ProfileStudio({ profileType, profile = {}, customization
 
   const toggle = (key) => setDraft((current) => ({ ...current, section_visibility: { ...(current.section_visibility || {}), [key]: current.section_visibility?.[key] === false } }));
   const save = async () => {
-    await actions.saveProfileCustomization({ profileType, ownerId: ownerId || profile.id || null, customization: draft });
-    setEditing(false);
+    if(saving) return;
+    setSaving(true); setFailure("");
+    try { await actions.saveProfileCustomization({ profileType, ownerId: ownerId || profile.id || null, customization: draft });
+    onClose?.(); } catch { setFailure("Could not save your appearance. Your edits are still here. Please retry."); } finally {setSaving(false)}
   };
   const uploadMedia = async (mediaType, file) => {
     if (!file) return;
@@ -280,6 +282,10 @@ export default function ProfileStudio({ profileType, profile = {}, customization
   };
   const removeMedia = (mediaType) => actions.removeProfileMedia({ profileType, ownerId: ownerId || profile.id || null, mediaType });
 
+  if(settings) return <>
+    {failure && <p role="alert">{failure}</p>}
+    <ProfileEditor profileType={profileType} draft={draft} setDraft={setDraft} sections={orderedSections} move={move} toggle={toggle} save={save} cancel={onClose} saving={saving || Boolean(mediaBusy)} uploadMedia={uploadMedia} removeMedia={removeMedia} customization={customization}/>
+  </>;
   const background = backgroundFor(draft);
   const dark = draft.background_style === "dark";
   const contrast = portalThemeTokens(draft);
@@ -298,7 +304,6 @@ export default function ProfileStudio({ profileType, profile = {}, customization
           <div className="relative h-44 sm:h-56" style={{ background: customization?.banner_url ? undefined : `linear-gradient(120deg, ${contrast.heroEnd}, ${contrast.heroStart} 58%, ${contrast.accentInk})` }}>
             {customization?.banner_url && <img src={customization.banner_url} alt="Profile banner" className="h-full w-full object-cover" />}
             <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/5" />
-            {editable && <div className="absolute right-3 top-3 flex flex-wrap justify-end gap-2 sm:right-4 sm:top-4"><button type="button" onClick={() => bannerInput.current?.click()} disabled={mediaBusy === "banner"} className={cx("inline-flex min-h-10 items-center gap-2 bg-white/95 px-3 py-2 text-xs font-black shadow-lg backdrop-blur disabled:opacity-50", draft.card_style === "flat" ? "rounded-lg" : "rounded-2xl")} style={{ color: contrast.secondaryInk }}><Upload size={15} /><span className="hidden sm:inline">{mediaBusy === "banner" ? "Uploading…" : "Change banner"}</span></button><button type="button" onClick={() => setEditing((value) => !value)} className={cx("inline-flex min-h-10 items-center gap-2 bg-white/95 px-3 py-2 text-xs font-black shadow-lg backdrop-blur", draft.card_style === "flat" ? "rounded-lg" : "rounded-2xl")} style={{ color: contrast.secondaryInk }}><Palette size={15} /><span className="hidden sm:inline">Customize</span></button></div>}
           </div>
 
           <div className="relative px-5 pb-6 sm:px-7">
@@ -308,21 +313,28 @@ export default function ProfileStudio({ profileType, profile = {}, customization
                   {customization?.avatar_url ? <img src={customization.avatar_url} alt="Profile" className="h-full w-full object-cover" /> : <span style={{ backgroundColor: dark ? "rgba(255,255,255,.12)" : `${contrast.primary}14` }} className="flex h-full w-full items-center justify-center">{initials}</span>}
                   {editable && <span className="absolute inset-x-2 bottom-2 flex items-center justify-center gap-1 rounded-xl bg-black/70 px-2 py-1.5 text-[10px] font-black text-white opacity-100 transition sm:opacity-0 sm:group-hover:opacity-100"><Camera size={13} />{mediaBusy === "avatar" ? "Uploading…" : customization?.avatar_url ? "Change photo" : "Add photo"}</span>}
                 </button>
-                <div className="min-w-0 pb-1"><h1 className={cx("break-words text-2xl font-black sm:text-3xl", dark ? "text-white" : "text-slate-950")}>{nameFor(profileType, profile, draft)}</h1><p className={cx("mt-2 text-sm font-semibold", dark ? "text-white/85" : "text-slate-600")}>{draft.headline || fallbackHeadline(profileType, profile)}</p></div>
+                <div className="min-w-0 pb-1"><h1 className={cx("break-words text-2xl font-black sm:text-3xl", dark ? "text-white" : "text-slate-950")}>{nameFor(profileType, profile, draft)}</h1><p className={cx("mt-2 text-sm font-semibold", dark ? "text-white/85" : "text-slate-600")}>{(profileType === "client" && draft.headline) || fallbackHeadline(profileType, profile)}</p></div>
               </div>
-              {editable && <button type="button" onClick={actions.openProfile} className={cx("inline-flex items-center justify-center gap-2 px-4 py-3 text-sm font-black shadow-lg", draft.card_style === "flat" ? "rounded-lg" : "rounded-2xl")} style={{ backgroundColor: contrast.primary, color: contrast.onPrimary }}><Pencil size={16} /> Edit details</button>}
+              {actions?.openProfile && <button type="button" onClick={actions.openProfile} className={cx("inline-flex items-center justify-center gap-2 px-4 py-3 text-sm font-black shadow-lg", draft.card_style === "flat" ? "rounded-lg" : "rounded-2xl")} style={{ backgroundColor: contrast.primary, color: contrast.onPrimary }}><Pencil size={16} /> Edit details</button>}
             </div>
 
-            <div className={cx("mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold", dark ? "text-white/85" : "text-slate-600")}>{draft.location_label && <span className="inline-flex items-center gap-1.5"><MapPin size={15} />{draft.location_label}</span>}{draft.website_url && <a href={draft.website_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 hover:underline"><Globe2 size={15} />Website</a>}{(draft.social_links || []).map((link) => <a key={`${link.label}-${link.url}`} href={link.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 hover:underline"><Link2 size={15} />{link.label}</a>)}</div>
-            {draft.bio && <p className={cx("mt-5 max-w-4xl whitespace-pre-wrap text-sm leading-7", dark ? "text-white/90" : "text-slate-700")}>{draft.bio}</p>}
+            <div className={cx("mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold", dark ? "text-white/85" : "text-slate-600")}>{profileType === "client" && draft.location_label && <span className="inline-flex items-center gap-1.5"><MapPin size={15} />{draft.location_label}</span>}{profileType === "client" && draft.website_url && <a href={draft.website_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 hover:underline"><Globe2 size={15} />Website</a>}{profileType === "client" && (draft.social_links || []).map((link) => <a key={`${link.label}-${link.url}`} href={link.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 hover:underline"><Link2 size={15} />{link.label}</a>)}</div>
+            {profileType === "client" && draft.bio && <p className={cx("mt-5 max-w-4xl whitespace-pre-wrap text-sm leading-7", dark ? "text-white/90" : "text-slate-700")}>{draft.bio}</p>}
             <div className="mt-5"><Badge value={profileType === "client" ? profile.account_status || "active" : profile.roster_status || "pending_profile"} /></div>
           </div>
         </div>
 
-        {editing && <ProfileEditor draft={draft} setDraft={setDraft} sections={orderedSections} move={move} toggle={toggle} save={save} cancel={() => { setDraft(merged); setEditing(false); }} saving={false} uploadMedia={uploadMedia} removeMedia={removeMedia} customization={customization} />}
 
         <div className="grid gap-5 xl:grid-cols-2">{shownSections.map((section) => <SectionCard key={section.key} section={section} theme={draft} dark={dark} />)}</div>
 
+        {documents && <section className="rounded-xl border p-5" style={profileSurface}>
+          <h2 className="text-lg font-bold">Your documents</h2>
+          <dl className="mt-3 grid gap-3 sm:grid-cols-2">{INTERPRETER_REQUIRED_DOCUMENTS.map(([type,label])=>{
+            const doc=documents.find(item=>item.document_type===type);
+            return <div key={type} className="flex justify-between gap-2"><dt>{label}</dt><dd><Badge value={doc?.status || "missing"}/></dd></div>
+          })}</dl>
+          <button className="mt-4 underline" type="button" onClick={()=>actions.go("documents")}>Manage documents</button>
+        </section>}
         {!shownSections.length && <div className={cx("border p-8 text-center", cardClasses(draft.card_style))} style={surfaceFor(draft, dark)}><Settings2 className="mx-auto" style={{ color: dark ? contrast.primaryOnDark : contrast.primaryInk }} /><p className={cx("mt-3 font-black", dark ? "text-white" : "text-slate-800")}>No profile details</p></div>}
       </div>
     </div>

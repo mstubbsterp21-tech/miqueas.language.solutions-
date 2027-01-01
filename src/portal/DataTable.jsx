@@ -1,11 +1,10 @@
 import { useId, useState } from "react";
-import { ArrowLeft, ArrowRight, Columns3, WrapText } from "lucide-react";
+import { ArrowLeft, ArrowRight, Columns3 } from "lucide-react";
 
 const pageSizes = [25, 50, 100];
 
 export function DataTable({ label, rows, columns, onOpen, owner, rowKey = (row) => row.id }) {
   const id = useId();
-  const [wrap, setWrap] = useState(false);
   const [showColumns, setShowColumns] = useState(false);
   const [hidden, setHidden] = useState([]);
   const [pageSize, setPageSize] = useState(25);
@@ -20,13 +19,13 @@ export function DataTable({ label, rows, columns, onOpen, owner, rowKey = (row) 
   function preferences(save) {
     try {
       if (save) {
-        localStorage.setItem(viewKey,JSON.stringify({sort,widths,compact,wrap,pageSize,hidden}));
+        localStorage.setItem(viewKey,JSON.stringify({sort,widths,compact,pageSize,hidden}));
         setNotice("View saved on this device.");
       } else {
         const view = JSON.parse(localStorage.getItem(viewKey));
         if (!view) return setNotice("No saved view on this device.");
         setWidths(view.widths); setSort(view.sort); setCompact(view.compact);
-        setWrap(view.wrap); setPageSize(view.pageSize); setHidden(view.hidden); go(0);
+        setPageSize(view.pageSize); setHidden(view.hidden); go(0);
         setNotice("View restored.");
       }
     } catch { setNotice("View storage unavailable."); }
@@ -53,13 +52,12 @@ export function DataTable({ label, rows, columns, onOpen, owner, rowKey = (row) 
   }
 
   return (
-    <section className="mls-data-table" aria-label={label} data-density={compact?"compact":"comfortable"} data-wrap={wrap ? "true" : "false"}>
+    <section className="mls-data-table" aria-label={label} data-density={compact?"compact":"comfortable"} data-wrap="true">
       <div className="mls-table-toolbar">
         <div className="mls-table-count" aria-live="polite"><strong>{sorted.length.toLocaleString()}</strong> {sorted.length === 1 ? "record" : "records"}</div>
         <div className="mls-table-controls">
           <button type="button" className="mls-table-control" aria-pressed={compact} onClick={()=>setCompact(!compact)}>Compact</button>
           {owner && <><button type="button" className="mls-table-control" onClick={()=>preferences(true)}>Save view</button><button type="button" className="mls-table-control" onClick={()=>preferences(false)}>Load view</button></>}
-          <button type="button" className="mls-table-control" aria-pressed={wrap} onClick={() => setWrap((value) => !value)}><WrapText size={16} /> Wrap text</button>
           <button type="button" className="mls-table-control" aria-expanded={showColumns} aria-controls={id} onClick={() => setShowColumns((value) => !value)}><Columns3 size={16} /> Columns{hidden.length ? ` (${visible.length})` : ""}</button>
         </div>
       </div>

@@ -1,7 +1,7 @@
 import {
   ArrowRight,
   Bell,
-  BookOpenCheck,
+
   CalendarDays,
   CircleDollarSign,
   ClipboardCheck,
@@ -21,6 +21,7 @@ import { ClientAssignmentCard } from "./clientServiceExperience";
 import { staffingCount, requiredCount, AdminOperationsCard, InterpreterWorkCard, adminAssignmentMeta, recordsForAssignment } from "./agencyWorkflowExperience";
 import { INTERPRETER_REQUIRED_DOCUMENTS } from "./forms";
 
+import { isSubmittedDocument } from "./documentRecords";
 import { Week } from "./WorkspaceTools";
 import { NewAssignmentControl } from "./AssignmentAdminControls";
 import { usePortalNow } from "./v2/shared";
@@ -200,16 +201,14 @@ function InterpreterHome({ workspace, operations, app, v2, actions, identityName
   const payments = (v2?.payments || []).filter((item) => !["paid", "void"].includes(item.contractor_payment_status));
   const expiring = (v2?.credentials || []).filter((item) => item.expires_on && new Date(item.expires_on).getTime() <= SNAPSHOT_NOW + 60 * 864e5);
   const docs = (workspace.interpreter?.documentRequests || []).filter((item) => ["requested", "viewed", "overdue"].includes(item.status));
-  const uploadedDocumentTypes = new Set((workspace.interpreter?.documents || []).map((item) => item.document_type));
+  const uploadedDocumentTypes = new Set((workspace.interpreter?.documents || []).filter(isSubmittedDocument).map((item) => item.document_type));
   const requiredDocumentTypes = INTERPRETER_REQUIRED_DOCUMENTS.map(([type]) => type);
-  const missingRequiredDocuments = requiredDocumentTypes.filter((type) => !uploadedDocumentTypes.has(type));
-  const training = (operations?.training || []).filter((course) => course.progress?.status !== "completed");
+  const missingRequiredDocuments = requiredDocumentTypes.filter((type) => !uploadedDocumentTypes.has(type) && !docs.some(doc=>doc.document_type===type));
   const timeEntries = v2?.timeEntries || [];
   const completedNeedingTime = assignments.filter((assignment) => assignment.end_at && new Date(assignment.end_at).getTime() < SNAPSHOT_NOW && !timeEntries.some((entry) => (entry.assignment_id || entry.assignments?.id) === assignment.id));
   const onboardingIncomplete = v2?.onboarding && !["completed", "declined"].includes(v2.onboarding.status);
   const tasks = [
     ...(onboardingIncomplete ? [{ icon: Users, title: "Complete your MLS onboarding", text: `Current stage: ${v2.onboarding.stage || "profile review"}.`, badge: v2.onboarding.status || "in_progress", onClick: () => actions.go("documents"), tone: "violet" }] : []),
-    ...(training.length ? [{ icon: BookOpenCheck, title: `${training.length} learning item${training.length === 1 ? "" : "s"} to complete`, text: "Review required and recommended MLS material.", badge: "in_progress", onClick: () => actions.go("learning"), tone: "blue" }] : []),
     ...(docs.length ? [{ icon: FileWarning, title: `Upload ${docs.length} requested document${docs.length === 1 ? "" : "s"}`, text: "Open Documents to send the requested files securely.", badge: "requested", onClick: () => actions.go("documents"), tone: "gold" }] : []),
     ...(missingRequiredDocuments.length ? [{ icon: FileWarning, title: `${missingRequiredDocuments.length} required document${missingRequiredDocuments.length === 1 ? "" : "s"} missing`, text: "Complete Required Documents to receive broadcasts and recommended opportunities.", badge: "required", onClick: () => actions.go("documents"), tone: "rose" }] : []),
     ...(completedNeedingTime.length ? [{ icon: CircleDollarSign, title: `${completedNeedingTime.length} service closeout${completedNeedingTime.length === 1 ? "" : "s"} need actual time`, text: "Submit time and any approved expenses so MLS can complete billing and prepare your payment.", badge: "time_submitted", onClick: () => actions.go("payments"), tone: "rose" }] : []),
