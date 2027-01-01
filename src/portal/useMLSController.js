@@ -328,21 +328,37 @@ export default function useMLSController() {
     }
   }
 
-  async function uploadDocument(type, file, replaceDocumentId = null, {documentLabel} = {}) {
-    if (!file) return;
+  function resolveDocumentContext(context = {}) {
+    const explicitAudience = context?.audienceType === "client"
+      ? "client"
+      : context?.audienceType === "interpreter"
+        ? "interpreter"
+        : "";
+    if (explicitAudience && context?.ownerId) {
+      return { audienceType: explicitAudience, ownerId: context.ownerId };
+    }
+    if (role === "admin" && accountType && accountRecord?.id) {
+      return { audienceType: accountType, ownerId: accountRecord.id };
+    }
     const audienceType = role === "client" ? "client" : "interpreter";
     const owner = audienceType === "client" ? workspace?.client?.profile : workspace?.interpreter?.profile;
-    if (!owner?.id) return fail(`Save your ${audienceType} profile before uploading documents.`);
+    return { audienceType, ownerId: owner?.id || "" };
+  }
+
+  async function uploadDocument(type, file, replaceDocumentId = null, context = {}) {
+    if (!file) return;
+    const { audienceType, ownerId } = resolveDocumentContext(context);
+    if (!ownerId) return fail(`Save the ${audienceType} profile before uploading documents.`);
     setBusyDoc(type);
     try {
       const signed = await api.core("createUploadUrl", "POST", {
-        audienceType, ownerId: owner.id, documentType: type, fileName: file.name, fileSize: file.size,
+        audienceType, ownerId, documentType: type, fileName: file.name, fileSize: file.size,
       });
       const result = await storage.storage.from(signed.bucket).uploadToSignedUrl(signed.path, signed.token, file);
       if (result.error) throw result.error;
       await api.core("recordUpload", "POST", {
-        audienceType, ownerId: owner.id, documentType: type, fileName: file.name,
-        storagePath: signed.path, replaceDocumentId, documentLabel,
+        audienceType, ownerId, documentType: type, fileName: file.name,
+        storagePath: signed.path, replaceDocumentId, documentLabel: context.documentLabel || "",
       });
       flash(replaceDocumentId ? "Document replaced." : "Document uploaded.");
       await load(true);
@@ -353,23 +369,53 @@ export default function useMLSController() {
     }
   }
 
-  async function openDocument(document, type, id) {
-    const audienceType = role==="admin" && id ? type : role === "client" ? "client" : "interpreter";
-    const ownerId = role==="admin" && id ? id : audienceType === "client" ? workspace?.client?.profile?.id : workspace?.interpreter?.profile?.id;
+  async function openDocument(fileRecord, intent = "view", context = {}) {
+    if (!fileRecord?.id) return;
+    const { audienceType, ownerId } = resolveDocumentContext(context);
+    if (!ownerId) return fail("The document owner could not be identified.");
+    const previewWindow = intent === "view" ? window.open("about:blank", "_blank") : null;
+    if (previewWindow) {
+      previewWindow.document.title = "Opening secure document";
+      previewWindow.document.body.innerHTML = '<p style="font-family:Arial,sans-serif;padding:24px">Opening secure document…</p>';
+    }
     try {
-      const result = await api.core("createDocumentOpenLink", "POST", { audienceType, ownerId, documentId: document.id });
-      window.open(result.url, "_blank", "noopener,noreferrer");
+      const result = await api.core("createDocumentOpenLink", "POST", {
+        audienceType, ownerId, documentId: fileRecord.id,
+      });
+      if (!result?.url) throw new Error("A secure document link could not be created.");
+
+      if (intent === "download") {
+        const downloadUrl = new URL(result.url, window.location.origin);
+        downloadUrl.searchParams.set("download", fileRecord.file_name || "document");
+        const link = window.document.createElement("a");
+        link.href = downloadUrl.toString();
+        link.download = fileRecord.file_name || "document";
+        link.style.display = "none";
+        window.document.body.appendChild(link);
+        link.click();
+        link.remove();
+        flash("Document download started.");
+        return;
+      }
+
+      if (previewWindow) {
+        previewWindow.location.replace(result.url);
+      } else {
+        window.location.assign(result.url);
+      }
     } catch (documentError) {
+      previewWindow?.close();
       fail(documentError);
     }
   }
 
-  async function removeDocument(document) {
-    if (!window.confirm(`Delete ${document.file_name}?`)) return;
-    const audienceType = role === "client" ? "client" : "interpreter";
-    const ownerId = audienceType === "client" ? workspace?.client?.profile?.id : workspace?.interpreter?.profile?.id;
+  async function removeDocument(fileRecord, context = {}) {
+    if (!fileRecord?.id) return;
+    if (!window.confirm(`Delete ${fileRecord.file_name}? This cannot be undone.`)) return;
+    const { audienceType, ownerId } = resolveDocumentContext(context);
+    if (!ownerId) return fail("The document owner could not be identified.");
     try {
-      await api.core("deleteDocument", "POST", { audienceType, ownerId, documentId: document.id });
+      await api.core("deleteDocument", "POST", { audienceType, ownerId, documentId: fileRecord.id });
       flash("Document deleted.");
       await load(true);
     } catch (documentError) {

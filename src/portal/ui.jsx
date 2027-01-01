@@ -359,8 +359,11 @@ export function DocumentCard({ type, title, document, request, busy, upload, ope
 
       {document && (
         <div className="mt-4 flex flex-wrap gap-2">
-          <button type="button" disabled={!open} onClick={() => open?.(document)} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-xs font-black text-slate-600">
-            <Download size={14} /> Open
+          <button type="button" onClick={() => open?.(document, "view")} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-xs font-black text-slate-600">
+            <FileText size={14} /> Open
+          </button>
+          <button type="button" onClick={() => open?.(document, "download")} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-xs font-black text-slate-600">
+            <Download size={14} /> Download
           </button>
           {!readOnly && (
             <button type="button" onClick={() => remove?.(document)} className="inline-flex items-center gap-2 rounded-xl bg-rose-50 px-3 py-2 text-xs font-black text-rose-700">

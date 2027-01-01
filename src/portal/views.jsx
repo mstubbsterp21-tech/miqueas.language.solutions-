@@ -99,11 +99,11 @@ function DocumentsPanel({ audience, view, busyDoc, upload, open, remove, admin =
       <Card>
         <SectionHeader title="Required documents" />
         {<div className="mt-5 rounded-2xl border border-amber-200 bg-amber-50 p-4"><p className="font-black text-amber-950">{uploadedRequired} of {INTERPRETER_REQUIRED_DOCUMENTS.length} required documents uploaded</p><p className="mt-1 text-xs leading-5 text-amber-800">Résumé, W-9, Credentials, Liability Insurance, and IC Agreement are required.</p></div>}
-        <div className="mt-6 grid gap-4 lg:grid-cols-2">{INTERPRETER_REQUIRED_DOCUMENTS.map(([type, title]) => <DocumentCard key={type} type={type} title={title} document={documents[type]} request={requests[type]} busy={busyDoc} upload={upload} open={open} remove={remove} readOnly={admin} />)}</div>
+        <div className="mt-6 grid gap-4 lg:grid-cols-2">{INTERPRETER_REQUIRED_DOCUMENTS.map(([type, title]) => <DocumentCard key={type} type={type} title={title} document={documents[type]} request={requests[type]} busy={busyDoc} upload={upload} open={open} remove={remove} readOnly={!upload} />)}</div>
       </Card>
       <Card>
         <SectionHeader title="Optional documents" />
-        <div className="mt-6 grid gap-4 lg:grid-cols-2">{INTERPRETER_OPTIONAL_DOCUMENTS.map(([type, title]) => <DocumentCard key={type} type={type} title={title} document={documents[type]} request={requests[type]} busy={busyDoc} upload={upload} open={open} remove={remove} readOnly={admin} />)}{customDocuments.map((document) => <DocumentCard key={document.id} type={document.document_type} title={document.notes || document.file_name || "Other document"} document={document} busy={busyDoc} upload={upload} open={open} remove={remove} readOnly={admin} />)}</div>
+        <div className="mt-6 grid gap-4 lg:grid-cols-2">{INTERPRETER_OPTIONAL_DOCUMENTS.map(([type, title]) => <DocumentCard key={type} type={type} title={title} document={documents[type]} request={requests[type]} busy={busyDoc} upload={upload} open={open} remove={remove} readOnly={!upload} />)}{customDocuments.map((document) => <DocumentCard key={document.id} type={document.document_type} title={document.notes || document.file_name || "Other document"} document={document} busy={busyDoc} upload={upload} open={open} remove={remove} readOnly={!upload} />)}</div>
         {!admin && <form onSubmit={uploadCustom} className="mt-6 grid gap-3 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end"><Field name="Other document name" required><input className={INPUT} required value={customName} onChange={(event) => setCustomName(event.target.value)} placeholder="Example: BEI certificate" /></Field><Field name="Choose file" required><input className={INPUT} type="file" required onChange={(event) => setCustomFile(event.target.files?.[0] || null)} /></Field><Button type="submit" icon={Plus} disabled={!customName.trim() || !customFile || Boolean(busyDoc)}>Upload document</Button></form>}
       </Card>
     </div>
@@ -113,8 +113,9 @@ function DocumentsPanel({ audience, view, busyDoc, upload, open, remove, admin =
       <SectionHeader title="Documents" />
       <div className="mt-6 grid gap-4 lg:grid-cols-2">
         {definitions.map(([type, title]) => (
-          <DocumentCard key={type} type={type} title={title} document={documents[type]} request={requests[type]} busy={busyDoc} upload={upload} open={open} remove={remove} readOnly={admin} />
+          <DocumentCard key={type} type={type} title={title} document={documents[type]} request={requests[type]} busy={busyDoc} upload={upload} open={open} remove={remove} readOnly={!upload} />
         ))}
+        {customDocuments.map(doc => <DocumentCard key={doc.id} type={doc.document_type} title={doc.notes || doc.file_name || "Other document"} document={doc} busy={busyDoc} upload={upload} open={open} remove={remove} readOnly={!upload} />)}
       </div>
     </Card>
   );
@@ -295,5 +296,5 @@ export function AssignmentDetail({ assignment, role, interpreters, actions, v2, 
 export function AccountDetail({ type, record, workspace, actions, busyDoc }) {
   if (!record) return null;
   const view = type === "client" ? { profile: record, documents: record.client_documents || [], documentRequests: workspace.admin?.documentRequests?.filter((request) => request.client_id === record.id) || [] } : { profile: record, documents: record.interpreter_documents || [], documentRequests: workspace.admin?.documentRequests?.filter((request) => request.interpreter_id === record.id) || [] };
-  return <div className="space-y-6"><div className="flex flex-wrap gap-3"><Button tone="soft" icon={FileText} onClick={() => actions.requestAccountDocument(type, record)}>Request document</Button></div><DocumentsPanel audience={type} view={view} busyDoc={busyDoc} open={doc=>actions.openDocument(doc,type,record.id)} admin /></div>;
+  return <div className="space-y-6"><div className="flex flex-wrap gap-3"><Button tone="soft" icon={FileText} onClick={() => actions.requestAccountDocument(type, record)}>Request document</Button></div><DocumentsPanel audience={type} view={view} busyDoc={busyDoc} upload={(documentType, file, replaceDocumentId) => actions.upload(documentType, file, replaceDocumentId, { audienceType: type, ownerId: record.id })} open={(document, intent) => actions.openDocument(document, intent, { audienceType: type, ownerId: record.id })} remove={(document) => actions.removeDocument(document, { audienceType: type, ownerId: record.id })} admin /></div>;
 }
