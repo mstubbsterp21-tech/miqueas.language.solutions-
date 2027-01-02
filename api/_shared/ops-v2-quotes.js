@@ -25,7 +25,7 @@ export async function adminCreateQuote(db, user, payload) {
     unit_rate: money(item.unitRate),
     amount: money(item.amount || money(item.quantity || 1) * money(item.unitRate)),
     sort_order: index,
-    metadata: item.metadata || {},
+    metadata: index===0?{pricing:Object.fromEntries(["rate","description","interpreters","timeId","rushId","emergency","travel","prep","remoteOneHour","serviceId","modality"].map(k=>[k,q[k]]))}:{},
   }));
   const subtotal = money(normalized.reduce((sum, item) => sum + Number(item.amount || 0), 0));
   const discount = 0;
@@ -49,7 +49,7 @@ export async function adminCreateQuote(db, user, payload) {
     total_amount: total,
     expires_at: payload.expiresAt || null,
     terms: payload.terms || null,
-    client_note: payload.clientNote || null,
+    client_note: null,
     admin_note: payload.adminNote || null,
     created_by: existing.data?.created_by || user.id,
     updated_at: new Date().toISOString(),
@@ -69,6 +69,7 @@ export async function adminCreateQuote(db, user, payload) {
   const assignmentUpdate = await db.from("assignments").update({
     quote_status: "draft",
     lifecycle_status: "needs_review",
+    required_interpreter_count: Number(q.interpreters),
     deposit_required: deposit > 0,
     deposit_amount: deposit || null,
     deposit_status: deposit > 0 ? "pending" : "not_required",

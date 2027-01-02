@@ -38,8 +38,14 @@ export function quoteDefaults(a) {
         : notice >= 4
           ? "4-24"
           : "under4";
+  let zone = a.timezone || "America/New_York";
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone: zone });
+  } catch {
+    zone = "America/New_York";
+  }
   const local = new Intl.DateTimeFormat("en-US", {
-    timeZone: a.timezone || "America/New_York",
+    timeZone: zone,
     weekday: "short",
     hour: "numeric",
     hourCycle: "h23",
@@ -102,12 +108,19 @@ export function calculateAssignmentQuote(q) {
   const units = hours * count,
     base = round(rate * units);
   const items = [];
-  function add(description, amount) {
+  function add(
+    description,
+    amount,
+    itemType,
+    quantity = 1,
+    unitRate = round(amount),
+  ) {
     if (round(amount) > 0)
       items.push({
         description,
-        quantity: 1,
-        unitRate: round(amount),
+        itemType,
+        quantity,
+        unitRate,
         amount: round(amount),
       });
   }
@@ -123,6 +136,9 @@ export function calculateAssignmentQuote(q) {
       min +
       " hr minimum",
     base,
+    "service",
+    units,
+    rate,
   );
   add(
     time.name +
@@ -130,10 +146,11 @@ export function calculateAssignmentQuote(q) {
         ? " · 1.5× base (premium only)"
         : " · $" + time.flat + "/hr"),
     time.flat * units + time.factor * base,
+    "differential",
   );
-  add("Rush · " + round(rushRate * 100) + "% of base", rushRate * base);
-  add("Travel and mileage", +q.travel);
-  add("Preparation", +q.prep);
+  add("Rush · " + round(rushRate * 100) + "% of base", rushRate * base, "rush");
+  add("Travel and mileage", +q.travel, "travel");
+  add("Preparation", +q.prep, "preparation");
   const total = round(items.reduce((sum, i) => sum + i.amount, 0));
   return Number.isFinite(total) && total > 0
     ? { items, total, hours, min }

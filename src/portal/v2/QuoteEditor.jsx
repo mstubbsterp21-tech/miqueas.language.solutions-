@@ -13,7 +13,7 @@ import {
   calculateAssignmentQuote,
   quoteDefaults,
 } from "../../content/assignmentQuote.js";
-import { zonedDateTimeToUtc } from "../timezones";
+import { zonedInputValue, zonedDateTimeToUtc } from "../timezones";
 
 export default function QuoteEditor({
   assignments,
@@ -27,9 +27,36 @@ export default function QuoteEditor({
   );
   const a = assignments.find((x) => x.id === id);
   const [inputs, set] = useState(null);
-  const q = inputs || (a && quoteDefaults(a));
-  const estimate = q && calculateAssignmentQuote(q);
+
   const existing = (v2?.quotes || []).find((x) => x.assignment_id === id);
+  const defaults = a && quoteDefaults(a);
+  const saved = existing?.quote_items?.find(
+    (item) => item.item_type === "service",
+  )?.metadata?.pricing;
+  const q =
+    inputs ||
+    (a &&
+    saved &&
+    defaults.serviceId === saved.serviceId &&
+    defaults.modality === saved.modality
+      ? {
+          ...defaults,
+          rate: saved.rate,
+          interpreters: Math.max(defaults.interpreters, saved.interpreters),
+          description: saved.description,
+          timeId: saved.timeId,
+          rushId: saved.rushId,
+          emergency: saved.emergency,
+          travel: saved.travel,
+          prep: saved.prep,
+          remoteOneHour: defaults.duration <= 1 && saved.remoteOneHour,
+          deposit: existing.deposit_amount,
+          expires: existing.expires_at
+            ? zonedInputValue(existing.expires_at, timeZone)
+            : "",
+        }
+      : defaults);
+  const estimate = q && calculateAssignmentQuote(q);
   const locked =
     existing &&
     !["draft", "changes_requested", "rejected", "expired"].includes(
@@ -80,22 +107,26 @@ export default function QuoteEditor({
   async function save(e) {
     e.preventDefault();
     if (!estimate) return;
-    await actions.createQuote({
-      assignmentId: id,
-      pricing: q,
-      items: estimate.items,
-      depositAmount: +q.deposit || 0,
-      expiresAt: q.expires ? zonedDateTimeToUtc(q.expires, timeZone) : null,
-      terms:
-        "Payment due 15 calendar days from invoice unless agreed otherwise. Cancellation as a percentage of booked service fees — over 72 hours 0%, 24–72 hours 50%, under 24 hours 100%.",
-    });
+    try {
+      await actions.createQuote({
+        assignmentId: id,
+        pricing: q,
+        items: estimate.items,
+        depositAmount: +q.deposit || 0,
+        expiresAt: q.expires ? zonedDateTimeToUtc(q.expires, timeZone) : null,
+        terms:
+          "Payment due 15 calendar days from invoice unless agreed otherwise. Cancellation as a percentage of booked service fees — over 72 hours 0%, 24–72 hours 50%, under 24 hours 100%.",
+      });
+    } catch {
+      return;
+    }
     set(null);
     select("");
     sessionStorage.removeItem("mls:quoteTarget");
   }
   return (
     <div className="mt-5 space-y-5">
-      <form onSubmit={save} className="grid gap-4">
+      <form id="mls-quote-editor" onSubmit={save} className="grid gap-4">
         <Field name={"Assignment · " + timeZone}>
           <SelectField
             options={options}
@@ -111,6 +142,9 @@ export default function QuoteEditor({
             {existing.quote_number} · {existing.status} ·{" "}
             {formatMoney(existing.total_amount)}
           </p>
+        )}
+        {existing?.client_note && (
+          <p>Client feedback · {existing.client_note}</p>
         )}
         {a && !locked && (
           <>
@@ -231,10 +265,22 @@ export default function QuoteEditor({
             <p>Recalculate this draft with a positive rate before sending.</p>
           )}
           <ActionButton
+            tone="soft"
+            onClick={() => {
+              select(d.assignment_id);
+              set(null);
+              document
+                .getElementById("mls-quote-editor")
+                ?.scrollIntoView({ block: "center" });
+            }}
+          >
+            Review draft
+          </ActionButton>
+          <ActionButton
             disabled={
               saving || !d.quote_items?.length || Number(d.total_amount) <= 0
             }
-            onClick={() => actions.sendQuote(d.id)}
+            onClick={() => actions.sendQuote(d.id).catch(() => {})}
           >
             Send quote to client
           </ActionButton>

@@ -200,3 +200,49 @@ test("enforce agreement, rate, complete acceptance, actual end and approved time
   one.status = "declined";
   assert.equal(canLogTime(row, one), false);
 });
+test("Itemized quote keeps interpreter hours, hourly rate and fee categories", () => {
+  const price = calc({
+    ...q,
+    interpreters: 2,
+    timeId: "evening",
+    rushId: "24-48",
+    travel: 30,
+    prep: 60,
+  });
+  assert.equal(price.total, 630);
+  assert.deepEqual(
+    price.items.map((i) => i.itemType),
+    ["service", "differential", "rush", "travel", "preparation"],
+  );
+  assert.equal(price.items[0].quantity, 4);
+  assert.equal(price.items[0].unitRate, 100);
+  assert.equal(price.items[2].amount, 100);
+});
+test("Local day and time, ranged pricing and manual services", () => {
+  assert.equal(
+    quoteDefaults({ ...a, start_at: "2027-01-04T02:00Z" }).timeId,
+    "weekend",
+  );
+  assert.equal(
+    quoteDefaults({ ...a, start_at: "2027-01-05T12:59Z" }).timeId,
+    "early",
+  );
+  assert.equal(
+    quoteDefaults({ ...a, start_at: "2027-01-05T13:00Z" }).timeId,
+    "standard",
+  );
+  assert.equal(
+    quoteDefaults({ ...a, start_at: "2027-01-05T23:01Z" }).timeId,
+    "evening",
+  );
+  const community = quoteDefaults({ ...a, specialty: "General / Community" });
+  assert.equal(calc({ ...community, rate: 90 }).total, 180);
+  assert.equal(calc({ ...community, rate: 64 }), null);
+  assert.equal(calc(quoteDefaults({ ...a, specialty: "Cruise" })), null);
+  assert.equal(
+    calc(
+      quoteDefaults({ ...a, specialty: "Legal", description: "Court hearing" }),
+    ),
+    null,
+  );
+});
