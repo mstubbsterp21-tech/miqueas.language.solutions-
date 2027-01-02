@@ -94,6 +94,23 @@ export default function AdminFinanceV2({ workspace, app, v2, actions, saving }) 
   const contractorInvoices = v2?.contractorInvoices || [];
 
 
+  function agreementDraft(assignmentId){
+    const existing=agreements.find(item=>item.assignment_id===assignmentId);
+    return existing ? {
+      assignmentId,
+      boldsignDocumentId: existing.boldsign_document_id || "",
+      boldsignSigningUrl: existing.boldsign_signing_url || "",
+      boldsignAuditTrailUrl: existing.boldsign_audit_trail_url || "",
+      status: existing.status || "draft",
+      sentAt: zonedInputValue(existing.sent_at, timeZone),
+      signedAt: zonedInputValue(existing.signed_at, timeZone),
+      expiresAt: zonedInputValue(existing.expires_at, timeZone),
+      internalNotes: existing.internal_notes || "",
+      completedDocumentId: existing.completed_document_id || "",
+      auditTrailDocumentId: existing.audit_trail_document_id || "",
+    } : { ...emptyAgreement, assignmentId };
+  }
+
   function invoiceDraft(item){
     return {...emptyInvoice,invoiceId:item.id,assignmentId:item.assignment_id,invoiceNumber:item.invoice_number,totalAmount:item.total_amount,amountPaid:item.amount_paid,foundInvoiceId:item.found_invoice_id,foundInvoiceUrl:item.found_invoice_url||"",status:item.status,issueDate:item.issue_date,dueDate:item.due_date};
   }
@@ -144,23 +161,6 @@ export default function AdminFinanceV2({ workspace, app, v2, actions, saving }) 
     setAuditTrailFile(null);
     setAgreement(agreementDraft(assignmentId));
   }
-  function agreementDraft(assignmentId){
-    const existing=agreements.find(item=>item.assignment_id===assignmentId);
-    return existing ? {
-      assignmentId,
-      boldsignDocumentId: existing.boldsign_document_id || "",
-      boldsignSigningUrl: existing.boldsign_signing_url || "",
-      boldsignAuditTrailUrl: existing.boldsign_audit_trail_url || "",
-      status: existing.status || "draft",
-      sentAt: zonedInputValue(existing.sent_at, timeZone),
-      signedAt: zonedInputValue(existing.signed_at, timeZone),
-      expiresAt: zonedInputValue(existing.expires_at, timeZone),
-      internalNotes: existing.internal_notes || "",
-      completedDocumentId: existing.completed_document_id || "",
-      auditTrailDocumentId: existing.audit_trail_document_id || "",
-    } : { ...emptyAgreement, assignmentId };
-  }
-
   async function copyText(text, label) {
     await navigator.clipboard.writeText(text);
     window.alert(`${label} copied.`);
