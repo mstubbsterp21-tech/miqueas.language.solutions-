@@ -1,3 +1,4 @@
+import {guardStaffing,conflict,reconcileTeam} from "./service-flow.js";
 import { notify } from "./ops-v2-core.js";
 import { syncAssignmentWorkspaceRecord } from "./assignment-workspace-records.js";
 
@@ -40,36 +41,27 @@ export async function adminAssignInterpreterWithNotifications(db, user, payload)
   if (!assignmentBefore) return { status: 404, payload: { error: "Assignment not found." } };
   if (!interpreterResult.data) return { status: 404, payload: { error: "Interpreter not found." } };
 
+  const blocked=await guardStaffing(db,payload.assignmentId,payload.agreedRate??0);
+  if(blocked)return blocked;
+  if(!interpreterResult.data.clerk_user_id)return conflict("Interpreter portal access is required for an offer.");
+  if(assignmentBefore.assignment_interpreters.some(l=>l.interpreter_id===payload.interpreterId && ["accepted","completed","invited"].includes(l.status)))return conflict("This interpreter already has an active offer or assignment.");
   const link = await db.from("assignment_interpreters").upsert({
     assignment_id: payload.assignmentId,
     interpreter_id: payload.interpreterId,
     role: payload.role || "interpreter",
-    status: payload.status || "assigned",
+    status: "invited",
     agreed_rate: payload.agreedRate || null,
     notes: payload.notes || null,
-    accepted_at: payload.status === "accepted" ? new Date().toISOString() : null,
+    accepted_at:null,
     updated_at: new Date().toISOString(),
   }, { onConflict: "assignment_id,interpreter_id" }).select().single();
   if (link.error) throw link.error;
 
-  const assignment = await assignmentWithTeam(db, payload.assignmentId);
-  const added = interpreterResult.data;
-  const team = (assignment?.assignment_interpreters || []).map((item) => item.interpreters).filter(Boolean);
-  const teammateNames = team.filter((item) => item.id !== added.id).map(interpreterName).join(", ");
-  const label = assignmentLabel(assignment);
-
-  await notifyMany(db, [
-    { id: added.clerk_user_id, role: "interpreter", kind: "added" },
-    { id: assignment?.clients?.clerk_user_id, role: "client", kind: "client" },
-    ...team.filter((item) => item.id !== added.id).map((item) => ({ id: item.clerk_user_id, role: "interpreter", kind: "team" })),
-  ], {
-    assignmentId: assignment.id,
-    title: (recipient) => recipient.kind === "added" ? "You were added to an MLS assignment" : "Assignment team updated",
-    body: (recipient) => recipient.kind === "added"
-      ? `${label}.${teammateNames ? ` Your teammate${team.length > 2 ? "s are" : " is"} ${teammateNames}.` : " You are currently the only assigned interpreter."}`
-      : `${interpreterName(added)} was added to ${label}.`,
+  await reconcileTeam(db,payload.assignmentId);
+  const assignment=await assignmentWithTeam(db,payload.assignmentId);
+  await notifyMany(db,[{id:interpreterResult.data.clerk_user_id,role:"interpreter"}],{
+    assignmentId:assignment.id,title:"New interpreter offer",body:assignmentLabel(assignment)+" · Review your rate and accept or decline in Work."
   });
-
   const workspace = await syncAssignmentWorkspaceRecord(db, assignment);
   return { status: 200, payload: { assignmentInterpreter: link.data, assignment, workspace } };
 }
@@ -86,6 +78,7 @@ export async function adminRemoveInterpreterWithNotifications(db, user, payload)
 
   const removedResult = await db.from("assignment_interpreters").delete().eq("id", payload.assignmentInterpreterId).select().maybeSingle();
   if (removedResult.error) throw removedResult.error;
+  await reconcileTeam(db,existing.assignment_id);
   const assignment = await assignmentWithTeam(db, existing.assignment_id);
   const removed = existing.interpreters;
   const remaining = (assignment?.assignment_interpreters || []).map((item) => item.interpreters).filter(Boolean);

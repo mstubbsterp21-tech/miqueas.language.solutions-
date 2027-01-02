@@ -1,3 +1,4 @@
+import {approvedActuals,conflict} from "./service-flow.js";
 import { audit, money, notify } from "./ops-v2-core.js";
 
 export async function adminLinkFoundInvoice(db, user, payload) {
@@ -11,12 +12,14 @@ export async function adminLinkFoundInvoice(db, user, payload) {
   if (assignment.error) throw assignment.error;
   if (!assignment.data) return { status: 404, payload: { error: "Assignment not found." } };
 
+  if(assignment.data.status!=="cancelled" && !await approvedActuals(db,payload.assignmentId))return conflict("Approve the team’s actual hours before invoicing.");
   const invoiceNumber = String(payload.invoiceNumber || "").trim();
   if (!invoiceNumber) return { status: 400, payload: { error: "Enter the Found invoice number." } };
 
   const totalAmount = money(payload.totalAmount);
-  const amountPaid = money(payload.amountPaid);
-  const balanceDue = money(payload.balanceDue ?? (totalAmount - amountPaid));
+  if(!Number.isFinite(totalAmount)||totalAmount<=0)return conflict("Enter a positive invoice total.");
+  const amountPaid = payload.status==="paid"?totalAmount:money(payload.amountPaid);
+  const balanceDue = money(totalAmount - amountPaid);
   const status = payload.status || (balanceDue <= 0 ? "paid" : "sent");
   const now = new Date().toISOString();
 
@@ -27,7 +30,7 @@ export async function adminLinkFoundInvoice(db, user, payload) {
     invoice_number: invoiceNumber,
     status,
     issue_date: payload.issueDate || now.slice(0, 10),
-    due_date: payload.dueDate || new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10),
+    due_date: payload.dueDate || new Date(Date.parse(payload.issueDate || now.slice(0,10)) + 15 * 864e5).toISOString().slice(0, 10),
     subtotal: money(payload.subtotal || totalAmount),
     total_amount: totalAmount,
     amount_paid: amountPaid,
@@ -46,10 +49,11 @@ export async function adminLinkFoundInvoice(db, user, payload) {
   };
 
   const result = payload.invoiceId
-    ? await db.from("invoices").update(values).eq("id", payload.invoiceId).select().single()
+    ? await db.from("invoices").update(values).eq("id", payload.invoiceId).eq("assignment_id",assignment.data.id).select().single()
     : await db.from("invoices").insert(values).select().single();
   if (result.error) throw result.error;
 
+  if(status==="draft")return {status:200,payload:{invoice:result.data}};
   const paid = status === "paid" || balanceDue <= 0;
   const assignmentUpdate = await db.from("assignments").update({
     invoice_number: invoiceNumber,

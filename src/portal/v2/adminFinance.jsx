@@ -1,3 +1,4 @@
+import QuoteEditor from "./QuoteEditor";
 import { useMemo, useState } from "react";
 import { AlertCircle, Copy, CircleDollarSign, Clock3, ExternalLink, FileSignature, ReceiptText, UploadCloud, WalletCards } from "lucide-react";
 import {
@@ -9,19 +10,10 @@ import { isDueDatePast } from "../datePredicates";
 import {
   getPortalTimeZone,
   timeZoneAbbreviation,
-  timeZoneLabel,
+
   zonedDateTimeToUtc,
   zonedInputValue,
 } from "../timezones";
-
-const emptyQuote = {
-  assignmentId: "",
-  description: "Interpreting services",
-  quantity: 2,
-  unitRate: 75,
-  depositAmount: 0,
-  expiresAt: "",
-};
 
 const emptyInvoice = {
   assignmentId: "",
@@ -100,7 +92,7 @@ export default function AdminFinanceV2({ workspace, app, v2, actions, saving }) 
   const invoices = v2?.invoices || [];
   const contractorInvoices = v2?.contractorInvoices || [];
 
-  const [quote, setQuote] = useState(emptyQuote);
+
   const [invoice, setInvoice] = useState(emptyInvoice);
   const [agreement, setAgreement] = useState(emptyAgreement);
   const [completedFile, setCompletedFile] = useState(null);
@@ -158,22 +150,6 @@ export default function AdminFinanceV2({ workspace, app, v2, actions, saving }) 
   async function copyText(text, label) {
     await navigator.clipboard.writeText(text);
     window.alert(`${label} copied.`);
-  }
-
-  async function saveQuote(event) {
-    event.preventDefault();
-    await actions.createQuote({
-      assignmentId: quote.assignmentId,
-      depositAmount: quote.depositAmount,
-      expiresAt: quote.expiresAt ? zonedDateTimeToUtc(quote.expiresAt, timeZone) : null,
-      items: [{
-        itemType: "service",
-        description: quote.description,
-        quantity: quote.quantity,
-        unitRate: quote.unitRate,
-      }],
-    });
-    setQuote(emptyQuote);
   }
 
   async function saveInvoice(event) {
@@ -277,37 +253,24 @@ export default function AdminFinanceV2({ workspace, app, v2, actions, saving }) 
       <div className="grid gap-5 xl:grid-cols-2">
         <Card>
           <SectionHeader title="Client Quote" />
-          <form onSubmit={saveQuote} className="mt-6 grid gap-4">
-            <Field name="Assignment" required>
-              <SelectField value={quote.assignmentId} onChange={(event) => setQuote({ ...quote, assignmentId: event.target.value })} options={assignmentOptions} />
-            </Field>
-            <Field name="Description" required>
-              <input className={INPUT} value={quote.description} onChange={(event) => setQuote({ ...quote, description: event.target.value })} />
-            </Field>
-            <div className="grid gap-3 sm:grid-cols-3">
-              <Field name="Hours / Units"><input className={INPUT} type="number" step="0.25" value={quote.quantity} onChange={(event) => setQuote({ ...quote, quantity: event.target.value })} /></Field>
-              <Field name="Rate"><input className={INPUT} type="number" step="0.01" value={quote.unitRate} onChange={(event) => setQuote({ ...quote, unitRate: event.target.value })} /></Field>
-              <Field name="Deposit"><input className={INPUT} type="number" step="0.01" value={quote.depositAmount} onChange={(event) => setQuote({ ...quote, depositAmount: event.target.value })} /></Field>
-            </div>
-            <Field name={`Expires · ${zone}`} help={timeZoneLabel(timeZone)}><input className={INPUT} type="datetime-local" value={quote.expiresAt} onChange={(event) => setQuote({ ...quote, expiresAt: event.target.value })} /></Field>
-            <ActionButton type="submit" disabled={saving || !quote.assignmentId}>Save quote</ActionButton>
-          </form>
+          <QuoteEditor assignments={assignments} v2={v2} actions={actions} saving={saving} timeZone={timeZone}/>
         </Card>
 
         <Card>
           <SectionHeader title="Client Invoice" />
-          <form onSubmit={saveInvoice} className="mt-6 grid gap-4">
-            <Field name="Assignment" required><SelectField value={invoice.assignmentId} onChange={(event) => setInvoice({ ...invoice, assignmentId: event.target.value })} options={assignmentOptions} /></Field>
+          <form id="client-invoice-editor" onSubmit={saveInvoice} className="mt-6 grid gap-4">
+            <Field name="Assignment" required><SelectField value={invoice.assignmentId} onChange={(event) => setInvoice({ ...emptyInvoice, assignmentId: event.target.value })} options={assignmentOptions} /></Field>
             <div className="grid gap-3 sm:grid-cols-2">
               <Field name="Found Invoice Number" required><input className={INPUT} value={invoice.invoiceNumber} onChange={(event) => setInvoice({ ...invoice, invoiceNumber: event.target.value })} /></Field>
               <Field name="Total" required><input className={INPUT} type="number" step="0.01" value={invoice.totalAmount} onChange={(event) => setInvoice({ ...invoice, totalAmount: event.target.value })} /></Field>
             </div>
+            <Field name="Issue date"><input type="date" className={INPUT} value={invoice.issueDate||""} onChange={e=>setInvoice({...invoice,issueDate:e.target.value})}/></Field>
             <Field name="Found Invoice Link"><input className={INPUT} type="url" value={invoice.foundInvoiceUrl} onChange={(event) => setInvoice({ ...invoice, foundInvoiceUrl: event.target.value })} /></Field>
             <div className="grid gap-3 sm:grid-cols-2">
               <Field name="Status"><SelectField value={invoice.status} onChange={(event) => setInvoice({ ...invoice, status: event.target.value })} options={["draft", "sent", "partially_paid", "paid", "overdue", "void"]} /></Field>
-              <Field name="Due Date"><input className={INPUT} type="date" value={invoice.dueDate} onChange={(event) => setInvoice({ ...invoice, dueDate: event.target.value })} /></Field>
+              <Field name="Due date (defaults to 15 calendar days)"><input className={INPUT} type="date" value={invoice.dueDate} onChange={(event) => setInvoice({ ...invoice, dueDate: event.target.value })} /></Field>
             </div>
-            <ActionButton type="submit" disabled={saving || !invoice.assignmentId || !invoice.invoiceNumber}>Link Found invoice</ActionButton>
+            <ActionButton type="submit" disabled={saving || !invoice.assignmentId || !invoice.invoiceNumber}>{invoice.invoiceId?"Save invoice update":"Link Found invoice"}</ActionButton>
           </form>
         </Card>
       </div>
@@ -432,6 +395,7 @@ export default function AdminFinanceV2({ workspace, app, v2, actions, saving }) 
                 </div>
                 <div className="mt-3 flex items-end justify-between gap-3">
                   <div><p className="text-sm font-black">{formatMoney(item.balance_due)} due</p><p className="text-xs text-slate-400">{formatMoney(item.total_amount)} total</p></div>
+                  {["draft","sent","overdue","partially_paid"].includes(item.status) && <ActionButton disabled={saving} onClick={()=>{setInvoice({...emptyInvoice,invoiceId:item.id,assignmentId:item.assignment_id,invoiceNumber:item.invoice_number,totalAmount:item.total_amount,amountPaid:item.amount_paid,foundInvoiceId:item.found_invoice_id,foundInvoiceUrl:item.found_invoice_url||"",status:item.status,issueDate:item.issue_date,dueDate:item.due_date});document.getElementById("client-invoice-editor")?.scrollIntoView()}}>Update invoice</ActionButton>}
                   <ExternalRecordLink href={item.found_invoice_url}>Open in Found</ExternalRecordLink>
                 </div>
               </div>

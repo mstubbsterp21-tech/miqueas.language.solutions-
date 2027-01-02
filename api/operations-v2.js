@@ -1,3 +1,4 @@
+import {adminRecordDeposit,adminCloseService,interpreterRespondOffer,clientRequestDraft,clientSetMeetingLink} from "./_shared/service-actions.js";
 import { portalRoleMismatch } from "./_shared/portal-workflow-policy.js";
 import { database, readBody, send, signedInUser } from "./_shared/ops-v2-core.js";
 import submitMenteeInterest from "./_shared/mentee-interest.js";
@@ -59,6 +60,8 @@ async function createAuthorizedCommunicationUpload(db, user, payload) {
 }
 
 const actions = {
+  adminRecordDeposit,adminCloseService,
+  interpreterRespondOffer, clientRequestDraft, clientSetMeetingLink,
   adminCreateQuote,
   adminSendQuote,
   clientRespondQuote,

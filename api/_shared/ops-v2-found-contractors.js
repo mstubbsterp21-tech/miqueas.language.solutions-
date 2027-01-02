@@ -1,8 +1,12 @@
+import {approvedActuals,conflict} from "./service-flow.js";
 import { audit, money, notify } from "./ops-v2-core.js";
 
 export async function adminLinkFoundContractorPayment(db, user, payload) {
   if (!user.isAdmin) return { status: 403, payload: { error: "Admin access required." } };
 
+  const link=await db.from("assignment_interpreters").select("assignment_id").eq("id",payload.assignmentInterpreterId).maybeSingle();
+  if(link.error)throw link.error;
+  if(!link.data || (payload.status!=="void" && (!await approvedActuals(db,link.data.assignment_id,payload.assignmentInterpreterId)||!(money(payload.amount)>0))))return conflict("Approve actual time and enter a positive payment amount first.");
   const now = new Date().toISOString();
   const values = {
     found_contractor_id: payload.foundContractorId || null,

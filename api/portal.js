@@ -1,3 +1,4 @@
+import {guardStatus} from "./_shared/service-flow.js";
 import { normalizeContactNumbers, videoPhoneError } from "../src/lib/phoneFormatting.js";
 import { applicationFields, validateApplicationDetails } from "../src/lib/interpreterNetworkOptions.js";
 import { createClerkClient } from "@clerk/backend";
@@ -481,6 +482,8 @@ async function deleteDocument(db, user, body) {
 async function adminUpdateAssignment(db, user, body) {
   if (!user.isAdmin) return { status: 403, payload: { error: "Admin access required." } };
   if (!body?.assignmentId) return { status: 400, payload: { error: "Assignment ID is required." } };
+  const blocked=await guardStatus(db,body.assignmentId,body.status);
+  if(blocked)return blocked;
   const updates = {};
   if (body.status) {
     if (!assignmentStatuses.has(body.status)) return { status: 400, payload: { error: "Invalid assignment status." } };

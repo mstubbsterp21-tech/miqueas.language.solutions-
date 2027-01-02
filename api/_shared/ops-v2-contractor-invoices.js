@@ -1,3 +1,4 @@
+import {approvedActuals,conflict} from "./service-flow.js";
 import { audit, interpreterFor, money, notify } from "./ops-v2-core.js";
 
 const reviewStatuses = new Set(["under_review", "approved", "scheduled_for_payment", "paid", "rejected", "void"]);
@@ -28,6 +29,7 @@ export async function interpreterSubmitInvoice(db, user, payload) {
   const link = await db.from("assignment_interpreters").select("id,assignment_id,status,assignments(service_type,start_at,end_at,status,lifecycle_status)").eq("assignment_id", payload.assignmentId).eq("interpreter_id", interpreter.id).maybeSingle();
   if (link.error) throw link.error;
   if (!link.data) return { status: 403, payload: { error: "You can only invoice an assignment assigned to you." } };
+  if(!await approvedActuals(db,payload.assignmentId,link.data.id))return conflict("Wait for MLS to approve your time before invoicing.");
   const assignment = link.data.assignments;
   if (!assignment?.end_at || new Date(assignment.end_at).getTime() > Date.now()) {
     return { status: 409, payload: { error: "Submit the invoice after the assignment has ended." } };

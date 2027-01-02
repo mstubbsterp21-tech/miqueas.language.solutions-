@@ -23,6 +23,7 @@ export async function adminLinkBoldSignAgreement(db, user, payload) {
   if (existing.error) throw existing.error;
 
   const now = new Date().toISOString();
+  if(assignment.data.quote_status!=="approved") return {status:409,payload:{error:"Approve the client quote before recording the agreement."}};
   const status = agreementStatuses.has(payload.status) ? payload.status : "draft";
   const sentLike = ["sent", "viewed", "signed"].includes(status);
   const previous = existing.data || {};

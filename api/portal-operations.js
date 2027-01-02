@@ -1,3 +1,4 @@
+import {guardStaffing} from "./_shared/service-flow.js";
 import { assignmentMatches } from "./_shared/assignment-matches.js";
 import { createClient } from "@supabase/supabase-js";
 import { signedInUser } from "./_shared/ops-v2-core.js";
@@ -250,6 +251,8 @@ async function submitFeedback(database, user, payload) {
 async function adminPublishOpportunity(database, user, payload) {
   if (!user.isAdmin) return { status: 403, payload: { error: "Admin access required." } };
   if (!payload.assignmentId) return { status: 400, payload: { error: "Assignment is required." } };
+  const blocked=await guardStaffing(database,payload.assignmentId);
+  if(blocked && (!payload.status||payload.status==="open"))return blocked;
   const result = await database.from("assignment_opportunities").upsert({
     assignment_id: payload.assignmentId,
     status: payload.status || "open",

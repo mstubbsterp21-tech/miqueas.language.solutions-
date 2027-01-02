@@ -1,3 +1,4 @@
+import {guardStatus} from "./service-flow.js";
 import { validPortalTimeRange } from "./portal-workflow-policy.js";
 import { audit } from "./ops-v2-core.js";
 import { removeAssignmentWorkspaceRecords, syncAssignmentWorkspaceRecord } from "./assignment-workspace-records.js";
@@ -38,7 +39,10 @@ async function assignmentRecord(db, assignmentId) {
 export async function adminUpdateFullAssignment(db, user, payload) {
   if (!user.isAdmin) return { status: 403, payload: { error: "Admin access required." } };
   if (!payload.assignmentId) return { status: 400, payload: { error: "Assignment is required." } };
-  const updates = cleanAssignment(payload.assignment || {});
+  const updates = cleanAssignment(payload.assignment || Object.fromEntries(
+    Object.entries({status:payload.status,payment_status:payload.paymentStatus,invoice_number:payload.invoiceNumber,
+      invoice_amount:payload.invoiceAmount,admin_notes:payload.adminNotes}).filter(([,value])=>value!==undefined)
+  ));
   if (!Object.keys(updates).length) return { status: 400, payload: { error: "No assignment changes were provided." } };
   if (Object.prototype.hasOwnProperty.call(updates, "service_type") && !updates.service_type) return { status: 400, payload: { error: "Service type is required." } };
   if (Object.prototype.hasOwnProperty.call(updates, "delivery_mode") && !updates.delivery_mode) return { status: 400, payload: { error: "Delivery mode is required." } };
@@ -51,9 +55,16 @@ export async function adminUpdateFullAssignment(db, user, payload) {
     }
     if (request.setting === "Other" && !String(request.settingOther || "").trim()) return { status: 400, payload: { error: "Describe the other assignment setting." } };
   }
+  const blocked=await guardStatus(db,payload.assignmentId,updates.status);
+  if(blocked)return blocked;
   const before = await assignmentRecord(db, payload.assignmentId);
   if (!before) return { status: 404, payload: { error: "Assignment not found." } };
   if ((Object.hasOwn(updates, "start_at") || Object.hasOwn(updates, "end_at")) && !validPortalTimeRange(Object.hasOwn(updates, "start_at") ? updates.start_at : before.start_at, Object.hasOwn(updates, "end_at") ? updates.end_at : before.end_at)) return { status: 400, payload: { error: "Enter a valid assignment start and an end time after the start." } };
+  if(before.lifecycle_status==="closed")return {status:409,payload:{error:"This service is closed."}};
+  if(updates.payment_status && updates.payment_status!==before.payment_status)
+    return {status:409,payload:{error:"Record payment through the linked invoice in Billing & Pay."}};
+  if(updates.status==="cancelled")updates.lifecycle_status="cancelled";
+  if(updates.status==="confirmed" && before.status!=="confirmed")updates.lifecycle_status="confirmed";
   const result = await db.from("assignments")
     .update({ ...updates, updated_at: new Date().toISOString() })
     .eq("id", payload.assignmentId)

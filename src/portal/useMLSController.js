@@ -465,7 +465,7 @@ export default function useMLSController() {
   async function assignInterpreter(payload) {
     try {
       await api.app("adminAssignInterpreter", "POST", payload);
-      flash("Interpreter assigned.");
+      flash("Private offer sent. Waiting for the interpreter’s response.");
       await load(true);
     } catch (assignmentError) {
       fail(assignmentError);
@@ -591,7 +591,20 @@ export default function useMLSController() {
     setModal("documentRequest");
   }
 
+  async function serviceAction(action,payload,message){
+    try {
+      await api.operationsV2(action,"POST",payload);
+      setModal("");
+      await load(true);
+      flash(message);
+    } catch(error){fail(error);}
+  }
   const actions = {
+    recordDeposit:(assignmentId,amount,reference)=>serviceAction("adminRecordDeposit",{assignmentId,amount,reference},"Deposit recorded."),
+    closeService:assignmentId=>serviceAction("adminCloseService",{assignmentId},"Service closed."),
+    requestDraft:payload=>api.operationsV2("clientRequestDraft","POST",payload),
+    respondOffer:(assignmentId,response,rate)=>serviceAction("interpreterRespondOffer",{assignmentId,response,rate},"Offer "+response+"."),
+    setMeetingLink:(assignmentId,url)=>serviceAction("clientSetMeetingLink",{assignmentId,url},"Meeting link updated."),
     go: setSection,
     openProfile: openOwnProfile,
     openRequest: openNewRequest,
