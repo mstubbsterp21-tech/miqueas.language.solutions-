@@ -1,4 +1,4 @@
-import {participantSummary} from "./servicePolicy.js";
+import { ServiceSummary, ServiceRow } from "./ServiceFlow";
 import {
   ArrowRight,
   CalendarPlus,
@@ -16,7 +16,7 @@ import {
   ShieldCheck,
   Users,
 } from "lucide-react";
-import { Badge, Card, SectionHeader, cx, formatDate, pretty } from "./ui";
+import { Badge, Card, SectionHeader, cx, pretty } from "./ui";
 
 const STAGES = [
   { key: "request", label: "Request", description: "Submitted to MLS" },
@@ -74,6 +74,7 @@ function statusKey(assignment = {}) {
 export function clientStatusMeta(assignment = {}) {
   const key = statusKey(assignment);
   const meta = { key, ...(STATUS_META[key] || { stage: 0, label: pretty(key), next: "Open this request for the latest details from MLS." }) };
+  if (["cancelled","closed","paid"].includes(key)) return meta;
   if (["sent", "viewed"].includes(assignment.agreement_status)) return { ...meta, label: "Agreement ready", next: "Review and sign the service agreement in Requests so MLS can keep moving." };
   if (assignment.quote_status === "sent") return { ...meta, label: "Quote ready", next: "Review the quote in Requests so MLS can continue with your service." };
   return meta;
@@ -117,27 +118,11 @@ function ActionLink({ icon: Icon, children, onClick, href, primary = false }) {
   return <button type="button" onClick={onClick} className={classes}><Icon size={14} />{children}</button>;
 }
 
-export function ClientAssignmentCard({ assignment, onOpen, onRepeat, onMessage }) {
-  const date = assignment.start_at ? new Date(assignment.start_at) : null;
-  const teamCount = (assignment.assignment_interpreters || []).filter((item) => ["accepted","completed"].includes(item.status)).length;
-  const meta = clientStatusMeta(assignment);
-  return <Card className="mls-client-service-card shadow-sm">
-    <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
-      <div className="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-2xl bg-[#721100] text-white"><span className="text-[10px] font-black uppercase tracking-[.12em] text-[#f6b34c]">{date ? formatDate(date, { month: "short", day: undefined, year: undefined, hour: undefined, minute: undefined, timeZoneName: undefined }) : "TBD"}</span><span className="text-2xl font-black leading-none">{date ? formatDate(date, { day: "numeric", month: undefined, year: undefined, hour: undefined, minute: undefined, timeZoneName: undefined }) : "—"}</span></div>
-      <div className="min-w-0 flex-1">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between"><div><p className="text-lg font-black text-slate-950">{assignment.service_type || "Interpreter service"}</p><p className="mt-1 text-xs leading-5 text-slate-500">{formatDate(assignment.start_at)} · {assignment.delivery_mode || "Delivery mode pending"}</p></div><Badge value={meta.key} /></div>
-        <div className="mt-3 grid gap-2 text-xs text-slate-600 sm:grid-cols-2"><p className="flex items-start gap-2"><MapPin size={14} className="mt-0.5 shrink-0 text-[#dd7d00]" /><span className="line-clamp-2">{assignmentLocation(assignment)}</span></p><p className="flex items-center gap-2"><Users size={14} className="shrink-0 text-[#dd7d00]" />{teamCount ? `${teamCount} interpreter${teamCount === 1 ? "" : "s"} assigned` : "Staffing pending"}</p></div>
-        <div className="mt-4"><ClientServiceTracker assignment={assignment} compact /></div>
-        <div className="mt-4 flex flex-wrap gap-2"><ActionLink icon={ArrowRight} primary onClick={() => onOpen?.(assignment)}>Open service</ActionLink><ActionLink icon={CopyPlus} onClick={() => onRepeat?.(assignment)}>Request again</ActionLink><ActionLink icon={MessageSquare} onClick={onMessage}>Message MLS</ActionLink></div>
-      </div>
-    </div>
-  </Card>;
-}
-
-function DetailTile({ icon: Icon, label, value, href }) {
-  const content = <><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#721100]/10 text-[#721100]"><Icon size={17} /></span><span className="min-w-0"><span className="block text-[10px] font-black uppercase tracking-[.1em] text-slate-400">{label}</span><span className="mt-1 block break-words text-sm font-bold leading-5 text-slate-800">{value || "Not provided"}</span></span>{href && <ExternalLink size={14} className="ml-auto shrink-0 text-slate-400" />}</>;
-  const classes = "flex min-w-0 items-center gap-3 rounded-2xl bg-slate-50 p-4 text-left";
-  return href ? <a href={href} target="_blank" rel="noreferrer" className={cx(classes, "transition hover:bg-white hover:shadow")}>{content}</a> : <div className={classes}>{content}</div>;
+export function ClientAssignmentCard({ assignment, onOpen, onRepeat }) {
+  const meta=clientStatusMeta(assignment);
+  return <ServiceRow assignment={assignment} status={meta.label} onOpen={onOpen}>
+    {(meta.stage===5 || meta.stage<0) && onRepeat && <ActionLink icon={CopyPlus} onClick={()=>onRepeat(assignment)}>Request again</ActionLink>}
+  </ServiceRow>;
 }
 
 function calendarDate(value) {
@@ -179,37 +164,22 @@ export function ClientAssignmentDetail({ assignment, actions }) {
   const joinHref = isVirtual && /^https?:\/\//i.test(assignment.meeting_link || "") ? assignment.meeting_link : "";
   const go = (section) => { actions.closeModal?.(); actions.go?.(section); };
 
-  const checklist = [
-    { done: Boolean(assignment.description), title: "Purpose and agenda", text: assignment.description ? "MLS has the service context." : "Add the purpose, agenda, or desired outcome in preparation materials." },
-    { done: Boolean(assignment.preparation_materials), title: "Preparation materials", text: assignment.preparation_materials ? "Preparation notes are attached to this request." : "Upload slides, names, acronyms, scripts, or specialized terminology." },
-    { done: Boolean(assignment.onsite_contact_name && assignment.onsite_contact_phone), title: "Day-of contact", text: assignment.onsite_contact_name ? `${assignment.onsite_contact_name}${assignment.onsite_contact_phone ? ` · ${assignment.onsite_contact_phone}` : " · phone needed"}` : "Add a person MLS can reach on the day of service." },
-    { done: Boolean(joinHref || (!isVirtual && location !== "Location pending")), title: isVirtual ? "Meeting access" : "Arrival location", text: isVirtual ? (joinHref ? "The meeting link is ready." : "Share the final meeting link and access instructions.") : (location !== "Location pending" ? "The service location is on file." : "Share the complete address and arrival instructions.") },
-  ];
 
-  return <div className="space-y-6">
-    <div className="overflow-hidden rounded-[1.5rem] bg-gradient-to-br from-[#721100] via-[#5b180b] to-[#24130e] p-5 text-white sm:p-7">
-      <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between"><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><span className="rounded-full bg-white/10 px-3 py-1 text-[10px] font-black uppercase tracking-[.12em] text-[#f6b34c]">{meta.label}</span>{assignment.priority && assignment.priority !== "standard" && <span className="rounded-full bg-rose-500/20 px-3 py-1 text-[10px] font-black uppercase tracking-[.12em] text-rose-100">{pretty(assignment.priority)}</span>}</div><h3 className="mt-3 break-words text-2xl font-black sm:text-3xl">{assignment.service_type || "Interpreter service"}</h3><p className="mt-2 text-sm leading-6 text-white/70">{formatDate(assignment.start_at)} · {assignment.delivery_mode || "Delivery mode pending"}</p></div><div className="flex flex-wrap gap-2"><ActionLink icon={CopyPlus} onClick={() => actions.openRepeatRequest?.(assignment)}>Request again</ActionLink><ActionLink icon={CalendarPlus} onClick={() => downloadAssignmentCalendar(assignment)}>Add to calendar</ActionLink><ActionLink icon={MessageSquare} primary onClick={() => go("communications")}>Message MLS</ActionLink></div></div>
-    </div>
-
-    <Card className="shadow-none"><ClientServiceTracker assignment={assignment} /></Card>
-
-    <Card className="shadow-none">
-      <SectionHeader title="Service Details" />
-      <div className="mt-5 grid gap-3 md:grid-cols-2"><DetailTile icon={Clock3} label="When" value={`${formatDate(assignment.start_at)}${assignment.end_at ? ` – ${formatDate(assignment.end_at, { month: undefined, day: undefined, year: undefined })}` : ""}`} /><DetailTile icon={isVirtual ? Link2 : MapPin} label={isVirtual ? "Meeting access" : "Location"} value={location} href={joinHref || mapHref} /><DetailTile icon={Phone} label="Day-of contact" value={[assignment.onsite_contact_name, assignment.onsite_contact_phone].filter(Boolean).join(" · ")} /><DetailTile icon={Users} label="Participants and team" value={`${participantSummary(assignment)} · ${team.length || "Staffing pending"}${team.length ? ` interpreter${team.length === 1 ? "" : "s"}` : ""}`} /><DetailTile icon={ShieldCheck} label="Access plan" value={[assignment.specialty, assignment.language_preferences, assignment.cdi_requested ? "CDI requested" : "", assignment.team_requested ? "Team requested" : ""].filter(Boolean).join(" · ")} /><DetailTile icon={CircleDollarSign} label="Billing reference" value={[assignment.purchase_order_number && `PO ${assignment.purchase_order_number}`, assignment.client_reference].filter(Boolean).join(" · ")} /></div>
-      {isVirtual && !["cancelled","completed"].includes(assignment.status) && <form className="mt-4 grid gap-3" onSubmit={e=>{e.preventDefault();actions.setMeetingLink(assignment.id,e.currentTarget.elements.meeting.value)}}>
+  const review=meta.label==="Quote ready" || meta.label==="Agreement ready";
+  return <div className="space-y-5">
+    <ServiceSummary assignment={assignment} status={meta.label} hint={review?null:meta.next} team={team}>
+      <div className="flex flex-wrap gap-2">
+        {review && <ActionLink icon={ArrowRight} primary onClick={()=>go("requests")}>{meta.label==="Quote ready"?"Review quote":"Review agreement"}</ActionLink>}
+        {meta.key==="invoice_sent" && <ActionLink icon={ArrowRight} primary onClick={()=>go("billing")}>View invoice</ActionLink>}
+        {meta.stage>=0 && meta.stage<5 && <ActionLink icon={CalendarPlus} onClick={()=>downloadAssignmentCalendar(assignment)}>Add to calendar</ActionLink>}
+        <ActionLink icon={MessageSquare} onClick={()=>go("communications")}>Message MLS</ActionLink>
+        <ActionLink icon={CopyPlus} onClick={()=>actions.openRepeatRequest?.(assignment)}>Request again</ActionLink>
+      </div>
+      {[3,4].includes(meta.stage) && (joinHref || mapHref) && <div className="mt-4 flex flex-wrap gap-2">{joinHref && <ActionLink icon={ExternalLink} primary href={joinHref}>Join meeting</ActionLink>}{mapHref && <ActionLink icon={MapPin} primary href={mapHref}>Open directions</ActionLink>}</div>}
+      {isVirtual && !["cancelled","completed"].includes(assignment.status) && <details open={!joinHref}><summary className="cursor-pointer py-2 font-semibold">{joinHref?"Edit meeting link":"Add meeting link"}</summary><form className="mt-4 grid gap-3" onSubmit={e=>{e.preventDefault();actions.setMeetingLink(assignment.id,e.currentTarget.elements.meeting.value)}}>
         <label>Virtual meeting link<input className="mt-2 block w-full rounded-xl border p-3" name="meeting" type="url" required pattern="https://.+" placeholder="https://" defaultValue={joinHref}/></label>
         <button type="submit" className="rounded-xl border p-3 font-bold">{joinHref?"Update":"Add"} meeting link</button>
-      </form>}
-      {(joinHref || mapHref) && <div className="mt-4 flex flex-wrap gap-2">{joinHref && <ActionLink icon={ExternalLink} primary href={joinHref}>Join meeting</ActionLink>}{mapHref && <ActionLink icon={MapPin} primary href={mapHref}>Open directions</ActionLink>}</div>}
-    </Card>
-
-    <div className="grid gap-6 xl:grid-cols-[1.2fr_.8fr]">
-      <Card className="shadow-none"><SectionHeader title="Preparation" /><div className="mt-5 space-y-3">{checklist.map((item) => <div key={item.title} className="flex items-start gap-3 rounded-2xl bg-slate-50 p-4"><span className={cx("flex h-9 w-9 shrink-0 items-center justify-center rounded-xl", item.done ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700")}>{item.done ? <Check size={17} /> : <FileUp size={17} />}</span><div><p className="text-sm font-black text-slate-900">{item.title}</p><p className="mt-1 text-xs leading-5 text-slate-500">{item.text}</p></div></div>)}</div><button type="button" onClick={() => document.querySelector("[data-assignment-document-center]")?.scrollIntoView({ behavior: "smooth" })} className="mt-5 inline-flex items-center gap-2 text-sm font-black text-[#721100]"><FileUp size={16} />Documents</button></Card>
-      <Card className="shadow-none"><SectionHeader title="Service Team" /><div className="mt-5 space-y-3">{team.map((link) => { const name = `${link.interpreters?.first_name || ""} ${link.interpreters?.last_name || ""}`.trim() || link.interpreters?.email || "MLS interpreter"; return <div key={link.id} className="flex items-center gap-3 rounded-2xl bg-slate-50 p-4"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#721100]/10 font-black text-[#721100]">{name[0]}</span><div className="min-w-0 flex-1"><p className="truncate text-sm font-black text-slate-900">{name}</p><p className="mt-1 text-xs text-slate-500">{pretty(link.role || "interpreter")}</p></div><Badge value={link.status || "assigned"} /></div>; })}{!team.length && <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center"><Users className="mx-auto text-[#721100]" size={24} /><p className="mt-3 font-black text-slate-900">Staffing pending</p></div>}</div></Card>
-    </div>
-
-    <Card className="shadow-none"><SectionHeader title="Request Details" /><div className="mt-5 grid gap-4 lg:grid-cols-2"><div className="rounded-2xl bg-slate-50 p-4"><p className="text-xs font-black uppercase tracking-[.1em] text-slate-400">Service context</p><p className="mt-2 whitespace-pre-wrap text-sm leading-7 text-slate-700">{assignment.description || "No service context added."}</p></div><div className="rounded-2xl bg-slate-50 p-4"><p className="text-xs font-black uppercase tracking-[.1em] text-slate-400">Preparation notes</p><p className="mt-2 whitespace-pre-wrap text-sm leading-7 text-slate-700">{assignment.preparation_materials || "No preparation notes added."}</p></div></div></Card>
-
-    <Card className="border-[#dd7d00]/20 bg-[#fffaf2] shadow-none"><div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"><div className="flex items-center gap-3"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#dd7d00]/15 text-[#9a5700]"><Headphones size={20} /></span><p className="font-black text-slate-950">Service support</p></div><button type="button" onClick={() => go("communications")} className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-2xl bg-[#721100] px-4 py-3 text-sm font-black text-white"><MessageSquare size={16} />Message MLS</button></div></Card>
+      </form></details>}
+    </ServiceSummary>
   </div>;
 }
