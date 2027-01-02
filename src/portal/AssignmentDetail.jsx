@@ -1,3 +1,4 @@
+import {authorizationIssue} from "./servicePolicy.js";
 import { useRef } from "react";
 import { cityState } from "../lib/profileTerms.js";
 import AssignmentAdminControls from "./AssignmentAdminControls";
@@ -8,8 +9,8 @@ export function AssignmentDetail(props) {
   const staffing=useRef(null);
   return (
     <div className="space-y-6">
-      {props.role === "admin" && <AssignmentAdminControls assignment={props.assignment} clients={props.clients || []} actions={props.actions} />}
-      {props.role === "admin" && (props.matchingUnavailable || props.matches) &&
+      <CoreAssignmentDetail staffing={staffing} {...props} />
+      {props.role === "admin" && !authorizationIssue(props.assignment) && (props.matchingUnavailable || props.matches) &&
         <section className="match-list" aria-label="Top Interpreter Matches">
           <h2>Top Interpreter Matches</h2>
           {props.matchingUnavailable ? <p>Matching is unavailable. Sync to retry.</p> : props.matches.length ?
@@ -26,8 +27,8 @@ export function AssignmentDetail(props) {
             })}</ol> : <p>No eligible matches. Check the schedule, open slots, and roster requirements.</p>}
           {props.matches?.length>0 && <p>Confirm availability and qualifications before staffing. Recommendations appear when the opportunity is open.</p>}
         </section>}
-      <CoreAssignmentDetail staffing={staffing} {...props} />
-      {!(props.role==="interpreter" && props.assignment?.assignment_interpreters?.[0]?.status==="invited") && <div data-assignment-document-center><AssignmentDocumentCenter assignment={props.assignment} role={props.role} /></div>}
+      {!(props.role==="interpreter" && props.assignment?.assignment_interpreters?.[0]?.status==="invited") && <details data-assignment-document-center><summary className="cursor-pointer py-3 font-semibold">Assignment files</summary><AssignmentDocumentCenter assignment={props.assignment} role={props.role} /></details>}
+      {props.role === "admin" && <details><summary className="cursor-pointer py-3 font-semibold">Manage assignment</summary><AssignmentAdminControls assignment={props.assignment} clients={props.clients || []} actions={props.actions} /></details>}
     </div>
   );
 }

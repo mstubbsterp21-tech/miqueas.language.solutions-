@@ -1,5 +1,6 @@
+import { TaskSwitch } from "../ServiceFlow";
 import {canLogTime,paymentPending} from "../servicePolicy.js";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useSession } from "@clerk/clerk-react";
 import { AlertCircle, Ban, CalendarDays, Check, CheckCircle2, CircleDollarSign, ClipboardCheck, Clock3, List, MapPin, Pencil, ShieldCheck, WalletCards, X } from "lucide-react";
 import { Badge, Card, EmptyState, Field, Hero, INPUT, Metric, SectionHeader, cx, formatDate, formatMoney } from "../ui";
@@ -88,7 +89,7 @@ function Home({ workspace, operations, app, v2, actions }) {
     <div className="space-y-6">
       <Hero title={`${profile.first_name || "Interpreter"}, keep your MLS work assignment-ready.`} actions={<ActionButton tone="gold" onClick={() => actions.go("work")}>Open work</ActionButton>} />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"><Metric icon={CalendarDays} name="Upcoming" value={upcoming.length} note="Scheduled assignments" /><Metric icon={ClipboardCheck} name="Opportunities" value={(operations?.opportunities || []).length} note="Open for bidding" color="#dd7d00" /><Metric icon={CircleDollarSign} name="Payments" value={unpaid.length} note="Ready, scheduled, or processing" color="#15803d" /><Metric icon={ShieldCheck} name="Expiring" value={expiring.length} note="Credentials within 60 days" color="#c2410c" /></div>
-      <Card><SectionHeader title="Upcoming Assignments" /><div className="mt-5 grid gap-4 xl:grid-cols-2">{upcoming.slice(0, 6).map((item) => <InterpreterWorkCard key={item.id} assignment={item} records={recordsForAssignment(v2, item.id)} now={now} onOpen={actions.openAssignment} onTimePay={() => actions.go("payments")} />)}{!upcoming.length && <EmptyState icon={CalendarDays} title="No Upcoming Assignments" />}</div></Card>
+      <Card><SectionHeader title="Upcoming Assignments" /><div className="mt-5 grid gap-4 xl:grid-cols-2">{upcoming.slice(0, 6).map((item) => <InterpreterWorkCard key={item.id} assignment={item} records={recordsForAssignment(v2, item.id)} now={now} onOpen={actions.openAssignment} onTimePay={(service,task) => {sessionStorage.setItem("mls:payTask",task);sessionStorage.setItem("mls:payTarget",service.id);actions.go("payments")}} />)}{!upcoming.length && <EmptyState icon={CalendarDays} title="No Upcoming Assignments" />}</div></Card>
     </div>
   );
 }
@@ -120,6 +121,7 @@ function Work({ operations, app, v2, actions }) {
   return (
     <div className="space-y-6">
       <Hero title="Work" actions={<ActionButton tone="soft" onClick={() => actions.go("schedule")}>Availability</ActionButton>} />
+      <Card><SectionHeader title="My assignments" action={viewToggle(view, setView)} /><div className="mt-5">{view === "list" ? <div className="grid gap-4 xl:grid-cols-2">{assignments.map((item) => <InterpreterWorkCard key={item.id} assignment={item} records={recordsForAssignment(v2, item.id)} now={now} onOpen={actions.openAssignment} onTimePay={(service,task) => {sessionStorage.setItem("mls:payTask",task);sessionStorage.setItem("mls:payTarget",service.id);actions.go("payments")}} />)}{!assignments.length && <EmptyState icon={CalendarDays} title="No Assigned Work" />}</div> : <AssignmentCalendar assignments={assignments} onOpen={actions.openAssignment} />}</div></Card>
       {recommended.length>0 && <section className="match-list">
         <h2>Recommended Assignments</h2>
         <ul>{recommended.map(({id,assignments:item,recommendation})=><li key={id}>
@@ -128,7 +130,6 @@ function Work({ operations, app, v2, actions }) {
         </li>)}</ul>
       </section>}
       <Card><SectionHeader title={recommended.length && opportunityView==="list" ? "Other Opportunities" : "Opportunities"} action={viewToggle(opportunityView, setOpportunityView)} /><div className="mt-5">{opportunityView === "list" ? <div className="grid gap-4 lg:grid-cols-2">{opportunities.filter(o=>!o.recommendation).map((opportunity) => { const item = opportunity.assignments || {}; return <button type="button" key={opportunity.id} onClick={() => actions.submitBid(opportunity)} className="group min-w-0 overflow-hidden rounded-[1.5rem] border border-slate-200 bg-white text-left shadow-sm transition hover:-translate-y-0.5 hover:border-[#dd7d00]/50 hover:shadow-lg"><div className="bg-gradient-to-br from-[#721100] to-[#24130e] p-4 text-white"><div className="flex min-w-0 items-start justify-between gap-3"><div className="min-w-0"><p className="mt-1 break-words text-lg font-black">{item.service_type || "Interpreter opportunity"}</p><p className="mt-2 break-words text-xs leading-5 text-white/70">{formatDate(item.start_at)} · {item.delivery_mode || "Delivery pending"}</p></div><Badge value={opportunity.status} className="border-white/20 bg-white/10 text-white" /></div></div><div className="grid gap-2 p-4 text-xs text-slate-600 sm:grid-cols-2"><p><b>Area:</b> {item.delivery_mode === "VRI" ? "Remote" : [item.city, item.state].filter(Boolean).join(", ") || "Shared after assignment"}</p><p><b>Setting:</b> {item.specialty || item.setting || "General"}</p><p><b>Participants:</b> {item.deaf_participants || 0} Deaf · {item.hearing_participants || 0} hearing</p><p><b>Team:</b> {item.team_requested ? "Team requested" : "Solo assignment"}{item.cdi_requested ? " · CDI" : ""}</p><p className="sm:col-span-2"><b>Language/access:</b> {item.language_preferences || item.communication_preferences || "Not specified"}</p><p className="inline-flex items-center gap-1 font-black text-[#721100] sm:col-span-2">Express interest <ClipboardCheck size={13} /></p></div></button>; })}{opportunities.length===recommended.length && <EmptyState icon={ClipboardCheck} title={recommended.length ? "No Other Opportunities" : "No Opportunities"} />}</div> : <AssignmentCalendar assignments={opportunityAssignments} onOpen={(item) => actions.submitBid(item.opportunity)} />}</div></Card>
-      <Card><SectionHeader title="Assigned Services" action={viewToggle(view, setView)} /><div className="mt-5">{view === "list" ? <div className="grid gap-4 xl:grid-cols-2">{assignments.map((item) => <InterpreterWorkCard key={item.id} assignment={item} records={recordsForAssignment(v2, item.id)} now={now} onOpen={actions.openAssignment} onTimePay={() => actions.go("payments")} />)}{!assignments.length && <EmptyState icon={CalendarDays} title="No Assigned Work" />}</div> : <AssignmentCalendar assignments={assignments} onOpen={actions.openAssignment} />}</div></Card>
     </div>
   );
 }
@@ -141,9 +142,9 @@ function Payments({ app, v2, actions, saving }) {
   const assignments = useMemo(() => app?.assignments || [], [app?.assignments]);
   const timeZone = getPortalTimeZone();
   const zone = timeZoneAbbreviation(timeZone);
-  const [time, setTime] = useState(emptyTime);
+
   const [expense, setExpense] = useState(emptyExpense);
-  const [invoice, setInvoice] = useState(emptyInvoice);
+
   const [pendingPaymentForm, setPendingPaymentForm] = useState("");
   const [paymentFormError, setPaymentFormError] = useState("");
   const [documentAssignmentId, setDocumentAssignmentId] = useState("");
@@ -158,11 +159,19 @@ function Payments({ app, v2, actions, saving }) {
   const payments = v2?.payments || [];
   const contractorInvoices = v2?.contractorInvoices || [];
   const completedNeedingTime = assignments.filter((assignment) => canLogTime(assignment,assignment.assignment_interpreters?.[0],now) && !timeEntries.some((entry) => (entry.assignment_id || entry.assignments?.id) === assignment.id));
-  const awaitingReview = timeEntries.filter((item) => ["submitted", "under_review"].includes(item.status)).length + expenses.filter((item) => ["submitted", "under_review"].includes(item.status)).length;
   const scheduledPayments = payments.filter(paymentPending);
   const paidTotal = payments.filter((item) => item.contractor_payment_status === "paid").reduce((sum, item) => sum + Number(item.contractor_payment_amount || 0), 0);
+  const [task,setTask]=useState(()=>sessionStorage.getItem("mls:payTask")||"time");
+  const [target]=useState(()=>sessionStorage.getItem("mls:payTarget"));
+  const [time,setTime]=useState(()=>task==="time" && timeAssignmentOptions.some(o=>o.value===target)?{...emptyTime,assignmentId:target}:emptyTime);
+  const [invoice,setInvoice]=useState(()=>task==="invoices" && invoiceOptions.some(o=>o.value===target)?{...emptyInvoice,assignmentId:target}:emptyInvoice);
+  useEffect(()=>{
+    sessionStorage.removeItem("mls:payTarget");
+    sessionStorage.removeItem("mls:payTask");
+  },[]);
   function startTimeEntry(assignment) {
     setTime((current) => ({ ...current, assignmentId: assignment.id }));
+    setTask("time");
     window.requestAnimationFrame(() => document.getElementById("interpreter-time-entry")?.scrollIntoView({ behavior: "smooth", block: "center" }));
   }
   const validActuals=timeAssignmentOptions.some(o=>o.value===time.assignmentId) && time.actualStartAt && time.actualEndAt &&
@@ -219,12 +228,20 @@ function Payments({ app, v2, actions, saving }) {
     <div className="space-y-6">
       <Hero title="Time, Expenses & Pay" />
       {paymentFormError && <div role="alert" className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm font-bold text-rose-800">{paymentFormError} Your form entries have been kept.</div>}
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"><Metric icon={AlertCircle} name="Time needed" value={completedNeedingTime.length} note="Completed services without actuals" color="#be123c" /><Metric icon={Clock3} name="Under review" value={awaitingReview} note="Time and expense submissions" color="#1d4ed8" /><Metric icon={WalletCards} name="Payment pipeline" value={scheduledPayments.length} note={scheduledPayments.length ? formatMoney(scheduledPayments.reduce((sum, item) => sum + Number(item.contractor_payment_amount || 0), 0)) : "No payment pending"} color="#c2410c" /><Metric icon={CheckCircle2} name="Paid history" value={formatMoney(paidTotal)} note="Recorded contractor payments" color="#15803d" /></div>
+      <TaskSwitch label="Payment task" value={task} onChange={setTask} items={[
+        ["time","Time"],["expenses","Expenses"],["invoices","Invoice MLS"],["history","Payments"],["files","Files"]
+      ]}/>
+<div className="space-y-5" hidden={task!=="time"}>
       {completedNeedingTime.length > 0 && <Card><SectionHeader title="Time Needed" /><div className="mt-5 grid gap-3 md:grid-cols-2">{completedNeedingTime.map((assignment) => <button key={assignment.id} type="button" onClick={() => startTimeEntry(assignment)} className="flex items-center gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-left"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-rose-100 text-rose-700"><Clock3 size={17} /></span><span className="min-w-0 flex-1"><span className="block font-black text-slate-900">{assignment.service_type}</span><span className="mt-1 block text-xs text-slate-500">{formatDate(assignment.start_at)} · Add actual time</span></span></button>)}</div></Card>}
-      <div className="grid gap-5 xl:grid-cols-2">
         <div id="interpreter-time-entry"><Card><SectionHeader title="Actual Time" text={timeZoneLabel(timeZone)+" · Confirmed services appear after they end."} /><form onSubmit={submitTime} className="mt-6 grid gap-4"><Field name="Assignment" required><SelectField value={time.assignmentId} onChange={(event) => setTime({ ...time, assignmentId: event.target.value })} options={timeAssignmentOptions} /></Field><div className="grid gap-3 sm:grid-cols-2"><Field name={`Actual start · ${zone}`} required><input className={INPUT} type="datetime-local" value={time.actualStartAt} onChange={(event) => setTime({ ...time, actualStartAt: event.target.value })} /></Field><Field name={`Actual end · ${zone}`} required><input className={INPUT} type="datetime-local" value={time.actualEndAt} onChange={(event) => setTime({ ...time, actualEndAt: event.target.value })} /></Field></div><Field name="Break Minutes"><input className={INPUT} type="number" min="0" value={time.breakMinutes} onChange={(event) => setTime({ ...time, breakMinutes: event.target.value })} /></Field><Field name="Notes"><textarea className={INPUT} rows={3} value={time.notes} onChange={(event) => setTime({ ...time, notes: event.target.value })} /></Field><ActionButton type="submit" disabled={saving || Boolean(pendingPaymentForm) || !time.assignmentId || lockedTimeAssignments.has(time.assignmentId) || !time.actualStartAt || !validActuals}>{pendingPaymentForm === "time" ? "Submitting…" : "Submit time"}</ActionButton></form></Card></div>
+        <Card><SectionHeader title="Time Entries" /><div className="mt-5 space-y-3">{timeEntries.map((item) => <div key={item.id} className="rounded-2xl bg-slate-50 p-4"><div className="flex justify-between gap-3"><div><p className="font-black">{item.assignments?.service_type}</p><p className="mt-1 text-xs text-slate-500">{item.billable_hours} hours · {formatDate(item.actual_start_at)}</p>{item.review_notes && <p className="mt-2 text-xs leading-5 text-slate-600"><b>MLS note:</b> {item.review_notes}</p>}</div><Badge value={item.status} /></div></div>)}{!timeEntries.length && <EmptyState icon={Clock3} title="No Time Entries" />}</div></Card>
+
+</div>
+<div className="space-y-5" hidden={task!=="expenses"}>
         <Card><SectionHeader title="Expense" text="Receipt required · 15 MB maximum" /><form onSubmit={submitExpense} className="mt-6 grid gap-4"><Field name="Assignment" required><SelectField value={expense.assignmentId} onChange={(event) => setExpense({ ...expense, assignmentId: event.target.value })} options={eligible} /></Field><div className="grid gap-3 sm:grid-cols-2"><Field name="Expense Type"><SelectField value={expense.expenseType} onChange={(event) => setExpense({ ...expense, expenseType: event.target.value })} options={["mileage", "parking", "toll", "airfare", "lodging", "per_diem", "rideshare", "supplies", "other"]} /></Field><Field name="Amount" required><input className={INPUT} type="number" min="0" step="0.01" value={expense.amount} onChange={(event) => setExpense({ ...expense, amount: event.target.value })} /></Field></div>{expense.expenseType === "mileage" && <Field name="Miles"><input className={INPUT} type="number" step="0.1" value={expense.mileage} onChange={(event) => setExpense({ ...expense, mileage: event.target.value })} /></Field>}<Field name="Receipt" required><input className={INPUT} type="file" required accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.png,.jpg,.jpeg" onChange={(event) => setExpense({ ...expense, receipt: event.target.files?.[0] || null })} /></Field><Field name="Description"><textarea className={INPUT} rows={3} value={expense.description} onChange={(event) => setExpense({ ...expense, description: event.target.value })} /></Field><ActionButton type="submit" disabled={saving || Boolean(pendingPaymentForm) || !expense.assignmentId || !expense.amount || !expense.receipt}>{pendingPaymentForm === "expense" ? "Uploading…" : "Submit expense"}</ActionButton></form></Card>
-      </div>
+
+</div>
+<div className="space-y-5" hidden={task!=="invoices"}>
       <Card>
         <SectionHeader title="Invoice MLS" text="Submit your invoice after MLS approves your actual time." />
         <form onSubmit={submitInvoice} className="mt-6 grid gap-4 md:grid-cols-2">
@@ -237,12 +254,17 @@ function Payments({ app, v2, actions, saving }) {
           <div className="md:col-span-2"><ActionButton type="submit" disabled={saving || Boolean(pendingPaymentForm) || !invoice.assignmentId || !invoice.invoiceNumber || !invoice.amount || !invoice.file}>{pendingPaymentForm === "invoice" ? "Uploading…" : "Submit invoice"}</ActionButton></div>
         </form>
       </Card>
-      <div className="grid gap-5 xl:grid-cols-2">
-        <Card><SectionHeader title="Time Entries" /><div className="mt-5 space-y-3">{timeEntries.map((item) => <div key={item.id} className="rounded-2xl bg-slate-50 p-4"><div className="flex justify-between gap-3"><div><p className="font-black">{item.assignments?.service_type}</p><p className="mt-1 text-xs text-slate-500">{item.billable_hours} hours · {formatDate(item.actual_start_at)}</p>{item.review_notes && <p className="mt-2 text-xs leading-5 text-slate-600"><b>MLS note:</b> {item.review_notes}</p>}</div><Badge value={item.status} /></div></div>)}{!timeEntries.length && <EmptyState icon={Clock3} title="No Time Entries" />}</div></Card>
-        <Card><SectionHeader title="Invoices & Payments" /><div className="mt-5 space-y-3">{contractorInvoices.map((item) => <div key={item.id} className="rounded-2xl bg-slate-50 p-4"><div className="flex justify-between gap-3"><div><p className="font-black">{item.invoice_number} · {item.assignments?.service_type}</p><p className="mt-1 text-xs text-slate-500">{formatMoney(item.amount)} · Submitted {formatDate(item.submitted_at)}</p>{item.admin_notes && <p className="mt-2 text-xs leading-5 text-slate-600"><b>MLS note:</b> {item.admin_notes}</p>}{item.payment_reference && <p className="mt-2 text-xs text-slate-600">Payment reference: {item.payment_reference}</p>}<button type="button" onClick={() => actions.openContractorInvoice(item.id)} className="mt-2 text-xs font-black text-[#721100] hover:underline">Open invoice</button></div><Badge value={item.status} /></div></div>)}{!contractorInvoices.length && <EmptyState icon={CircleDollarSign} title="No Invoices Submitted" />}</div></Card>
-      </div>
+
+</div>
+<div className="space-y-5" hidden={task!=="history"}>
+<p>{formatMoney(paidTotal)} paid · {scheduledPayments.length} pending</p>        <Card><SectionHeader title="Invoices & Payments" /><div className="mt-5 space-y-3">{contractorInvoices.map((item) => <div key={item.id} className="rounded-2xl bg-slate-50 p-4"><div className="flex justify-between gap-3"><div><p className="font-black">{item.invoice_number} · {item.assignments?.service_type}</p><p className="mt-1 text-xs text-slate-500">{formatMoney(item.amount)} · Submitted {formatDate(item.submitted_at)}</p>{item.admin_notes && <p className="mt-2 text-xs leading-5 text-slate-600"><b>MLS note:</b> {item.admin_notes}</p>}{item.payment_reference && <p className="mt-2 text-xs text-slate-600">Payment reference: {item.payment_reference}</p>}<button type="button" onClick={() => actions.openContractorInvoice(item.id)} className="mt-2 text-xs font-black text-[#721100] hover:underline">Open invoice</button></div><Badge value={item.status} /></div></div>)}{!contractorInvoices.length && <EmptyState icon={CircleDollarSign} title="No Invoices Submitted" />}</div></Card>
+
+</div>
+<div className="space-y-5" hidden={task!=="files"}>
       <Card><SectionHeader title="Documents" /><div className="mt-5"><Field name="Assignment"><SelectField value={documentAssignmentId} onChange={(event) => setDocumentAssignmentId(event.target.value)} options={assignmentOptions} /></Field></div></Card>
       {documentAssignment && <AssignmentDocumentCenter assignment={documentAssignment} role="interpreter" />}
+
+</div>
     </div>
   );
 }

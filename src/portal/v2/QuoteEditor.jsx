@@ -200,19 +200,20 @@ export default function QuoteEditor({
                   max: 100,
                   required: true,
                 })}
+              {field("expires", "Expires · " + timeZone, "datetime-local")}
+            </div>
+            <details key={id} open={Boolean(Number(q.travel)||Number(q.prep)||Number(q.deposit))}>
+              <summary className="cursor-pointer py-3 font-semibold">Travel, preparation and deposit</summary>
+              <div className="grid gap-4 sm:grid-cols-3">
               {field("travel", "Travel incl. mileage ($)")}
               {field("prep", "Preparation ($)")}
               {field("deposit", "Deposit ($)", "number", {
                 max: estimate?.total,
               })}
-              {field("expires", "Expires · " + timeZone, "datetime-local")}
-            </div>
-            <p className="text-sm">
-              Review holidays, overlapping periods and emergencies. One day or
-              time premium applies to all billable hours. Notice defaults to
-              request creation. Enter travel using the applicable IRS mileage
-              rate.
-            </p>
+              </div>
+              <p className="mt-2 text-sm">Use the applicable IRS mileage rate for travel.</p>
+            </details>
+            <p className="text-sm">Check holidays and emergencies. One time premium applies across all hours. Notice starts at request creation.</p>
             {q.modality === "remote" && q.duration <= 1 && (
               <label>
                 <input
@@ -227,11 +228,11 @@ export default function QuoteEditor({
               {estimate ? (
                 <>
                   {estimate.items.map((i) => (
-                    <p key={i.description}>
-                      {i.description} · {formatMoney(i.amount)}
+                    <p className="flex flex-wrap justify-between gap-2 text-sm" key={i.description}>
+                      <span>{i.description}</span><span>{formatMoney(i.amount)}</span>
                     </p>
                   ))}
-                  <strong>Total {formatMoney(estimate.total)}</strong>
+                  <strong className="block border-t pt-3 text-lg">Total {formatMoney(estimate.total)}</strong>
                 </>
               ) : (
                 "Check the schedule, rate, staffing and fees."
@@ -252,7 +253,7 @@ export default function QuoteEditor({
           <p>{options.find((x) => x.value === d.assignment_id)?.label}</p>
           {d.quote_items?.map((i) => (
             <p key={i.id}>
-              {i.description} · {formatMoney(i.amount)}
+              <span>{i.description}</span><span>{formatMoney(i.amount)}</span>
             </p>
           ))}
           <p>
