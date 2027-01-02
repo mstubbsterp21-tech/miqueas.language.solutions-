@@ -149,6 +149,8 @@ export async function createRequestAssignment(db, user, payload = {}) {
   const result = await db.from("assignments").insert({
     ...assignment,
     client_id: client.id,
+    required_interpreter_count:assignment.team_requested || assignment.cdi_requested ? 2 : 1,
+    required_cdi_count:assignment.cdi_requested ? 1 : 0,
     requested_by_clerk_user_id: user.id,
     request_source: user.isAdmin ? "admin_portal" : "client_portal",
     request_form_version: Number(assignment.request_form_version || 1),

@@ -130,7 +130,7 @@ export function portalAssignmentFromRequest(request, source = "client_portal") {
     specialty: request.setting === "Other" && request.settingOther
       ? `Other: ${request.settingOther}`
       : request.setting,
-    team_requested: request.exceedsTwoHours === "Yes",
+    team_requested: request.exceedsTwoHours === "Yes" || request.teamInterpreterArranged==="Yes",
     cdi_requested: request.cdiOrAdditionalSupportNeeded === "Yes",
     onsite_contact_name: request.fullName,
     onsite_contact_phone: request.phoneNumber,
@@ -147,7 +147,7 @@ export default function PortalInterpreterRequestForm({
   source = "client_portal",
   onSubmit,
   existingClient = Boolean(client?.id),
-  initialValues: suppliedInitialValues, savedDraft, saveDraft, onDirty,
+  initialValues: suppliedInitialValues, draftNotice, savedDraft, saveDraft, onDirty,
   submitLabel = "Submit Request",
 }) {
   const initialValues = suppliedInitialValues || initialValuesFromClient(client || {});
@@ -173,6 +173,6 @@ export default function PortalInterpreterRequestForm({
   };
 
   return <div onChangeCapture={()=>onDirty?.(true)}>{existingClient
-    ? <ExistingClientInterpreterRequestForm {...props} savedDraft={savedDraft} saveDraft={saveDraft} />
+    ? <ExistingClientInterpreterRequestForm {...props} draftNotice={draftNotice} savedDraft={savedDraft} saveDraft={saveDraft} />
     : <InterpreterRequestFormShared {...props} publicUx portalUx />}</div>;
 }

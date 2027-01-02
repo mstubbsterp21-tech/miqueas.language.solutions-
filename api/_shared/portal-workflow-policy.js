@@ -1,10 +1,10 @@
 // Role gates complement ownership checks in individual operations.
 const interpreterActions = new Set([
-  "interpreterSubmitTime", "interpreterSubmitExpense", "interpreterSubmitInvoice",
+  "interpreterRespondOffer", "interpreterSubmitTime", "interpreterSubmitExpense", "interpreterSubmitInvoice",
   "interpreterSaveAvailability", "interpreterSaveWeeklyAvailability", "interpreterDeleteAvailability",
   "openContractorInvoice", "saveInterpreterProfileDetails", "interpreterNetworkPrefill",
 ]);
-const clientActions = new Set(["clientRespondQuote", "createRequestAssignment", "adminSyncAssignmentWorkspaceRecord"]);
+const clientActions = new Set(["clientRequestDraft","clientSetMeetingLink", "clientRespondQuote", "createRequestAssignment", "adminSyncAssignmentWorkspaceRecord"]);
 const profileActions = new Set(["saveProfileCustomization", "createProfileMediaUploadUrl", "recordProfileMediaUpload", "removeProfileMedia"]);
 
 export function portalRoleMismatch(user, action, body = {}) {

@@ -1,3 +1,4 @@
+import {canLogTime} from "../../src/portal/servicePolicy.js";
 import { audit, hoursBetween, interpreterFor, notify } from "./ops-v2-core.js";
 
 export async function interpreterSubmitTime(db, user, payload) {
@@ -12,6 +13,8 @@ export async function interpreterSubmitTime(db, user, payload) {
     .maybeSingle();
   if (link.error) throw link.error;
   if (!link.data || ["cancelled", "declined"].includes(link.data.status)) return { status: 403, payload: { error: "You are not assigned to that assignment." } };
+  if(!canLogTime(link.data.assignments,link.data)||Date.parse(payload.actualEndAt)>Date.now())
+    return {status:409,payload:{error:"Enter actual hours after the confirmed service has ended."}};
   const existing = await db.from("time_entries").select("id,status").eq("assignment_id", payload.assignmentId).eq("interpreter_id", interpreter.id).maybeSingle();
   if (existing.error) throw existing.error;
   if (existing.data && ["approved", "client_verified", "paid"].includes(existing.data.status)) return { status: 409, payload: { error: "This time entry is already approved or paid. Contact MLS if it needs correction." } };
@@ -73,7 +76,7 @@ export async function adminReviewTime(db, user, payload) {
     reviewed_by: user.id,
     reviewed_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
-  }).eq("id", payload.timeEntryId)
+  }).eq("id", payload.timeEntryId).in("status",["submitted","under_review"])
     .select("*, interpreters(clerk_user_id)")
     .single();
   if (result.error) throw result.error;

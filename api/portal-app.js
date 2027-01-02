@@ -1,3 +1,6 @@
+import {guardStaffing,reconcileTeam} from "./_shared/service-flow.js";
+import {adminAssignInterpreterWithNotifications} from "./_shared/ops-v2-assignment-team.js";
+import {guardStatus} from "./_shared/service-flow.js";
 import { createClient } from "@supabase/supabase-js";
 import { signedInUser } from "./_shared/ops-v2-core.js";
 import publicSitemap from "./_shared/portal-sitemap.js";
@@ -256,8 +259,10 @@ async function loadAssignments(db, user) {
     .eq("interpreter_id", interpreter.id)
     .order("assigned_at", { ascending: false });
   if (links.error) throw links.error;
-  return (links.data || []).map((link) => ({
-    ...(link.assignments || {}),
+  return (links.data || []).filter(link=>!["declined","cancelled"].includes(link.status)).map((link) => ({
+    ...(link.status==="invited"
+       ? Object.fromEntries(["id","service_type","specialty","delivery_mode","language_preferences","start_at","end_at","timezone","city","state","status","lifecycle_status","quote_status","agreement_status"].map(k=>[k,link.assignments?.[k]]))
+       : link.assignments || {}),
     assignment_interpreters: [{ ...Object.fromEntries(INTERPRETER_OWN_STAFFING_FIELDS.map((field) => [field, link[field]])), interpreters: { id: interpreter.id, first_name: interpreter.first_name, last_name: interpreter.last_name, email: interpreter.email, credentials: interpreter.credentials, modalities: interpreter.modalities, city: interpreter.city, state: interpreter.state } }],
   }));
 }
@@ -483,32 +488,7 @@ async function adminAssignInterpreter(db, user, payload) {
   if (!user.isAdmin) return { status: 403, payload: { error: "Admin access required." } };
   if (!payload.assignmentId || !payload.interpreterId) return { status: 400, payload: { error: "Assignment and interpreter are required." } };
 
-  const interpreterResult = await db.from("interpreters").select("*").eq("id", payload.interpreterId).maybeSingle();
-  if (interpreterResult.error) throw interpreterResult.error;
-  if (!interpreterResult.data) return { status: 404, payload: { error: "Interpreter not found." } };
-
-  const link = await db.from("assignment_interpreters").upsert({
-    assignment_id: payload.assignmentId,
-    interpreter_id: payload.interpreterId,
-    role: payload.role || "interpreter",
-    status: payload.status || "assigned",
-    agreed_rate: payload.agreedRate || null,
-    notes: payload.notes || null,
-    accepted_at: payload.status === "accepted" ? new Date().toISOString() : null,
-    updated_at: new Date().toISOString(),
-  }, { onConflict: "assignment_id,interpreter_id" }).select().single();
-  if (link.error) throw link.error;
-
-  await createNotification(db, interpreterResult.data.clerk_user_id, {
-    category: "assignment",
-    title: "You were assigned to an MLS assignment",
-    body: "Open your schedule to review the assignment details.",
-    section: "schedule",
-    relatedType: "assignment",
-    relatedId: payload.assignmentId,
-  });
-
-  return { status: 200, payload: { assignmentInterpreter: link.data } };
+  return adminAssignInterpreterWithNotifications(db,user,payload);
 }
 
 async function adminRemoveInterpreter(db, user, payload) {
@@ -522,6 +502,8 @@ async function adminUpdateAssignment(db, user, payload) {
   if (!user.isAdmin) return { status: 403, payload: { error: "Admin access required." } };
   if (!payload.assignmentId) return { status: 400, payload: { error: "Assignment is required." } };
 
+  const blocked=await guardStatus(db,payload.assignmentId,payload.status);
+  if(blocked)return blocked;
   const updates = { updated_at: new Date().toISOString() };
   if (payload.status) {
     if (!assignmentStatuses.has(payload.status)) return { status: 400, payload: { error: "Invalid assignment status." } };
@@ -576,7 +558,9 @@ async function adminAcceptBid(db, user, payload) {
   const interpreterId = bid.data.interpreter_id;
   if (!assignmentId || !interpreterId) return { status: 400, payload: { error: "Bid is missing assignment details." } };
 
-  const [bidUpdate, linkUpdate, assignmentUpdate] = await Promise.all([
+  const blocked=await guardStaffing(db,assignmentId,bid.data.bid_rate??0);
+  if(blocked)return blocked;
+  const [bidUpdate, linkUpdate] = await Promise.all([
     db.from("assignment_bids").update({ status: "accepted", updated_at: new Date().toISOString() }).eq("id", payload.bidId).select().single(),
     db.from("assignment_interpreters").upsert({
       assignment_id: assignmentId,
@@ -587,10 +571,11 @@ async function adminAcceptBid(db, user, payload) {
       accepted_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
     }, { onConflict: "assignment_id,interpreter_id" }).select().single(),
-    db.from("assignments").update({ status: "confirmed", confirmed_at: new Date().toISOString(), updated_at: new Date().toISOString() }).eq("id", assignmentId).select().single(),
   ]);
-  for (const result of [bidUpdate, linkUpdate, assignmentUpdate]) if (result.error) throw result.error;
-
+  for(const result of [bidUpdate,linkUpdate])if(result.error)throw result.error;
+  await reconcileTeam(db,assignmentId);
+  const assignmentUpdate=await db.from("assignments").select("*").eq("id",assignmentId).single();
+  if(assignmentUpdate.error)throw assignmentUpdate.error;
   await Promise.all([
     createNotification(db, bid.data.interpreters?.clerk_user_id, {
       category: "assignment",
@@ -602,8 +587,8 @@ async function adminAcceptBid(db, user, payload) {
     }),
     createNotification(db, bid.data.assignment_opportunities?.assignments?.clients?.clerk_user_id, {
       category: "assignment",
-      title: "Interpreter confirmed",
-      body: "MLS has confirmed staffing for your assignment.",
+      title: "Staffing update",
+      body: "An interpreter bid was accepted. Review the current service status in Requests.",
       section: "assignments",
       relatedType: "assignment",
       relatedId: assignmentId,

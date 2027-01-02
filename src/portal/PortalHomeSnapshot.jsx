@@ -1,3 +1,4 @@
+import {canLogTime,paymentPending} from "./servicePolicy.js";
 import {
   ArrowRight,
   Bell,
@@ -198,14 +199,14 @@ function InterpreterHome({ workspace, operations, app, v2, actions, identityName
   const assignments = app?.assignments || [];
   const upcoming = assignments.filter((item) => new Date(item.start_at).getTime() >= SNAPSHOT_NOW && !["cancelled", "closed"].includes(item.lifecycle_status)).sort((a, b) => new Date(a.start_at) - new Date(b.start_at));
   const opportunities = (operations?.opportunities || []).filter(item=>item.recommendation);
-  const payments = (v2?.payments || []).filter((item) => !["paid", "void"].includes(item.contractor_payment_status));
+  const payments = (v2?.payments || []).filter((item) => paymentPending(item));
   const expiring = (v2?.credentials || []).filter((item) => item.expires_on && new Date(item.expires_on).getTime() <= SNAPSHOT_NOW + 60 * 864e5);
   const docs = (workspace.interpreter?.documentRequests || []).filter((item) => ["requested", "viewed", "overdue"].includes(item.status));
   const uploadedDocumentTypes = new Set((workspace.interpreter?.documents || []).filter(isSubmittedDocument).map((item) => item.document_type));
   const requiredDocumentTypes = INTERPRETER_REQUIRED_DOCUMENTS.map(([type]) => type);
   const missingRequiredDocuments = requiredDocumentTypes.filter((type) => !uploadedDocumentTypes.has(type) && !docs.some(doc=>doc.document_type===type));
   const timeEntries = v2?.timeEntries || [];
-  const completedNeedingTime = assignments.filter((assignment) => assignment.end_at && new Date(assignment.end_at).getTime() < SNAPSHOT_NOW && !timeEntries.some((entry) => (entry.assignment_id || entry.assignments?.id) === assignment.id));
+  const completedNeedingTime = assignments.filter((assignment) => canLogTime(assignment,assignment.assignment_interpreters?.[0],SNAPSHOT_NOW) && !timeEntries.some((entry) => (entry.assignment_id || entry.assignments?.id) === assignment.id));
   const onboardingIncomplete = v2?.onboarding && !["completed", "declined"].includes(v2.onboarding.status);
   const tasks = [
     ...(onboardingIncomplete ? [{ icon: Users, title: "Complete your MLS onboarding", text: `Current stage: ${v2.onboarding.stage || "profile review"}.`, badge: v2.onboarding.status || "in_progress", onClick: () => actions.go("documents"), tone: "violet" }] : []),
@@ -219,13 +220,13 @@ function InterpreterHome({ workspace, operations, app, v2, actions, identityName
   const sections = {
     hero: <Hero title={`Welcome back${firstName ? `, ${firstName}` : ""}`} text={tasks.length ? <button type="button" onClick={tasks[0].onClick} className="text-left underline underline-offset-4">{tasks.length} readiness task{tasks.length === 1 ? " needs" : "s need"} attention.</button> : "No outstanding tasks."} actions={<><Action tone="gold" onClick={() => actions.go("work")}>Browse work</Action><Action onClick={() => actions.go("schedule")}>Update availability</Action></>} />,
     metrics: <div className="mls-home-metrics grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      <Metric icon={CalendarDays} name="Assigned work" value={upcoming.length} note={nextAssignment ? `Next: ${formatDate(nextAssignment.start_at, { month: "short", day: "numeric" })}` : "No upcoming assignments"} onClick={() => actions.go("work")} />
+      <Metric icon={CalendarDays} name="Upcoming work and offers" value={upcoming.length} note={nextAssignment ? `Next: ${formatDate(nextAssignment.start_at, { month: "short", day: "numeric" })}` : "No upcoming assignments"} onClick={() => actions.go("work")} />
       <Metric icon={Sparkles} name="Recommended" value={opportunities.length} note="Open assignments matched to you" color="#4338ca" onClick={() => actions.go("work")} />
       <Metric icon={ClipboardCheck} name="Readiness tasks" value={tasks.length} note={tasks.length ? "Open the next item needing attention" : "Up to date"} color={tasks.length ? "#be123c" : "#15803d"} onClick={tasks.length ? tasks[0].onClick : undefined} />
-      <Metric icon={CircleDollarSign} name="Payment activity" value={formatMoney(payments.reduce((sum,payment)=>sum+Number(payment.contractor_payment_amount || 0),0))} note={`${payments.length} pending payments`} color="#15803d" onClick={() => actions.go("payments")} />
+      <Metric icon={CircleDollarSign} name="Payment activity" value={formatMoney(payments.reduce((sum,payment)=>sum+Number(payment.contractor_payment_amount || 0),0))} note={`${payments.length} pending payment${payments.length===1?"":"s"}`} color="#15803d" onClick={() => actions.go("payments")} />
     </div>,
     widgets: layout?.enabled_widgets?.length ? <PortalWidgets layout={layout} /> : null,
-    next_work: nextAssignment ? <section><SectionHeader title="Next Service" /><div className="mt-4"><InterpreterWorkCard assignment={nextAssignment} records={recordsForAssignment(v2, nextAssignment.id)} onOpen={actions.openAssignment} onTimePay={() => actions.go("payments")} /></div></section> : null,
+    next_work: nextAssignment ? <section><SectionHeader title={nextAssignment.assignment_interpreters?.[0]?.status==="invited"?"Review offer":"Next Service"} /><div className="mt-4"><InterpreterWorkCard assignment={nextAssignment} records={recordsForAssignment(v2, nextAssignment.id)} onOpen={actions.openAssignment} onTimePay={() => actions.go("payments")} /></div></section> : null,
     recommended: <Card>
           <SectionHeader title="Recommended Assignments" action={<ViewAll onClick={() => actions.go("work")}>Browse work</ViewAll>} />
           <div className="mls-home-list mt-5 space-y-3">{opportunities.slice(0, 5).map((item) => { const assignment = item.assignments || {}; return <QueueItem key={item.id} icon={Sparkles} title={assignment.service_type || "Interpreter opportunity"} text={`${formatDate(assignment.start_at)}${assignment.delivery_mode ? ` · ${assignment.delivery_mode}` : ""}${assignment.city || assignment.state ? ` · ${[assignment.city, assignment.state].filter(Boolean).join(", ")}` : ""}`} badge={item.status || "open"} onClick={() => actions.submitBid(item)} tone="green" />; })}{!opportunities.length && <CompactEmpty icon={Sparkles} title={operations?.matchingUnavailable ? "Sync to retry matching" : "No recommendations yet"} />}</div>

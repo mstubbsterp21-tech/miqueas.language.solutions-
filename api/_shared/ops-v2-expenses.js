@@ -1,3 +1,4 @@
+import {canLogTime} from "../../src/portal/servicePolicy.js";
 import { audit, interpreterFor, money, notify } from "./ops-v2-core.js";
 
 export async function interpreterSubmitExpense(db, user, payload) {
@@ -5,13 +6,14 @@ export async function interpreterSubmitExpense(db, user, payload) {
   if (!interpreter) return { status: 403, payload: { error: "Interpreter access required." } };
 
   const link = await db.from("assignment_interpreters")
-    .select("id")
+    .select("id,status,agreed_rate,assignments(status,lifecycle_status,end_at)")
     .eq("assignment_id", payload.assignmentId)
     .eq("interpreter_id", interpreter.id)
     .maybeSingle();
   if (link.error) throw link.error;
   if (!link.data) return { status: 403, payload: { error: "You are not assigned to that assignment." } };
 
+  if(!canLogTime(link.data.assignments,link.data))return {status:409,payload:{error:"Submit expenses after the confirmed service ends."}};
   const receiptPath = String(payload.receiptStoragePath || "").trim();
   if (!receiptPath) return { status: 400, payload: { error: "A receipt is required for every assignment expense." } };
   const receipt = await db.from("assignment_documents")

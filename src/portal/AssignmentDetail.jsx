@@ -27,7 +27,7 @@ export function AssignmentDetail(props) {
           {props.matches?.length>0 && <p>Confirm availability and qualifications before staffing. Recommendations appear when the opportunity is open.</p>}
         </section>}
       <CoreAssignmentDetail staffing={staffing} {...props} />
-      <div data-assignment-document-center><AssignmentDocumentCenter assignment={props.assignment} role={props.role} /></div>
+      {!(props.role==="interpreter" && props.assignment?.assignment_interpreters?.[0]?.status==="invited") && <div data-assignment-document-center><AssignmentDocumentCenter assignment={props.assignment} role={props.role} /></div>}
     </div>
   );
 }
